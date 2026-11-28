@@ -16,9 +16,9 @@ func gamma(c *ctx) letter {
 	top := c.x + c.o - penWidth(pen, 0)/2
 	stem := dgStem(c, 243, c.desc+30, 8)
 	stem[len(stem)-1].W = 70
-	jy := 100.0
+	jy := 60.0
 	jx := centreX(stem, jy)
-	arm := dgBranch(550, top-12, jx-550, jy-(top-12), -135, -108)
+	arm := dgBranch(550, top-12, jx-550, jy-(top-12), -135, -100)
 	arm[0].DW = 0
 	arm[2].W = 34
 	ex := arm[0].P
