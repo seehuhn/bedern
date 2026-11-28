@@ -74,7 +74,7 @@ func dgStemTo(c *ctx, top, ex, ey, d1, bend float64) []stroke.Node {
 	// a circular arc from the hook to the end
 	kap := -(th - d1) * math.Pi / 180 / math.Hypot(ex-h.X, ey-h.Y)
 	a0 := n(h.X, h.Y, th, auto)
-	a0.K = hook[3].K
+	a0.K = 0.7 * hook[3].K
 	a1 := n(ex, ey, d1, auto)
 	a1.K = kap
 	arc := []stroke.Node{a0, a1}
@@ -89,7 +89,7 @@ func nu(c *ctx) letter {
 	stem := dgStem(c, 250, 22, 8)
 	vy := 70.0
 	vx := centreX(stem, vy) + 10
-	br := dgBranch(vx, vy, 450-vx, top-vy, 52, 88)
+	br := dgBranch(vx, vy, 490-vx, top-vy, 52, 88)
 	br[len(br)-1].DW = 0
 	end := br[len(br)-1].P
 	return letter{adv: end.X + penWidth(pen, 88)/2 + 25, strokes: []stroke.Stroke{
