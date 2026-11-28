@@ -42,7 +42,7 @@ func chi(c *ctx) letter {
 	ex := nodes[len(nodes)-1].P
 	// the straight stroke, with flat ends
 	const d2 = -120.0
-	t0 := pt(dgLineX(cx0, cy0, d2, top-12), top-12)
+	t0 := pt(dgLineX(cx0, cy0, d2, top+40), top+40)
 	t1 := pt(dgLineX(cx0, cy0, d2, c.desc+30), c.desc+30)
 	diag := []stroke.Node{e(t0.X, t0.Y, d2, auto), e(t1.X, t1.Y, d2, auto)}
 	sk := -penWidth(pen, d2) / 2 / math.Tan(d2*math.Pi/180)
