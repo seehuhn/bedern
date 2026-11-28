@@ -22,18 +22,16 @@ func dgLineX(x0, y0, dir, y float64) float64 {
 	return x0 + (y-y0)/math.Tan(dir*math.Pi/180)
 }
 
-// dgHook returns the nodes of the entry hook of a letter: the upright
-// ellipse about the left end of the stroke, from its start at the lower left
-// over the top to the node at which the stroke travels in the direction end.
-// The top of the centre line is at height top, the left of the centre line
-// at x = left.
+// dgHook returns the nodes of the entry hook of a letter: the arc of the
+// upright ellipse with the half axes a and b, travelled clockwise from the
+// node at which the stroke travels in the direction start to the node at
+// which it travels in the direction end.  The top of the ellipse is at
+// height top, its left at x = left.
 func dgHook(left, top, a, b, start, end float64) []stroke.Node {
 	cy := top - b
 	cx := left + a
 	return []stroke.Node{
 		ellipseNode(cx, cy, a, b, start, false),
-		ellipseNode(cx, cy, a, b, start/2, false),
-		ellipseNode(cx, cy, a, b, 0, false),
 		ellipseNode(cx, cy, a, b, end, false),
 	}
 }

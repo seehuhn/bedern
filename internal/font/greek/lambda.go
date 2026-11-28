@@ -19,8 +19,9 @@ func lambda(c *ctx) letter {
 	// the long stroke: hook, gentle arc, line, turn
 	p1 := pt(358, 230)
 	nodes := dgStemTo(c, c.asc+14-penWidth(pen, 0)/2, p1.X, p1.Y, -64, 0)
+	nodes[len(nodes)-1].K = 0 // the backbone runs straight from p1 on
 	dl := nodes[len(nodes)-1].Dir
-	a2, b2 := 90.0, 110.0
+	a2, b2 := 95.0, 110.0
 	yb := -c.o + penWidth(pen, 0)/2
 	cy2 := yb + b2
 	cx2 := 0.0

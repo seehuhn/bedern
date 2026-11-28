@@ -53,12 +53,19 @@ func dgStem(c *ctx, ex, ey, bend float64) []stroke.Node {
 // dgStemTo is dgStem with the final direction d1 given (unless NaN).
 func dgStemTo(c *ctx, top, ex, ey, d1, bend float64) []stroke.Node {
 	pen := c.pen
-	left := 22 + penWidth(pen, 90)/2
-	// The hook ends where the stem leaves it, travelling bend degrees
+	// The hook is the arc of the upright ellipse below its top through
+	// which the stroke turns by dgTurn degrees; it starts at the left of
+	// the ink and ends where the stem leaves it, travelling bend degrees
 	// clockwise of the direction of the chord to the end of the stem.
-	th := -60.0
+	ink := 22 + penWidth(pen, 90)/2
+	left, th := ink, -60.0
+	hookOf := func() []stroke.Node {
+		return dgHook(left, top, 100, 90, th+dgTurn, th)
+	}
 	for range 60 {
-		h := dgHook(left, top, 80, 70, 150, th)[3].P
+		hk := hookOf()
+		left += ink - hk[0].P.X
+		h := hk[len(hk)-1].P
 		ch := math.Atan2(ey-h.Y, ex-h.X) * 180 / math.Pi
 		if math.IsNaN(d1) {
 			th = ch + bend
@@ -66,20 +73,24 @@ func dgStemTo(c *ctx, top, ex, ey, d1, bend float64) []stroke.Node {
 			th = (th + 2*ch - d1) / 2
 		}
 	}
-	hook := dgHook(left, top, 80, 70, 150, th)
-	h := hook[3].P
+	hook := hookOf()
+	last := hook[len(hook)-1]
+	h := last.P
 	if math.IsNaN(d1) {
 		d1 = th - 2*bend
 	}
 	// a circular arc from the hook to the end
 	kap := -(th - d1) * math.Pi / 180 / math.Hypot(ex-h.X, ey-h.Y)
 	a0 := n(h.X, h.Y, th, auto)
-	a0.K = 0.7 * hook[3].K
+	a0.K = 0.85 * last.K
 	a1 := n(ex, ey, d1, auto)
 	a1.K = kap
 	arc := []stroke.Node{a0, a1}
-	return append(hook[:3:3], arc...)
+	return append(hook[:len(hook)-1:len(hook)-1], arc...)
 }
+
+// dgTurn is the angle in degrees through which the entry hook turns.
+const dgTurn = 60.0
 
 // ν: a stem from the entry hook at the top left to the baseline, and a
 // curved branch from its foot to the top right.
