@@ -25,8 +25,11 @@ func omega(c *ctx) letter {
 	cx := lx + 1.82*a - 4 // the middle, where the half-bowls meet
 	lbx := lx + a
 	rbx := cx - 8 + a
-	reach, dir := 78.0, 114.0 // the arms at the top
-	loop := narrowLoop(cx+(10), 160, 160, 10, 54, 20, 30, 30)
+	reach, dir := 78.0, 114.0           // the arms at the top
+	lx0, ly0, ll := cx+10, 160.0, 160.0 // the crossing of the loop and its length
+	loop := narrowLoop(lx0, ly0, ll, 6, 54, 22, 30, 30, false)
+	// the eye of the loop is filled, so that the loop is flat
+	fill := []stroke.Node{n(lx0, ly0+40, 90, 30), n(lx0, ly0+ll-20, 90, 30)}
 	nodes := []stroke.Node{
 		n(lx+reach+16, x+o-14, -dir, auto),
 		ellipseNode(lbx, by, a, b, -90, true),
@@ -43,6 +46,7 @@ func omega(c *ctx) letter {
 	rx := rbx + a
 	return letter{adv: rx + penWidth(pen, 90)/2 + 20, strokes: []stroke.Stroke{
 		{Nodes: nodes, Start: cut, End: cut},
+		{Nodes: fill, Start: hidden, End: hidden},
 	}}
 }
 
@@ -50,14 +54,21 @@ func omega(c *ctx) letter {
 // centre lines cross at (x, y).  The stroke arrives from the lower left,
 // rises on the right, turns anticlockwise length above the crossing, falls
 // on the left and leaves to the lower right.  The strands are wh+eye apart
-// at the turn, where the stroke is wh thick; they meet the crossing at the
-// angle cross from the vertical, and the first and last nodes lie in and
-// out along them from the crossing.
-func narrowLoop(x, y, length, eye, wh, cross, in, out float64) []stroke.Node {
+// at the turn, where the stroke is thinner than wh, as the pen cannot turn
+// so tightly at its full width; they meet the crossing at the angle cross
+// from the vertical, and the first and last nodes lie in and out along
+// them from the crossing.  If down is set, the loop is mirrored to hang
+// below the crossing: the stroke arrives from the upper left and leaves to
+// the upper right.
+func narrowLoop(x, y, length, eye, wh, cross, in, out float64, down bool) []stroke.Node {
 	r := (wh + eye) / 2
 	t := math.Tan(cross * math.Pi / 180)
 	node := func(u, v, dir, w float64, hairpin bool) stroke.Node {
-		return stroke.Node{P: pt(x-v, y+u), Dir: dir + 90, K: auto, W: w, DW: auto, Hairpin: hairpin}
+		p, d := pt(x-v, y+u), dir+90
+		if down {
+			p, d = pt(x-v, y-u), -d
+		}
+		return stroke.Node{P: p, Dir: d, K: auto, W: w, DW: auto, Hairpin: hairpin}
 	}
 	return []stroke.Node{
 		node(in, -in*t, -cross, auto, false),

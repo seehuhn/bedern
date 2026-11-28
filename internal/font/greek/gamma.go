@@ -9,21 +9,25 @@ import (
 
 func init() { draw['γ'] = gamma }
 
-// γ: a stem from the entry hook at the top left through the junction to a
-// tail below the baseline, and an arm from the top right which joins it.
+// γ: one stroke.  It runs from the entry hook at the top left down to the
+// crossing on the baseline, round a narrow loop below it and up the arm to
+// the top right.
 func gamma(c *ctx) letter {
 	pen := c.pen
 	top := c.x + c.o - penWidth(pen, 0)/2
-	stem := dgStem(c, 243, c.desc+30, 8)
-	stem[len(stem)-1].W = 70
-	jy := 60.0
-	jx := centreX(stem, jy)
-	arm := dgBranch(550, top-12, jx-550, jy-(top-12), -135, -100)
-	arm[0].DW = 0
-	arm[2].W = 34
-	ex := arm[0].P
-	return letter{adv: ex.X + penWidth(pen, -135)/2 + 25, strokes: []stroke.Stroke{
-		{Nodes: stem, Start: cut, End: cut},
-		{Nodes: arm, Start: cut, End: hidden},
+	// the leg is a narrow loop hanging from the crossing of the branches
+	lx0, ly0 := 205.0, 25.0
+	ll := ly0 - (c.desc + 30)
+	loop := narrowLoop(lx0, ly0, ll, 6, 54, 20, 40, 40, true)
+	stem := dgStemTo(c, top, loop[0].P.X, loop[0].P.Y, loop[0].Dir, 8)
+	nodes := append(stem[:len(stem)-1:len(stem)-1], loop...)
+	end := n(495, top-12, 65, auto)
+	end.DW = 0
+	nodes = append(nodes, end)
+	// the eye of the loop is filled, so that the loop is flat
+	fill := []stroke.Node{n(lx0, ly0-40, -90, 30), n(lx0, ly0-ll+20, -90, 30)}
+	return letter{adv: end.P.X + penWidth(pen, 65)/2 + 25, strokes: []stroke.Stroke{
+		{Nodes: nodes, Start: cut, End: cut},
+		{Nodes: fill, Start: hidden, End: hidden},
 	}}
 }
