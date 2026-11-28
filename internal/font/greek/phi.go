@@ -27,12 +27,12 @@ func phi(c *ctx) letter {
 	nodes = append(nodes,
 		n(cx+100, top, 180, auto),
 		n(stemX+14, 310, -97, auto),
-		n(stemX+1, 70, -91, auto),
-		e(stemX-3, c.desc, -89, 52),
+		s(stemX+6, 70, -91.9, auto),
+		e(stemX-3, c.desc, -91.9, 52),
 	)
 	return letter{adv: left + ink + 20, strokes: []stroke.Stroke{
 		{Nodes: nodes,
 			Start: stroke.End{Kind: stroke.Cut, Line: true, Angle: -55},
-			End:   stroke.End{Kind: stroke.Cut, Line: true, Angle: 26}},
+			End:   cut},
 	}}
 }
