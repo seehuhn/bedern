@@ -17,7 +17,7 @@ func psi(c *ctx) letter {
 	stem := []stroke.Node{
 		s(bx-2, c.asc-6, -91.2, auto),
 		s(bx-14, 110, -91.2, auto),
-		s(bx-20, c.desc+10, -91.2, 56),
+		s(bx-20, c.desc-20, -91.2, 56),
 	}
 	stem[0].DW = 0
 	return letter{adv: rx + penWidth(pen, 90)/2 + 20, strokes: []stroke.Stroke{

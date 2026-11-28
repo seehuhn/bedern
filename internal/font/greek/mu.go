@@ -16,7 +16,7 @@ func mu(c *ctx) letter {
 	left := stroke.Stroke{Nodes: []stroke.Node{
 		stemTopA(c, sx, 2.5),
 		n(sx+3, 100, -95, auto),
-		e(sx-12, c.desc+10, -98, 36),
+		e(sx-12, c.desc-20, -98, 36),
 	}, Start: topA, End: cut}
 	cy := 190.0
 	a := (rx + 6 - sx) / 1.966

@@ -32,7 +32,7 @@ func eta(c *ctx) letter {
 		ellipseNode(x0+aa, cy, aa, bb, 0, false),
 		ellipseNode(x0+aa, cy, aa, bb, -90, false),
 		n(rx-10, 40, -94, auto),
-		n(rx-3, c.desc+8, -88, 36),
+		n(rx-3, c.desc-22, -88, 36),
 	}, Start: hidden, End: stroke.End{Kind: stroke.Cut, Line: true, Angle: 8}}
 	return letter{adv: rx + penWidth(c.pen, -90)/2 + 30, strokes: []stroke.Stroke{stem, arch}}
 }
