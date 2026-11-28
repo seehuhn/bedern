@@ -51,6 +51,10 @@ type RoundParams struct {
 	YCounter   float64 // the counter of y between the stem edges, at ShearHeight
 	YRiseDir   float64 // the direction of the rise of y where it meets the right stem, upright, in degrees
 	YShoulder  float64 // the arch of n whose turning round is the turn of y: the height down to which it runs before the right stem is straight (Shoulder)
+	YStem      float64 // the stem of y over the stem of the italic, a fraction
+	YTurnBack  float64 // the bottom node of the turn of y left of where the turn of u has it
+	YRiseIn    float64 // the end of the rise of y, further right than that of u, into the right stem
+	YTurnW     float64 // the thickness of the turn of y at its bottom
 	YSideRight float64 // the side of y right of its right stem
 	FSideLeft  float64 // the left edge of the stem of f, at ShearHeight
 	FWidth     float64 // the set width of f
@@ -112,6 +116,10 @@ func defaultRound() RoundParams {
 		YCounter:   152,
 		YRiseDir:   70,
 		YShoulder:  240,
+		YStem:      0.93,
+		YTurnBack:  3,
+		YRiseIn:    26,
+		YTurnW:     56,
 		YSideRight: 60,
 		FSideLeft:  110,
 		FWidth:     300,

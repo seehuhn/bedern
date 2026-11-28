@@ -19,8 +19,8 @@ func TestYIsUWithTail(t *testing.T) {
 	g := glyph(t, "y")
 	for y := p.XHeight - p.YShoulder + 4.5; y < p.XHeight-p.EntryJoin; y += 8 {
 		r := stemRun(t, p, g.Path, p.SideStemLeft+p.Stem/2, y)
-		if w := r[1] - r[0]; math.Abs(w-p.Stem) > 1 {
-			t.Errorf("the left stem of y is %.1f wide at %.0f, want %v", w, y, p.Stem)
+		if w := r[1] - r[0]; math.Abs(w-p.Stem*p.YStem) > 1 {
+			t.Errorf("the left stem of y is %.1f wide at %.0f, want %v", w, y, p.Stem*p.YStem)
 		}
 	}
 	// The lowest ink of the turn, left of the right stem.

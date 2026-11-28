@@ -85,6 +85,7 @@ func (q *Params) tuneLatin1() {
 	q.XThickAt = 46
 	q.XTopIn = 177
 	q.YCounter = 168.3
+	q.YRiseIn, q.YStem, q.YTurnBack, q.YTurnW = 0, 1, 0, 0
 	q.YShoulder = 268
 	q.ZBarW = 1
 	q.ZBotDir = -12

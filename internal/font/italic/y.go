@@ -12,9 +12,23 @@ import "seehuhn.de/go/bedern/internal/stroke"
 // XHeight - YShoulder; the right stem starts
 // at the x-height in a flat cut.
 func y(p Params) letter {
+	w := p
+	p = p.WithStem(p.Stem * p.YStem)
+	p.EntryTopW, p.EndW = w.EntryTopW, w.EndW
 	q := p
 	q.NCounter, q.URiseDir, q.Shoulder = p.YCounter, p.YRiseDir, p.YShoulder
 	turn := u(q).strokes[0]
+	// The rise ends further inside the right stem than that of u, and the
+	// bottom of the turn lies further left and is thicker, so that the outer
+	// edge turns upwards before it reaches the right stem and white shows
+	// below the join of the turn and the stem.
+	turn.Nodes[len(turn.Nodes)-1].P.X += p.YRiseIn
+	b := &turn.Nodes[len(turn.Nodes)-2]
+	b.P.X -= p.YTurnBack
+	if p.YTurnW > 0 {
+		b.W = p.YTurnW
+		b.P.Y = b.W/2 - p.Overshoot
+	}
 	e2 := p.SideStemLeft + p.Stem + p.YCounter
 	right := stroke.Stroke{Nodes: []stroke.Node{p.stemNode(e2+p.Stem/2, p.XHeight)}, Start: flatTop}
 	nodes, end := p.tail(e2)
