@@ -39,7 +39,7 @@ func TestSApertures(t *testing.T) {
 	p := Default()
 	g := glyph(t, "s")
 	up := unsheared(p, g.Path)
-	w := p.SEndW * p.Thin
+	w := p.SDropW
 	mid := p.SWidth / 2
 	for _, cs := range []struct {
 		name string

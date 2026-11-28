@@ -33,7 +33,10 @@ type Diag struct {
 	STopShift   float64 // how far the top node of s lies right of the middle of its half, and the bottom node left
 	SSideAt     float64 // the height of the side nodes of s, as a share of the way from the spine to the top or bottom
 	SSpineAngle float64 // the direction of the spine of s below the horizontal, upright, in degrees
-	SEndW       float64 // the thickness of the ends of s, as a share of the minor axis of the pen
+	SEndW       float64 // the thickness of the ends of x and the eszett, as a share of the minor axis of the pen
+	SDropW      float64 // the width of the teardrops at the ends of s
+	SDropOut    float64 // the curvature of the right edge of the teardrops of s at the end, in units of that of the cap
+	SDropInner  float64 // the curvature of the left edge of the teardrops of s at the end, in units of that of the cap
 	SEndDrop    float64 // how far the centres of the ends of s lie below the top and above the bottom
 	SEndDir     float64 // the direction, upright, in which the stroke of s leaves its upper end and arrives at its lower
 
@@ -133,8 +136,11 @@ func defaultDiag() Diag {
 		SSideAt:     0.5,
 		SSpineAngle: 16,
 		SEndW:       1,
-		SEndDrop:    90,
-		SEndDir:     125,
+		SDropW:      54,
+		SDropOut:    0.8,
+		SDropInner:  0.8,
+		SEndDrop:    115,
+		SEndDir:     90,
 
 		Descender:  194,
 		FootJut:    63,

@@ -55,9 +55,12 @@ func (q *Params) tuneLatin1() {
 	q.RCounter = 97.5
 	q.RStalkW = 25
 	q.RStartDir = 56
-	q.SEndDrop = 96
+	q.SDropOut = 0.7
+	q.SEndDir = 85
+	q.SEndDrop = 104
 	q.SLower = 322
-	q.STopShift = -11
+	q.SSideAt = 0.42
+	q.STopShift = -7
 	q.SUpperShift = 2
 	q.Shoulder = 271
 	q.ShoulderW = 76.505
@@ -154,8 +157,12 @@ func (q *Params) tuneLatin2() {
 	q.RBallTop = 49
 	q.RStalkW = 19
 	q.RStartDir = 75
+	q.SDropW = 60
+	q.SEndDir = 85
+	q.SEndDrop = 135
 	q.SEndW = 1.04
 	q.SSideAt = 0.46
+	q.STopShift = -6
 	q.ShoulderW = 81.161
 	q.TailLow = 78
 	q.VBottom = 0.38
