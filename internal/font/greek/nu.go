@@ -57,14 +57,15 @@ func dgStemTo(c *ctx, top, ex, ey, d1, bend float64) []stroke.Node {
 	// which the stroke turns by dgTurn degrees; it starts at the left of
 	// the ink and ends where the stem leaves it, travelling bend degrees
 	// clockwise of the direction of the chord to the end of the stem.
-	ink := 22 + penWidth(pen, 90)/2
+	ink := 19 + penWidth(pen, 90)/2
 	left, th := ink, -60.0
 	hookOf := func() []stroke.Node {
-		return dgHook(left, top, 100, 90, th+dgTurn, th)
+		return dgHook(left, top, 110, 100, th+dgTurn, th)
 	}
 	for range 60 {
 		hk := hookOf()
-		left += ink - hk[0].P.X
+		d0 := hk[0].Dir * math.Pi / 180
+		left += ink - (hk[0].P.X - penWidth(pen, hk[0].Dir)/2*math.Abs(math.Sin(d0)))
 		h := hk[len(hk)-1].P
 		ch := math.Atan2(ey-h.Y, ex-h.X) * 180 / math.Pi
 		if math.IsNaN(d1) {
@@ -82,7 +83,7 @@ func dgStemTo(c *ctx, top, ex, ey, d1, bend float64) []stroke.Node {
 	// a circular arc from the hook to the end
 	kap := -(th - d1) * math.Pi / 180 / math.Hypot(ex-h.X, ey-h.Y)
 	a0 := n(h.X, h.Y, th, auto)
-	a0.K = 0.85 * last.K
+	a0.K = 0.5 * last.K
 	a1 := n(ex, ey, d1, auto)
 	a1.K = kap
 	arc := []stroke.Node{a0, a1}
@@ -90,16 +91,16 @@ func dgStemTo(c *ctx, top, ex, ey, d1, bend float64) []stroke.Node {
 }
 
 // dgTurn is the angle in degrees through which the entry hook turns.
-const dgTurn = 60.0
+const dgTurn = 90.0
 
 // ν: a stem from the entry hook at the top left to the baseline, and a
 // curved branch from its foot to the top right.
 func nu(c *ctx) letter {
 	pen := c.pen
 	top := c.x + c.o - penWidth(pen, 0)/2
-	stem := dgStem(c, 250, 22, 8)
-	vy := 70.0
-	vx := centreX(stem, vy) + 10
+	stem := dgStem(c, 222, 22, 8)
+	vy := 90.0
+	vx := centreX(stem, vy) + (-30)
 	br := dgBranch(vx, vy, 490-vx, top-vy, 36, 78)
 	br[len(br)-1].DW = 0
 	end := br[len(br)-1].P

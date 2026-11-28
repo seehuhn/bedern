@@ -34,7 +34,7 @@ func chi(c *ctx) letter {
 	qq := ellipseNode(cx2, cy2, a2, b2, dl, true).P
 	qx, qy := qq.X, qq.Y
 	nodes = append(nodes,
-		e(qx, qy, dl, auto),
+		s(qx, qy, dl, auto),
 		ellipseNode(cx2, cy2, a2, b2, -6, true),
 		ellipseNode(cx2, cy2, a2, b2, 38, true),
 	)

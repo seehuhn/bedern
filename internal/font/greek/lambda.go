@@ -17,7 +17,7 @@ func init() { draw['λ'] = lambda }
 func lambda(c *ctx) letter {
 	pen := c.pen
 	// the long stroke: hook, gentle arc, line, turn
-	p1 := pt(358, 230)
+	p1 := pt(325, 230)
 	nodes := dgStemTo(c, c.asc+14-penWidth(pen, 0)/2, p1.X, p1.Y, -64, 0)
 	nodes[len(nodes)-1].K = 0 // the backbone runs straight from p1 on
 	dl := nodes[len(nodes)-1].Dir
@@ -32,7 +32,7 @@ func lambda(c *ctx) letter {
 	qq := ellipseNode(cx2, cy2, a2, b2, dl, true).P
 	qx, qy := qq.X, qq.Y
 	nodes = append(nodes,
-		e(qx, qy, dl, auto),
+		s(qx, qy, dl, auto),
 		ellipseNode(cx2, cy2, a2, b2, 0, true),
 		ellipseNode(cx2, cy2, a2, b2, 45, true),
 	)
@@ -41,7 +41,7 @@ func lambda(c *ctx) letter {
 	// the leg: its foot is cut flat
 	jy := 370.0
 	jx := dgLineX(p1.X, p1.Y, dl, jy)
-	lx, ly := 80.0, 14.0
+	lx, ly := 100.0, 14.0
 	dleg := math.Atan2(jy-ly, jx-lx) * 180 / math.Pi
 	leg := []stroke.Node{
 		e(lx, ly, dleg, auto),
