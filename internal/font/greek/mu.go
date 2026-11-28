@@ -7,7 +7,7 @@ import "seehuhn.de/go/bedern/internal/stroke"
 
 func init() { draw['μ'] = mu }
 
-// μ: a stem which descends in a gentle sway into a soft taper, a bowl from
+// μ: a stem which descends in a gentle sway, tapering a little, a bowl from
 // it to the right stem, which leans in and bends into the exit.
 func mu(c *ctx) letter {
 	sx := 30 + penWidth(c.pen, -90)/2
@@ -16,7 +16,7 @@ func mu(c *ctx) letter {
 	left := stroke.Stroke{Nodes: []stroke.Node{
 		stemTopA(c, sx, 2.5),
 		n(sx+3, 100, -95, auto),
-		e(sx-12, c.desc-20, -98, 36),
+		e(sx-12, c.desc-20, -98, 50),
 	}, Start: topA, End: cut}
 	cy := 190.0
 	a := (rx + 6 - sx) / 1.966
