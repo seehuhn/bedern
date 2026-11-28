@@ -17,8 +17,8 @@ func init() { draw['χ'] = chi }
 func chi(c *ctx) letter {
 	pen := c.pen
 	top := c.x + c.o - penWidth(pen, 0)/2
-	p1 := pt(268, 170)
-	nodes := dgStemTo(c, top, p1.X, p1.Y, math.NaN(), 8)
+	p1 := pt(250, 170)
+	nodes := dgStemTo(c, top, p1.X, p1.Y, -64, 0)
 	dl := nodes[len(nodes)-1].Dir
 	cy0 := 130.0 // the crossing
 	cx0 := dgLineX(p1.X, p1.Y, dl, cy0)
@@ -31,23 +31,24 @@ func chi(c *ctx) letter {
 		p := ellipseNode(cx2, cy2, a2, b2, dl, true).P
 		cx2 += dgLineX(p1.X, p1.Y, dl, p.Y) - p.X
 	}
-	q := ellipseNode(cx2, cy2, a2, b2, dl, true).P
+	qq := ellipseNode(cx2, cy2, a2, b2, dl, true).P
+	qx, qy := qq.X, qq.Y
 	nodes = append(nodes,
-		e(q.X, q.Y, dl, auto),
-		ellipseNode(cx2, cy2, a2, b2, 0, true),
-		ellipseNode(cx2, cy2, a2, b2, 45, true),
+		e(qx, qy, dl, auto),
+		ellipseNode(cx2, cy2, a2, b2, -6, true),
+		ellipseNode(cx2, cy2, a2, b2, 38, true),
 	)
 	nodes[len(nodes)-1].DW = 0
 	ex := nodes[len(nodes)-1].P
 	// the straight stroke, with flat ends
-	const d2 = -125.0
+	const d2 = -120.0
 	t0 := pt(dgLineX(cx0, cy0, d2, top-12), top-12)
 	t1 := pt(dgLineX(cx0, cy0, d2, c.desc+30), c.desc+30)
 	diag := []stroke.Node{e(t0.X, t0.Y, d2, auto), e(t1.X, t1.Y, d2, auto)}
 	sk := -penWidth(pen, d2) / 2 / math.Tan(d2*math.Pi/180)
 	diag[0].Skew = sk
 	diag[1].Skew = sk
-	right := math.Max(ex.X+penWidth(pen, 45)/2, t0.X+penWidth(pen, d2)/2)
+	right := math.Max(ex.X+penWidth(pen, 38)/2, t0.X+penWidth(pen, d2)/2)
 	return letter{adv: right + 25, strokes: []stroke.Stroke{
 		{Nodes: nodes, Start: cut, End: cut},
 		{Nodes: diag, Start: cut, End: cut},

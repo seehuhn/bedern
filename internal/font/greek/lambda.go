@@ -18,7 +18,7 @@ func lambda(c *ctx) letter {
 	pen := c.pen
 	// the long stroke: hook, gentle arc, line, turn
 	p1 := pt(358, 230)
-	nodes := dgStemTo(c, c.asc+14-penWidth(pen, 0)/2, p1.X, p1.Y, math.NaN(), 8)
+	nodes := dgStemTo(c, c.asc+14-penWidth(pen, 0)/2, p1.X, p1.Y, -64, 0)
 	dl := nodes[len(nodes)-1].Dir
 	a2, b2 := 90.0, 110.0
 	yb := -c.o + penWidth(pen, 0)/2
@@ -28,9 +28,10 @@ func lambda(c *ctx) letter {
 		p := ellipseNode(cx2, cy2, a2, b2, dl, true).P
 		cx2 += dgLineX(p1.X, p1.Y, dl, p.Y) - p.X
 	}
-	q := ellipseNode(cx2, cy2, a2, b2, dl, true).P
+	qq := ellipseNode(cx2, cy2, a2, b2, dl, true).P
+	qx, qy := qq.X, qq.Y
 	nodes = append(nodes,
-		e(q.X, q.Y, dl, auto),
+		e(qx, qy, dl, auto),
 		ellipseNode(cx2, cy2, a2, b2, 0, true),
 		ellipseNode(cx2, cy2, a2, b2, 45, true),
 	)

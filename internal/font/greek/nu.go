@@ -58,7 +58,7 @@ func dgStemTo(c *ctx, top, ex, ey, d1, bend float64) []stroke.Node {
 	// clockwise of the direction of the chord to the end of the stem.
 	th := -60.0
 	for range 60 {
-		h := dgHook(left, top, 84, 70, 125, th)[2].P
+		h := dgHook(left, top, 80, 70, 150, th)[3].P
 		ch := math.Atan2(ey-h.Y, ex-h.X) * 180 / math.Pi
 		if math.IsNaN(d1) {
 			th = ch + bend
@@ -66,19 +66,19 @@ func dgStemTo(c *ctx, top, ex, ey, d1, bend float64) []stroke.Node {
 			th = (th + 2*ch - d1) / 2
 		}
 	}
-	hook := dgHook(left, top, 84, 70, 125, th)
-	h := hook[2].P
+	hook := dgHook(left, top, 80, 70, 150, th)
+	h := hook[3].P
 	if math.IsNaN(d1) {
 		d1 = th - 2*bend
 	}
 	// a circular arc from the hook to the end
 	kap := -(th - d1) * math.Pi / 180 / math.Hypot(ex-h.X, ey-h.Y)
 	a0 := n(h.X, h.Y, th, auto)
-	a0.K = -0.008
+	a0.K = hook[3].K
 	a1 := n(ex, ey, d1, auto)
 	a1.K = kap
 	arc := []stroke.Node{a0, a1}
-	return append(hook[:2:2], arc...)
+	return append(hook[:3:3], arc...)
 }
 
 // ν: a stem from the entry hook at the top left to the baseline, and a
@@ -86,10 +86,10 @@ func dgStemTo(c *ctx, top, ex, ey, d1, bend float64) []stroke.Node {
 func nu(c *ctx) letter {
 	pen := c.pen
 	top := c.x + c.o - penWidth(pen, 0)/2
-	stem := dgStem(c, 215, 22, 8)
+	stem := dgStem(c, 250, 22, 8)
 	vy := 70.0
 	vx := centreX(stem, vy) + 10
-	br := dgBranch(vx, vy, 380-vx, top-vy, 52, 88)
+	br := dgBranch(vx, vy, 450-vx, top-vy, 52, 88)
 	br[len(br)-1].DW = 0
 	end := br[len(br)-1].P
 	return letter{adv: end.X + penWidth(pen, 88)/2 + 25, strokes: []stroke.Stroke{

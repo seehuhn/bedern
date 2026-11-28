@@ -32,6 +32,7 @@ func dgHook(left, top, a, b, start, end float64) []stroke.Node {
 	cx := left + a
 	return []stroke.Node{
 		ellipseNode(cx, cy, a, b, start, false),
+		ellipseNode(cx, cy, a, b, start/2, false),
 		ellipseNode(cx, cy, a, b, 0, false),
 		ellipseNode(cx, cy, a, b, end, false),
 	}
