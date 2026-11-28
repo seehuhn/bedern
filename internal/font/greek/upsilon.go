@@ -3,7 +3,11 @@
 
 package greek
 
-import "seehuhn.de/go/bedern/internal/stroke"
+import (
+	"math"
+
+	"seehuhn.de/go/bedern/internal/stroke"
+)
 
 func init() { draw['υ'] = upsilon }
 
@@ -40,7 +44,14 @@ func cupNodes(c *ctx, width, reach, dir float64) (nodes []stroke.Node, rx, bx fl
 	stem := dgStemTo(c, yt, left.P.X, left.P.Y, left.Dir, -5)
 	// the stem bends sharper into the bowl, which swings out to the left of its end
 	stem[len(stem)-2].K *= 1.2
+	// a slight belly at the lower left of the bowl: a node of the bowl
+	// moved outwards
+	belly := tiltAt(bx, by, a, b, tilt, 215, true)
+	out := (belly.Dir - 90) * math.Pi / 180
+	belly.P.X += 12 * math.Cos(out)
+	belly.P.Y += 12 * math.Sin(out)
 	nodes = append(stem[:len(stem)-1:len(stem)-1],
+		belly,
 		tiltAt(bx, by, a, b, tilt, 270, true),
 		tiltAt(bx, by, a, b, tilt, 352, true),
 		n(rx-reach, x+o-14, dir, auto),
