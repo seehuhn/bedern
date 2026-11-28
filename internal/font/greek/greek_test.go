@@ -4,6 +4,7 @@
 package greek
 
 import (
+	"math"
 	"testing"
 
 	"seehuhn.de/go/bedern/internal/font/design"
@@ -36,6 +37,32 @@ func TestGlyphs(t *testing.T) {
 	for r := rune(0x3B1); r <= 0x3C9; r++ {
 		if !runes[r] {
 			t.Errorf("%U is missing", r)
+		}
+	}
+}
+
+// TestOnePiece checks that every letter is one piece of ink: its outline has
+// a single outer contour, which runs the other way round from its counters.
+func TestOnePiece(t *testing.T) {
+	gs, err := Glyphs(design.Regular())
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, g := range gs {
+		var outer float64 // the signed area of the largest contour
+		for _, c := range g.Path {
+			if a := c.SignedArea(); math.Abs(a) > math.Abs(outer) {
+				outer = a
+			}
+		}
+		pieces := 0
+		for _, c := range g.Path {
+			if c.SignedArea()*outer > 0 {
+				pieces++
+			}
+		}
+		if pieces != 1 {
+			t.Errorf("%s is in %d pieces", g.Name, pieces)
 		}
 	}
 }
