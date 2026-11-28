@@ -41,7 +41,7 @@ func zetaHead(c *ctx, lx, ly float64) (diag []stroke.Node, ear stroke.Stroke) {
 		n(98, 395, -108, auto),
 		n(lx, ly, -90, auto),
 	}
-	ear = zetaEar(262, 584, -30)
+	ear = zetaEar(262, 584, -30, auto)
 	return diag, ear
 }
 
@@ -59,15 +59,15 @@ func zeta(c *ctx) letter {
 }
 
 // zetaEar returns the ear at the top left of ζ and ξ, which ends hidden in
-// the diagonal at (endX, endY).
-func zetaEar(endX, endY, endDir float64) stroke.Stroke {
+// the diagonal at (endX, endY) with the thickness endW.
+func zetaEar(endX, endY, endDir, endW float64) stroke.Stroke {
 	ex, ey, ea, eb := 140.0, 650.0, 62.0, 62.0
 	return stroke.Stroke{
 		Nodes: []stroke.Node{
 			turnTop(ellipseAt(ex, ey, ea, eb, 125, true)),
 			turnTop(ellipseAt(ex, ey, ea, eb, 200, true)),
 			turnTop(ellipseNode(ex, ey, ea, eb, 0, true)),
-			turnTop(n(endX, endY, endDir, auto)),
+			turnTop(n(endX, endY, endDir, endW)),
 		},
 		Start: cut, End: hidden,
 	}

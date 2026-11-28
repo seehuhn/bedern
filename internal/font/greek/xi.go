@@ -31,14 +31,16 @@ func xi(c *ctx) letter {
 	}
 	la, lb := 150.0, 336-ly
 	lcx := lx + la
+	lowStart := ellipseAt(lcx, ly, la, lb, 96, true)
+	lowStart.W = 30
 	low := []stroke.Node{
-		ellipseAt(lcx, ly, la, lb, 118, true),
+		lowStart,
 		ellipseNode(lcx, ly, la, lb, -90, true),
 	}
 	low = append(low, outstroke(c, lx, ly)...)
 	return letter{adv: outRight + penWidth(pen, -90)/2 + 20, strokes: []stroke.Stroke{
 		{Nodes: up, Start: cut, End: cut},
-		zetaEar(250, 590, -26),
+		zetaEar(255, 596, 0, 24),
 		{Nodes: low, Start: hidden, End: cut},
 	}}
 }

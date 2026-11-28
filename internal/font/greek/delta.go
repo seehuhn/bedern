@@ -23,9 +23,9 @@ func delta(c *ctx) letter {
 		tiltAt(cx, cy, a, b, omicronTilt, -90, false),
 		tiltAt(cx, cy, a, b, omicronTilt, -170, false),
 		tiltAt(cx, cy, a, b, omicronTilt, -270, false),
-		tiltAt(cx, cy, a, b, omicronTilt, -286, false),
+		tiltAt(cx, cy, a, b, omicronTilt, -306, false),
 	}
-	nodes[len(nodes)-1].W = 40
+	nodes[len(nodes)-1].W = 56
 	nodes[len(nodes)-1].DW = 0
 	return letter{adv: 415, strokes: []stroke.Stroke{{Nodes: nodes, Start: cut, End: hidden}}}
 }
