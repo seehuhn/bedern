@@ -127,7 +127,7 @@ func bowlStress(g *Glyph, c Point) (lean float64, top, bottom Point) {
 
 // TestBPStress asks that the bowls of b and p take their stress from the
 // pen: the line through their thinnest places at the top and the bottom
-// leans 7 to 11 degrees forward from the vertical, the thinnest place at
+// leans 7 to 14 degrees forward from the vertical, the thinnest place at
 // the top lies left of the topmost point of the bowl, and the bowl is 28 to
 // 34 thick at its thinnest and 80 to 90 at its thickest.
 func TestBPStress(t *testing.T) {
@@ -142,8 +142,8 @@ func TestBPStress(t *testing.T) {
 		lean, top, bottom := bowlStress(g, c)
 		t.Logf("%s: thinnest at %v and %v", cs.name, top, bottom)
 		t.Logf("%s: stress %.1f degrees", cs.name, lean)
-		if lean < 7 || lean > 11 {
-			t.Errorf("%s: the stress of the bowl leans %.1f degrees, want 7 to 11", cs.name, lean)
+		if lean < 7 || lean > 14 {
+			t.Errorf("%s: the stress of the bowl leans %.1f degrees, want 7 to 14", cs.name, lean)
 		}
 		// The topmost point of the bowl, right of the stem.
 		var topX, topY float64

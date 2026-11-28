@@ -42,13 +42,15 @@ type Diag struct {
 	FootObtuse float64 // the length of the serif on the obtuse side, the left, over the other
 	FootThick  float64 // the thickness of the foot serif, as a share of the hairline
 
-	VWidth  float64 // the set width of v
-	VTurn   float64 // the height down to which the stem of v runs straight, a multiple of SlantDen
-	VVert   float64 // the height at which the turn of v runs vertically in the italic
-	VBottom float64 // the lowest node of v right of the centre of the stem, as a share of the way to the free side
-	VSideY  float64 // the height of the node at the free side of v, as a share of the x-height
-	VSideX  float64 // the outer edge there, left of the set width
-	VSideW  float64 // the thickness there, as a share of what the pen gives
+	VWidth   float64 // the set width of v
+	VTurn    float64 // the height down to which the stem of v runs straight, a multiple of SlantDen
+	VVert    float64 // the height at which the turn of v runs vertically in the italic
+	VBottom  float64 // the lowest node of v right of the centre of the stem, as a share of the way to the free side
+	VSideY   float64 // the height of the node at the free side of v, as a share of the x-height
+	VSideX   float64 // the outer edge there, left of the set width
+	VSideW   float64 // the thickness there, as a share of what the pen gives
+	VVertOut float64 // the curvature of the outer edge of the turn of v and w at the node where it runs vertically
+	VVertIn  float64 // the curvature of its inner edge there
 
 	WCounter float64 // the counter of w between the stem edges of its first half, horizontally at ShearHeight
 	WFree    float64 // the outer edge of the free side of w right of the centre of its second stem
@@ -77,8 +79,11 @@ type Diag struct {
 	KLegY       float64 // the height of the start of the leg of k inside the stem
 	KLegStartW  float64 // the thickness of the leg of k where it leaves the stem
 	KLegVert    float64 // the height of the node where the leg of k runs vertically in the italic
-	VCrestIn    float64 // the crest of the free side of v and w, where it turns into the ball, left of the node at the free side
-	VBallTop    float64 // the top of the ball of v and w below the x-height
+	VDropIn     float64 // the teardrop which ends the free side of v and w: its outer edge left of the outer edge of the free side
+	VDropW      float64 // its width at the end, where the round cap closes it, its top on the x-height raised by TopLift
+	VDropDir    float64 // the direction of the stroke at the end
+	VDropOut    float64 // the curvature of its outer (right) edge at the end, in units of that of the cap
+	VDropInner  float64 // the curvature of its inner (left) edge at the end, in units of that of the cap
 	KArmY       float64 // the arm of k: the height of its start on the centre line of the stem
 	KArmX       float64 // its end right of the right edge of the stem
 	KArmDrop    float64 // its end below the x-height
@@ -104,11 +109,11 @@ func defaultDiag() Diag {
 	return Diag{
 		BWidth:    490,
 		BLeftLess: 0,
-		BBottomAt: 0.54,
+		BBottomAt: 0.46,
 		BTopAt:    0.46,
 		BSideY:    0.5,
 		BBackDir:  64,
-		BTurnVert: 0.18,
+		BTurnVert: 0.24,
 		BTurnW:    0.81,
 
 		PWidth:    480,
@@ -136,13 +141,15 @@ func defaultDiag() Diag {
 		FootObtuse: 0.92,
 		FootThick:  0.93,
 
-		VWidth:  440,
-		VTurn:   176,
-		VVert:   80,
-		VBottom: 0.42,
-		VSideY:  0.5,
-		VSideX:  25,
-		VSideW:  0.5,
+		VWidth:   440,
+		VTurn:    176,
+		VVert:    80,
+		VBottom:  0.42,
+		VSideY:   0.5,
+		VSideX:   25,
+		VSideW:   0.55,
+		VVertOut: 0.007,
+		VVertIn:  0.014,
 
 		WCounter: 185,
 		WFree:    270,
@@ -171,8 +178,11 @@ func defaultDiag() Diag {
 		KLegY:       240,
 		KLegStartW:  40,
 		KLegVert:    120,
-		VCrestIn:    100,
-		VBallTop:    41,
+		VDropIn:     30,
+		VDropW:      72,
+		VDropDir:    110,
+		VDropOut:    0.8,
+		VDropInner:  0.6,
 		KArmY:       230,
 		KArmX:       250,
 		KArmDrop:    10,

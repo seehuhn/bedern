@@ -15,6 +15,7 @@ func (q *Params) tuneLatin1() {
 	q.ArchStartBack = 53
 	q.ArchStartW = 44.733
 	q.BTopAt = 0.42
+	q.BTurnVert = 0.18
 	q.BallNeck = 38
 	q.BallOpen = 56
 	q.BallPowerMax = 3.5
@@ -61,8 +62,11 @@ func (q *Params) tuneLatin1() {
 	q.Shoulder = 271
 	q.ShoulderW = 76.505
 	q.TailDepth = 202
-	q.VBottom = 0.46
-	q.VSideY = 0.52
+	q.VBottom = 0.58
+	q.VDropDir = 113
+	q.VDropInner = 0.74
+	q.VDropW = 77
+	q.VSideY = 0.62
 	q.VTurn = 177
 	q.VVert = 77
 	q.WBottom = 0.39
@@ -153,6 +157,13 @@ func (q *Params) tuneLatin2() {
 	q.SSideAt = 0.46
 	q.ShoulderW = 81.161
 	q.TailLow = 78
+	q.VBottom = 0.38
+	q.VDropIn = 39
+	q.VDropInner = 0.7
+	q.VDropW = 76
+	q.VSideW = 0.47
+	q.VSideY = 0.44
+	q.VVertIn = 0.034
 	q.WFree = 326
 	q.XBotIn = 154
 	q.XEndDir = 146

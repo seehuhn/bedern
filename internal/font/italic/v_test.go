@@ -13,9 +13,7 @@ import (
 // overshoots the baseline as o does, the free side is a light rising
 // stroke and not a second stem (0.4 to 0.75 stems horizontally at its node),
 // the ink stays below the top of o, without a stem there, and the
-// ball which ends the free side keeps at least 40 of white from the stroke
-// before it at the height of its centre, as the curl of k keeps from its
-// stem.
+// teardrop which ends the free side stands clear of the stroke before it.
 func checkRoundDiagonal(t *testing.T, name string, adv float64) {
 	t.Helper()
 	p := Default()
@@ -36,15 +34,16 @@ func checkRoundDiagonal(t *testing.T, name string, adv float64) {
 	if right := adv - p.VSideX + (ys-p.ShearHeight)*p.slant(); math.Abs(last[1]-right) > 2 {
 		t.Errorf("%s: the free side reaches %.1f at %.0f, want %.1f", name, last[1], ys, right)
 	}
-	// At the height of the centre of the ball the run of the ball is the
-	// last, and the run before it is the stroke on its left.
-	yb := p.XHeight - p.VBallTop - p.Ball/2
-	rs = runs(g.Path, yb)
+	// The teardrop stands clear of the free side: at the height of its
+	// lowest point inside the letter the run of the drop is separate from
+	// the run on its left.
+	yd := p.XHeight + p.TopLift - p.VDropW/2
+	rs = runs(g.Path, yd)
 	if len(rs) < 2 {
-		t.Fatalf("%s: %d runs at %.0f", name, len(rs), yb)
+		t.Fatalf("%s: %d runs at %.0f", name, len(rs), yd)
 	}
-	if gap := rs[len(rs)-1][0] - rs[len(rs)-2][1]; gap < 40 {
-		t.Errorf("%s: the ball is %.1f from the stroke before it at %.0f, want at least 40", name, gap, yb)
+	if gap := rs[len(rs)-1][0] - rs[len(rs)-2][1]; gap < 100 {
+		t.Errorf("%s: the drop is %.1f from the stroke before it at %.0f, want at least 100", name, gap, yd)
 	}
 }
 
