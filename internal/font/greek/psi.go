@@ -11,7 +11,7 @@ func init() { draw['ψ'] = psi }
 // cup from the ascender to the tapered end of the descender.
 func psi(c *ctx) letter {
 	pen := c.pen
-	nodes, rx, bx := cupNodes(c, 377, 5, 91)
+	nodes, rx, bx := cupNodes(c, 297, 5, 91)
 	// the stem leans a little to the right at the top and to the left
 	// below, and is calm at both ends
 	stem := []stroke.Node{
