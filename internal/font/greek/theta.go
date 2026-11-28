@@ -16,7 +16,7 @@ func theta(c *ctx) letter {
 	b := (c.asc + 2*c.o - penWidth(pen, 180)) / 2
 	cx, cy := left+ink/2, c.asc/2
 	var bowl []stroke.Node
-	for _, phi := range []float64{125, 150, 180, 225, 270, 315, 360, 405, 450, 485} {
+	for _, phi := range []float64{125, 180, 270, 360, 405, 450, 485} {
 		bowl = append(bowl, tiltAt(cx, cy, a, b, -3, phi, true))
 	}
 	bar := []stroke.Node{

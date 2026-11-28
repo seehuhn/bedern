@@ -16,11 +16,11 @@ func sigma(c *ctx) letter {
 	cx -= 0.05 * a
 	topEdge := c.x + c.o // the top of the ink
 	tipX := cx + a + 100.0
-	tipW := 60.0
+	tipW := 56.0
 	nodes := []stroke.Node{
-		e(tipX, topEdge-tipW/2, 180, tipW),
+		s(tipX, topEdge-tipW/2, 180, tipW),
 	}
-	for _, phi := range []float64{90, 180, 270, 360, 436} {
+	for _, phi := range []float64{90, 180, 270, 345, 436} {
 		nodes = append(nodes, tiltAt(cx, cy, a, b, omicronTilt, phi, true))
 	}
 	nodes[len(nodes)-1].W = 40

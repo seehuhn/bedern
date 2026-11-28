@@ -20,7 +20,7 @@ func phi(c *ctx) letter {
 	cx, cy := left+ink/2, c.x/2
 	stemX := cx - 10
 	var nodes []stroke.Node
-	for _, phi := range []float64{122, 180, 270, 360} {
+	for _, phi := range []float64{122, 165, 270, 360} {
 		nodes = append(nodes, tiltAt(cx, cy, a, b, tilt, phi, true))
 	}
 	top := c.x + c.o - penWidth(pen, 180)/2
@@ -28,11 +28,11 @@ func phi(c *ctx) letter {
 		n(cx+100, top, 180, auto),
 		n(stemX+14, 310, -97, auto),
 		n(stemX+1, 70, -91, auto),
-		e(stemX-3, c.desc, -87, 52),
+		e(stemX-3, c.desc, -89, 52),
 	)
 	return letter{adv: left + ink + 20, strokes: []stroke.Stroke{
 		{Nodes: nodes,
 			Start: stroke.End{Kind: stroke.Cut, Line: true, Angle: -55},
-			End:   stroke.End{Kind: stroke.Cut, Line: true, Angle: 18}},
+			End:   stroke.End{Kind: stroke.Cut, Line: true, Angle: 26}},
 	}}
 }

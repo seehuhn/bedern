@@ -11,7 +11,7 @@ func init() { draw['υ'] = upsilon }
 // hook, down the left stem, round the bowl and up the right to a cut end
 // leaning to the left.
 func upsilon(c *ctx) letter {
-	nodes, rx, _ := cupNodes(c, 292, 42, 102)
+	nodes, rx, _ := cupNodes(c, 292, 0, 90)
 	return letter{adv: rx + penWidth(c.pen, 90)/2 + 30, strokes: []stroke.Stroke{
 		{Nodes: nodes, Start: cut, End: cut},
 	}}

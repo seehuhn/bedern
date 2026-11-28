@@ -17,7 +17,7 @@ func omega(c *ctx) letter {
 	left := 25.0
 	yb := -o + penWidth(pen, 180)/2
 	lx := left + penWidth(pen, 90)/2
-	a, b := 126.0, 192.0
+	a, b := 136.0, 192.0
 	by := yb + b
 	cx := lx + 1.82*a - 4 // the middle stem, where the half-bowls meet
 	lbx := lx + a
