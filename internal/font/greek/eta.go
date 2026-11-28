@@ -24,10 +24,10 @@ func eta(c *ctx) letter {
 	}
 	stem := stroke.Stroke{Nodes: ent, Start: cut, End: cut}
 	rx := 390.0
-	x0 := sx + 4
+	x0 := centreX(ent, 200) + 1
 	cy := 215.0
 	aa, bb := (rx-x0)/2, yt-cy
-	p := ellipseAt(x0+aa, cy, aa, bb, 190, false)
+	p := ellipseAt(x0+aa, cy, aa, bb, 180, false)
 	arch := stroke.Stroke{Nodes: []stroke.Node{
 		seedA(p, 12), p,
 		ellipseNode(x0+aa, cy, aa, bb, 0, false),
