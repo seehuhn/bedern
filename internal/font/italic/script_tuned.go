@@ -52,6 +52,7 @@ func (q *Params) tuneLatin1() {
 	q.GTailTurn = 40
 	q.GTailWider = 100
 	q.KLegCounter = 139.44
+	q.MShoulder = 1
 	q.RCounter = 97.5
 	q.RStalkW = 25
 	q.RStartDir = 56
@@ -154,6 +155,7 @@ func (q *Params) tuneLatin2() {
 	q.KLegVert = 110
 	q.KLegY = 235
 	q.MCounter = 196.14
+	q.MShoulder = -3
 	q.RBallTop = 49
 	q.RStalkW = 19
 	q.RStartDir = 75

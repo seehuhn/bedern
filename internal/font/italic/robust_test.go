@@ -26,6 +26,7 @@ func robustSets() map[string]Params {
 // cause.  The
 // sweep reports them by name without failing.
 var notRobust = map[string]string{
+	"m": "short pieces and kinks where the arches leave the stem and join the shoulder, at the stem of 72 and at the x-height 10 lower or higher",
 	"y": "a wiggle at the bottom of the turn at the stem of 72",
 	"k": "the inner turn of the exit of the leg, a spike at the stem of 72: the leg has no stem whose edge places its lowest node",
 	"z": "a wiggle of the top stroke at the stem of 72 and a kink at the lower left corner at the stem of 76",

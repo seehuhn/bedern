@@ -42,6 +42,9 @@ type Params struct {
 
 	NCounter          float64 // the counter of n between the stem edges, horizontally at ShearHeight
 	MCounter          float64 // the counters of m
+	MShoulder         float64 // how far the shoulder and the node above it (Shoulder, ShoulderTop) of the arches of m lie higher than those of n
+	NFootLean         float64 // how far the stem below the shoulder and the exit of n lie left of where the counter puts them
+	NShoulderLean     float64 // how far the shoulder of the right stem of n lies left of there
 	SideStemLeft      float64 // the side of n left of its left stem, at ShearHeight
 	SideStemRight     float64 // the side of n right of its right stem, at ShearHeight
 	OBowlWidth        float64 // the width of the bowl of o between its outer extremes, upright
@@ -135,6 +138,8 @@ func Default() Params {
 
 		NCounter:          185,
 		MCounter:          181,
+		NFootLean:         4,
+		NShoulderLean:     3,
 		SideStemLeft:      93,
 		SideStemRight:     92,
 		OBowlWidth:        384,
