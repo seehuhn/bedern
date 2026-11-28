@@ -7,10 +7,23 @@ import "seehuhn.de/go/bedern/internal/stroke"
 
 func init() { draw['ι'] = iota_ }
 
-// ι: a stem which leans a little and bends at the foot into an exit.
+// ι: a stem which grows heavier towards the top and bends at the foot into
+// an exit.
 func iota_(c *ctx) letter {
 	sx := 30 + penWidth(c.pen, -90)/2
-	nodes := append([]stroke.Node{stemTopA(c, sx, 0)}, footI(c, sx, 120, 72)...)
+	// the stem is heavier towards the top, where it grows on the right: its
+	// left edge is straight down to where the foot begins
+	w := penWidth(c.pen, -90)
+	left := sx - w/2
+	top := stemTopA(c, sx, 0)
+	top.W = w + 10
+	top.P.X = left + top.W/2
+	low := s(left+(w+4)/2, 260, -90, w+4)
+	slope := (low.W - top.W) / (top.P.Y - low.P.Y)
+	top.DW = slope
+	low.DW = slope
+	foot := footI(c, sx, 120, 72)
+	nodes := append([]stroke.Node{top, low}, foot...)
 	return letter{adv: advA(c, nodes[len(nodes)-1]), strokes: []stroke.Stroke{
 		{Nodes: nodes, Start: topA, End: cut},
 	}}
