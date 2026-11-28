@@ -7,15 +7,16 @@ import "seehuhn.de/go/bedern/internal/stroke"
 
 func init() { draw['μ'] = mu }
 
-// μ: a stem which descends into a soft taper, a bowl from it to the
-// right stem, and the right stem with the exit of ι.
+// μ: a stem which descends in a gentle sway into a soft taper, a bowl from
+// it to the right stem, which leans in and bends into the exit.
 func mu(c *ctx) letter {
 	sx := 30 + penWidth(c.pen, -90)/2
 	rx := 335.0
 	yb := -c.o + penWidth(c.pen, 180)/2
 	left := stroke.Stroke{Nodes: []stroke.Node{
-		stemTopA(c, sx, 1.5),
-		n(sx-8, c.desc+10, -93, 36),
+		stemTopA(c, sx, 2.5),
+		n(sx+3, 100, -95, auto),
+		n(sx-12, c.desc+10, -101, 36),
 	}, Start: topA, End: stroke.End{Kind: stroke.Cut, Line: true, Angle: 8}}
 	cy := 190.0
 	a := (rx + 6 - sx) / 1.966
@@ -24,9 +25,19 @@ func mu(c *ctx) letter {
 	bowl := stroke.Stroke{Nodes: []stroke.Node{
 		seedA(p, 22), p,
 		ellipseNode(sx+a, cy, a, b, 0, true),
-		ellipseAt(sx+a, cy, a, b, 345, true),
+		ellipseAt(sx+a, cy, a, b, 355, true),
 	}, Start: hidden, End: hidden}
-	nodes := append([]stroke.Node{stemTopA(c, rx, 0)}, footA(c, rx, 120, 72)...)
+	// The right stem leans in towards the bowl and bends into the exit,
+	// a quarter ellipse reaching the baseline d to the right.
+	ey0, d := 150.0, 100.0
+	eb := ey0 - yb
+	nodes := []stroke.Node{
+		e(rx+16, c.x, -95, auto),
+		ellipseAt(rx+d, ey0, d, eb, 200, true),
+		ellipseNode(rx+d, ey0, d, eb, -30, true),
+		ellipseNode(rx+d, ey0, d, eb, 55, true),
+	}
+	nodes[len(nodes)-1].DW = 0
 	return letter{adv: advA(c, nodes[len(nodes)-1]), strokes: []stroke.Stroke{
 		left, bowl, {Nodes: nodes, Start: topA, End: cut},
 	}}
