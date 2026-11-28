@@ -30,7 +30,7 @@ func x(p Params) letter {
 	cot := 1 / math.Tan((180+p.XEndDir)/2*math.Pi/180)
 	end := pt(bot.X+(p.XEndY-yb)*cot, p.XEndY)
 	left := []stroke.Node{
-		{P: pt(top.X-p.EntryReach-p.EntryTopShift, p.EntryLow), Dir: p.EntryStartDir, K: auto, W: p.EndW, DW: auto},
+		{P: pt(top.X-p.EntryReach-p.XEntryReach-p.EntryTopShift, p.EntryLow), Dir: p.EntryStartDir + p.XEntryDir, K: auto, W: p.EndW, DW: auto},
 		{P: top, Dir: 0, K: auto, W: p.EntryTopW, DW: auto},
 		p.xThick(top, pt(xl, mid.Y)),
 		{P: pt(xl, mid.Y), Dir: p.vertical() + p.XMeetDir, K: auto, W: p.XMeetW, DW: 0},

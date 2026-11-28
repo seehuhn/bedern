@@ -60,17 +60,19 @@ type Diag struct {
 	WBottom  float64 // the lowest node of the first turn of w, as a share of the way between the stem centres
 	WJoinDir float64 // the direction, upright, in which the first turn of w runs into the foot of the second stem
 
-	XWidth   float64 // the set width of x
-	XMeetW   float64 // the thickness of each arc of x where the two meet, at ShearHeight
-	XOverlap float64 // how far the two arcs of x overlap there, horizontally
-	XTopIn   float64 // the top node of the left arc of x left of its node at ShearHeight
-	XBotIn   float64 // the lowest node of the left arc of x left of its node at ShearHeight
-	XEndY    float64 // the height of the centre of the lower end of the left arc of x
-	XEndDir  float64 // the direction of that end, upright, in degrees
-	XThickAt float64 // the place of the node of the left arc of x where it has the stem weight, an angle along the quarter of an ellipse from the top, in degrees
-	XMeetDir float64 // the direction of both arcs of x at their meeting, taken from the vertical of the italic, in degrees; the meeting then leans with the slant
-	XExitRun float64 // the end of the exit of x right of the lowest node of the right arc
-	XExitTip float64 // the height of the top of the end of the exit of x
+	XWidth      float64 // the set width of x
+	XMeetW      float64 // the thickness of each arc of x where the two meet, at ShearHeight
+	XOverlap    float64 // how far the two arcs of x overlap there, horizontally
+	XTopIn      float64 // the top node of the left arc of x left of its node at ShearHeight
+	XBotIn      float64 // the lowest node of the left arc of x left of its node at ShearHeight
+	XEndY       float64 // the height of the centre of the lower end of the left arc of x
+	XEndDir     float64 // the direction of that end, upright, in degrees
+	XThickAt    float64 // the place of the node of the left arc of x where it has the stem weight, an angle along the quarter of an ellipse from the top, in degrees
+	XMeetDir    float64 // the direction of both arcs of x at their meeting, taken from the vertical of the italic, in degrees; the meeting then leans with the slant
+	XEntryDir   float64 // the direction of the entry of x added to that of the other letters, in degrees
+	XEntryReach float64 // the reach of the entry of x added to that of the other letters
+	XExitRun    float64 // the end of the exit of x right of the lowest node of the right arc
+	XExitTip    float64 // the height of the top of the end of the exit of x
 
 	ZWidth    float64 // the set width of z
 	ZTopLeft  float64 // the left end of the top bar of z, in the italic
@@ -104,6 +106,8 @@ type Diag struct {
 	ZDip        float64 // how far the outer edge of the bottom stroke of z reaches below the baseline
 	ZBotRun     float64 // how far the bottom stroke of z runs straight from its start at the corner
 	ZLowW       float64 // the thickness of the bottom stroke of z at its lowest node, as a share of the hairline
+	ZTopK       float64 // the curvature of the centre line of the top bar of z at the corner, in the italic, turning left
+	ZBotK       float64 // the curvature of the centre line of the bottom bar of z at the corner, in the italic, turning left
 	ZCornerCut  float64 // the angle between the cut of each stroke of z at a corner and the outer edge of the other stroke, in the italic, in degrees
 }
 
@@ -162,13 +166,13 @@ func defaultDiag() Diag {
 		WBottom:  0.45,
 		WJoinDir: 45,
 
-		XWidth:   470,
-		XMeetW:   44,
+		XWidth:   490,
+		XMeetW:   47,
 		XOverlap: 26,
-		XTopIn:   140,
-		XBotIn:   104,
+		XTopIn:   146,
+		XBotIn:   108,
 		XEndY:    28,
-		XEndDir:  136,
+		XEndDir:  140,
 		XThickAt: 45,
 		XMeetDir: -15,
 		XExitRun: 55,
@@ -194,18 +198,20 @@ func defaultDiag() Diag {
 		KArmDrop:    10,
 		KArmBow:     6,
 		KArmEndW:    1,
-		ZBarW:       1.5,
-		ZDiagW:      0.62,
+		ZBarW:       1.6,
+		ZDiagW:      0.65,
 		ZStartY:     350,
 		ZStartDir:   80,
-		ZCrestIn:    100,
+		ZCrestIn:    110,
 		ZLowX:       190,
-		ZCrestOver:  8,
-		ZTopDir:     -6,
-		ZBotDir:     -20,
-		ZDip:        20,
-		ZBotRun:     20,
+		ZCrestOver:  12,
+		ZTopDir:     -11,
+		ZBotDir:     -22,
+		ZDip:        22,
+		ZBotRun:     12,
 		ZLowW:       1.4,
+		ZTopK:       0.0015,
+		ZBotK:       -0.0015,
 		ZCornerCut:  10,
 	}
 }
