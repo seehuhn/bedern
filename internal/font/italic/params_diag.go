@@ -104,11 +104,13 @@ type Diag struct {
 	ZTopDir     float64 // the direction of the top stroke of z where it meets the diagonal, in the italic, in degrees
 	ZBotDir     float64 // the direction of the bottom stroke of z where it leaves the diagonal, in the italic, in degrees
 	ZDip        float64 // how far the outer edge of the bottom stroke of z reaches below the baseline
+	ZWave       float64 // 1 if the bottom bar of z leaves the corner without a straight run and bends into the wave of an S, 0 if it runs straight for ZBotRun
 	ZBotRun     float64 // how far the bottom stroke of z runs straight from its start at the corner
 	ZLowW       float64 // the thickness of the bottom stroke of z at its lowest node, as a share of the hairline
 	ZTopK       float64 // the curvature of the centre line of the top bar of z at the corner, in the italic, turning left
 	ZBotK       float64 // the curvature of the centre line of the bottom bar of z at the corner, in the italic, turning left
 	ZCornerCut  float64 // the angle between the cut of each stroke of z at a corner and the outer edge of the other stroke, in the italic, in degrees
+	ZBotCut     float64 // the same at the corner of the bottom bar, where the bar leaves the diagonal at a shallow angle
 }
 
 // defaultDiag returns the starting values of the parameters.
@@ -206,12 +208,14 @@ func defaultDiag() Diag {
 		ZLowX:       190,
 		ZCrestOver:  12,
 		ZTopDir:     -11,
-		ZBotDir:     -22,
+		ZBotDir:     -4,
+		ZWave:       1,
 		ZDip:        22,
-		ZBotRun:     12,
+		ZBotRun:     10,
 		ZLowW:       1.4,
 		ZTopK:       0.0015,
 		ZBotK:       -0.0015,
 		ZCornerCut:  10,
+		ZBotCut:     20,
 	}
 }

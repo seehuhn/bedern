@@ -59,10 +59,11 @@ func TestZForm(t *testing.T) {
 	}
 }
 
-// cornerTurn returns the turn of the outline, in degrees, at its node
-// nearest to c, between the segments before and after it.
+// cornerTurn returns the turn of the outline, in degrees, summed over its
+// nodes within 6 units of c, so that a corner cut off by a short line counts
+// as one; it is 0 if there is no node within 1.5 units.
 func cornerTurn(g *Glyph, c Point) float64 {
-	best, turn := math.Inf(1), 0.0
+	near, total := math.Inf(1), 0.0
 	for _, ct := range g.Path {
 		n := len(ct.Segs)
 		at := func(i int) Point {
@@ -75,9 +76,10 @@ func cornerTurn(g *Glyph, c Point) float64 {
 		for i := 0; i < n; i++ {
 			q := at(i)
 			d := math.Hypot(q.X-c.X, q.Y-c.Y)
-			if d >= best {
+			if d > 6 {
 				continue
 			}
+			near = math.Min(near, d)
 			// The direction into q and out of it, from the handles.
 			in := ct.Segs[(i-1+n)%n]
 			from := at(i - 1)
@@ -91,14 +93,13 @@ func cornerTurn(g *Glyph, c Point) float64 {
 			}
 			a1 := math.Atan2(q.Y-from.Y, q.X-from.X)
 			a2 := math.Atan2(to.Y-q.Y, to.X-q.X)
-			da := math.Abs(math.Remainder(a2-a1, 2*math.Pi)) * 180 / math.Pi
-			best, turn = d, da
+			total += math.Abs(math.Remainder(a2-a1, 2*math.Pi)) * 180 / math.Pi
 		}
 	}
-	if best > 1.5 {
+	if near > 1.5 {
 		return 0
 	}
-	return turn
+	return total
 }
 
 // TestZLeans asks that z leans with the italic: its ink at 0.88 of the

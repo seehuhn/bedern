@@ -85,8 +85,12 @@ func (q *Params) tuneLatin1() {
 	q.XThickAt = 46
 	q.XTopIn = 177
 	q.YCounter = 168.3
+	q.YShoulder = 268
 	q.ZBarW = 1
 	q.ZBotDir = -12
+	q.ZBotRun = 12
+	q.ZWave = 0
+	q.ZBotCut = q.ZCornerCut
 	q.ZCrestIn = 103
 	q.ZCrestOver = 11
 	q.ZDiagW = 0.8
@@ -191,11 +195,14 @@ func (q *Params) tuneLatin2() {
 	q.XThickAt = 40
 	q.XTopIn = 170
 	q.XWidth = 581
+	q.YCounter = 156
 	q.YShoulder = 271
 	q.ZBarW = 1.54
 	q.ZBotDir = -17
 	q.ZBotLeft = 31
 	q.ZBotRun = 18
+	q.ZWave = 0
+	q.ZBotCut = q.ZCornerCut
 	q.ZCrestOver = 9
 	q.ZDiagW = 0.88
 	q.ZDip = 19

@@ -6,17 +6,27 @@ package italic
 import (
 	"math"
 
+	"seehuhn.de/go/bedern/internal/fair"
 	"seehuhn.de/go/bedern/internal/stroke"
 )
+
+func init() {
+	why := "the bottom bar of z is an S: each edge inflects once between the wave and the rise into the exit"
+	intendedFindings["z"] = []intended{
+		{Kind: fair.Inflection, X: 121, Y: -12, Dir: 0, Reason: why},
+		{Kind: fair.Inflection, X: 124, Y: 36, Dir: 180, Reason: why},
+		{Kind: fair.Short, X: 30, Y: -2, Dir: 180, Reason: "the end of the bottom bar at its corner is a cut a few units long where the bar leaves the diagonal at a shallow angle"},
+	}
+}
 
 // z draws the cursive z in three strokes of the pen which abut at two sharp
 // corners.  The top stroke starts at the left in the cut of an entry, rises,
 // turns over its crest and runs down a little to the corner at the right,
 // whose outer point lies on the x-height.  The diagonal, which the pen makes
 // heavy, runs from that corner to the corner at the left of the baseline.
-// The bottom stroke leaves that corner running down a little to the right,
-// thin by the pen, passes its lowest point below the baseline and rises
-// into the end of the exit.  At each corner the bar ends in a cut along the
+// The bottom stroke, thin by the pen, leaves that corner and, unless ZWave
+// is 0, bends in the wave of an S, falls to its lowest point below the
+// baseline and rises into the end of the exit.  At each corner the bar ends in a cut along the
 // outer edge of the diagonal and the diagonal in a cut along the inner edge
 // of the bar, so that the strokes abut there.  The corners and the
 // directions of the bars there are given in the italic and taken back to
@@ -90,8 +100,8 @@ func z(p Params) letter {
 	corner := pt(p.ZBotLeft, 0)
 	bb := unit(p.ZBotDir)
 	bn := pt(-bb.Y, bb.X) // the normal from the outer edge of the bar into it
-	bStart, bCut := cutAt(pt(corner.X+bn.X*h/2, corner.Y+bn.Y*h/2), bb, corner, thd-p.ZCornerCut)
-	dBot, dBotCut := cutAt(mid, u, corner, p.ZBotDir+p.ZCornerCut)
+	bStart, bCut := cutAt(pt(corner.X+bn.X*h/2, corner.Y+bn.Y*h/2), bb, corner, thd-p.ZBotCut)
+	dBot, dBotCut := cutAt(mid, u, corner, p.ZBotDir+p.ZBotCut)
 
 	crest := pt(p.ZTopLeft+p.ZCrestIn, top+p.ZCrestOver-h/2)
 	topStroke := stroke.Stroke{
@@ -111,15 +121,18 @@ func z(p Params) letter {
 		Start: dBotCut, End: dTopCut,
 	}
 	low := up(pt(p.ZLowX, -p.ZDip+p.ZLowW*p.Hair/2))
-	botStroke := stroke.Stroke{
-		Nib: p.nib(),
-		Nodes: []stroke.Node{
-			{P: up(bStart), Dir: upDir(p.ZBotDir), K: 0, W: h, DW: 0},
-			{P: up(pt(bStart.X+p.ZBotRun*bb.X, bStart.Y+p.ZBotRun*bb.Y)), Dir: upDir(p.ZBotDir), K: 0, W: h, DW: 0},
-			{P: low, Dir: 0, K: auto, W: p.ZLowW * p.Hair, DW: 0},
-			{P: pt(low.X+p.ZExitRun, p.ExitTipHeight-p.ExitEndW/2), Dir: p.ExitAngle, K: p.ExitEndK, W: p.ExitEndW, DW: 0},
-		},
-		Start: bCut, End: round,
+	botNodes := []stroke.Node{
+		{P: up(bStart), Dir: upDir(p.ZBotDir), K: 0, W: h, DW: 0},
+		{P: up(pt(bStart.X+p.ZBotRun*bb.X, bStart.Y+p.ZBotRun*bb.Y)), Dir: upDir(p.ZBotDir), K: 0, W: h, DW: 0},
 	}
+	if p.ZWave != 0 {
+		// no straight run: the wave starts at the corner
+		botNodes = botNodes[:1]
+		botNodes[0].K = auto
+	}
+	botNodes = append(botNodes,
+		stroke.Node{P: low, Dir: 0, K: auto, W: p.ZLowW * p.Hair, DW: 0},
+		stroke.Node{P: pt(low.X+p.ZExitRun, p.ExitTipHeight-p.ExitEndW/2), Dir: p.ExitAngle, K: p.ExitEndK, W: p.ExitEndW, DW: 0})
+	botStroke := stroke.Stroke{Nib: p.nib(), Nodes: botNodes, Start: bCut, End: round}
 	return letter{strokes: []stroke.Stroke{topStroke, diag, botStroke}, advance: p.ZWidth}
 }

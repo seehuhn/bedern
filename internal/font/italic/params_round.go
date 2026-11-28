@@ -109,9 +109,9 @@ func defaultRound() RoundParams {
 
 		JSideLeft:  100,
 		JWidth:     265,
-		YCounter:   156,
+		YCounter:   152,
 		YRiseDir:   70,
-		YShoulder:  268,
+		YShoulder:  240,
 		YSideRight: 60,
 		FSideLeft:  110,
 		FWidth:     300,
