@@ -16,7 +16,7 @@ func xi(c *ctx) letter {
 	pen := c.pen
 	lx := 20 + penWidth(pen, 90)/2
 	ly := 190.0
-	tip := n(268, 343, 0, auto)
+	tip := n(300, 343, 0, auto)
 	tip.W = 50
 	ua, ub := 112.0, 108.0
 	ucx, ucy := lx+2+ua, 452.0
