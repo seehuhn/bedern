@@ -11,7 +11,7 @@ func init() { draw['υ'] = upsilon }
 // through 90 degrees into the sloping left stem, then round the bowl and up the
 // right to a cut end leaning to the left.
 func upsilon(c *ctx) letter {
-	nodes, rx, _ := cupNodes(c, 280, 5, 91)
+	nodes, rx, _ := cupNodes(c, 210, 5, 95)
 	return letter{adv: rx + penWidth(c.pen, 90)/2 + 30, strokes: []stroke.Stroke{
 		{Nodes: nodes, Start: cut, End: cut},
 	}}
@@ -26,7 +26,7 @@ func cupNodes(c *ctx, width, reach, dir float64) (nodes []stroke.Node, rx, bx fl
 	yb := -o + penWidth(pen, 180)/2
 	// the entry hook and the left stem, as of γ and ν, which end at the left
 	// of the bowl
-	b := 218.0
+	b := 150.0
 	by := yb + b
 	const lx = 245.0 // the centre line of the left stem
 	rx = lx + width
