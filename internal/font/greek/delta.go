@@ -14,14 +14,14 @@ func delta(c *ctx) letter {
 	cx, cy, a, b := omicronBowl(c)
 	pen := c.pen
 	top := c.asc - penWidth(pen, 180)/2
-	tip := e(392, 575, 152, 44)
+	tip := e(392, 575, 152, 60)
 	nodes := []stroke.Node{
 		tip,
 		n(185, top, 178, auto),
-		n(100, 610, -102, auto),
-		tiltAt(cx, cy, a, b, omicronTilt, 40, false),
+		n(97, 595, -105, auto),
+		tiltAt(cx, cy, a, b, omicronTilt, 50, false),
 		tiltAt(cx, cy, a, b, omicronTilt, -90, false),
-		tiltAt(cx, cy, a, b, omicronTilt, -180, false),
+		tiltAt(cx, cy, a, b, omicronTilt, -170, false),
 		tiltAt(cx, cy, a, b, omicronTilt, -270, false),
 		tiltAt(cx, cy, a, b, omicronTilt, -286, false),
 	}

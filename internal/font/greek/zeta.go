@@ -3,9 +3,32 @@
 
 package greek
 
-import "seehuhn.de/go/bedern/internal/stroke"
+import (
+	"math"
+
+	"seehuhn.de/go/bedern/internal/stroke"
+)
+
+// The top of ζ and ξ (the bar at the top right and the ear) is turned
+// clockwise by topAngle degrees about (topPivotX, topPivotY).
+const (
+	topAngle  = 10.0
+	topPivotX = 190.0
+	topPivotY = 600.0
+)
 
 func init() { draw['ζ'] = zeta }
+
+func rad(d float64) float64 { return d * math.Pi / 180 }
+
+// turnTop turns the node nd with the top.
+func turnTop(nd stroke.Node) stroke.Node {
+	dx, dy := nd.P.X-topPivotX, nd.P.Y-topPivotY
+	co, si := math.Cos(rad(-topAngle)), math.Sin(rad(-topAngle))
+	nd.P = pt(topPivotX+dx*co-dy*si, topPivotY+dx*si+dy*co)
+	nd.Dir -= topAngle
+	return nd
+}
 
 // zetaHead returns the two strokes of the head of ζ and ξ: the long diagonal, which begins at the top right with a short bar
 // running to the left and falls to the left extreme (lx, ly) of the belly, and
@@ -13,12 +36,12 @@ func init() { draw['ζ'] = zeta }
 // diagonal near the top.  The diagonal ends with the node at the left extreme.
 func zetaHead(c *ctx, lx, ly float64) (diag []stroke.Node, ear stroke.Stroke) {
 	diag = []stroke.Node{
-		n(350, 664, -142, auto),
-		n(200, 540, -135, auto),
-		n(100, 400, -111, auto),
+		turnTop(n(350, 664, -136, auto)),
+		n(205, 540, -132, auto),
+		n(98, 395, -108, auto),
 		n(lx, ly, -90, auto),
 	}
-	ear = zetaEar()
+	ear = zetaEar(262, 584, -30)
 	return diag, ear
 }
 
@@ -35,14 +58,16 @@ func zeta(c *ctx) letter {
 	}}
 }
 
-// zetaEar returns the ear at the top left of ζ and ξ.
-func zetaEar() stroke.Stroke {
+// zetaEar returns the ear at the top left of ζ and ξ, which ends hidden in
+// the diagonal at (endX, endY).
+func zetaEar(endX, endY, endDir float64) stroke.Stroke {
 	ex, ey, ea, eb := 140.0, 650.0, 62.0, 62.0
 	return stroke.Stroke{
 		Nodes: []stroke.Node{
-			ellipseAt(ex, ey, ea, eb, 125, true),
-			ellipseNode(ex, ey, ea, eb, 0, true),
-			n(238, 598, -20, auto),
+			turnTop(ellipseAt(ex, ey, ea, eb, 125, true)),
+			turnTop(ellipseAt(ex, ey, ea, eb, 200, true)),
+			turnTop(ellipseNode(ex, ey, ea, eb, 0, true)),
+			turnTop(n(endX, endY, endDir, auto)),
 		},
 		Start: cut, End: hidden,
 	}

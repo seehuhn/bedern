@@ -15,18 +15,18 @@ func init() { draw['ξ'] = xi }
 func xi(c *ctx) letter {
 	pen := c.pen
 	lx := 20 + penWidth(pen, 90)/2
-	ly := 165.0
-	tip := n(268, 343, 8, auto)
-	tip.W = 56
+	ly := 190.0
+	tip := n(268, 343, 0, auto)
+	tip.W = 50
 	ua, ub := 112.0, 108.0
 	ucx, ucy := lx+2+ua, 452.0
 	up := []stroke.Node{
-		n(366, 664, -168, auto),
-		n(240, 598, -150, auto),
-		n(128, 525, -127, auto),
+		turnTop(n(350, 664, -136, auto)),
+		n(205, 580, -164, auto),
+		ellipseAt(ucx, ucy, ua, ub, 145, true),
 		ellipseNode(ucx, ucy, ua, ub, -90, true),
 		ellipseNode(ucx, ucy, ua, ub, -35, true),
-		n(190, 346, -8, auto),
+		n(185, 350, 0, auto),
 		tip,
 	}
 	la, lb := 150.0, 336-ly
@@ -38,7 +38,7 @@ func xi(c *ctx) letter {
 	low = append(low, outstroke(c, lx, ly)...)
 	return letter{adv: outRight + penWidth(pen, -90)/2 + 20, strokes: []stroke.Stroke{
 		{Nodes: up, Start: cut, End: cut},
-		zetaEar(),
+		zetaEar(250, 590, -26),
 		{Nodes: low, Start: hidden, End: cut},
 	}}
 }

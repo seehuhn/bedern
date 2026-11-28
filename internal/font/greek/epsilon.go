@@ -17,7 +17,7 @@ func epsilon(c *ctx) letter {
 	yt := c.x + c.o - penWidth(pen, 0)/2
 	yb := -c.o + penWidth(pen, 180)/2
 	lx := 20 + penWidth(pen, 90)/2
-	ua := 150.0
+	ua := 152.0
 	ucy := 322.0
 	ub := yt - ucy
 	ucx := lx + ua
@@ -25,10 +25,10 @@ func epsilon(c *ctx) letter {
 	lcx := lx + la
 	lb := 108.0
 	lcy := yb + lb
-	tip := n(ucx+92, ucy-88, 28, auto)
-	tip.W = 46
+	tip := n(lx+150+96, ucy-84, 24, auto)
+	tip.W = 50
 	up := []stroke.Node{
-		ellipseAt(ucx, ucy, ua, ub, 32, true),
+		ellipseAt(ucx, ucy, ua, ub, 26, true),
 		ellipseNode(ucx, ucy, ua, ub, 180, true),
 		ellipseNode(ucx, ucy, ua, ub, -90, true),
 		ellipseNode(ucx, ucy, ua, ub, -40, true),
