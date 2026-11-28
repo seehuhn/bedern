@@ -29,15 +29,17 @@ func cupNodes(c *ctx, width, reach, dir float64) (nodes []stroke.Node, rx, bx fl
 	b := 150.0
 	by := yb + b
 	const lx = 178.0 // the centre line of the left stem
-	rx = 190 + width
-	a := (rx - lx) / 2
-	bx = lx + a
+	rx = 180 + width
+	// the bowl swells out to the left of the stem, below its middle
+	const swell = 22.0
+	a := (rx - lx + swell) / 2
+	bx = lx - swell + a
 	// the stem runs from the hook straight into the bowl, which leans a little
 	const tilt = -3.0
 	left := tiltAt(bx, by, a, b, tilt, 177, true)
 	stem := dgStemTo(c, yt, left.P.X, left.P.Y, left.Dir, -5)
 	// the stem bends sharper into the bowl, which swings out to the left of its end
-	stem[len(stem)-2].K *= 1.4
+	stem[len(stem)-2].K *= 1.2
 	nodes = append(stem[:len(stem)-1:len(stem)-1],
 		tiltAt(bx, by, a, b, tilt, 270, true),
 		tiltAt(bx, by, a, b, tilt, 352, true),
@@ -46,5 +48,5 @@ func cupNodes(c *ctx, width, reach, dir float64) (nodes []stroke.Node, rx, bx fl
 	nodes[len(nodes)-2].K = auto
 	nodes[0].DW = 0
 	nodes[len(nodes)-1].DW = 0
-	return nodes, rx, bx
+	return nodes, rx, bx + swell/2
 }
