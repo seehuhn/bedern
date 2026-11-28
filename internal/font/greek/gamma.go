@@ -18,11 +18,11 @@ func gamma(c *ctx) letter {
 	stem[len(stem)-1].W = 70
 	jy := 100.0
 	jx := centreX(stem, jy)
-	arm := dgBranch(465, top-12, jx-465, jy-(top-12), -123, -100)
+	arm := dgBranch(550, top-12, jx-550, jy-(top-12), -135, -108)
 	arm[0].DW = 0
 	arm[2].W = 34
 	ex := arm[0].P
-	return letter{adv: ex.X + penWidth(pen, -123)/2 + 25, strokes: []stroke.Stroke{
+	return letter{adv: ex.X + penWidth(pen, -135)/2 + 25, strokes: []stroke.Stroke{
 		{Nodes: stem, Start: cut, End: cut},
 		{Nodes: arm, Start: cut, End: hidden},
 	}}

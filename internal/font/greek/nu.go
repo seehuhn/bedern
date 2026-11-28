@@ -99,9 +99,9 @@ func nu(c *ctx) letter {
 	pen := c.pen
 	top := c.x + c.o - penWidth(pen, 0)/2
 	stem := dgStem(c, 222, 22, 8)
-	vy := 90.0
-	vx := centreX(stem, vy) + (-30)
-	br := dgBranch(vx, vy, 490-vx, top-vy, 36, 78)
+	vy := 110.0
+	vx := centreX(stem, vy)
+	br := dgBranch(vx, vy, 425-vx, top+10-vy, 45, 78)
 	br[len(br)-1].DW = 0
 	end := br[len(br)-1].P
 	return letter{adv: end.X + penWidth(pen, 78)/2 + 25, strokes: []stroke.Stroke{
