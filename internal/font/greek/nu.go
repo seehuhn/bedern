@@ -89,10 +89,10 @@ func nu(c *ctx) letter {
 	stem := dgStem(c, 250, 22, 8)
 	vy := 70.0
 	vx := centreX(stem, vy) + 10
-	br := dgBranch(vx, vy, 490-vx, top-vy, 52, 88)
+	br := dgBranch(vx, vy, 490-vx, top-vy, 36, 78)
 	br[len(br)-1].DW = 0
 	end := br[len(br)-1].P
-	return letter{adv: end.X + penWidth(pen, 88)/2 + 25, strokes: []stroke.Stroke{
+	return letter{adv: end.X + penWidth(pen, 78)/2 + 25, strokes: []stroke.Stroke{
 		{Nodes: stem, Start: cut, End: cut},
 		{Nodes: br, Start: hidden, End: cut},
 	}}
