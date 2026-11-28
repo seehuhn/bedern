@@ -27,8 +27,8 @@ func gamma(c *ctx) letter {
 	// axis of the loop, and turns out a little at the top
 	s1 := stem[1]
 	mid := n(2*lx0-s1.P.X, s1.P.Y, -s1.Dir, auto)
-	dy := top - 12 - mid.P.Y
-	end := n(mid.P.X+dy/math.Tan((mid.Dir+55)/2*math.Pi/180), top-12, 55, auto)
+	dy := top + 40 - mid.P.Y
+	end := n(mid.P.X+dy/math.Tan((mid.Dir+55)/2*math.Pi/180), top+40, 55, auto)
 	end.DW = 0
 	nodes = append(nodes, mid, end)
 	// the eye of the loop is filled, so that the loop is flat
