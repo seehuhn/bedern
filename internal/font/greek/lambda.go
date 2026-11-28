@@ -16,11 +16,13 @@ func init() { draw['λ'] = lambda }
 // left which joins it from below.
 func lambda(c *ctx) letter {
 	pen := c.pen
-	// the long stroke: hook, gentle arc, line, turn
-	p1 := pt(325, 230)
-	nodes := dgStemTo(c, c.asc+14-penWidth(pen, 0)/2, p1.X, p1.Y, -64, 0)
-	nodes[len(nodes)-1].K = 0 // the backbone runs straight from p1 on
+	// the long stroke: hook, a straight backbone to p1, turn; the backbone
+	// ends a little steeper than its chord, which keeps it straight below
+	// the hook
+	p1 := pt(396, 84)
+	nodes := dgStemTo(c, c.asc+14-penWidth(pen, 0)/2, p1.X, p1.Y, -70, 0)
 	dl := nodes[len(nodes)-1].Dir
+	nodes = nodes[:len(nodes)-1]
 	a2, b2 := 95.0, 110.0
 	yb := -c.o + penWidth(pen, 0)/2
 	cy2 := yb + b2
@@ -39,7 +41,7 @@ func lambda(c *ctx) letter {
 	nodes[len(nodes)-1].DW = 0
 	ex := nodes[len(nodes)-1].P
 	// the leg: its foot is cut flat
-	jy := 370.0
+	jy := 395.0
 	jx := dgLineX(p1.X, p1.Y, dl, jy)
 	lx, ly := 100.0, 14.0
 	dleg := math.Atan2(jy-ly, jx-lx) * 180 / math.Pi
