@@ -91,7 +91,8 @@ func Build(p design.Params, only string) ([]Letter, error) {
 				errs[i] = fmt.Errorf("%c: %w", r, err)
 				return
 			}
-			out[i] = Letter{Rune: r, Advance: l.adv, Path: lr.Path().Round()}
+			path, adv := space(r, lr.Path().Round(), l.adv)
+			out[i] = Letter{Rune: r, Advance: adv, Path: path}
 			for _, sr := range lr.Strokes {
 				out[i].Warnings = append(out[i].Warnings, sr.Warnings...)
 			}

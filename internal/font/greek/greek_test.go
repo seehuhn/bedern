@@ -66,3 +66,24 @@ func TestOnePiece(t *testing.T) {
 		}
 	}
 }
+
+// TestBearings checks that every letter has side bearings and is spaced by
+// them: its ink begins at the left side bearing, and its advance ends at the
+// right side bearing beyond the ink.
+func TestBearings(t *testing.T) {
+	ls, err := Letters(design.Regular())
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, l := range ls {
+		sb, ok := bearings[l.Rune]
+		if !ok {
+			t.Errorf("%c has no side bearings", l.Rune)
+			continue
+		}
+		x0, _, x1, _ := l.Path.BBox()
+		if math.Abs(x0-sb[0]) > 0.5 || math.Abs(l.Advance-x1-sb[1]) > 0.5 {
+			t.Errorf("%c: side bearings %.1f and %.1f, want %.0f and %.0f", l.Rune, x0, l.Advance-x1, sb[0], sb[1])
+		}
+	}
+}
