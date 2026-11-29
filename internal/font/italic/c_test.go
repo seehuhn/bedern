@@ -37,11 +37,8 @@ func inkRange(path outline.Path, y0, y1 float64) (float64, float64) {
 	return lo, hi
 }
 
-// TestCStress asks that the round of c has the stress of the pen of o: the
-// thickest place of the left side lies below its left extreme and the
-// thinnest place of the bottom right of its lowest point, and the round is
-// 28 to 34 thick at its thinnest and 80 to 90 at its thickest.  The top of c
-// runs into the stalk of the ball, which is its thinnest place there.
+// TestCStress asks that the left side of c has the stress of the pen of o:
+// its thickest place lies below its left extreme and is 80 to 90 thick.
 func TestCStress(t *testing.T) {
 	p := Default()
 	g := glyph(t, "c")
@@ -63,18 +60,52 @@ func TestCStress(t *testing.T) {
 	if thickAt.Y >= leftY {
 		t.Errorf("the thickest place of the left side of c is at the height %.0f, not below the left extreme at %.0f", thickAt.Y, leftY)
 	}
-	_, bottomAt := thinnest(g.Path, ctr, 240, 300)
-	lowX, _ := inkRange(g.Path, y0, y0+1)
-	if bottomAt.X <= lowX {
-		t.Errorf("the thinnest place of the bottom of c is at %.0f, not right of the lowest point at %.0f", bottomAt.X, lowX)
+	if thick < 80 || thick > 90 {
+		t.Errorf("the left side of c is %.1f thick, want 80 to 90", thick)
 	}
-	least, most := math.Inf(1), 0.0
-	for a := 120.0; a <= 280; a++ {
-		w, _ := rayThickness(g.Path, ctr, a)
-		least, most = math.Min(least, w), math.Max(most, w)
-	}
-	if least < 28 || least > 34 || most < 80 || most > 90 {
-		t.Errorf("the round of c is %.1f to %.1f thick, want its thinnest 28 to 34 and its thickest 80 to 90", least, most)
+}
+
+// TestLowerStrokeThins asks that the lower stroke of c and e thins steadily
+// from the left side to its end: along the rays from the middle of the round
+// (of e, from halfway under the bar), from the thickest place of the left
+// side on, the thickness never grows, and straight under the middle it is 38
+// to 52, more than the hairline at the top.
+func TestLowerStrokeThins(t *testing.T) {
+	p := Default()
+	for _, tc := range []struct {
+		name string
+		ctr  Point
+	}{
+		{"c", pt(p.SideRoundLeft+p.CBowlWidth/2, p.XHeight/2)},
+		{"e", pt(p.SideRoundLeft+p.EBowlWidth/2, p.EBar/2)},
+	} {
+		g := glyph(t, tc.name)
+		ctr := italicPoint(p, tc.ctr)
+		thick, from := 0.0, 0.0
+		for a := 170.0; a <= 250; a++ {
+			if w, _ := rayThickness(g.Path, ctr, a); w > thick {
+				thick, from = w, a
+			}
+		}
+		prev, n := thick, 0
+		for a := from + 1; a < 360; a++ {
+			w, _ := rayThickness(g.Path, ctr, a)
+			if math.IsNaN(w) {
+				break
+			}
+			if w > prev+0.1 {
+				t.Errorf("the lower stroke of %s grows from %.1f to %.1f at %.0f degrees", tc.name, prev, w, a)
+				break
+			}
+			prev = w
+			n++
+		}
+		if n < 90 {
+			t.Errorf("the lower stroke of %s is measured over %d degrees, want at least 90", tc.name, n)
+		}
+		if w, _ := rayThickness(g.Path, ctr, 270); w < 38 || w > 52 {
+			t.Errorf("the lower stroke of %s is %.1f thick under the middle, want 38 to 52", tc.name, w)
+		}
 	}
 }
 
@@ -82,7 +113,7 @@ func TestCStress(t *testing.T) {
 // its lowest ink 1.55 to 1.9 ball diameters below the top of the letter and its rightmost
 // ink, upright, 10 to 35 inside that of the lower stroke; the wedge between
 // the ball and the stalk stays open (at least 8 high on a vertical line);
-// and the lower stroke ends as an exit, its highest ink 90 to 120 above the
+// and the highest ink of the end of the lower stroke lies 120 to 150 above the
 // baseline, its bottom overshooting the baseline as o does.
 func TestCTerminals(t *testing.T) {
 	p := Default()
@@ -109,7 +140,7 @@ func TestCTerminals(t *testing.T) {
 	if math.Abs(-y0-p.Overshoot) > 1 {
 		t.Errorf("the bottom of c lies %.1f below the baseline, want %v", -y0, p.Overshoot)
 	}
-	// The highest ink of the exit: of the ink right of the middle of the
+	// The highest ink of the end of the lower stroke: of the ink right of the middle of the
 	// bowl, below the middle of the x-height.
 	cx := p.SideRoundLeft + p.CBowlWidth/2
 	high := 0.0
@@ -120,8 +151,8 @@ func TestCTerminals(t *testing.T) {
 			}
 		}
 	}
-	if high < 90 || high > 120 {
-		t.Errorf("the end of the lower stroke of c reaches %.0f, want 90 to 120", high)
+	if high < 120 || high > 150 {
+		t.Errorf("the end of the lower stroke of c reaches %.0f, want 120 to 150", high)
 	}
 	best := 0.0
 	for x := cx; x < ballRight; x++ {

@@ -22,6 +22,15 @@ type RoundParams struct {
 	EEye       float64 // the height of the right extreme of the eye of e
 	ETipInk    float64 // the rightmost ink of the end of the lower stroke of e right of the left of the ink
 
+	RoundSideOut   float64 // the curvature of the outer edge of c and e at the left side, upright
+	RoundSideIn    float64 // the curvature of the inner edge there
+	RoundLowShift  float64 // how far the lowest node of c and e lies right of where the round of o has it
+	RoundLowW      float64 // the thickness of the lower stroke of c and e at its lowest node
+	RoundLowThin   float64 // how fast the lower stroke thins at its lowest node, in units of thickness for each unit along the stroke
+	RoundTipHeight float64 // the highest ink of the end of the lower stroke of c and e
+	RoundTipAngle  float64 // the direction of the end of the lower stroke, upright, in degrees
+	RoundTipThin   float64 // how fast the lower stroke thins at its end
+
 	BowlReach                   float64 // the outer left extreme of the bowl of a, d, g and q left of the left edge of the stem
 	BowlTopJoin                 float64 // the depth below the x-height at which the bowl leaves the stem
 	BowlTopDir                  float64 // the direction in which the bowl leaves the stem, upright, in degrees
@@ -76,7 +85,7 @@ func defaultRound() RoundParams {
 	return RoundParams{
 		CBowlWidth: 336,
 		CWidth:     356,
-		CTipInk:    344,
+		CTipInk:    334,
 		CBallLow:   138,
 		CBallIn:    20,
 
@@ -86,7 +95,16 @@ func defaultRound() RoundParams {
 		EBarW:      28.5,
 		EBarIn:     30,
 		EEye:       336,
-		ETipInk:    337,
+		ETipInk:    327,
+
+		RoundSideOut:   0.0023,
+		RoundSideIn:    0.0012,
+		RoundLowShift:  10,
+		RoundLowW:      48,
+		RoundLowThin:   0.13,
+		RoundTipHeight: 140,
+		RoundTipAngle:  77,
+		RoundTipThin:   0.05,
 
 		BowlReach:     293,
 		BowlTopJoin:   31,

@@ -36,13 +36,17 @@ func oe(p Params) letter {
 	node := func(x, y, dir float64) stroke.Node {
 		return stroke.Node{P: pt(x, y), Dir: dir, K: auto, W: auto, DW: auto}
 	}
+	// At the lowest node the thickness is level, so that the outer edge has
+	// its lowest point at the node.
+	low := node(cxo-oTurn+p.OeTurn, bottom+wh/2, 0)
+	low.DW = 0
 	half := stroke.Stroke{
 		Nib: p.nib(),
 		Nodes: []stroke.Node{
 			join(p.OeJoin),
 			node(cxo+oTurn+p.OeTurn, top-wh/2, 180),
 			node(l+wv/2+oSide[0], cy, 270),
-			node(cxo-oTurn+p.OeTurn, bottom+wh/2, 0),
+			low,
 			join(-p.OeJoin),
 		},
 		Start: hidden,

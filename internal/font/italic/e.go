@@ -12,7 +12,8 @@ import (
 // e draws the e: one stroke of the pen which starts inside the left side at
 // the left end of the bar, runs up to the right along the bar, which rises
 // at EBarRise, turns up the right side of the eye, over the top, down the
-// left side and round the bottom into the end of the exit.  The bar passes
+// left side and round the bottom into the end of the lower stroke (see
+// lowNode and lowEnd).  The bar passes
 // through the left side, and the union of the stroke with itself leaves no
 // stub of it inside.  The bar runs straight over EBarRun of the width of
 // the round, so that the eye and the turn into its right side keep their
@@ -41,9 +42,9 @@ func e(p Params) letter {
 				bar(x0 + p.EBarRun*p.EBowlWidth),
 				node(rt-wv/2, p.EEye, 90),
 				node(cx-p.ETurn, top-wh/2, 180),
-				node(l+wv/2+oSide[0], cy, 270),
-				node(cx-oTurn+p.ETurn, bottom+wh/2, 0),
-				p.exitEnd(l + p.ETipInk),
+				p.sideNode(l+wv/2+oSide[0], cy),
+				p.lowNode(cx-oTurn+p.ETurn, bottom),
+				p.lowEnd(l + p.ETipInk),
 			},
 			Start: hidden,
 			End:   round,

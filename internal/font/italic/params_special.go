@@ -81,7 +81,7 @@ func defaultSpecial() Special {
 		OeIn:   -4,
 
 		AeGap:     10,
-		AeStemEnd: 160,
+		AeStemEnd: 150,
 		AeTopIn:   32,
 		AeTopJoin: 350,
 		AeTopDir:  235,
