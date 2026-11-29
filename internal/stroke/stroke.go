@@ -166,6 +166,10 @@ type End struct {
 	// Hidden marks an end which lies inside another stroke of the letter:
 	// its pieces must not survive the union (Letter.Build warns if they do).
 	Hidden bool
+
+	// Absorb marks a Round end whose short pieces of the half circle next to
+	// an edge are drawn into that edge, where the edge turns the same way.
+	Absorb bool
 }
 
 // A BallSpec is a ball terminal: the circle of the radius R about Centre.  The
