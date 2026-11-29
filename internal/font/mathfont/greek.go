@@ -7,7 +7,9 @@ import (
 	"fmt"
 	"math"
 
+	"seehuhn.de/go/bedern/internal/font/design"
 	"seehuhn.de/go/bedern/internal/font/glyphs"
+	upright "seehuhn.de/go/bedern/internal/font/greek"
 	"seehuhn.de/go/bedern/internal/outline"
 
 	"seehuhn.de/go/bedern/internal/font/italic"
@@ -54,6 +56,21 @@ func greekLower() ([]Glyph, error) {
 			Name: fmt.Sprintf("u%X", r), Rune: r, Advance: adv, Path: path, Class: Ord,
 			Italic: ic, Attach: accentAttachment(g.Name, path), Attached: true,
 		})
+	}
+	return out, nil
+}
+
+// greekUpright returns the upright Greek lowercase of the regular, at its
+// code points in the Greek block, with the advances and the outlines of the
+// regular.
+func greekUpright(p design.Params) ([]Glyph, error) {
+	gs, err := upright.Glyphs(p)
+	if err != nil {
+		return nil, err
+	}
+	out := make([]Glyph, len(gs))
+	for i, g := range gs {
+		out[i] = Glyph{Name: fmt.Sprintf("uni%04X", g.Rune), Rune: g.Rune, Advance: g.Advance, Path: g.Path, Class: Ord}
 	}
 	return out, nil
 }

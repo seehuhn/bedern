@@ -95,6 +95,11 @@ func Glyphs(p design.Params) ([]Glyph, error) {
 		return nil, err
 	}
 	out = append(out, lower...)
+	up, err := greekUpright(p)
+	if err != nil {
+		return nil, err
+	}
+	out = append(out, up...)
 	out, err = addScripts(out, true)
 	if err != nil {
 		return nil, err
