@@ -299,7 +299,8 @@ func runsOf(path outline.Path, y float64) [][2]float64 {
 }
 
 // integralGlyphs returns the text and display sizes of the integral, the
-// text size with the display size as its variant.
+// text size with the display size as its variant; it has no vertical
+// assembly, which would set it upright beside the slanted multiple integrals.
 func integralGlyphs(p design.Params) ([]Glyph, error) {
 	const base = "uni222B"
 	var gs []Glyph
@@ -316,21 +317,6 @@ func integralGlyphs(p design.Params) ([]Glyph, error) {
 		}
 		gs = append(gs, g)
 	}
-	top, bot, ext, adv, err := integralParts(p)
-	if err != nil {
-		return nil, fmt.Errorf("mathfont: the parts of the integral: %w", err)
-	}
-	_, _, _, bh := bot.BBox()
-	_, _, _, th := top.BBox()
-	gs = append(gs,
-		Glyph{Name: base + ".bot", Advance: adv, Path: bot, Class: Ord, Like: "f"},
-		Glyph{Name: base + ".ext", Advance: adv, Path: ext, Class: Ord, Like: "f"},
-		Glyph{Name: base + ".top", Advance: adv, Path: top, Class: Ord, Like: "f"})
-	gs[0].Parts = []Part{
-		{Name: base + ".bot", EndConn: connector, FullAdvance: bh},
-		{Name: base + ".ext", StartConn: connector, EndConn: connector, FullAdvance: extender, Extender: true},
-		{Name: base + ".top", StartConn: connector, FullAdvance: th},
-	}
 	return gs, nil
 }
 
@@ -339,7 +325,7 @@ func integralGlyphs(p design.Params) ([]Glyph, error) {
 var integralShapes sync.Map
 
 // integralShape returns the first of intShapes in which the integral, at the
-// text and display sizes, and the hooks of its assembly have no finding of
+// text and display sizes, has no finding of
 // the fairness analysis beyond the two inflections of the S-curve of the
 // stem near its middle, or the shape with the fewest findings where none is
 // free of them: the stroke tool leaves jumps and wiggles of curvature at the
@@ -366,7 +352,7 @@ func integralShape(p design.Params) intShape {
 }
 
 // integralFindings returns the number of findings of the fairness analysis of
-// the integral and the hooks of its assembly in the shape sh, without the
+// the integral in the shape sh, without the
 // inflections of the S-curve of the stem near its middle; a shape which
 // cannot be drawn counts as many.
 func integralFindings(p design.Params, sh intShape) (n int) {
@@ -388,13 +374,6 @@ func integralFindings(p design.Params, sh intShape) (n int) {
 			}
 			n++
 		}
-	}
-	top, bot, _, _, err := integralPartsOf(p, sh)
-	if err != nil {
-		return 1000
-	}
-	for _, path := range []outline.Path{top, bot} {
-		n += len(fair.Analyse("uni222B.top", path.Round(), fair.Default).Findings)
 	}
 	return n
 }
