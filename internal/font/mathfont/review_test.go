@@ -181,32 +181,6 @@ func TestCaronKeepsItsV(t *testing.T) {
 	}
 }
 
-// TestScriptPrimesHaveTheirWeight requires the script primes to
-// lean 22 and 20 degrees, to have a stroke of at least 85 and 98 across, and
-// to be at most 275 and 325 wide.
-func TestScriptPrimesHaveTheirWeight(t *testing.T) {
-	for level := 1; level <= 2; level++ {
-		r := newRoman(scriptPrimeParams(level))
-		path, _ := scriptPrime(r, level, 1)
-		path = path.Round()
-		x0, y0, x1, y1 := path.BBox()
-		mid := runsH(path, (y0+y1)/2)
-		if len(mid) != 1 {
-			t.Fatalf("level %d: the prime has %d runs", level, len(mid))
-		}
-		lean := scriptPrimeLean[level-1] * math.Pi / 180
-		stroke := (mid[0][1] - mid[0][0]) * math.Cos(lean)
-		maxW := []float64{275, 325}[level-1]
-		minStroke := []float64{85, 98}[level-1]
-		if x1-x0 > maxW {
-			t.Errorf("level %d: the prime is %.0f wide, want at most %.0f", level, x1-x0, maxW)
-		}
-		if stroke < minStroke {
-			t.Errorf("level %d: the prime has a stroke of %.0f, want at least %.0f", level, stroke, minStroke)
-		}
-	}
-}
-
 // TestDoubleStruckRAndQAreNotPale requires the ink of ℝ and ℚ over that of R
 // and Q to reach 0.85 and 0.83.
 func TestDoubleStruckRAndQAreNotPale(t *testing.T) {

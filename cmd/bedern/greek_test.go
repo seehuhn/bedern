@@ -16,7 +16,8 @@ import (
 )
 
 // TestGreekLowercase checks that Bedern Math maps the upright Greek lowercase
-// U+03B1 to U+03C9 and that the text fonts map none of it.
+// U+03B1 to U+03C9 and the variants U+03D1, U+03D5, U+03D6, U+03F0, U+03F1
+// and U+03F5, and that the text fonts map none of it.
 func TestGreekLowercase(t *testing.T) {
 	t.Parallel()
 	r := ran(t)
@@ -37,7 +38,11 @@ func TestGreekLowercase(t *testing.T) {
 			t.Fatalf("%s: %v", name, err)
 		}
 		math := name == mathfont.File
+		cps := []rune{0x3D1, 0x3D5, 0x3D6, 0x3F0, 0x3F1, 0x3F5}
 		for c := rune(0x3B1); c <= 0x3C9; c++ {
+			cps = append(cps, c)
+		}
+		for _, c := range cps {
 			if has := bmp.Lookup(c) != 0; has != math {
 				t.Errorf("%s: %U mapped is %v, want %v", name, c, has, math)
 			}

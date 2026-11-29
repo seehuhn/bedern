@@ -18,7 +18,7 @@ import (
 )
 
 // The double-struck letters of the first tier: the capitals A to
-// Z and 𝟙, each with its two script forms.  ℂ ℕ ℙ ℚ ℝ ℤ 𝔼 and 𝟙 are drawn
+// Z and 𝟙.  ℂ ℕ ℙ ℚ ℝ ℤ 𝔼 and 𝟙 are drawn
 // here and the other capitals in dscaps.go, dsdiag.go, dsround.go, dshooks.go
 // and dss.go.
 //
@@ -34,9 +34,6 @@ import (
 // capitals.  The positions are those of the roman letter, read from its
 // outline, with the letter widened by what the doubled stroke adds over the
 // roman stroke.
-//
-// The script forms are the construction run with heavier lines, a wider
-// white and wider counters.
 const (
 	// dsGap is the white between the two lines of a doubled stroke at text
 	// size.
@@ -60,11 +57,6 @@ const (
 	dsQTailLean = 48.0
 	dsQTailIn   = 0.0
 )
-
-// dsLevels are the weights and widths of the text form and the two script
-// forms: the line over that of the text form, and the white and the
-// counters over theirs.
-var dsLevels = [3]struct{ weight, wide float64 }{{1, 1}, {1.13, 1.10}, {1.24, 1.22}}
 
 // dsWiden holds the letters whose diagonals meet and which are drawn wider than
 // their roman by this factor, which keeps the white between the doubled stroke
@@ -115,13 +107,11 @@ var dsLetters = []struct {
 }
 
 // A dsFrame holds what a double-struck letter is drawn from: the
-// parameters, with the serifs grown by the weight of the level, the line,
-// the white, the width of a doubled stroke, the roman outline and the
-// factor of the widths.
+// parameters, the line, the white, the width of a doubled stroke, the roman
+// outline and the factor of the widths.
 type dsFrame struct {
 	p       design.Params
-	q       design.Params // the serifs of the level
-	t, g, d float64       // the line, the white, the doubled stroke (2 t + g)
+	t, g, d float64 // the line, the white, the doubled stroke (2 t + g)
 	roman   outline.Path
 	adv     float64 // the advance of the roman
 	wide    float64
@@ -130,13 +120,10 @@ type dsFrame struct {
 
 // newDSFrameOf returns the frame of a letter drawn from the roman outline
 // path with the advance adv.
-func newDSFrameOf(p design.Params, path outline.Path, adv float64, level int) dsFrame {
-	lv := dsLevels[level]
-	t := math.Round(dsLine * p.CapDiag.ThinStem * lv.weight)
-	g := math.Round(dsGap * lv.wide)
-	q := p
-	q.Caps.SerifThick *= lv.weight
-	d := dsFrame{p: p, q: q, t: t, g: g, d: 2*t + g, roman: path, adv: adv, wide: lv.wide}
+func newDSFrameOf(p design.Params, path outline.Path, adv float64) dsFrame {
+	t := math.Round(dsLine * p.CapDiag.ThinStem)
+	g := math.Round(dsGap)
+	d := dsFrame{p: p, t: t, g: g, d: 2*t + g, roman: path, adv: adv, wide: 1}
 	d.extra = d.d - p.Caps.Stem
 	return d
 }
@@ -177,19 +164,19 @@ func (d dsFrame) doubleStem(x, bottom, top float64) outline.Contour {
 // pen: the right one from (x + d.d, 0) up to its bracket; the left one is
 // stemFootLeft.
 func (d dsFrame) footRight(c *pen, x float64) {
-	c.run(glyphs.CapFootRight(d.q, x+d.d, d.q.Caps.SerifJut))
+	c.run(glyphs.CapFootRight(d.p, x+d.d, d.p.Caps.SerifJut))
 }
 
 func (d dsFrame) footLeft(c *pen, x float64) {
-	c.run(glyphs.CapFootLeft(d.q, x, d.q.Caps.SerifJut))
+	c.run(glyphs.CapFootLeft(d.p, x, d.p.Caps.SerifJut))
 }
 
 func (d dsFrame) headLeft(c *pen, x, top float64) {
-	c.run(glyphs.CapHeadLeft(d.q, x, top, d.q.Caps.SerifJut))
+	c.run(glyphs.CapHeadLeft(d.p, x, top, d.p.Caps.SerifJut))
 }
 
 func (d dsFrame) headRight(c *pen, x, top float64) {
-	c.run(glyphs.CapHeadRight(d.q, x, top, d.q.Caps.SerifJut))
+	c.run(glyphs.CapHeadRight(d.p, x, top, d.p.Caps.SerifJut))
 }
 
 // bowl returns the outer edge of a bowl of one line from the stem at xs to
@@ -304,14 +291,14 @@ func dsE(d dsFrame) outline.Path {
 	xs := x + d.d
 	ym := c0.EMiddleHeight
 	var c pen
-	c.run(glyphs.CapArmBottom(d.q, xs, xs+d.x(c0.EBottomArm), 0, d.t, c0.BottomRise))
+	c.run(glyphs.CapArmBottom(d.p, xs, xs+d.x(c0.EBottomArm), 0, d.t, c0.BottomRise))
 	c.lineTo(pt(xs, ym-d.t/2))
 	c.lineTo(pt(xs+d.x(c0.EMiddleArm), ym-d.t/2))
 	c.lineTo(pt(xs+d.x(c0.EMiddleArm), ym+d.t/2))
 	c.lineTo(pt(xs, ym+d.t/2))
 	// The beak of the top arm reaches as far below the cap height as that
 	// of E.
-	c.run(glyphs.CapArmTop(d.q, xs, xs+d.x(c0.ETopArm), cap-d.t, cap, c0.TopDrop+d.t-c0.Bar))
+	c.run(glyphs.CapArmTop(d.p, xs, xs+d.x(c0.ETopArm), cap-d.t, cap, c0.TopDrop+d.t-c0.Bar))
 	d.headLeft(&c, x, cap)
 	d.footLeft(&c, x)
 	return outline.Path{c.close(), d.doubleStem(x, 0, cap)}
@@ -370,16 +357,16 @@ func dsN(d dsFrame) outline.Path {
 	yAt := func(x0, x float64) float64 { return cap - (x-x0)/slope }
 	t := d.t
 	var c pen
-	c.run(glyphs.CapFootRight(d.q, l+t, d.q.Caps.SerifJut))
+	c.run(glyphs.CapFootRight(d.p, l+t, d.p.Caps.SerifJut))
 	c.lineTo(pt(l+t, yAt(l, l+t)))
 	c.lineTo(pt(xr-dh, 0))
 	c.lineTo(pt(xr, 0))
 	d.headRight(&c, xr, cap)
-	c.run(glyphs.CapHeadLeft(d.q, xr-t, cap, d.q.Caps.SerifJut))
+	c.run(glyphs.CapHeadLeft(d.p, xr-t, cap, d.p.Caps.SerifJut))
 	c.lineTo(pt(xr-t, yAt(l+dh, xr-t)))
 	c.lineTo(pt(l+dh, cap))
 	d.headLeft(&c, l, cap)
-	c.run(glyphs.CapFootLeft(d.q, l, d.q.Caps.SerifJut))
+	c.run(glyphs.CapFootLeft(d.p, l, d.p.Caps.SerifJut))
 	y0, y1 := t, cap-t
 	hole := polygon(pt(e1(y1)+ht, y1), pt(e1(y1)+dh-ht, y1), pt(e1(y0)+dh-ht, y0), pt(e1(y0)+ht, y0))
 	return outline.Path{c.close(), hole}
@@ -407,11 +394,11 @@ func dsZ(d dsFrame) outline.Path {
 	// e1 is the upper left edge of the diagonal, from (xtr - dh, cap) to
 	// (xbl, 0); e2 is dh to its right.
 	e1 := func(y float64) float64 { return xbl + y/cap*(xtr-dh-xbl) }
-	top1 := glyphs.CapArmTop(d.q, -(e1(cap - t)), -xtl, cap-t, cap, p.Caps.TopDrop)
+	top1 := glyphs.CapArmTop(d.p, -(e1(cap - t)), -xtl, cap-t, cap, p.Caps.TopDrop)
 	beak := openReversed(mapPoints(outline.Path{top1}, func(q outline.Point) outline.Point { return pt(-q.X, q.Y) })[0])
 	var c pen
 	c.lineTo(pt(xbl, 0))
-	c.run(glyphs.CapArmBottom(d.q, e1(t)+dh, xbr, 0, t, p.Caps.BottomRise))
+	c.run(glyphs.CapArmBottom(d.p, e1(t)+dh, xbr, 0, t, p.Caps.BottomRise))
 	c.lineTo(pt(xtr, cap))
 	c.lineTo(pt(xtl, cap))
 	c.run(beak)
@@ -551,8 +538,8 @@ func dsQ(d dsFrame) outline.Path {
 // every build of the font and most tests ask for, built once.
 var dsRegular = sync.OnceValue(func() []Glyph { return dsGlyphsOf(design.Regular()) })
 
-// dsGlyphs returns the double-struck letters and their script forms, .s1
-// and .s2, each with the side spaces of its roman, widened.
+// dsGlyphs returns the double-struck letters, each with the side spaces of
+// its roman, widened.
 func dsGlyphs(p design.Params) []Glyph {
 	if reflect.DeepEqual(p, design.Regular()) {
 		return slices.Clone(dsRegular())
@@ -564,32 +551,20 @@ func dsGlyphsOf(p design.Params) []Glyph {
 	var out []Glyph
 	for _, l := range dsLetters {
 		rp, radv, _ := glyphs.Outline(l.roman, p)
-		for level := range dsLevels {
-			d := newDSFrameOf(p, rp, radv, level)
-			if w, ok := dsWiden[l.roman]; ok {
-				d.wide *= w
-			}
-			path := l.draw(d)
-			x0, _, x1, _ := d.roman.BBox()
-			ux0, _, ux1, _ := path.BBox()
-			left := d.x(x0)
-			right := d.x(d.adv - x1)
-			// The shift is a whole number of units; the rounding of the
-			// outline is the rounding of the glyph.
-			shift := math.Ceil(left - ux0)
-			path = shifted(path, shift, 0)
-			g := Glyph{Name: l.name, Advance: math.Ceil(ux1 + shift + right), Path: path, Class: Ord, Like: l.roman}
-			switch level {
-			case 0:
-				g.Rune = l.r
-				g.Script = [2]string{l.name + ".s1", l.name + ".s2"}
-			case 1:
-				g.Name += ".s1"
-			case 2:
-				g.Name += ".s2"
-			}
-			out = append(out, g)
+		d := newDSFrameOf(p, rp, radv)
+		if w, ok := dsWiden[l.roman]; ok {
+			d.wide *= w
 		}
+		path := l.draw(d)
+		x0, _, x1, _ := d.roman.BBox()
+		ux0, _, ux1, _ := path.BBox()
+		left := d.x(x0)
+		right := d.x(d.adv - x1)
+		// The shift is a whole number of units; the rounding of the
+		// outline is the rounding of the glyph.
+		shift := math.Ceil(left - ux0)
+		path = shifted(path, shift, 0)
+		out = append(out, Glyph{Name: l.name, Rune: l.r, Advance: math.Ceil(ux1 + shift + right), Path: path, Class: Ord, Like: l.roman})
 	}
 	return out
 }

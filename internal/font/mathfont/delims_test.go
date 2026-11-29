@@ -210,10 +210,10 @@ func TestDelimitersPassTheChecks(t *testing.T) {
 	}
 }
 
-// baseDelimiterGlyphs returns the base delimiters and their script forms as
+// baseDelimiterGlyphs returns the base delimiters as
 // the build of the font places them: in the full tier the glyphs of the font,
-// in the routine tier the delimiters of the regular and of the derived signs
-// with their script forms, placed by placeDelimiters, and their sizes.
+// in the routine tier the delimiters of the regular and of the derived signs,
+// placed by placeDelimiters, and their sizes.
 func baseDelimiterGlyphs(t *testing.T) []Glyph {
 	t.Helper()
 	p := design.Regular()
@@ -238,10 +238,6 @@ func baseDelimiterGlyphs(t *testing.T) []Glyph {
 			gs = append(gs, g)
 		}
 	}
-	gs, err := addScripts(gs, false)
-	if err != nil {
-		t.Fatal(err)
-	}
 	placeDelimiters(gs, p.Punct.MathAxis)
 	sizes, _, _, err := delimGlyphs(p)
 	if err != nil {
@@ -252,7 +248,7 @@ func baseDelimiterGlyphs(t *testing.T) []Glyph {
 
 // TestBaseDelimitersAreOnTheAxis requires the base delimiters of the font,
 // the parentheses, brackets, braces, bars, floors, ceilings and angle
-// brackets, and their script forms, to be centred on the axis to the unit like
+// brackets, to be centred on the axis to the unit like
 // every larger size; \left( around a box which fits the base glyph stands
 // level with the fraction bar and the minus (the text font's own delimiters
 // stand 12 units higher and are not moved).
@@ -274,7 +270,7 @@ func TestBaseDelimitersAreOnTheAxis(t *testing.T) {
 		}
 		found++
 	}
-	if want := 14*(1+len(delimSizes)) + 2*7; found != want { // with the script forms of the seven which have them
+	if want := 14 * (1 + len(delimSizes)); found != want {
 		t.Errorf("%d delimiters checked, want %d", found, want)
 	}
 }

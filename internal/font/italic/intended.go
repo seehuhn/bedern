@@ -5,8 +5,7 @@ package italic
 
 import "seehuhn.de/go/bedern/internal/fair"
 
-// The intended findings of v and w, here rather than in v.go so that they
-// exist before script_intended.go refers to them.
+// The intended findings of v and w.
 func init() {
 	neck := "the inner edge of the free side of v and w turns from the stroke into the teardrop at its end"
 	intendedFindings["v"] = []intended{{Kind: fair.Inflection, X: 365, Y: 377, Dir: -75.6, Reason: neck}}

@@ -5,14 +5,13 @@
 // the glyphs of the regular which mathematics takes as they are (roman.go),
 // the signs derived from them (derived.go), the constants of the MATH table
 // computed from the parameters of the regular (constants.go), the per-glyph
-// data of the table, the script math with the feature ssty, and the
-// character maps of format 12 and 4.
+// data of the table, the script math of the GSUB table, and the character maps
+// of format 12 and 4.
 package mathfont
 
 import (
 	"fmt"
 	"math"
-	"slices"
 	"sync"
 	"time"
 
@@ -100,10 +99,6 @@ func Glyphs(p design.Params) ([]Glyph, error) {
 		return nil, err
 	}
 	out = append(out, up...)
-	out, err = addScripts(out, true)
-	if err != nil {
-		return nil, err
-	}
 	sizes, variants, parts, err := delimGlyphs(p)
 	if err != nil {
 		return nil, err
@@ -330,7 +325,7 @@ func Font(p design.Params, gs []Glyph, now time.Time) (*sfnt.Font, error) {
 	// 39 Miscellaneous Technical.
 	font.UnicodeRange.Set(os2.UnicodeRangeBit(38))
 	font.UnicodeRange.Set(os2.UnicodeRangeBit(39))
-	font.Gsub = gsubInfo(id, gs)
+	font.Gsub = gsubInfo(id)
 	return font, nil
 }
 
@@ -340,38 +335,23 @@ func topAccent(path outline.Path) float64 {
 	return (x0 + x1) / 2
 }
 
-// gsubInfo returns the GSUB table: the script math, with its default
-// language system only, and the script DFLT, each with the feature ssty, an
-// alternate substitution whose first alternate is the form of the first
-// script level and the second that of the second.  The library writes the
+// gsubInfo returns the GSUB table: the script math and the script DFLT, each
+// with its default language system and the feature ccmp, whose one lookup
+// replaces the space by itself.  The table changes no glyph.  fontspec sees
+// a script of a font only through a feature with a lookup, and unicode-math
+// refuses a first maths font without the script math.  The library writes the
 // script math from the tag und-Zmth.
-func gsubInfo(id map[string]glyph.ID, gs []Glyph) *gtab.Info {
-	sub := &gtab.Gsub3_1{Cov: coverage.Table{}}
-	alts := map[glyph.ID][]glyph.ID{}
-	for _, g := range gs {
-		if g.Script[0] != "" {
-			alts[id[g.Name]] = []glyph.ID{id[g.Script[0]], id[g.Script[1]]}
-		}
-	}
-	var cov []glyph.ID
-	for g := range alts {
-		cov = append(cov, g)
-	}
-	slices.Sort(cov)
-	for i, g := range cov {
-		sub.Cov[g] = i
-		sub.Alternates = append(sub.Alternates, alts[g])
-	}
+func gsubInfo(id map[string]glyph.ID) *gtab.Info {
 	feat := &gtab.Features{Required: 0xFFFF, Optional: []gtab.FeatureIndex{0}}
 	return &gtab.Info{
 		ScriptList: gtab.ScriptListInfo{
 			language.MustParse("und-Zmth"): feat,
 			language.MustParse("und-Zzzz"): feat,
 		},
-		FeatureList: []*gtab.Feature{{Tag: "ssty", Lookups: []gtab.LookupIndex{0}}},
+		FeatureList: []*gtab.Feature{{Tag: "ccmp", Lookups: []gtab.LookupIndex{0}}},
 		LookupList: []*gtab.LookupTable{{
-			Meta:      &gtab.LookupMetaInfo{LookupType: 3},
-			Subtables: []gtab.Subtable{sub},
+			Meta:      &gtab.LookupMetaInfo{LookupType: 1},
+			Subtables: []gtab.Subtable{&gtab.Gsub1_1{Cov: coverage.Set{id["space"]: true}}},
 		}},
 	}
 }

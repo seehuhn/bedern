@@ -88,13 +88,11 @@ type Glyph struct {
 	Horizontal bool
 	// Italic is the italics correction; Attach is the top accent attachment
 	// where Attached is set, and the middle of the ink otherwise; Kern holds
-	// the math kerns, and Script the names of the forms of the first and the
-	// second script level.
+	// the math kerns.
 	Italic   float64
 	Attach   float64
 	Attached bool
 	Kern     *mathtable.KernInfo
-	Script   [2]string
 }
 
 // delimiterNames are the glyphs which unicode-math uses as delimiters.  A

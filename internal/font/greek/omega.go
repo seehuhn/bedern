@@ -14,10 +14,13 @@ func init() { draw['ω'] = omega }
 // ω: one stroke.  It comes down from the top left, rounds the left bowl,
 // rises into a narrow loop in the middle, crosses itself, rounds the right
 // bowl and runs up to the top right.
-func omega(c *ctx) letter {
+func omega(c *ctx) letter { return omegaAt(c, 25, c.x+c.o-14) }
+
+// omegaAt draws ω with its left side of the ink at left and the ends of its
+// arms at the height top.
+func omegaAt(c *ctx, left, top float64) letter {
 	pen := c.pen
-	x, o := c.x, c.o
-	left := 25.0
+	o := c.o
 	yb := -o + penWidth(pen, 180)/2
 	lx := left + penWidth(pen, 90)/2
 	a, b := 136.0, 192.0
@@ -31,7 +34,7 @@ func omega(c *ctx) letter {
 	// the eye of the loop is filled, so that the loop is flat
 	fill := []stroke.Node{n(lx0, ly0+40, 90, 30), n(lx0, ly0+ll-20, 90, 30)}
 	nodes := []stroke.Node{
-		n(lx+reach+16, x+o-14, -dir, auto),
+		n(lx+reach+16, top, -dir, auto),
 		ellipseNode(lbx, by, a, b, -90, true),
 		ellipseNode(lbx, by, a, b, 0, true),
 	}
@@ -40,7 +43,7 @@ func omega(c *ctx) letter {
 	nodes = append(nodes,
 		ellipseNode(rbx, by, a, b, 0, true),
 		ellipseNode(rbx, by, a, b, 90, true),
-		n(rbx+a-reach, x+o-14, dir, auto),
+		n(rbx+a-reach, top, dir, auto),
 	)
 	nodes[len(nodes)-1].DW = 0
 	rx := rbx + a

@@ -41,7 +41,7 @@ func dsL(d dsFrame) outline.Path {
 	x := d.stemLeft()
 	xs := x + d.d
 	var c pen
-	c.run(glyphs.CapArmBottom(d.q, xs, xs+d.x(c0.LArm), 0, d.t, c0.BottomRise))
+	c.run(glyphs.CapArmBottom(d.p, xs, xs+d.x(c0.LArm), 0, d.t, c0.BottomRise))
 	d.headRight(&c, x+d.d, cap)
 	d.headLeft(&c, x, cap)
 	d.footLeft(&c, x)
@@ -63,7 +63,7 @@ func dsF(d dsFrame) outline.Path {
 	c.lineTo(pt(xs+d.x(c0.FMiddleArm), ym-d.t/2))
 	c.lineTo(pt(xs+d.x(c0.FMiddleArm), ym+d.t/2))
 	c.lineTo(pt(xs, ym+d.t/2))
-	c.run(glyphs.CapArmTop(d.q, xs, xs+d.x(c0.FTopArm), cap-d.t, cap, c0.TopDrop+d.t-c0.Bar))
+	c.run(glyphs.CapArmTop(d.p, xs, xs+d.x(c0.FTopArm), cap-d.t, cap, c0.TopDrop+d.t-c0.Bar))
 	d.headLeft(&c, x, cap)
 	d.footLeft(&c, x)
 	return outline.Path{c.close(), d.doubleStem(x, 0, cap)}
@@ -73,7 +73,7 @@ func dsF(d dsFrame) outline.Path {
 // baseline to top, with the serifs of the capitals of the given reaches at the
 // foot on the left and the right and at the head on the left and the right.
 func (d dsFrame) thinStem(x, top, fl, fr, hl, hr float64) outline.Path {
-	q := d.q
+	q := d.p
 	q.Caps.Stem = d.t
 	return glyphs.CapStemOutline(q, x, top, fl, fr, hl, hr)
 }
@@ -109,8 +109,8 @@ func dsT(d dsFrame) outline.Path {
 	arm := d.x(c0.TArm)
 	lower := cap - d.t
 	drop := c0.TDrop + d.t - c0.TBar
-	right := glyphs.CapArmTop(d.q, xs, xs+arm, lower, cap, drop)
-	mirrored := glyphs.CapArmTop(d.q, -x, -x+arm, lower, cap, drop)
+	right := glyphs.CapArmTop(d.p, xs, xs+arm, lower, cap, drop)
+	mirrored := glyphs.CapArmTop(d.p, -x, -x+arm, lower, cap, drop)
 	left := openReversed(mapPoints(outline.Path{mirrored}, func(q outline.Point) outline.Point { return pt(-q.X, q.Y) })[0])
 	var c pen
 	d.footRight(&c, x)

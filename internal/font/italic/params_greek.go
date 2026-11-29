@@ -7,8 +7,7 @@ import "math"
 
 // GreekParams are the proportions of the Greek lowercase, in the upright description:
 // the lengths, heights, directions and shares which the constructions of the
-// letters (greek_*.go) use, as parameters; the script forms have values
-// of their own (script_tuned.go) as the Latin letters have.
+// letters (greek_*.go) use, as parameters.
 type GreekParams struct {
 	ThetaWidth       float64 // the bowl of θ between its outer extremes
 	ThetaBar         float64 // the centre line of the bar of θ, over the x-height
@@ -519,42 +518,6 @@ func (g GreekParams) withXHeight(x0, x, asc, den float64) GreekParams {
 	for _, v := range []*float64{&g.LambdaHigh, &g.BetaJoin} {
 		above(v)
 		lat(v)
-	}
-	return g
-}
-
-// widen returns the proportions with the Greek letters widened by f, the
-// rule of the script forms which Params.widen states for the Latin letters:
-// the widths between outer extremes, the reach of a bowl or a side from the
-// left of the letter and the bars grow by f, a counter between two stems so
-// that the distance of their centre lines grows by f (stem0 is the stem
-// before and stem the stem after the change of the pen), and a diagonal
-// stroke turns such that its horizontal run grows by f.  The turns, the hooks,
-// the loops, the tips and the ends, the offsets of a node from the middle of
-// its round or from a stem, the side spaces and the heights keep their
-// values: a turn which a heavier pen draws is not a stretched turn of a
-// lighter one.
-func (g GreekParams) widen(f, stem0, stem float64) GreekParams {
-	if f == 1 {
-		return g
-	}
-	for _, v := range []*float64{
-		&g.ThetaWidth, &g.PhiWidth, &g.RhoWidth, &g.AlphaBowl, &g.AlphaTip, &g.AlphaFoot,
-		&g.NuWidth, &g.PsiWidth, &g.DeltaWidth, &g.EpsUpper, &g.EpsLower, &g.EpsTip,
-		&g.PhiLoopWidth, &g.OmegaWidth, &g.BetaUpper, &g.BetaLower,
-		&g.SigmaBar, &g.TauWidth, &g.TauStem, &g.UpsilonWidth, &g.LunateWidth, &g.LunateTip,
-		&g.LunateBarEnd, &g.ZetaWidth, &g.ThetaVarWidth,
-		&g.ThetaVarLoop, &g.LambdaOut,
-	} {
-		*v = math.Round(*v * f)
-	}
-	g.PiCounter = f*(g.PiCounter+stem0) - stem
-	turn := func(a *float64) {
-		r := *a * math.Pi / 180
-		*a = math.Atan2(math.Sin(r), f*math.Cos(r)) * 180 / math.Pi
-	}
-	for _, a := range []*float64{&g.AlphaDown, &g.LambdaDir, &g.LambdaLegDir, &g.ChiDir, &g.ChiThinDir, &g.GammaRiseDir, &g.NuRiseDir} {
-		turn(a)
 	}
 	return g
 }

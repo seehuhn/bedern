@@ -8,7 +8,6 @@ import (
 	"io"
 	"math"
 	"runtime"
-	"strings"
 	"sync"
 
 	"seehuhn.de/go/postscript/funit"
@@ -28,8 +27,7 @@ import (
 // U+1D6A5, and ℏ.  The letters are those of the italic, built by
 // bedern/internal/font/italic (the lowercase) and bedern/internal/font/italic/upper (the capitals)
 // with the side spaces of the fit of the italic (bedern/internal/font/italic/assembly),
-// and respaced for formulas.  Each has two script forms, the letter drawn
-// for the first and the second script level.  The italics correction, the
+// and respaced for formulas.  The italics correction, the
 // top accent attachment and the math kerns are computed from the outline of
 // each glyph by the rules below.
 const (
@@ -67,29 +65,6 @@ const (
 // edge of their advance lose on the left against the text italic: T, U, V, W
 // and Y move left in their advance by 73.5, 38, 71, 76.5 and 72.
 var capLeft = map[string]float64{"T": -73, "U": -38, "V": -71, "W": -76, "Y": -72}
-
-// The script levels.  The stems are 1.13 and 1.24 times as heavy as at text
-// size, the thinnest strokes at least 36 and 50, the counter of n 1.10 and
-// 1.21 times as wide, for which the centre lines widen by 1.11 and 1.22, and
-// the advances 1.10 and 1.22 times that of the text glyph.  A letter whose
-// pen cannot take the stem factor in a turn of its centre line takes the
-// largest factor in steps of 0.02 down to the lowest with which it builds.
-//
-// The upright glyphs (the figures and the Greek capitals) are drawn by the
-// constructions of the regular with a script parameter set (script.go): the
-// factors thinParam of the thin strokes of the regular's parameters, and out
-// the share of the weight added to a stroke which widens a glyph (the rest
-// goes into its counters; the bold's is 0.6), the advance being that of the
-// text form times advance.
-var scriptLevels = [2]struct {
-	stem, minStem, thin, minThin, width, advance, thinParam, out float64
-	figStem, capStem, capOut, greekAdvance, oneWide              float64
-}{
-	{stem: 1.13, minStem: 1.08, thin: 36, minThin: 36, width: 1.11, advance: 1.10, thinParam: 1.15, out: 1.8,
-		figStem: 1.10, capStem: 1.09, capOut: 3.7, greekAdvance: 1.12, oneWide: 1.08},
-	{stem: 1.24, minStem: 1.15, thin: 50, minThin: 40, width: 1.22, advance: 1.22, thinParam: 1.40, out: 2.0,
-		figStem: 1.16, capStem: 1.17, capOut: 3.6, greekAdvance: 1.27, oneWide: 1.13},
-}
 
 // An italicLetter is a letter of the maths italic.
 type italicLetter struct {
@@ -131,32 +106,27 @@ func glyphName(r rune) string {
 // with what it needs to build it.
 type italicForm struct {
 	Glyph
-	Level    int      // 0 at text size, 1 and 2 for the script levels
 	From     string   // the letter of the italic
-	Stem     float64  // the factor of the stems, 1 at text size
 	Warnings []string // the warnings of the stroke tool
 	Findings []string // the findings of the italic profile of the smoothness check
 }
 
-// italicForms returns every form of the maths italic, the text forms first,
-// then those of the first and the second script level, each in the order
-// of italicLetters, and ℏ last.
+// italicForms returns every form of the maths italic in the order of
+// italicLetters, and ℏ last.
 var italicForms = sync.OnceValues(func() ([]italicForm, error) {
 	ls := italicLetters()
-	out := make([]italicForm, 3*len(ls))
+	out := make([]italicForm, len(ls))
 	errs := make([]error, len(out))
 	gate := make(chan struct{}, runtime.GOMAXPROCS(0))
 	var wg sync.WaitGroup
-	for level := range 3 {
-		for i, l := range ls {
-			wg.Add(1)
-			go func() {
-				defer wg.Done()
-				gate <- struct{}{}
-				defer func() { <-gate }()
-				out[level*len(ls)+i], errs[level*len(ls)+i] = buildForm(l, level)
-			}()
-		}
+	for i, l := range ls {
+		wg.Add(1)
+		go func() {
+			defer wg.Done()
+			gate <- struct{}{}
+			defer func() { <-gate }()
+			out[i], errs[i] = buildForm(l)
+		}()
 	}
 	wg.Wait()
 	for _, err := range errs {
@@ -164,18 +134,8 @@ var italicForms = sync.OnceValues(func() ([]italicForm, error) {
 			return nil, err
 		}
 	}
-	// The script forms take their advance from the text form.
-	for level := 1; level <= 2; level++ {
-		for i := range ls {
-			f := &out[level*len(ls)+i]
-			fitScript(f, out[i], scriptLevels[level-1].advance)
-		}
-	}
 	for i := range out {
 		finish(&out[i])
-	}
-	for i, l := range ls {
-		out[i].Script = [2]string{l.name + ".s1", l.name + ".s2"}
 	}
 	hbar, err := planck(out[26+'h'-'a'])
 	if err != nil {
@@ -184,15 +144,10 @@ var italicForms = sync.OnceValues(func() ([]italicForm, error) {
 	return append(out, hbar), nil
 })
 
-// buildForm builds one form of a letter, with the side spaces of the maths
-// italic at text size and the side spaces of the fit of the italic for the
-// script forms, which fitScript then widens.
-func buildForm(l italicLetter, level int) (italicForm, error) {
-	f := italicForm{Level: level, From: l.from, Stem: 1}
+// buildForm builds a letter with the side spaces of the maths italic.
+func buildForm(l italicLetter) (italicForm, error) {
+	f := italicForm{From: l.from}
 	f.Name, f.Rune, f.Class = l.name, l.r, Ord
-	if level > 0 {
-		f.Name, f.Rune = fmt.Sprintf("%s.s%d", l.name, level), 0
-	}
 	src := l.from
 	switch src {
 	case "dotlessi":
@@ -203,26 +158,16 @@ func buildForm(l italicLetter, level int) (italicForm, error) {
 	var g glyphs.Glyph
 	switch {
 	case l.cap:
-		cp := assembly.Default().Caps
-		if level > 0 {
-			s := scriptLevels[level-1]
-			cp.Weight *= s.stem
-			cp.Width *= s.width
-			cp.CapStem = math.Round(cp.CapStem * s.stem)
-			cp.ThinFloor = s.thin
-			f.Stem = s.stem
-		}
-		u, err := upper.Build(cp, src)
+		u, err := upper.Build(assembly.Default().Caps, src)
 		if err != nil {
 			return f, err
 		}
 		g = glyphs.Glyph{Name: l.from, Rune: rune(l.from[0]), Advance: u.Advance, Path: u.Path}
 	default:
-		ig, stem, err := buildLower(src, level, false)
+		ig, err := italic.Build(italic.Default(), src)
 		if err != nil {
 			return f, err
 		}
-		f.Stem = stem
 		f.Warnings = ig.Warnings
 		for _, fd := range ig.Findings {
 			f.Findings = append(f.Findings, fmt.Sprintf("%s at %.0f,%.0f: %s", fd.Kind, fd.X, fd.Y, fd.Detail))
@@ -237,84 +182,14 @@ func buildForm(l italicLetter, level int) (italicForm, error) {
 	if !ok {
 		return f, fmt.Errorf("mathfont: the italic has no side spaces for %s", l.from)
 	}
-	if !l.cap && level == 0 {
+	if !l.cap {
 		s.Left += mathSide
 		s.Right = math.Max(s.Right+mathSide, 0)
 	}
-	if level == 0 {
-		s.Left += capLeft[l.from]
-	}
+	s.Left += capLeft[l.from]
 	g = assembly.Fitted(g, s)
-	f.Path, f.Advance = g.Path, g.Advance
-	if level == 0 {
-		f.Path, f.Advance = clearOfBrackets(withinOverhang(f.Path, f.Advance))
-	}
+	f.Path, f.Advance = clearOfBrackets(withinOverhang(g.Path, g.Advance))
 	return f, nil
-}
-
-// narrowStart are the letters, by name and level, whose search for a script
-// form starts with the centre lines already narrowed by this much: the
-// searches from the full width take seconds before they find these.
-var narrowStart = map[string]float64{}
-
-// extraWidth are the letters, by name, whose centre lines widen by this much
-// more than the rule of the level, at both levels: ν, which the text form
-// draws as wide as v; a script ν is as wide as v at the first level.
-var extraWidth = map[string]float64{"nu": 0.25}
-
-// ScriptForm returns the script of the first try of buildLower for the
-// letter at the level (1 or 2): the width, the stem and the thin of the
-// level, for ν with its extra width.
-func ScriptForm(name string, level int) italic.Script {
-	s := scriptLevels[level-1]
-	return italic.Script{Width: s.width + narrowStart[fmt.Sprintf("%s/%d", name, level)] + extraWidth[name], Stem: s.stem, Thin: s.thin, Level: level}
-}
-
-// buildLower builds a lowercase letter of the italic at the level, and
-// returns it with the factor of its stems.  A letter whose pen does not fit
-// at the width of the level (the hooks of ζ, ξ, ς and μ at the second level)
-// is drawn with the centre lines widened by less, down to 0.10 less; a hidden
-// end which the text form has too does not refuse a script form.  With
-// quick the smoothness check of the outline is left out.
-func buildLower(name string, level int, quick bool) (*italic.Glyph, float64, error) {
-	p := italic.Default()
-	if level == 0 {
-		g, err := italic.Build(p, name)
-		return g, 1, err
-	}
-	s := scriptLevels[level-1]
-	var last error
-	textBroken := sync.OnceValue(func() bool {
-		g, err := italic.Build(p, name)
-		return err == nil && brokenBuild(g.Warnings)
-	})
-	for dw := narrowStart[fmt.Sprintf("%s/%d", name, level)]; dw >= -0.10-1e-9; dw -= 0.02 {
-		for thin := s.thin; thin >= s.minThin-1e-9; thin -= 2 {
-			for stem := s.stem; stem >= s.minStem-1e-9; stem -= 0.02 {
-				g, err := italic.BuildScript(p, name, italic.Script{Width: s.width + dw + extraWidth[name], Stem: stem, Thin: thin, NoFindings: quick, Level: level})
-				if err == nil && (!brokenBuild(g.Warnings) || textBroken()) {
-					return g, stem, nil
-				}
-				last = err
-				if err == nil {
-					last = fmt.Errorf("%s", strings.Join(g.Warnings, "; "))
-				}
-			}
-		}
-	}
-	return nil, 0, fmt.Errorf("mathfont: no script form of %s at level %d: %v", name, level, last)
-}
-
-// brokenBuild says whether the warnings of the stroke tool name a part of
-// the outline which does not belong to the shape: an end which lies
-// inside another stroke and shows.
-func brokenBuild(warnings []string) bool {
-	for _, w := range warnings {
-		if strings.Contains(w, "hidden end shows") || strings.Contains(w, "is open") {
-			return true
-		}
-	}
-	return false
 }
 
 // withinOverhang returns the outline moved and the advance grown until the
@@ -430,26 +305,6 @@ func inside(p outline.Path, q outline.Point) bool {
 	return n%2 == 1
 }
 
-// fitScript gives a script form the advance of its text form times the
-// factor, with the white which the advance adds beyond the ink of the
-// script form divided equally between its two sides, within the overhangs.
-func fitScript(f *italicForm, text italicForm, factor float64) {
-	src := glyphs.Glyph{Name: f.From, Rune: rune(f.From[0]), Advance: f.Advance, Path: f.Path}
-	if f.From == "dotlessi" || f.From == "uni0237" {
-		src.Name = f.From
-	}
-	tg := glyphs.Glyph{Name: src.Name, Rune: src.Rune, Advance: text.Advance, Path: text.Path}
-	ts, ok1 := assembly.SidesOf(tg)
-	ss, ok2 := assembly.SidesOf(src)
-	if !ok1 || !ok2 {
-		return
-	}
-	inkScript := f.Advance - ss.Left - ss.Right
-	e := factor*text.Advance - inkScript - ts.Left - ts.Right
-	g := assembly.Fitted(src, assembly.Sides{Left: ts.Left + e/2, Right: ts.Right + e/2})
-	f.Path, f.Advance = clearOfBrackets(withinOverhang(g.Path, g.Advance))
-}
-
 // finish computes the italics correction, the top accent attachment and the
 // math kerns of a form from its outline.
 func finish(f *italicForm) {
@@ -555,7 +410,7 @@ func planck(h italicForm) (italicForm, error) {
 	lo, hi = xs[0], xs[1]
 	bar := outline.Path{box(lo-p.CrossbarLeft, y-p.Hair/2, hi+p.CrossbarRight, y+p.Hair/2)}
 	f := h
-	f.Name, f.Rune, f.Script = "uni210F", 0x210F, [2]string{}
+	f.Name, f.Rune = "uni210F", 0x210F
 	f.Path = glyphs.Union(h.Path, bar)
 	f.Path, f.Advance = withinOverhang(f.Path, h.Advance)
 	finish(&f)
@@ -600,9 +455,9 @@ func italicGlyphs() ([]Glyph, error) {
 }
 
 // WriteItalicTable writes for every form of the maths italic its name, the
-// letter of the italic, its level, advance, side spaces (as the fit of the
+// letter of the italic, its advance, side spaces (as the fit of the
 // italic measures them), overhangs, italics correction, top accent
-// attachment, the factor of its stems, the number of warnings of the stroke
+// attachment, the number of warnings of the stroke
 // tool and of findings of the smoothness check, and its kerns.
 func WriteItalicTable(w io.Writer) error {
 	fs, err := italicForms()
@@ -631,8 +486,8 @@ func WriteItalicTable(w io.Writer) error {
 				}
 			}
 		}
-		if _, err := fmt.Fprintf(w, "%-12s %-8s %d %5.0f %5.0f %5.0f  over %4.0f %4.0f  ic %4.0f  acc %4.0f  stem %.2f  warn %d fair %d%s\n",
-			f.Name, f.From, f.Level, f.Advance, s.Left, s.Right, -x0, x1-f.Advance, f.Italic, f.Attach, f.Stem,
+		if _, err := fmt.Fprintf(w, "%-12s %-8s %5.0f %5.0f %5.0f  over %4.0f %4.0f  ic %4.0f  acc %4.0f  warn %d fair %d%s\n",
+			f.Name, f.From, f.Advance, s.Left, s.Right, -x0, x1-f.Advance, f.Italic, f.Attach,
 			len(f.Warnings), len(f.Findings), kern); err != nil {
 			return err
 		}

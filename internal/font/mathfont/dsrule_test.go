@@ -66,7 +66,7 @@ func segDist(x, y float64, a, b outline.Point) float64 {
 
 // TestDoubleStruckWhiteIsOpenEverywhere requires every white of a
 // double-struck letter, every counter of its doubled strokes, to be at its
-// widest at least 0.8 of the white of the level wide (the rule, well above
+// widest at least 0.8 of the white wide (the rule, well above
 // dsWhiteMin); no channel closes up at a vertex or a serif, and the counters
 // of the bowls and rounds, which are wider, pass too.  The widest part is the
 // largest circle which fits in the counter; the search stops at the first
@@ -75,23 +75,21 @@ func TestDoubleStruckWhiteIsOpenEverywhere(t *testing.T) {
 	for _, s := range derivedSets(0)[:1] {
 		m := dsSet(s)
 		for _, l := range dsLetters {
-			for level, suffix := range []string{"", ".s1", ".s2"} {
-				g := m[l.name+suffix]
-				path := g.Path.Round()
-				want := 0.8 * math.Round(dsGap*dsLevels[level].wide)
-				for i, c := range path {
-					if i == 0 || (c.SignedArea() > 0) == (path[0].SignedArea() > 0) {
-						continue // the outer contour, or a part which is not a counter
-					}
-					// A channel, which is long against its width, is a white of a doubled
-					// stroke; any other counter need only be open.
-					need := dsWhiteMin[level]
-					if area := math.Abs(c.SignedArea()); area > 3*want*want {
-						need = want
-					}
-					if w := widestInscribed(path, c, 8, need); w < need {
-						t.Errorf("%s: a counter of %s is %.1f wide at its widest, want at least %.0f", s.Name, g.Name, w, need)
-					}
+			g := m[l.name]
+			path := g.Path.Round()
+			want := 0.8 * math.Round(dsGap)
+			for i, c := range path {
+				if i == 0 || (c.SignedArea() > 0) == (path[0].SignedArea() > 0) {
+					continue // the outer contour, or a part which is not a counter
+				}
+				// A channel, which is long against its width, is a white of a doubled
+				// stroke; any other counter need only be open.
+				need := dsWhiteMin
+				if area := math.Abs(c.SignedArea()); area > 3*want*want {
+					need = want
+				}
+				if w := widestInscribed(path, c, 8, need); w < need {
+					t.Errorf("%s: a counter of %s is %.1f wide at its widest, want at least %.0f", s.Name, g.Name, w, need)
 				}
 			}
 		}
@@ -111,38 +109,36 @@ func TestDoubleStruckBendsAreNotHeavy(t *testing.T) {
 		p := s.Params
 		m := dsSet(s)
 		for _, name := range []string{"u1D54C", "u1D541"} {
-			for level, suffix := range []string{"", ".s1", ".s2"} {
-				g := m[name+suffix]
-				path := g.Path.Round()
-				_, y0, _, _ := path.BBox()
-				yTop := y0 + 0.30*p.CapHeight
-				line := math.Round(dsLine * p.CapDiag.ThinStem * dsLevels[level].weight)
-				best := 0.0
-				// The ink under the height yTop: the circles are taken against
-				// the whole outline, from the outline contour only.
-				var edges [][2]outline.Point
-				for _, k := range path {
-					pts := k.Flatten()
-					for i := range pts {
-						edges = append(edges, [2]outline.Point{pts[i], pts[(i+1)%len(pts)]})
+			g := m[name]
+			path := g.Path.Round()
+			_, y0, _, _ := path.BBox()
+			yTop := y0 + 0.30*p.CapHeight
+			line := math.Round(dsLine * p.CapDiag.ThinStem)
+			best := 0.0
+			// The ink under the height yTop: the circles are taken against
+			// the whole outline, from the outline contour only.
+			var edges [][2]outline.Point
+			for _, k := range path {
+				pts := k.Flatten()
+				for i := range pts {
+					edges = append(edges, [2]outline.Point{pts[i], pts[(i+1)%len(pts)]})
+				}
+			}
+			x0, _, x1, _ := path.BBox()
+			for y := y0; y <= yTop; y += 5 {
+				for x := x0; x <= x1; x += 5 {
+					if !inkAt(path, x, y) {
+						continue
 					}
-				}
-				x0, _, x1, _ := path.BBox()
-				for y := y0; y <= yTop; y += 5 {
-					for x := x0; x <= x1; x += 5 {
-						if !inkAt(path, x, y) {
-							continue
-						}
-						d := math.Inf(1)
-						for _, e := range edges {
-							d = math.Min(d, segDist(x, y, e[0], e[1]))
-						}
-						best = math.Max(best, 2*d)
+					d := math.Inf(1)
+					for _, e := range edges {
+						d = math.Min(d, segDist(x, y, e[0], e[1]))
 					}
+					best = math.Max(best, 2*d)
 				}
-				if best > dsBendMax*line {
-					t.Errorf("%s: the bend of %s is %.1f thick, want at most %.0f", s.Name, g.Name, best, dsBendMax*line)
-				}
+			}
+			if best > dsBendMax*line {
+				t.Errorf("%s: the bend of %s is %.1f thick, want at most %.0f", s.Name, g.Name, best, dsBendMax*line)
 			}
 		}
 	}

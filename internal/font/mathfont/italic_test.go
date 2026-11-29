@@ -30,12 +30,11 @@ func forms(t *testing.T) []italicForm {
 	return fs
 }
 
-// textForms returns the forms at text size, by the letter of the italic,
-// without ℏ.
+// textForms returns the forms by the letter of the italic, without ℏ.
 func textForms(fs []italicForm) map[string]italicForm {
 	out := map[string]italicForm{}
 	for _, f := range fs {
-		if f.Level == 0 && f.Rune != 0x210F {
+		if f.Rune != 0x210F {
 			out[f.From] = f
 		}
 	}
@@ -44,13 +43,11 @@ func textForms(fs []italicForm) map[string]italicForm {
 
 // TestItalicCodePoints asks for a glyph at every code point of the maths
 // italic, h at U+210E and not at the unassigned U+1D455, the dotless i and j,
-// and ℏ, each with its two script forms but ℏ.
+// and ℏ.
 func TestItalicCodePoints(t *testing.T) {
 	fs := forms(t)
-	names := map[string]bool{}
 	runes := map[rune]italicForm{}
 	for _, f := range fs {
-		names[f.Name] = true
 		if f.Rune != 0 {
 			runes[f.Rune] = f
 		}
@@ -63,18 +60,9 @@ func TestItalicCodePoints(t *testing.T) {
 	}
 	want = append(want, 0x210E, 0x1D6A4, 0x1D6A5, 0x210F)
 	for _, r := range want {
-		f, ok := runes[r]
-		if !ok {
+		if _, ok := runes[r]; !ok {
 			t.Errorf("no glyph for %U", r)
 			continue
-		}
-		if r == 0x210F {
-			continue
-		}
-		for _, s := range f.Script {
-			if !names[s] {
-				t.Errorf("%U has no script form %q", r, s)
-			}
 		}
 	}
 	if _, ok := runes[0x1D455]; ok {
@@ -82,14 +70,11 @@ func TestItalicCodePoints(t *testing.T) {
 	}
 }
 
-// TestItalicIsClean asks every form at text size for a clean build: no
+// TestItalicIsClean asks every form for a clean build: no
 // warning of the stroke tool and no finding of the italic profile of the
 // smoothness check.
 func TestItalicIsClean(t *testing.T) {
 	for _, f := range forms(t) {
-		if f.Level > 0 {
-			continue
-		}
 		for _, w := range f.Warnings {
 			t.Errorf("%s: %s", f.Name, w)
 		}
@@ -264,51 +249,6 @@ func TestItalicKernsLeaveTheGap(t *testing.T) {
 					t.Errorf("%s: below %.0f the kern %d brings a subscript within %.0f of the ink at %.0f", f.Name, hi, v.V, edge-x, y)
 					break
 				}
-			}
-		}
-	}
-}
-
-// TestScriptFormsAreHeavierAndWider measures the stems of n, l, i and m at
-// half the x-height and the top of o, the thinnest place of the round, on
-// the script forms against the text forms: the stems 1.08 to 1.17 times as
-// heavy at the first level and 1.15 to 1.35 at the second, the thin of o at
-// least 36 at the first level and 40 at
-// the second, and every form 1.02 to 1.17 and 1.05 to 1.47 times as wide as
-// its text form.
-func TestScriptFormsAreHeavierAndWider(t *testing.T) {
-	fs := forms(t)
-	xh := design.Regular().XHeight
-	text := textForms(fs)
-	stem := func(p outline.Path) float64 {
-		xs := p.CrossingsX(xh / 2)
-		return xs[1] - xs[0]
-	}
-	thin := func(p outline.Path) float64 {
-		x0, _, x1, _ := p.BBox()
-		ys := p.CrossingsY((x0 + x1) / 2)
-		return ys[len(ys)-1] - ys[len(ys)-2]
-	}
-	ranges := [2][2]float64{{1.08, 1.17}, {1.15, 1.35}}
-	widths := [2][2]float64{{1.02, 1.17}, {1.05, 1.47}}
-	thins := [2]float64{36, 40}
-	for _, f := range fs {
-		if f.Level == 0 {
-			continue
-		}
-		base := text[f.From]
-		if r := f.Advance / base.Advance; r < widths[f.Level-1][0] || r > widths[f.Level-1][1] {
-			t.Errorf("%s is %.3f times as wide as %s", f.Name, r, base.Name)
-		}
-		switch f.From {
-		case "n", "l", "i", "m":
-			r := stem(f.Path) / stem(base.Path)
-			if r < ranges[f.Level-1][0] || r > ranges[f.Level-1][1] {
-				t.Errorf("the stem of %s is %.3f times that of %s, want %v", f.Name, r, base.Name, ranges[f.Level-1])
-			}
-		case "o":
-			if d := thin(f.Path); d < thins[f.Level-1]-0.5 {
-				t.Errorf("the top of %s is %.1f thick, want at least %v", f.Name, d, thins[f.Level-1])
 			}
 		}
 	}

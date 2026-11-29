@@ -41,6 +41,30 @@ func TestGlyphs(t *testing.T) {
 	}
 }
 
+// TestVariants checks that the variant letters stand at U+03F5, U+03D1,
+// U+03F0, U+03D5, U+03F1 and U+03D6, once each, with outlines.
+func TestVariants(t *testing.T) {
+	gs, err := VariantGlyphs(design.Regular())
+	if err != nil {
+		t.Fatal(err)
+	}
+	got := map[rune]bool{}
+	for _, g := range gs {
+		got[g.Rune] = true
+		if g.Name == "" || len(g.Path) == 0 || g.Advance <= 0 {
+			t.Errorf("%U: name %q, %d segments, advance %g", g.Rune, g.Name, len(g.Path), g.Advance)
+		}
+	}
+	for _, r := range []rune{0x3F5, 0x3D1, 0x3F0, 0x3D5, 0x3F1, 0x3D6} {
+		if !got[r] {
+			t.Errorf("%U is missing", r)
+		}
+	}
+	if len(gs) != 6 {
+		t.Errorf("%d variant glyphs, want 6", len(gs))
+	}
+}
+
 // TestOnePiece checks that every letter is one piece of ink: its outline has
 // a single outer contour, which runs the other way round from its counters.
 func TestOnePiece(t *testing.T) {
@@ -48,7 +72,11 @@ func TestOnePiece(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	for _, g := range gs {
+	vs, err := VariantGlyphs(design.Regular())
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, g := range append(gs, vs...) {
 		var outer float64 // the signed area of the largest contour
 		for _, c := range g.Path {
 			if a := c.SignedArea(); math.Abs(a) > math.Abs(outer) {
@@ -75,7 +103,11 @@ func TestBearings(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	for _, l := range ls {
+	vs, err := Variants(design.Regular())
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, l := range append(ls, vs...) {
 		sb, ok := bearings[l.Rune]
 		if !ok {
 			t.Errorf("%c has no side bearings", l.Rune)

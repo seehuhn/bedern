@@ -41,6 +41,7 @@ var names = map[rune]string{
 	'λ': "lambda", 'μ': "muGreek", 'ν': "nu", 'ξ': "xi", 'ο': "omicron",
 	'π': "pi", 'ρ': "rho", 'σ': "sigma", 'ς': "sigmaFinal", 'τ': "tau",
 	'υ': "upsilon", 'φ': "phiLoop", 'χ': "chi", 'ψ': "psi", 'ω': "omega",
+	'ϵ': "epsilonLunate", 'ϑ': "thetaVar", 'ϰ': "kappaVar", 'ϕ': "phiStroked", 'ϱ': "rhoVar", 'ϖ': "piVar",
 }
 
 // A Letter is a built Greek letter.
@@ -63,12 +64,17 @@ func Letters(p design.Params) ([]Letter, error) {
 	return Build(p, alphabet)
 }
 
+// Variants builds the variant letters ϵ ϑ ϰ ϕ ϱ ϖ.
+func Variants(p design.Params) ([]Letter, error) {
+	return Build(p, variants)
+}
+
 // Build builds the letters of the string only, which are letters of the
 // alphabet.
 func Build(p design.Params, only string) ([]Letter, error) {
 	c := newCtx(p)
 	var rs []rune
-	for _, r := range alphabet {
+	for _, r := range alphabet + variants {
 		if draw[r] != nil && containsRune(only, r) {
 			rs = append(rs, r)
 		}
@@ -118,7 +124,15 @@ func containsRune(s string, r rune) bool {
 
 // Glyphs returns the Greek lowercase letters as glyphs.
 func Glyphs(p design.Params) ([]glyphs.Glyph, error) {
-	ls, err := Letters(p)
+	return glyphsOf(Letters(p))
+}
+
+// VariantGlyphs returns the variant letters as glyphs.
+func VariantGlyphs(p design.Params) ([]glyphs.Glyph, error) {
+	return glyphsOf(Variants(p))
+}
+
+func glyphsOf(ls []Letter, err error) ([]glyphs.Glyph, error) {
 	if err != nil {
 		return nil, err
 	}
@@ -131,6 +145,9 @@ func Glyphs(p design.Params) ([]glyphs.Glyph, error) {
 
 // alphabet is the Greek lowercase, in its order.
 const alphabet = "αβγδεζηθικλμνξοπρσςτυφχψω"
+
+// variants are the variant letters, at their code points in the Greek block.
+const variants = "ϵϑϰϕϱϖ"
 
 // draw holds the function which draws each letter; every letter has its own
 // file, which registers it here in an init function.

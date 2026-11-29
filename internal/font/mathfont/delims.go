@@ -6,7 +6,6 @@ package mathfont
 import (
 	"fmt"
 	"math"
-	"strings"
 
 	"seehuhn.de/go/bedern/internal/font/design"
 	"seehuhn.de/go/bedern/internal/outline"
@@ -85,11 +84,11 @@ func centredOnAxis(path outline.Path, axis float64) outline.Path {
 	return shifted(path, 0, math.Round(axis-(y0+y1)/2))
 }
 
-// placeDelimiters moves the base delimiters among the glyphs and their
-// script forms onto the axis (centredOnAxis).
+// placeDelimiters moves the base delimiters among the glyphs onto the axis
+// (centredOnAxis).
 func placeDelimiters(gs []Glyph, axis float64) {
 	for i := range gs {
-		if n := strings.TrimSuffix(strings.TrimSuffix(gs[i].Name, ".s1"), ".s2"); delimiterNames[n] {
+		if n := gs[i].Name; delimiterNames[n] {
 			gs[i].Path = centredOnAxis(gs[i].Path, axis)
 		}
 	}

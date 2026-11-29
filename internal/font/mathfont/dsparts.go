@@ -134,19 +134,19 @@ func (d dsFrame) romanMaxX(y0, y1 float64) float64 {
 // upright and so makes a corner with a leaning edge.  jut is the reach of
 // the serif beyond that point.
 func (d dsFrame) diagFootLeft(c *pen, e xline, jut float64) {
-	c.run(glyphs.CapFootLeft(d.q, e.at(d.q.Caps.BracketHeight), jut))
+	c.run(glyphs.CapFootLeft(d.p, e.at(d.p.Caps.BracketHeight), jut))
 }
 
 func (d dsFrame) diagFootRight(c *pen, e xline, jut float64) {
-	c.run(glyphs.CapFootRight(d.q, e.at(d.q.Caps.BracketHeight), jut))
+	c.run(glyphs.CapFootRight(d.p, e.at(d.p.Caps.BracketHeight), jut))
 }
 
 func (d dsFrame) diagHeadLeft(c *pen, e xline, top, jut float64) {
-	c.run(glyphs.CapHeadLeft(d.q, e.at(top-d.q.Caps.BracketHeight), top, jut))
+	c.run(glyphs.CapHeadLeft(d.p, e.at(top-d.p.Caps.BracketHeight), top, jut))
 }
 
 func (d dsFrame) diagHeadRight(c *pen, e xline, top, jut float64) {
-	c.run(glyphs.CapHeadRight(d.q, e.at(top-d.q.Caps.BracketHeight), top, jut))
+	c.run(glyphs.CapHeadRight(d.p, e.at(top-d.p.Caps.BracketHeight), top, jut))
 }
 
 // diagJut is the reach of the serifs of a leaning stroke: 0.78 of that of a

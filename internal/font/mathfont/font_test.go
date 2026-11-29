@@ -16,7 +16,6 @@ import (
 	"seehuhn.de/go/sfnt"
 	"seehuhn.de/go/sfnt/cmap"
 	"seehuhn.de/go/sfnt/glyph"
-	"seehuhn.de/go/sfnt/opentype/gtab"
 
 	"seehuhn.de/go/bedern/internal/font/design"
 )
@@ -88,9 +87,8 @@ func written(t *testing.T) (*sfnt.Font, []Glyph) {
 // TestFont reads the written font back and checks what LuaTeX and XeTeX
 // read: every claimed code point in the format 12 character map and, below
 // U+10000, in a format 4 subtable under (3, 1); the constants as computed;
-// a top accent attachment for every glyph with ink; and the script math with
-// its default language system and the feature ssty, an alternate
-// substitution with two alternates for each glyph it covers.
+// a top accent attachment for every glyph with ink; and the script math in
+// the GSUB table, without the feature ssty.
 func TestFont(t *testing.T) {
 	if testing.Short() {
 		t.Skip("the font is built in the full tier")
@@ -135,38 +133,16 @@ func TestFont(t *testing.T) {
 		t.Fatal("no GSUB table")
 	}
 	found := false
-	for tag, feats := range f.Gsub.ScriptList {
-		if !strings.Contains(tag.String(), "Zmth") {
-			continue
-		}
-		found = true
-		if feats == nil || len(feats.Optional) == 0 {
-			t.Errorf("the script math has no feature")
-			continue
-		}
-		for _, fi := range feats.Optional {
-			ft := f.Gsub.FeatureList[fi]
-			if ft.Tag != "ssty" {
-				continue
-			}
-			for _, li := range ft.Lookups {
-				for _, st := range f.Gsub.LookupList[li].Subtables {
-					a, ok := st.(*gtab.Gsub3_1)
-					if !ok {
-						t.Errorf("ssty has a subtable %T, want an alternate substitution", st)
-						continue
-					}
-					for _, alts := range a.Alternates {
-						if len(alts) != 2 {
-							t.Errorf("ssty has %d alternates for a glyph, want 2", len(alts))
-						}
-					}
-				}
-			}
-		}
+	for tag := range f.Gsub.ScriptList {
+		found = found || strings.Contains(tag.String(), "Zmth")
 	}
 	if !found {
 		t.Error("no script math")
+	}
+	for _, ft := range f.Gsub.FeatureList {
+		if ft.Tag == "ssty" {
+			t.Error("the font has the feature ssty")
+		}
 	}
 }
 

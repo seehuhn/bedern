@@ -73,7 +73,7 @@ func dsSet(s designtest.Set) map[string]Glyph {
 
 // TestSymbolsHaveGlyphs requires a glyph with ink for every code point of
 // the symbols among the derived signs, the operators and the
-// double-struck letters, and the script forms of the double-struck letters.
+// double-struck letters.
 func TestSymbolsHaveGlyphs(t *testing.T) {
 	s := derivedSets(0)[0]
 	m := map[rune]Glyph{}
@@ -87,14 +87,6 @@ func TestSymbolsHaveGlyphs(t *testing.T) {
 	for _, r := range symbolRunes {
 		if g, ok := m[r]; !ok || len(g.Path) == 0 {
 			t.Errorf("%U has no glyph", r)
-		}
-	}
-	ds := dsSet(s)
-	for _, l := range dsLetters {
-		for _, suffix := range []string{".s1", ".s2"} {
-			if _, ok := ds[l.name+suffix]; !ok {
-				t.Errorf("%s has no script form %s", l.name, suffix)
-			}
 		}
 	}
 }
@@ -409,10 +401,8 @@ func TestMultipleIntegrals(t *testing.T) {
 	}
 }
 
-// dsWhiteMin is the least white between the lines of a doubled stroke at
-// each level: at least 40 at text size and in the first script form and 55
-// in the second.
-var dsWhiteMin = [3]float64{40, 40, 55}
+// dsWhiteMin is the least white between the lines of a doubled stroke.
+const dsWhiteMin float64 = 40
 
 // dsScanOf says where the doubled stroke of a letter is taken: at the
 // fraction frac of the height of the letter, between the lines with the
@@ -433,12 +423,10 @@ var dsScan = map[string]dsScanOf{
 	"K": {0.12, 0}, "Y": {0.25, 0}, "W": {0.75, 0},
 }
 
-// TestDoubleStruckLetters requires, at each level, the white between the
-// lines of every doubled stroke (the stems, the diagonals taken across, the
+// TestDoubleStruckLetters requires the white between the lines of every doubled stroke (the stems, the diagonals taken across, the
 // lens of ℂ ℚ G and O and the spine of S at the middle) to be at least
-// dsWhiteMin and each line of the weight of the level within one unit; the
-// letters to reach the height of their roman; and each script form to be
-// heavier and wider than the form before it; on the regular parameters in the
+// dsWhiteMin and each line of its weight within one unit; the letters to
+// reach the height of their roman; on the regular parameters in the
 // routine tier and on every set in the full tier.
 func TestDoubleStruckLetters(t *testing.T) {
 	warm(derivedSets(0), func(s designtest.Set) { dsSet(s) })
@@ -446,57 +434,50 @@ func TestDoubleStruckLetters(t *testing.T) {
 		p := s.Params
 		m := dsSet(s)
 		for _, l := range dsLetters {
-			prevW := 0.0
-			for level, suffix := range []string{"", ".s1", ".s2"} {
-				name := l.name + suffix
-				g, ok := m[name]
-				if !ok {
-					t.Errorf("%s: no %s", s.Name, name)
-					continue
+			name := l.name
+			g, ok := m[name]
+			if !ok {
+				t.Errorf("%s: no %s", s.Name, name)
+				continue
+			}
+			path := g.Path.Round()
+			_, y0, _, y1 := path.BBox()
+			line := math.Round(dsLine * p.CapDiag.ThinStem)
+			// The pair of lines of the doubled stroke at its height, the
+			// white between them and the lines taken across the stroke.
+			sc, ok := dsScan[l.roman]
+			if !ok {
+				sc = dsScanOf{0.45, 0}
+			}
+			y := y0 + sc.frac*(y1-y0)
+			r := runsH(path, y)
+			a, b := runsH(path, y-20), runsH(path, y+20)
+			k := sc.k
+			if len(r) < k+2 || len(a) < k+2 || len(b) < k+2 {
+				t.Errorf("%s: %s has %d runs at the height %.0f, want %d", s.Name, name, len(r), y, k+2)
+				continue
+			}
+			dx := (b[k][0] + b[k][1] - a[k][0] - a[k][1]) / 2
+			sin := 40 / math.Hypot(dx, 40)
+			lines := [2]float64{(r[k][1] - r[k][0]) * sin, (r[k+1][1] - r[k+1][0]) * sin}
+			white := (r[k+1][0] - r[k][1]) * sin
+			if white < dsWhiteMin {
+				t.Errorf("%s: the white of %s is %.1f, want at least %v", s.Name, name, white, dsWhiteMin)
+			}
+			for _, w := range lines {
+				if math.Abs(w-line) > 1.5 {
+					t.Errorf("%s: a line of %s is %.1f, want %v", s.Name, name, w, line)
 				}
-				path := g.Path.Round()
-				x0, y0, x1, y1 := path.BBox()
-				line := math.Round(dsLine * p.CapDiag.ThinStem * dsLevels[level].weight)
-				// The pair of lines of the doubled stroke at its height, the
-				// white between them and the lines taken across the stroke.
-				sc, ok := dsScan[l.roman]
-				if !ok {
-					sc = dsScanOf{0.45, 0}
+			}
+			if l.roman != "C" && l.roman != "Q" && l.roman != "one" {
+				rp, _, _ := glyphs.Outline(l.roman, p)
+				_, ry0, _, ry1 := rp.Round().BBox()
+				if l.roman == "N" {
+					ry0 = 0 // the vertex of ℕ lies on the baseline
 				}
-				y := y0 + sc.frac*(y1-y0)
-				r := runsH(path, y)
-				a, b := runsH(path, y-20), runsH(path, y+20)
-				k := sc.k
-				if len(r) < k+2 || len(a) < k+2 || len(b) < k+2 {
-					t.Errorf("%s: %s has %d runs at the height %.0f, want %d", s.Name, name, len(r), y, k+2)
-					continue
+				if math.Abs(y0-ry0) > 0.5 || math.Abs(y1-ry1) > 0.5 {
+					t.Errorf("%s: %s reaches from %v to %v, its roman from %v to %v", s.Name, name, y0, y1, ry0, ry1)
 				}
-				dx := (b[k][0] + b[k][1] - a[k][0] - a[k][1]) / 2
-				sin := 40 / math.Hypot(dx, 40)
-				lines := [2]float64{(r[k][1] - r[k][0]) * sin, (r[k+1][1] - r[k+1][0]) * sin}
-				white := (r[k+1][0] - r[k][1]) * sin
-				if white < dsWhiteMin[level] {
-					t.Errorf("%s: the white of %s is %.1f, want at least %v", s.Name, name, white, dsWhiteMin[level])
-				}
-				for _, w := range lines {
-					if math.Abs(w-line) > 1.5 {
-						t.Errorf("%s: a line of %s is %.1f, want %v", s.Name, name, w, line)
-					}
-				}
-				if l.roman != "C" && l.roman != "Q" && l.roman != "one" {
-					rp, _, _ := glyphs.Outline(l.roman, p)
-					_, ry0, _, ry1 := rp.Round().BBox()
-					if l.roman == "N" {
-						ry0 = 0 // the vertex of ℕ lies on the baseline
-					}
-					if math.Abs(y0-ry0) > 0.5 || math.Abs(y1-ry1) > 0.5 {
-						t.Errorf("%s: %s reaches from %v to %v, its roman from %v to %v", s.Name, name, y0, y1, ry0, ry1)
-					}
-				}
-				if x1-x0 <= prevW {
-					t.Errorf("%s: %s is no wider than the form before it", s.Name, name)
-				}
-				prevW = x1 - x0
 			}
 		}
 	}
@@ -504,7 +485,7 @@ func TestDoubleStruckLetters(t *testing.T) {
 
 // TestDoubleStruckLettersPassTheChecks applies the structural checks of the
 // regular, with the bounding-box rule of the roman letter, and the fairness
-// analysis to the double-struck letters and their script forms, on the
+// analysis to the double-struck letters, on the
 // regular parameters in the routine tier and on every set in the full tier.
 func TestDoubleStruckLettersPassTheChecks(t *testing.T) {
 	for _, s := range derivedSets(0) {

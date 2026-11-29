@@ -150,7 +150,7 @@ func buildLetter(p Params, name string, r rune, l letter) (*Glyph, error) {
 	g.Strokes, g.Result = sl.Strokes, res
 	g.Path = res.Path().Round()
 	g.Warnings = res.Warnings
-	hooks := p.entryHooks(l, 1)
+	hooks := p.entryHooks(l)
 	for _, f := range fair.Analyse(name, g.Path, fair.Italic).Findings {
 		if intendedFinding(name, f) == "" && !hookSpike(hooks, f) && !atHairpin(g.Strokes, f) {
 			g.Findings = append(g.Findings, f)
@@ -169,11 +169,10 @@ func buildLetter(p Params, name string, r rune, l letter) (*Glyph, error) {
 const entrySpikeMax = 1.3
 
 // entryHooks returns the places, in the italic, of the inner edge under the
-// top node of every entry hook of the letter, for a letter widened
-// horizontally by width before the shear.  An entry is the pair of nodes
+// top node of every entry hook of the letter.  An entry is the pair of nodes
 // which p.entry starts with: the start, EndW thick in the direction
 // EntryStartDir, and the top, EntryTopW thick and running horizontally.
-func (p Params) entryHooks(l letter, width float64) []Point {
+func (p Params) entryHooks(l letter) []Point {
 	var out []Point
 	k := p.slant()
 	for _, st := range l.strokes {
@@ -183,7 +182,7 @@ func (p Params) entryHooks(l letter, width float64) []Point {
 			if a.W != p.EndW || a.Dir != p.EntryStartDir || b.Dir != 0 || b.W != p.EntryTopW {
 				continue
 			}
-			q := pt(b.P.X*width, b.P.Y-b.W/2)
+			q := pt(b.P.X, b.P.Y-b.W/2)
 			out = append(out, pt(q.X-p.shift()+k*q.Y, q.Y))
 		}
 	}

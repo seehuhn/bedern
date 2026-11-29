@@ -20,7 +20,6 @@ import (
 // mathematical italic, with mathSide on each side over their own side
 // spaces, the overhangs of the maths italic, and the italics correction and
 // the top accent attachment by the rules of the maths italic (italic.go).
-// The Greek has no script forms.
 
 // greekVariants are the code points of the mathematical italic of the
 // variant letters, by their code points in the Greek block.
@@ -61,13 +60,18 @@ func greekLower() ([]Glyph, error) {
 }
 
 // greekUpright returns the upright Greek lowercase of the regular, at its
-// code points in the Greek block, with the advances and the outlines of the
+// code points in the Greek block, with the variant letters ϵ ϑ ϰ ϕ ϱ ϖ, with the advances and the outlines of the
 // regular.
 func greekUpright(p design.Params) ([]Glyph, error) {
 	gs, err := upright.Glyphs(p)
 	if err != nil {
 		return nil, err
 	}
+	vs, err := upright.VariantGlyphs(p)
+	if err != nil {
+		return nil, err
+	}
+	gs = append(gs, vs...)
 	out := make([]Glyph, len(gs))
 	for i, g := range gs {
 		out[i] = Glyph{Name: fmt.Sprintf("uni%04X", g.Rune), Rune: g.Rune, Advance: g.Advance, Path: g.Path, Class: Ord}

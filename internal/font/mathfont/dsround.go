@@ -132,8 +132,8 @@ func dsUOf(d dsFrame, sh bendShape) outline.Path {
 	bend := d.bendOf(xc, cap, yr, (xrc-xc)/2, yr-(y0+d.t/2), true, 180, sh)
 	var c pen
 	c.run(chainEdge(bend.outer.Right))
-	c.run(glyphs.CapHeadRight(d.q, xrc+d.t/2, cap, jut))
-	c.run(glyphs.CapHeadLeft(d.q, xrc-d.t/2, cap, jut))
+	c.run(glyphs.CapHeadRight(d.p, xrc+d.t/2, cap, jut))
+	c.run(glyphs.CapHeadLeft(d.p, xrc-d.t/2, cap, jut))
 	c.lineTo(pt(xrc-d.t/2, yr))
 	c.run(openReversed(chainEdge(bend.outer.Left)))
 	d.headRight(&c, x+d.d, cap)

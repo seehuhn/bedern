@@ -21,18 +21,6 @@ func init() {
 	intendedFindings["nu"] = []intended{
 		{Kind: fair.Inflection, X: 243, Y: 132, Dir: 27.1, Reason: "the light rise of ν leaves the point of the stem straight and turns into the free side: the sense of its turn changes once"},
 	}
-	// The script forms of ν, drawn with the heavier pen, show more
-	// inflections of the same turns, whose peaks the text form keeps under
-	// the threshold.
-	rise := "the inner edge of the rise of ν turns into the free side as its outer edge does, so that it inflects once too"
-	end := "the end of ν is bent back to the left at the x-height (NuEndDir), so that the outer edge of the free side inflects once below it, as the tips of υ do"
-	intendedFindings["nu/1"] = []intended{
-		{Kind: fair.Inflection, X: 262, Y: 166, Dir: -160, Reason: rise + " (peaks r 124 and r 463)"},
-		{Kind: fair.Inflection, X: 517, Y: 392, Dir: 90, Reason: end + " (peaks r 141 and r 411)"},
-	}
-	intendedFindings["nu/2"] = []intended{
-		{Kind: fair.Inflection, X: 269, Y: 167, Dir: -168, Reason: rise + " (peaks r 79 and r 378)"},
-	}
 	start := "the inner edge of the start of ζ and ξ, which turns to the left, runs into the half circle of the round end"
 	intendedFindings["zeta"] = []intended{
 		{Kind: fair.Inflection, X: 240, Y: 707, Dir: 69.7, Reason: start},

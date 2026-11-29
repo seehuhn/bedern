@@ -47,6 +47,12 @@ var bearings = map[rune][2]float64{
 	'χ': {sbOpen, sbOpenRight},
 	'ψ': {sbOpen, sbStemRight},
 	'ω': {sbRound, sbRound},
+	'ϵ': {sbRound, sbTerminal},
+	'ϑ': {sbRound, sbRound},
+	'ϰ': {sbOpen, sbOpenRight},
+	'ϕ': {sbRound, sbRound},
+	'ϱ': {sbRound, sbRound},
+	'ϖ': {sbOpen, sbOpen},
 }
 
 // space moves the path p of the letter r to its left side bearing and
