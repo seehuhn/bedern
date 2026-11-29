@@ -11,11 +11,10 @@ import (
 )
 
 func init() {
-	why := "the bottom bar of z is an S: each edge inflects once between the wave and the rise into the exit"
+	why := "the bottom stroke of z is the wave of an S: each edge inflects once between the crest and the lowest point"
 	intendedFindings["z"] = []intended{
-		{Kind: fair.Inflection, X: 121, Y: -12, Dir: 0, Reason: why},
-		{Kind: fair.Inflection, X: 124, Y: 36, Dir: 180, Reason: why},
-		{Kind: fair.Short, X: 30, Y: -2, Dir: 180, Reason: "the end of the bottom bar at its corner is a cut a few units long where the bar leaves the diagonal at a shallow angle"},
+		{Kind: fair.Inflection, X: 167, Y: -2, Dir: -14, Reason: why},
+		{Kind: fair.Inflection, X: 166, Y: 47, Dir: 161, Reason: why},
 	}
 }
 
@@ -24,9 +23,11 @@ func init() {
 // turns over its crest and runs down a little to the corner at the right,
 // whose outer point lies on the x-height.  The diagonal, which the pen makes
 // heavy, runs from that corner to the corner at the left of the baseline.
-// The bottom stroke, thin by the pen, leaves that corner and, unless ZWave
-// is 0, bends in the wave of an S, falls to its lowest point below the
-// baseline and rises into the end of the exit.  At each corner the bar ends in a cut along the
+// The bottom stroke, thin by the pen, is the wave of an S: its outer edge
+// leaves that corner rising, in the direction ZBotDir, and turns to the right
+// with the curvature ZBotK, over a crest above the baseline; the stroke falls
+// to its lowest point below the baseline and rises into the end of the exit.
+// At each corner the bar ends in a cut along the
 // outer edge of the diagonal and the diagonal in a cut along the inner edge
 // of the bar, so that the strokes abut there.  The corners and the
 // directions of the bars there are given in the italic and taken back to
@@ -100,7 +101,23 @@ func z(p Params) letter {
 	corner := pt(p.ZBotLeft, 0)
 	bb := unit(p.ZBotDir)
 	bn := pt(-bb.Y, bb.X) // the normal from the outer edge of the bar into it
-	bStart, bCut := cutAt(pt(corner.X+bn.X*h/2, corner.Y+bn.Y*h/2), bb, corner, thd-p.ZBotCut)
+	// The outer edge of the bottom stroke leaves the corner as an arc with
+	// the direction ZBotDir and the curvature ZBotK, which turns to the
+	// right: its centre o lies below the corner, and the centre line is the
+	// arc about o whose radius is larger by half the thickness.  The stroke
+	// starts where that arc meets the cut through the corner.
+	ro := -1 / p.ZBotK
+	rc := ro + h/2
+	cd := unit(thd - p.ZBotCut)
+	o := pt(corner.X-bn.X*ro, corner.Y-bn.Y*ro)
+	cn := cd.X*bn.X + cd.Y*bn.Y
+	tc := -ro*cn + math.Sqrt(ro*ro*cn*cn+rc*rc-ro*ro)
+	bStart := pt(corner.X+tc*cd.X, corner.Y+tc*cd.Y)
+	bCut := stroke.End{Kind: stroke.Cut, Line: true, Angle: upDir(thd - p.ZBotCut)}
+	bDir := degrees(math.Atan2(-(bStart.X - o.X), bStart.Y-o.Y))
+	// The curvature of the centre line there, upright.
+	bu := unit(upDir(bDir))
+	bK := -1 / rc * math.Pow(math.Hypot(bu.X+p.slant()*bu.Y, bu.Y), 3)
 	dBot, dBotCut := cutAt(mid, u, corner, p.ZBotDir+p.ZBotCut)
 
 	crest := pt(p.ZTopLeft+p.ZCrestIn, top+p.ZCrestOver-h/2)
@@ -122,17 +139,10 @@ func z(p Params) letter {
 	}
 	low := up(pt(p.ZLowX, -p.ZDip+p.ZLowW*p.Hair/2))
 	botNodes := []stroke.Node{
-		{P: up(bStart), Dir: upDir(p.ZBotDir), K: 0, W: h, DW: 0},
-		{P: up(pt(bStart.X+p.ZBotRun*bb.X, bStart.Y+p.ZBotRun*bb.Y)), Dir: upDir(p.ZBotDir), K: 0, W: h, DW: 0},
+		{P: up(bStart), Dir: upDir(bDir), K: bK, W: h, DW: 0},
+		{P: low, Dir: 0, K: auto, W: p.ZLowW * p.Hair, DW: 0},
+		{P: pt(low.X+p.ZExitRun, p.ExitTipHeight-p.ExitEndW/2), Dir: p.ExitAngle, K: p.ExitEndK, W: p.ExitEndW, DW: 0},
 	}
-	if p.ZWave != 0 {
-		// no straight run: the wave starts at the corner
-		botNodes = botNodes[:1]
-		botNodes[0].K = auto
-	}
-	botNodes = append(botNodes,
-		stroke.Node{P: low, Dir: 0, K: auto, W: p.ZLowW * p.Hair, DW: 0},
-		stroke.Node{P: pt(low.X+p.ZExitRun, p.ExitTipHeight-p.ExitEndW/2), Dir: p.ExitAngle, K: p.ExitEndK, W: p.ExitEndW, DW: 0})
 	botStroke := stroke.Stroke{Nib: p.nib(), Nodes: botNodes, Start: bCut, End: round}
 	return letter{strokes: []stroke.Stroke{topStroke, diag, botStroke}, advance: p.ZWidth}
 }

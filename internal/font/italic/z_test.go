@@ -10,8 +10,9 @@ import (
 
 // TestZForm asks that z is the cursive z: its top stroke
 // starts in an upturn below the x-height (the leftmost ink 0.65 to 0.82 of
-// the x-height), its bottom stroke dips
-// below the baseline no deeper than 0.05 of the x-height and its ink rises
+// the x-height), its bottom stroke is the wave of an S, whose outer edge
+// rises from the corner to a crest 6 to 14 above the baseline and then dips
+// below the baseline no deeper than 0.05 of the x-height, and its ink rises
 // no higher than the top of o; the diagonal at ShearHeight is one run 0.5 to
 // 1.0 stems wide; the bars are at least half a
 // stem thick, measured vertically through the middle of the diagonal; and each bar is sharp at its corner with
@@ -23,6 +24,23 @@ func TestZForm(t *testing.T) {
 	_, y0, _, y1 := bbox(g.Path)
 	if y0 < -0.05*p.XHeight || y0 > -0.5 || y1 > p.XHeight+p.Overshoot+0.5 {
 		t.Errorf("z: the ink runs from %.1f to %.1f, want from below 0 to no deeper than %.1f, and up to %v at most", y0, y1, -0.05*p.XHeight, p.XHeight+p.Overshoot)
+	}
+	// The wave: the lowest ink right of the corner rises to a crest and
+	// falls below the baseline right of it.
+	crest, crestX, dipX := 0.0, 0.0, 0.0
+	for x := p.ZBotLeft - p.shift() + 10; x < p.ZLowX; x++ {
+		ys := crossings(g.Path, Point{X: x, Y: -100}, Point{Y: 1})
+		if len(ys) == 0 {
+			continue
+		}
+		if y := ys[0] - 100; y > crest {
+			crest, crestX = y, x
+		} else if y < 0 && dipX == 0 {
+			dipX = x
+		}
+	}
+	if crest < 6 || crest > 14 || dipX <= crestX {
+		t.Errorf("z: the outer edge of the bottom stroke rises to %.1f at %.0f and falls below the baseline at %.0f, want a crest 6 to 14 high and the fall right of it", crest, crestX, dipX)
 	}
 	// The upturn: the leftmost ink of the top half lies below the x-height
 	// by at least 0.15 of it.

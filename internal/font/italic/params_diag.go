@@ -102,13 +102,10 @@ type Diag struct {
 	ZLowX       float64 // the lowest node of the bottom stroke of z, in the italic
 	ZCrestOver  float64 // how far the outer edge of the top stroke of z rises above the x-height at its crest
 	ZTopDir     float64 // the direction of the top stroke of z where it meets the diagonal, in the italic, in degrees
-	ZBotDir     float64 // the direction of the bottom stroke of z where it leaves the diagonal, in the italic, in degrees
+	ZBotDir     float64 // the direction of the outer edge of the bottom stroke of z where it leaves the corner, in the italic, in degrees
+	ZBotK       float64 // the curvature of that edge there, in the italic, turning left
 	ZDip        float64 // how far the outer edge of the bottom stroke of z reaches below the baseline
-	ZWave       float64 // 1 if the bottom bar of z leaves the corner without a straight run and bends into the wave of an S, 0 if it runs straight for ZBotRun
-	ZBotRun     float64 // how far the bottom stroke of z runs straight from its start at the corner
 	ZLowW       float64 // the thickness of the bottom stroke of z at its lowest node, as a share of the hairline
-	ZTopK       float64 // the curvature of the centre line of the top bar of z at the corner, in the italic, turning left
-	ZBotK       float64 // the curvature of the centre line of the bottom bar of z at the corner, in the italic, turning left
 	ZCornerCut  float64 // the angle between the cut of each stroke of z at a corner and the outer edge of the other stroke, in the italic, in degrees
 	ZBotCut     float64 // the same at the corner of the bottom bar, where the bar leaves the diagonal at a shallow angle
 }
@@ -184,7 +181,7 @@ func defaultDiag() Diag {
 		ZTopLeft:  100,
 		ZTopRight: 390,
 		ZBotLeft:  32,
-		ZExitRun:  150,
+		ZExitRun:  110,
 
 		KLegCounter: 130,
 		KLegY:       240,
@@ -205,17 +202,14 @@ func defaultDiag() Diag {
 		ZStartY:     350,
 		ZStartDir:   80,
 		ZCrestIn:    110,
-		ZLowX:       190,
+		ZLowX:       230,
 		ZCrestOver:  12,
 		ZTopDir:     -11,
-		ZBotDir:     -4,
-		ZWave:       1,
-		ZDip:        22,
-		ZBotRun:     10,
+		ZBotDir:     18,
+		ZBotK:       -0.005,
+		ZDip:        12,
 		ZLowW:       1.4,
-		ZTopK:       0.0015,
-		ZBotK:       -0.0015,
 		ZCornerCut:  10,
-		ZBotCut:     20,
+		ZBotCut:     14,
 	}
 }
