@@ -11,12 +11,17 @@ import "seehuhn.de/go/bedern/internal/fair"
 // remove, and which belong to the forms: a stroke which changes the sense of
 // its turn changes the sense of the turn of both its edges.
 func init() {
+	kappaEnd := "the arm of ϰ, that of k, thickens steadily to a round end: its edges run straight into the half circle"
 	intendedFindings["kappaVar"] = []intended{
 		{Kind: fair.Inflection, X: 43, Y: 380, Dir: 69.9, Reason: "the curved stem of ϰ turns out of the hook into its bow: the sense of its turn changes"},
 		{Kind: fair.Inflection, X: 96, Y: 296, Dir: -111.3, Reason: "the curved stem of ϰ turns back at the bow"},
 		{Kind: fair.Inflection, X: 59, Y: 159, Dir: -100.5, Reason: "the curved stem of ϰ turns again where it runs down to the foot"},
-		{Kind: fair.Inflection, X: 259, Y: 118, Dir: -90, Reason: "the leg of ϰ leaves the stem against the sense of the turn of the stem"},
-		{Kind: fair.Inflection, X: 327, Y: 82, Dir: 81.4, Reason: "the end of the leg of ϰ turns up against the sense of the leg"},
+		{Kind: fair.Inflection, X: 251, Y: 104, Dir: -73, Reason: "the leg of ϰ leaves the stem against the sense of the turn of the stem"},
+		{Kind: fair.Inflection, X: 313, Y: 88, Dir: 97.4, Reason: "the end of the leg of ϰ turns up against the sense of the leg"},
+		{Kind: fair.Jump, X: 371, Y: 408, Dir: 44.6, Reason: kappaEnd},
+		{Kind: fair.Jump, X: 338, Y: 442, Dir: -135, Reason: kappaEnd},
+		{Kind: fair.Wiggle, X: 338, Y: 442, Dir: -135, Reason: kappaEnd},
+		{Kind: fair.Inflection, X: 338, Y: 442, Dir: -135, Reason: kappaEnd},
 	}
 	intendedFindings["nu"] = []intended{
 		{Kind: fair.Inflection, X: 243, Y: 132, Dir: 27.1, Reason: "the light rise of ν leaves the point of the stem straight and turns into the free side: the sense of its turn changes once"},

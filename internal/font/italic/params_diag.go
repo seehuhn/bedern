@@ -83,17 +83,21 @@ type Diag struct {
 	KLegCounter float64 // the white between the stem of k and the stem of its leg, horizontally at ShearHeight
 	KLegY       float64 // the height of the start of the leg of k inside the stem
 	KLegStartW  float64 // the thickness of the leg of k where it leaves the stem
-	KLegVert    float64 // the height of the node where the leg of k runs vertically in the italic
+	KLegMid     float64 // the height of the middle node of the leg of k
+	KLegIn      float64 // that node left of the centre line of the stem of the exit of the leg
+	KLegLean    float64 // how far the leg leans out from the vertical of the italic there, in degrees
+	KLegK       float64 // the curvature of the centre line of the leg there, turning right
+	KLegW       float64 // the thickness of the leg there, as a share of the stem
+	KLegThin    float64 // the rate at which the leg thins there, per unit of its length
 	VDropIn     float64 // the teardrop which ends the free side of v and w: its outer edge left of the outer edge of the free side
 	VDropW      float64 // its width at the end, where the round cap closes it, its top on the x-height raised by TopLift
 	VDropDir    float64 // the direction of the stroke at the end
 	VDropOut    float64 // the curvature of its outer (right) edge at the end, in units of that of the cap
 	VDropInner  float64 // the curvature of its inner (left) edge at the end, in units of that of the cap
 	KArmY       float64 // the arm of k: the height of its start on the centre line of the stem
-	KArmX       float64 // its end right of the right edge of the stem
-	KArmDrop    float64 // its end below the x-height
+	KArmX       float64 // the centre of its round end right of the right edge of the stem
 	KArmBow     float64 // how far its ends turn from its chord, in degrees, bowing down and to the right
-	KArmEndW    float64 // the thickness of its end, as a share of the minor axis of the pen
+	KArmEndW    float64 // the thickness of its round end, as a share of the minor axis of the pen
 	ZBarW       float64 // the thickness of the bars of z, as a share of the hairline
 	ZDiagW      float64 // the thickness of the diagonal of z at right angles, as a share of what the pen gives
 	ZStartY     float64 // the height of the centre of the start of the top stroke of z
@@ -185,8 +189,13 @@ func defaultDiag() Diag {
 
 		KLegCounter: 130,
 		KLegY:       240,
-		KLegStartW:  40,
-		KLegVert:    120,
+		KLegStartW:  50,
+		KLegMid:     115,
+		KLegIn:      15,
+		KLegLean:    12,
+		KLegK:       -0.0015,
+		KLegW:       0.83,
+		KLegThin:    0.13,
 		VDropIn:     30,
 		VDropW:      80,
 		VDropDir:    110,
@@ -194,9 +203,8 @@ func defaultDiag() Diag {
 		VDropInner:  0.6,
 		KArmY:       230,
 		KArmX:       250,
-		KArmDrop:    10,
 		KArmBow:     6,
-		KArmEndW:    1,
+		KArmEndW:    1.65,
 		ZBarW:       1.6,
 		ZDiagW:      0.65,
 		ZStartY:     350,

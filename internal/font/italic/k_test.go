@@ -71,3 +71,57 @@ func TestKArmReach(t *testing.T) {
 		t.Errorf("k: the arm reaches %.0f beyond the stem, %.2f stems, want 3.3 to 4.2", reach, r)
 	}
 }
+
+// TestKTapers asks that the arm of k thicken steadily to its round end,
+// which is 1.08 to 1.3 times as thick as the arm is at 0.3 of its length,
+// and that the leg lean out and thin on its way down: in the upright
+// description, from the height 180 down to 50, its right edge moves at
+// least 3 to the right with every 10 units and its horizontal extent never
+// grows.
+func TestKTapers(t *testing.T) {
+	p := Default()
+	g := glyph(t, "k")
+	e := p.SideStemLeft - p.HLeftLess
+	w := p.KArmEndW * p.Thin
+	a := italicPoint(p, pt(e+p.Stem/2, p.KArmY))
+	b := italicPoint(p, pt(e+p.Stem+p.KArmX, p.XHeight-w/2))
+	l := math.Hypot(b.X-a.X, b.Y-a.Y)
+	n := Point{X: -(b.Y - a.Y) / l, Y: (b.X - a.X) / l}
+	thick := func(f float64) float64 {
+		q := Point{X: a.X + f*(b.X-a.X), Y: a.Y + f*(b.Y-a.Y)}
+		ss := crossings(g.Path, q, n)
+		for i := 0; i+1 < len(ss); i += 2 {
+			if ss[i] <= 0 && ss[i+1] >= 0 {
+				return ss[i+1] - ss[i]
+			}
+		}
+		return math.NaN()
+	}
+	first, prev := thick(0.3), 0.0
+	for f := 0.3; f < 0.96; f += 0.05 {
+		th := thick(f)
+		if !(th > prev) {
+			t.Errorf("k: the arm is %.1f thick at %.2f of its length, want more than %.1f", th, f, prev)
+		}
+		prev = th
+	}
+	if r := prev / first; r < 1.08 || r > 1.3 {
+		t.Errorf("k: the arm grows from %.1f to %.1f, %.2f times, want 1.08 to 1.3", first, prev, r)
+	}
+	up := unsheared(p, g.Path)
+	right, width := 0.0, math.Inf(1)
+	for y := 180.0; y >= 50; y -= 10 {
+		rs := runs(up, y)
+		if len(rs) < 2 {
+			t.Fatalf("k: %d runs at %.0f, want the stem and the leg", len(rs), y)
+		}
+		r := rs[1]
+		if r[1] < right+3 {
+			t.Errorf("k: the right edge of the leg stands at %.1f at %.0f, want at least 3 right of %.1f", r[1], y, right)
+		}
+		if r[1]-r[0] > width+0.1 {
+			t.Errorf("k: the leg is %.1f wide at %.0f, want at most %.1f", r[1]-r[0], y, width)
+		}
+		right, width = r[1], r[1]-r[0]
+	}
+}

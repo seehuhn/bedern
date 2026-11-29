@@ -4,7 +4,6 @@
 package italic
 
 import (
-	"seehuhn.de/go/bedern/internal/fair"
 	"seehuhn.de/go/bedern/internal/stroke"
 )
 
@@ -49,11 +48,7 @@ func LigatureParts(name string) ([]string, bool) {
 }
 
 func init() {
-	why := "the leg of k in the ligature: it bows out from the stem and turns the other way into the exit, each edge inflecting once, as on k"
-	intendedFindings["f_k"] = []intended{
-		{Kind: fair.Inflection, X: 548, Y: 118, Dir: -90, Reason: why},
-		{Kind: fair.Inflection, X: 616, Y: 82, Dir: 81, Reason: why},
-	}
+	intendedFindings["f_k"] = kFindings(300)
 	for name, l := range ligatures {
 		parts := l.parts
 		letters[name] = struct {

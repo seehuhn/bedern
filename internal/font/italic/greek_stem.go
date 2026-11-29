@@ -24,11 +24,7 @@ func init() {
 	}
 	intendedFindings["upsilon"] = upsilonTips
 	intendedFindings["psi"] = upsilonTips
-	why := "the leg of κ, that of k, bows out from the stem and turns the other way into the exit: each edge inflects once"
-	intendedFindings["kappa"] = []intended{
-		{Kind: fair.Inflection, X: 259, Y: 118, Dir: -90, Reason: why},
-		{Kind: fair.Inflection, X: 327, Y: 82, Dir: 81, Reason: why},
-	}
+	intendedFindings["kappa"] = kFindings(0)
 	addGreek("iota", 'ι', iota)
 	addGreek("tau", 'τ', tau)
 	addGreek("pi", 'π', pi)
