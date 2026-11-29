@@ -48,6 +48,10 @@ type Accents struct {
 	// the dot of i across.
 	DotScale, DiaPitch, DiaPitchNarrow, DotAboveScale float64
 
+	// The diaeresis and the dot above stand DotLift higher than the other
+	// marks, DotLiftCap in their capital forms.
+	DotLift, DotLiftCap float64
+
 	// The macron: a bar MacronWidth long (MacronWidthCap on the capitals) and
 	// MacronThick thick.
 	// MacronLift raises the macron above the other marks.
@@ -134,6 +138,9 @@ func regularAccents() Accents {
 		DiaPitch:       198,
 		DiaPitchNarrow: 176,
 		DotAboveScale:  0.92,
+
+		DotLift:    28,
+		DotLiftCap: 20,
 
 		MacronWidth:    270,
 		MacronWidthCap: 300,

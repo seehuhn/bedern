@@ -17,7 +17,9 @@ import (
 // Each mark is drawn once, in a frame of its own whose origin is its anchor:
 // a mark above a letter has its lowest ink at the height 0 and the middle of
 // its ink box at the abscissa 0, unless a shift is given; a mark below a
-// letter hangs from the origin.  The composed letters (compose.go) set the
+// letter hangs from the origin.  The macron stands MacronLift higher, and the
+// diaeresis and the dot above DotLift higher (DotLiftCap in the capital
+// form).  The composed letters (compose.go) set the
 // anchor of the mark on the anchor of the base, and the spacing and combining
 // accents stand the mark above the x-height.  A mark has a lowercase form and
 // a capital form, which is flatter and stands above the cap height and the
@@ -135,10 +137,11 @@ func markChains(p design.Params, k markKind, f markForm) []chain {
 		if f == formNarrow {
 			pitch = a.DiaPitchNarrow
 		}
-		return []chain{markDotChain(p, -pitch/2, d/2, d), markDotChain(p, pitch/2, d/2, d)}
+		y := d/2 + pick(a.DotLift, a.DotLiftCap)
+		return []chain{markDotChain(p, -pitch/2, y, d), markDotChain(p, pitch/2, y, d)}
 	case markDot:
 		d := a.DotAboveScale * p.DotDiameter
-		return []chain{markDotChain(p, 0, d/2, d)}
+		return []chain{markDotChain(p, 0, d/2+pick(a.DotLift, a.DotLiftCap), d)}
 	case markMacron:
 		w := pick(a.MacronWidth, a.MacronWidthCap)
 		var path outline.Path

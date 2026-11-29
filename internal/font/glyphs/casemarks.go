@@ -14,8 +14,8 @@ import (
 //
 // Each accent which stands above a letter has a capital form (marks.go),
 // which the composed capitals carry.  The glyphs of this file are that form
-// standing alone: as a spacing accent, with its lowest ink Acc.GapCap above
-// the cap height and Acc.MarkSide on each side of its ink, and as a combining
+// standing alone: as a spacing accent, with its frame Acc.GapCap above the
+// cap height and Acc.MarkSide on each side of its ink, and as a combining
 // mark without advance, which stands over the middle of the advance of a
 // preceding n, as the combining marks do.  The glyphs have no code point and
 // the name of the accent with the suffix .case.

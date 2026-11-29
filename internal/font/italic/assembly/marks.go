@@ -214,7 +214,7 @@ func (a *anchorer) bottomU(name string, u outline.Path) float64 {
 	case "t", "l", "r":
 		lo, hi := leftStroke(u, 0.5*h)
 		return (lo + hi) / 2
-	case "T", "L":
+	case "T":
 		lo, hi := inkSpan(u, 0.5*h, 0.6*h)
 		return (lo + hi) / 2
 	}

@@ -457,3 +457,20 @@ func TestCapitalWidth(t *testing.T) {
 		t.Errorf("the capitals of the italic are %.3f of the lowercase, those of the roman %.3f: the quotient is %.3f, want 0.97 to 1.05", ic/il, rc/rl, q)
 	}
 }
+
+// TestCommaBelowLStandsUnderTheLetter checks that the comma below of Ļ
+// stands under the middle of the ink of L and not under its stem, in the
+// upright description of the italic.
+func TestCommaBelowLStandsUnderTheLetter(t *testing.T) {
+	gs := fullTable(t)
+	by := map[string]glyphs.Glyph{}
+	for _, g := range gs {
+		by[g.Name] = g
+	}
+	k := Default().slant()
+	x0, _, x1, _ := upright(by["L"].Path, k).BBox()
+	m0, _, m1, _ := upright(by["Lcommaaccent"].Marks, k).BBox()
+	if d := (m0+m1)/2 - (x0+x1)/2; math.Abs(d) > 0.05*(x1-x0) {
+		t.Errorf("the comma below L stands %.0f from the middle of the ink of L", d)
+	}
+}

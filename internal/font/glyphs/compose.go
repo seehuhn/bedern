@@ -31,7 +31,7 @@ import (
 // the stem below the head serif, moved by design.DotOffset as the dot of i, for
 // the letters whose top is a stem (i, j and l, and h), the upper part of a and
 // the bowl of g.  The bottom anchor stands at the middle of the ink of the
-// base, of its stem (t, l, r and the capitals T, L) or of its foot (D), at the lowest ink of
+// base, of its stem (t, l, r and the capital T) or of its foot (D), at the lowest ink of
 // the base there for the cedilla and on the baseline for the comma below; the
 // cedilla of t stands at the lowest point of t instead.  The ogonek anchor
 // stands at the lowest ink of the base where ogonekX puts it: under the stem
@@ -569,7 +569,7 @@ func stemBelowTop(p design.Params, name string, base outline.Path) (lo, hi float
 // bottomX returns the abscissa of the bottom anchor of the base.
 func bottomX(p design.Params, name string, base outline.Path) float64 {
 	switch name {
-	case "t", "l", "r", "T", "L":
+	case "t", "l", "r", "T":
 		h := p.XHeight
 		if isCapital(name) {
 			h = p.CapHeight
