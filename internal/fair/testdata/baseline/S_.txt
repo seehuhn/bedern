@@ -2,4 +2,4 @@
 inflection 262 302 340 intended: the inflection in the spine
 inflection 81 82 307 intended: the hollow before the tip of the beak
 inflection 295 403 160 intended: the inflection in the spine
-inflection 462 602 125 intended: the hollow before the tip of the beak
+inflection 459 617 132 intended: the hollow before the tip of the beak

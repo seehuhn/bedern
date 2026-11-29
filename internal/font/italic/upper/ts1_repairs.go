@@ -25,6 +25,18 @@ func straightAt(path outline.Path, q, to Point) outline.Path {
 	return out
 }
 
+// joinLines returns the path with the node nearest to q removed: the segment
+// which ends there and the line which follows it are one line.
+func joinLines(path outline.Path, q Point) outline.Path {
+	ci, si := segAt(path, q)
+	nc := outline.Contour{Start: path[ci].Start, Segs: append([]outline.Segment(nil), path[ci].Segs[:si]...)}
+	nc.Segs = append(nc.Segs, outline.Segment{P3: path[ci].Segs[si+1].P3})
+	nc.Segs = append(nc.Segs, path[ci].Segs[si+2:]...)
+	out := append(outline.Path(nil), path...)
+	out[ci] = nc
+	return out
+}
+
 // collapseAt returns the path without the tiny segment which ends nearest to
 // q: the edge before it ends where the segment ended (atEnd) or where it
 // started, and the edge after it starts there.  The contour may start or end
@@ -103,6 +115,7 @@ func refitDollar(p outline.Path) outline.Path {
 	p = straightAt(p, pt(284, 292), pt(284, 292))
 	p = straightAt(p, pt(186, -12), pt(186, -12))
 	p = straightAt(p, pt(208, -12), pt(208, -12))
+	p = joinLines(p, pt(339, 640))
 	return straightAt(p, pt(371, 640), pt(371, 640))
 }
 

@@ -185,7 +185,7 @@ var perturbed = sync.OnceValue(func() []Set {
 	})
 	add("e-a-s-down", func(p *design.Params) {
 		p.EBarHeight, p.AArcReach = 235, 14
-		p.SUpperDrop, p.SBeakDrop, p.SSerifThick = 123, 86, 36
+		p.SUpperDrop, p.SBeakDrop, p.SSerifThick = 136, 86, 36
 	})
 	// f, t and j: the reach of the hooks and the tail, the
 	// heights at which the edges leave the stems, the extent of the bars and the

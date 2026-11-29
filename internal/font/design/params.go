@@ -666,7 +666,7 @@ func Regular() Params {
 		SLowerWidth:    320,
 		SUpperWidth:    293,
 		SUpperShift:    12,
-		SUpperDrop:     143,
+		SUpperDrop:     156,
 		SLowerDrop:     172,
 		SBeakDrop:      92,
 		SBeakLift:      11,

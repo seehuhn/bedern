@@ -105,8 +105,17 @@ func drawCapGChain(p design.Params) chain {
 		splitAtExtrema(blend.sub(u, 1)),
 		chain{curveSeg(qi.sub(tL, 1))},
 		capRoundLeftInner(f),
-		capUpperBeakEased(p, f),
+		capUpperBeakEased(capGRaised(p), f),
 	)
+}
+
+// capGRaised returns p with the upper beak of G raised by BeakRaise, the serif
+// as long as before.
+func capGRaised(p design.Params) design.Params {
+	g := &p.Caps.CGSJQ
+	g.BeakDrop -= g.BeakRaise
+	g.BeakEnd += g.BeakRaise
+	return p
 }
 
 // capGFoot returns the outer edge of the lower arc of G, from the bottom extreme

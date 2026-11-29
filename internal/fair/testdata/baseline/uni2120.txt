@@ -2,7 +2,7 @@
 inflection 139 472 341 intended: an inflection of the S of the mark, in its spine or in the hollow before the tip of a beak, as on S, drawn heavier and scaled (The Currency Signs and the Letterlike Signs)
 inflection 46 365 305 intended: an inflection of the S of the mark, in its spine or in the hollow before the tip of a beak, as on S, drawn heavier and scaled (The Currency Signs and the Letterlike Signs)
 inflection 165 544 160 intended: an inflection of the S of the mark, in its spine or in the hollow before the tip of a beak, as on S, drawn heavier and scaled (The Currency Signs and the Letterlike Signs)
-inflection 250 640 124 intended: an inflection of the S of the mark, in its spine or in the hollow before the tip of a beak, as on S, drawn heavier and scaled (The Currency Signs and the Letterlike Signs)
+inflection 249 649 128 intended: an inflection of the S of the mark, in its spine or in the hollow before the tip of a beak, as on S, drawn heavier and scaled (The Currency Signs and the Letterlike Signs)
 short 520 340 0 defect: a finding of the capital drawn with heavier strokes and scaled to the size of the mark; the serifs and the joins are made for the strokes of the full size (The Currency Signs and the Letterlike Signs)
 short 606 345 180 defect: a finding of the capital drawn with heavier strokes and scaled to the size of the mark; the serifs and the joins are made for the strokes of the full size (The Currency Signs and the Letterlike Signs)
 short 757 345 180 defect: a finding of the capital drawn with heavier strokes and scaled to the size of the mark; the serifs and the joins are made for the strokes of the full size (The Currency Signs and the Letterlike Signs)

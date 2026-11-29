@@ -60,10 +60,12 @@ func capSShape(p design.Params) sShapeSpec {
 // its direction and curvature and runs into the face of the serif.  The beak
 // is drawn in the frame of the beaks of C, which is that of the half turned
 // through half a turn.  A positive ramp eases the bracket into the face
-// (capBeakParts.ease).
-func capSBeak(p design.Params, e *sEdges, h sHalf, ramp float64) {
+// (capBeakParts.ease).  The beak stands raise higher than BeakDrop gives, the
+// serif as long as before (BeakRaise).
+func capSBeak(p design.Params, e *sEdges, h sHalf, raise, ramp float64) {
 	g := p.Caps.CGSJQ
-	if err := sBeak(e, h, capBeakSpec{Drop: g.BeakDrop, Arc: g.BeakArc, Lift: g.BeakLift, Run: g.BeakRun, Ramp: ramp}, p.Caps.ArmSerifThick, p.Caps.Bar); err != nil {
+	h.Drop -= raise
+	if err := sBeak(e, h, capBeakSpec{Drop: g.BeakDrop - raise, Arc: g.BeakArc, Lift: g.BeakLift, Run: g.BeakRun, Ramp: ramp}, p.Caps.ArmSerifThick, p.Caps.Bar); err != nil {
 		panic(fmt.Sprintf("glyphs: a beak of S: %v; glyphs.Check reports such parameters", err))
 	}
 }
@@ -88,7 +90,7 @@ func newCapSFrameRamp(p design.Params, ramp float64) sFrame {
 	f.Upper = sHalf{Rx: r * (q.SLowerWidth - u), Lx: r * u, H: top - f.C.Y, Drop: q.SUpperDrop}
 	f.LowerE = sh.edges(q, f.Lower, q.SArcThick)
 	f.UpperE = sh.edges(q, f.Upper, q.SUpperArcThick)
-	capSBeak(p, &f.LowerE, f.Lower, ramp)
-	capSBeak(p, &f.UpperE, f.Upper, ramp)
+	capSBeak(p, &f.LowerE, f.Lower, 0, ramp)
+	capSBeak(p, &f.UpperE, f.Upper, p.Caps.CGSJQ.BeakRaise, ramp)
 	return f
 }

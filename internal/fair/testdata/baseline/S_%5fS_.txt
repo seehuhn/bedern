@@ -2,4 +2,4 @@
 inflection 820 302 340 intended: the inflection in the spine of the second S
 inflection 639 82 307 intended: the hollow before the tip of the beak of the second S
 inflection 853 403 160 intended: the inflection in the spine of the second S
-inflection 1020 602 125 intended: the hollow before the tip of the beak of the second S
+inflection 1017 617 132 intended: the hollow before the tip of the beak of the second S

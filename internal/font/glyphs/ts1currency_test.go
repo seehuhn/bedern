@@ -147,7 +147,7 @@ func TestCurrencyStrokesShow(t *testing.T) {
 		check("uni0E3F", 0.77*h, 3, []int{1}, currencyStrokeWhite)
 		// The guarani: the left side of the G, the stroke and the beak.
 		check("uni20B2", above, 1, nil, 0)
-		check("uni20B2", 0.62*h, 3, []int{1}, currencyStrokeWhite)
+		check("uni20B2", 0.7*h, 3, []int{1}, currencyStrokeWhite)
 		// The dollar of the old-style figures: two strokes above the S, with
 		// the clearance floor between them.
 		check("dollar.oldstyle", p.Figures.Height+p.OvershootLower+15, 2, []int{0}, clearanceFloor(p))

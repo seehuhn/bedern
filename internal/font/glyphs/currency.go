@@ -14,6 +14,12 @@ import (
 // The currency signs dollar, sterling and euro.  All three stand at the figure
 // height on the common advance of the figures (Figures.Advance).
 
+// dollarBeakRun is the run of the beaks of the dollar (BeakRun), longer than
+// that of S: the narrower S of the dollar has a flatter end, and the hollow
+// before the tip of the raised upper beak, which the figure height and the
+// ramp give a tighter turn, is spread over a longer stretch of the edge.
+const dollarBeakRun = 160.0
+
 // dollarParams returns p with the values of the S of the dollar in place of
 // those of the capital S, at the figure height, for the curve code of S
 // (capss.go).
@@ -22,6 +28,7 @@ func dollarParams(p design.Params) design.Params {
 	q := p
 	q.CapHeight, q.OvershootUpper = p.Figures.Height, p.OvershootLower
 	g := &q.Caps.CGSJQ
+	g.BeakRun = dollarBeakRun
 	g.SLowerWidth, g.SUpperWidth, g.SUpperShift = s.DollarLowerWidth, s.DollarUpperWidth, s.DollarUpperShift
 	g.SSpineThick, g.SSpineAngle = s.DollarSpine, s.DollarSpineAngle
 	g.SArcThick, g.SUpperArcThick, g.SSideThick = s.DollarArc, s.DollarUpperArc, s.DollarSideThick
@@ -61,7 +68,7 @@ var dollarLetters sync.Map // design.Params -> func() dollarLetter
 func dollarS(p design.Params) ([]chain, float64) {
 	f, _ := dollarLetters.LoadOrStore(p, sync.OnceValue(func() dollarLetter {
 		q := dollarParams(p)
-		f := newCapSFrame(q)
+		f := newCapSFrameRamp(q, beakRamp)
 		var path outline.Path
 		path.MoveTo(f.C.X+f.LowerE.Inner[0].P0.X, f.C.Y+f.LowerE.Inner[0].P0.Y)
 		f.circuit(&path, f.LowerE, 1)

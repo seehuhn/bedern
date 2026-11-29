@@ -35,6 +35,10 @@ type CGSJQ struct {
 	BeakLift float64
 	BeakRun  float64
 
+	// The upper beaks of G and S stand BeakRaise higher than BeakDrop gives,
+	// with the serif as long as before; C keeps BeakDrop.
+	BeakRaise float64
+
 	// The tail of C, the lower end without a serif.  The outer corner of its
 	// cut lies CTailReach right of the vertical of the upper cut and
 	// CTailHeight above the baseline; the cut is CTailCut long, at right
@@ -97,13 +101,14 @@ type CGSJQ struct {
 // regularCGSJQ returns the parameters of C, G, S, J and Q of Bedern Regular.
 func regularCGSJQ() CGSJQ {
 	return CGSJQ{
-		BeakX:    590,
-		BeakDrop: 135,
-		BeakLift: 10,
-		BeakRun:  90,
-		BeakArc:  44,
-		BeakEnd:  420,
-		CBeakEnd: 444,
+		BeakX:     590,
+		BeakDrop:  135,
+		BeakLift:  10,
+		BeakRun:   90,
+		BeakRaise: 18,
+		BeakArc:   44,
+		BeakEnd:   420,
+		CBeakEnd:  444,
 
 		CTailHeight: 164,
 		CTailReach:  4,
@@ -123,7 +128,7 @@ func regularCGSJQ() CGSJQ {
 		SArcThick:      40,
 		SUpperArcThick: 43,
 		SSideThick:     86,
-		SUpperDrop:     222,
+		SUpperDrop:     240,
 		SLowerDrop:     255,
 
 		JReach:     250,
