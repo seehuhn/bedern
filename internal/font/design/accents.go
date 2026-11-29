@@ -42,15 +42,19 @@ type Accents struct {
 	TildeWidth, TildeHeight, TildeHeightCap, TildeThick, TildeThin float64
 	TildeCrest, TildeSteep                                         float64
 
+	// TildeLift raises the lowercase form of the tilde above the other marks.
+	TildeLift float64
+
 	// The diaeresis and the dot above: dots DotScale times the dot of i
 	// across; the two dots of the diaeresis have their centres DiaPitch apart,
 	// DiaPitchNarrow on the dotless i.  The dot above is DotAboveScale times
 	// the dot of i across.
 	DotScale, DiaPitch, DiaPitchNarrow, DotAboveScale float64
 
-	// The diaeresis and the dot above stand DotLift higher than the other
-	// marks, DotLiftCap in their capital forms.
-	DotLift, DotLiftCap float64
+	// The capital forms of the diaeresis and the dot above stand DotLiftCap
+	// higher than the other marks; their lowercase forms stand with their
+	// lowest ink at that of the dot of i.
+	DotLiftCap float64
 
 	// The macron: a bar MacronWidth long (MacronWidthCap on the capitals) and
 	// MacronThick thick.
@@ -133,13 +137,13 @@ func regularAccents() Accents {
 		TildeThin:      34,
 		TildeCrest:     0.24,
 		TildeSteep:     2.6,
+		TildeLift:      24,
 
 		DotScale:       0.88,
 		DiaPitch:       198,
 		DiaPitchNarrow: 176,
 		DotAboveScale:  0.92,
 
-		DotLift:    28,
 		DotLiftCap: 20,
 
 		MacronWidth:    270,

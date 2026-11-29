@@ -474,3 +474,26 @@ func TestCommaBelowLStandsUnderTheLetter(t *testing.T) {
 		t.Errorf("the comma below L stands %.0f from the middle of the ink of L", d)
 	}
 }
+
+// TestDotsStandAtTheDotOfI checks that the lowest ink of the dots of ä and ż,
+// of the spacing diaeresis and dot above and of their combining forms lies
+// within 2 units of the lowest ink of the dot of i.
+func TestDotsStandAtTheDotOfI(t *testing.T) {
+	gs := fullTable(t)
+	by := map[string]glyphs.Glyph{}
+	for _, g := range gs {
+		by[g.Name] = g
+	}
+	xh := design.Regular().XHeight
+	low := func(path outline.Path) float64 {
+		_, dots := withoutDot(path, xh)
+		_, y0, _, _ := dots.BBox()
+		return y0
+	}
+	want := low(by["i"].Path)
+	for _, n := range []string{"adieresis", "zdotaccent", "dieresis", "dotaccent", "uni0307", "uni0308"} {
+		if y := low(by[n].Path); math.Abs(y-want) > 2 {
+			t.Errorf("%s: the dots stand on %.0f, the dot of i on %.0f", n, y, want)
+		}
+	}
+}

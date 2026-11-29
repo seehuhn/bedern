@@ -178,6 +178,19 @@ type anchorer struct {
 	rp   design.Params
 	k    float64
 	dots map[string]float64 // the upright abscissa of the dot of i and j, by base
+	// dotFix is the height by which the lowercase dots of the diaeresis and
+	// the dot above are moved, so that their lowest ink stands at that of the
+	// dot of i of the italic and not of the roman.
+	dotFix float64
+}
+
+// lift returns the height by which the mark in the form is moved: dotFix for
+// the lowercase forms of the diaeresis and the dot above.
+func (a *anchorer) lift(mark, form string) float64 {
+	if (mark == "dieresis" || mark == "dotaccent") && form != "cap" {
+		return a.dotFix
+	}
+	return 0
 }
 
 // height returns the height of the letter for the rules: the x-height or the
@@ -340,6 +353,9 @@ func compose(p Params, gs []glyphs.Glyph) ([]glyphs.Glyph, error) {
 		_, dot := withoutDot(gs[index[d.from]].Path, rp.XHeight)
 		x0, y0, x1, y1 := dot.BBox()
 		a.dots[d.base] = (x0+x1)/2 - a.k*(y0+y1)/2
+		if d.base == "i" {
+			a.dotFix = math.Round(y0 - (rp.DotCentre - rp.DotDiameter/2))
+		}
 	}
 	for i, g := range gs {
 		if isLetter(g.Name) {
@@ -355,7 +371,7 @@ func compose(p Params, gs []glyphs.Glyph) ([]glyphs.Glyph, error) {
 		if !m.Combining {
 			x0, _, x1, _ := mk.BBox()
 			dx := math.Round(acc.MarkSide - x0)
-			y := rp.XHeight + acc.Gap
+			y := rp.XHeight + acc.Gap + a.lift(m.Mark, "lower")
 			if below {
 				y = 0
 			}
@@ -371,7 +387,7 @@ func compose(p Params, gs []glyphs.Glyph) ([]glyphs.Glyph, error) {
 			class = "ogonek"
 		}
 		an := glyphs.Anchor{Class: class, X: cx, Y: rp.XHeight}
-		path := moved(mk, cx+math.Round(a.k*acc.Gap), rp.XHeight+acc.Gap)
+		path := moved(mk, cx+math.Round(a.k*acc.Gap), rp.XHeight+acc.Gap+a.lift(m.Mark, "lower"))
 		if below {
 			an.Y = 0
 			path = moved(mk, cx, 0)
@@ -392,6 +408,7 @@ func compose(p Params, gs []glyphs.Glyph) ([]glyphs.Glyph, error) {
 		b := gs[bi]
 		mk := p.sloped(c.Mark, c.Form)
 		dx, dy := a.place(c, b.Path)
+		dy += a.lift(c.Mark, c.Form)
 		var path outline.Path
 		if c.Joined {
 			// Edges which run along each other are moved apart by a

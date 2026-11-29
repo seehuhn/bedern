@@ -17,9 +17,11 @@ import (
 // Each mark is drawn once, in a frame of its own whose origin is its anchor:
 // a mark above a letter has its lowest ink at the height 0 and the middle of
 // its ink box at the abscissa 0, unless a shift is given; a mark below a
-// letter hangs from the origin.  The macron stands MacronLift higher, and the
-// diaeresis and the dot above DotLift higher (DotLiftCap in the capital
-// form).  The composed letters (compose.go) set the
+// letter hangs from the origin.  The macron stands MacronLift higher.  The
+// lowercase forms of the diaeresis and the dot above stand with their lowest
+// ink at the height of the lowest ink of the dot of i (dotLift), their capital
+// forms DotLiftCap higher than the other marks.  The lowercase form of the
+// tilde stands TildeLift higher.  The composed letters (compose.go) set the
 // anchor of the mark on the anchor of the base, and the spacing and combining
 // accents stand the mark above the x-height.  A mark has a lowercase form and
 // a capital form, which is flatter and stands above the cap height and the
@@ -84,7 +86,7 @@ const (
 // markOutline returns the mark in its frame.  The marks are built once for
 // each parameter set and shared: the path must not be changed.
 func markOutline(p design.Params, k markKind, f markForm) outline.Path {
-	key := markCacheKey{p.Acc, p.DotDiameter, p.DotSuperness, p.Punct, k, f}
+	key := markCacheKey{p.Acc, p.DotDiameter, p.DotSuperness, p.DotCentre, p.XHeight, p.Punct, k, f}
 	if m, ok := markCache.Load(key); ok {
 		return m.(outline.Path)
 	}
@@ -93,13 +95,14 @@ func markOutline(p design.Params, k markKind, f markForm) outline.Path {
 }
 
 // markCacheKey holds what a mark depends on: the parameters of the accents,
-// of the dot of i and of the comma.
+// of the dot of i and of the comma, and the x-height.
 type markCacheKey struct {
-	acc      design.Accents
-	dot, sup float64
-	punct    design.Punct
-	kind     markKind
-	form     markForm
+	acc            design.Accents
+	dot, sup, dotY float64
+	xHeight        float64
+	punct          design.Punct
+	kind           markKind
+	form           markForm
 }
 
 var markCache sync.Map
@@ -130,18 +133,18 @@ func markChains(p design.Params, k markKind, f markForm) []chain {
 	case markCaron:
 		return []chain{circumflexChain(a.CircWidth, pick(a.CircHeight, a.CircHeightCap), a.CircThin, a.CircThick, true)}
 	case markTilde:
-		return []chain{tildeChain(a.TildeWidth, pick(a.TildeHeight, a.TildeHeightCap), a.TildeThick, a.TildeThin, a.TildeCrest, a.TildeSteep)}
+		return []chain{tildeChain(a.TildeWidth, pick(a.TildeHeight, a.TildeHeightCap), a.TildeThick, a.TildeThin, a.TildeCrest, a.TildeSteep).shifted(0, pick(a.TildeLift, 0))}
 	case markDieresis:
 		d := a.DotScale * p.DotDiameter
 		pitch := a.DiaPitch
 		if f == formNarrow {
 			pitch = a.DiaPitchNarrow
 		}
-		y := d/2 + pick(a.DotLift, a.DotLiftCap)
+		y := d/2 + dotLift(p, f)
 		return []chain{markDotChain(p, -pitch/2, y, d), markDotChain(p, pitch/2, y, d)}
 	case markDot:
 		d := a.DotAboveScale * p.DotDiameter
-		return []chain{markDotChain(p, 0, d/2+pick(a.DotLift, a.DotLiftCap), d)}
+		return []chain{markDotChain(p, 0, d/2+dotLift(p, f), d)}
 	case markMacron:
 		w := pick(a.MacronWidth, a.MacronWidthCap)
 		var path outline.Path
@@ -168,6 +171,17 @@ func markChains(p design.Params, k markKind, f markForm) []chain {
 		return []chain{markDotChain(p, 0, -a.DotBelowGap-d/2, d)}
 	}
 	panic(fmt.Sprintf("glyphs: no mark %d", k))
+}
+
+// dotLift returns the height of the lowest ink of the dots of the diaeresis
+// and the dot above in their frame: in the lowercase forms, which stand Acc.Gap
+// above the x-height, the height of the lowest ink of the dot of i, and
+// DotLiftCap in the capital form.
+func dotLift(p design.Params, f markForm) float64 {
+	if f == formCap {
+		return p.Acc.DotLiftCap
+	}
+	return p.DotCentre - p.DotDiameter/2 - p.XHeight - p.Acc.Gap
 }
 
 // wedgeMark returns a wedge in a box w wide and h high whose bottom is at the

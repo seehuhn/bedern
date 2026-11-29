@@ -126,7 +126,12 @@ type romanGlyph struct {
 	ok   bool
 }
 
-func newRoman(p design.Params) *roman { return &roman{p: p, m: map[string]*romanGlyph{}} }
+// newRoman returns the glyphs of the regular for p, with the tilde standing
+// as the other marks do, without Acc.TildeLift.
+func newRoman(p design.Params) *roman {
+	p.Acc.TildeLift = 0
+	return &roman{p: p, m: map[string]*romanGlyph{}}
+}
 
 // newRomanNominal returns the glyphs of the regular for p, with the braces
 // drawn with the proportions of the delimiter nominal high.
