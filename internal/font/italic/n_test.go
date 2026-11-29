@@ -237,3 +237,49 @@ func TestTBar(t *testing.T) {
 		t.Errorf("t: the bar runs from %.1f to %.1f, want its top at %v and %v thick", bottom, top, p.XHeight, p.Hair)
 	}
 }
+
+// TestArchRiseIsThin asks that the arches of n, h and m stay thin on the way
+// from the stem to the peak: nowhere between the start of the stroke and its
+// peak is the arch thicker than 0.7 of the stem, measured across the stroke.
+func TestArchRiseIsThin(t *testing.T) {
+	p := Default()
+	limit := 0.7 * p.across(p.Stem)
+	for _, cs := range []struct {
+		name string
+		l    letter
+		arch []int
+	}{{"n", n(p), []int{1}}, {"h", h(p), []int{1}}, {"m", m(p), []int{1, 2}}} {
+		for _, k := range cs.arch {
+			s := cs.l.strokes[k]
+			r, err := s.Build()
+			if err != nil {
+				t.Fatalf("%s: %v", cs.name, err)
+			}
+			peak := s.Nodes[1].P
+			var left []Point
+			for _, pc := range r.Left {
+				for i := 0; i <= 20; i++ {
+					left = append(left, pc.C.At(float64(i)/20))
+				}
+			}
+			worst := 0.0
+			for _, pc := range r.Right {
+				for i := 0; i <= 20; i++ {
+					q := pc.C.At(float64(i) / 20)
+					if q.X > peak.X {
+						continue
+					}
+					d := math.Inf(1)
+					for _, l := range left {
+						d = math.Min(d, math.Hypot(l.X-q.X, l.Y-q.Y))
+					}
+					worst = math.Max(worst, d)
+				}
+			}
+			t.Logf("%s: the rise of stroke %d is at most %.1f thick, of %.1f allowed", cs.name, k, worst, limit)
+			if worst > limit {
+				t.Errorf("%s: the rise of the arch (stroke %d) is %.1f thick, want at most %.1f", cs.name, k, worst, limit)
+			}
+		}
+	}
+}

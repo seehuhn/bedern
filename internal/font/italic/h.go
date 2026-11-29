@@ -12,7 +12,7 @@ func h(p Params) letter {
 	e1 := p.SideStemLeft - p.HLeftLess
 	e2 := e1 + p.Stem + p.NCounter
 	return letter{
-		strokes: []stroke.Stroke{p.stem(e1, p.XHeight+p.AscenderEntryRise, false), p.arch(e1, e2, true)},
+		strokes: []stroke.Stroke{p.stem(e1, p.XHeight+p.AscenderEntryRise, false), evenShoulder(p, thinRise(p, p.arch(e1, e2, true)))},
 		advance: e2 + p.Stem + p.SideStemRight,
 	}
 }
