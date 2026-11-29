@@ -187,8 +187,8 @@ type hookShape struct {
 // jHook is the shape of the hook of j, fitted once to the outline of the font
 // (TestFit -fit j).
 var jHook = hookShape{
-	BottomX: 0.717, BottomW: 38.0, BottomK: EdgeK{Right: -0.0085, Left: -0.0083},
-	BallUp: 96.8,
+	BottomX: 0.710, BottomW: 36.2, BottomK: EdgeK{Right: -0.00960, Left: -0.00775},
+	BallUp: 94.5,
 }
 
 // The ball terminal of the lowercase: the tip of the wedge lies jBallTip

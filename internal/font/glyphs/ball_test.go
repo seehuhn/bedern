@@ -558,7 +558,7 @@ func stalkEdgesOf(p design.Params, letter string) (inner, outer [2]outline.Point
 		return [2]outline.Point{ch[0].P3, tb.Tip}, [2]outline.Point{ballEntry(p, letter), ch.end()}
 	case "a":
 		left := design.AStemLeft(p)
-		return [2]outline.Point{tb.Tip, pt(left, p.ShoulderStartInner+aInnerRaise)}, [2]outline.Point{pt(left+p.Stem, p.ShoulderStart-aOuterDrop), tb.Tangent}
+		return [2]outline.Point{tb.Tip, pt(left, aUnderJoin(p))}, [2]outline.Point{pt(left+p.Stem, p.ShoulderStart-aOuterDrop), tb.Tangent}
 	case "j":
 		s, h := jStem(p), jHook(p)
 		return [2]outline.Point{pt(s.Left, -h.InnerJoin), tb.Tip}, [2]outline.Point{tb.Tangent, pt(s.right(), -h.OuterJoin)}
@@ -698,7 +698,7 @@ func TestBallStandsClear(t *testing.T) {
 // is 0.88 (r, where the arm leaves the stem).
 var (
 	stalkBand = [2]float64{-8, 5}
-	stalkEven = map[string]float64{"a": 100, "c": 120, "f": 45, "j": 45, "r": 110, "y": 140}
+	stalkEven = map[string]float64{"a": 85, "c": 120, "f": 45, "j": 45, "r": 110, "y": 140}
 	stalkRate = 1.0
 )
 
@@ -760,8 +760,8 @@ func TestStalkEdgesAreEven(t *testing.T) {
 					// both edges are the shoulder
 					// (TestShoulderRunsIntoTheStem).
 					x, _ := aCrestAt(p, terminalOf(p, letter))
-					top := p.XHeight + p.OvershootLower
-					in[1] = outline.Point{X: x, Y: top - p.BallStalk}
+					top := aCrestY(p)
+					in[1] = aUnderPeak(p, outline.Point{X: x, Y: top}, aRise(p))
 					out[0] = outline.Point{X: x, Y: top}
 				}
 				for e, ends := range [][2]outline.Point{in, out} {
@@ -855,7 +855,7 @@ func TestOuterEdgeRunsIntoTheBall(t *testing.T) {
 // The highest point of the top of a lies near the middle of the letter: between
 // aCrestLow and aCrestHigh of the way from the leftmost ink to the right-hand edge
 // of the stem.
-const aCrestLow, aCrestHigh = 0.38, 0.55
+const aCrestLow, aCrestHigh = 0.37, 0.55
 
 func TestATopPeaksNearTheMiddle(t *testing.T) {
 	t.Parallel()

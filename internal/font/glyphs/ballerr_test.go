@@ -55,7 +55,7 @@ func TestBallTerminalsFarFromTheRegularParametersReturnErrors(t *testing.T) {
 	p = design.Regular()
 	p.RReach -= 12
 	feet, notch := rArmFeet(p)
-	if _, err := windHook("r", feet, rTerminal(p), notch, rWindRises); err == nil {
+	if _, err := windHook("r", feet, rTerminal(p), notch, rWindRises, stemRamp); err == nil {
 		t.Error("the spiral into the ball of r, with the ball 12 units nearer, was drawn")
 	}
 

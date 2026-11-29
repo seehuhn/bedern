@@ -6,6 +6,7 @@ package glyphs
 import (
 	"fmt"
 	"math"
+	"sync"
 
 	"seehuhn.de/go/bedern/internal/font/design"
 	"seehuhn.de/go/bedern/internal/outline"
@@ -44,8 +45,9 @@ import (
 // the thickness of the stalk, BallStalk, over the top and thickens into the stem
 // as the shoulder of n does (aArcChain).  The terminal is turned by aBallAngle
 // and placed so that its leftmost ink lies AArcReach inside the free extreme of
-// the bowl and its centre aBallDrop below the crest, which lies at the top of
-// the o.
+// the bowl and its centre aBallDrop below the crest, which lies aRise above the top of
+// the o; the underside peaks aRise lower below the crest, so that the stroke
+// thickens steadily from the stalk to the stem.
 //
 // The bowl is an oval ABowl.Width wide.  Its free side has the thin part at the
 // bottom and the overshoot of the o, and the thickest part ABowl.Thick at
@@ -297,47 +299,94 @@ func aCrestAt(p design.Params, tb placedBall) (float64, bool) {
 // none does, at aCrestX with the curvature at the top of the splines lowered;
 // whether the curvature is lowered; and whether there is such an arc.
 func aCrestNear(p design.Params, tb placedBall) (float64, bool, bool) {
+	return aCrestNearR(p, aRise(p), tb)
+}
+
+// aCrestNearR is aCrestNear with the crest rise r.
+func aCrestNearR(p design.Params, r float64, tb placedBall) (float64, bool, bool) {
 	x0 := aCrestX(p)
 	for dx := 0.0; dx <= aCrestSearch; dx++ {
-		if _, ok := aArc(p, tb, x0-dx, false); ok {
-			return x0 - dx, false, true
+		if _, ok := aArcR(p, r, tb, x0-dx, false); ok {
+			return aCrestFair(p, r, tb, x0-dx), false, true
 		}
 	}
-	_, ok := aArc(p, tb, x0, true)
+	_, ok := aArcR(p, r, tb, x0, true)
 	return x0, true, ok
 }
 
+// aCrestFair returns the abscissa of the crest next to the right-most one for which
+// there is an arc, x: the right-most one below it for which the bending of the
+// arc (bending) is within aCrestBending of the least in the stretch of aCrestSearch
+// units below x.  Where the crest is as far right as an arc allows, the curve
+// from the crest to the ball has a handle of almost nothing at the ball and its
+// curvature jumps there.
+func aCrestFair(p design.Params, r float64, tb placedBall, x float64) float64 {
+	type try struct{ x, e float64 }
+	var ts []try
+	least := math.Inf(1)
+	for dx := 0.0; dx <= aCrestSearch; dx++ {
+		c, ok := aArcR(p, r, tb, x-dx, false)
+		if !ok {
+			break
+		}
+		e := 0.0
+		for _, pc := range c {
+			e += bending(pc.cubic)
+		}
+		ts = append(ts, try{x - dx, e})
+		least = math.Min(least, e)
+	}
+	for _, t := range ts {
+		if t.e <= aCrestBending*least {
+			return t.x
+		}
+	}
+	return x
+}
+
+// aCrestBending is the factor, over the least bending in the range of crests which
+// have an arc, which the arc at the crest of a may have.
+const aCrestBending = 1.1
+
 // aCrestSearch is how far, in units, the crest of a may move to either side
 // of aCrestX.
-const aCrestSearch = 40.0
+const aCrestSearch = 80.0
 
 // aArc returns the arc of a with its crest at the abscissa x, see aArcChain,
 // and whether the edges of the stalk join the splines with their curvatures.
 // If bend is set, a curvature at the top of a spline which no edge of the
 // stalk can take is lowered until one can.
 func aArc(p design.Params, tb placedBall, x float64, bend bool) (chain, bool) {
+	return aArcR(p, aRise(p), tb, x, bend)
+}
+
+// aArcR is aArc with the crest rise r.
+func aArcR(p design.Params, r float64, tb placedBall, x float64, bend bool) (chain, bool) {
 	left := design.AStemLeft(p)
 	right := left + p.Stem
 	pt := func(x, y float64) outline.Point { return outline.Point{X: x, Y: y} }
-	crest := pt(x, p.XHeight+p.OvershootLower)
-	inner := pt(crest.X, crest.Y-p.BallStalk)
+	crest := pt(x, p.XHeight+p.OvershootLower+r)
+	inner := aUnderPeak(p, crest, r)
 	so := pt(right, p.ShoulderStart-aOuterDrop)
-	si := pt(left, p.ShoulderStartInner+aInnerRaise)
+	si := pt(left, aUnderJoin(p))
 	fo, fi := nShoulderHandles(p)
 	ko := shoulderK(so, crest, fo*(so.X-crest.X), nArchShape.ShoulderHigh)
 	ki := shoulderK(si, inner, fi*(si.X-inner.X), nArchShape.UnderShoulderHigh)
-	outer, ko, ok1 := aStalkEdge(ko, bend, func(k float64) (cubic, error) {
-		return g2Cubic(crest, pt(-1, 0), k, tb.In.At, tb.In.Dir, tb.In.Kappa)
+	outer, ko, ok1 := aStalkEdge(ko, bend, func(k float64) (chain, error) {
+		return aEdge(crest, pt(-1, 0), k, tb.In.At, tb.In.Dir, tb.In.Kappa)
 	})
-	under, ki, ok2 := aStalkEdge(ki, bend, func(k float64) (cubic, error) {
-		return g2Cubic(tb.Out.At, tb.Out.Dir, tb.Out.Kappa, inner, pt(1, 0), -k)
+	if !ok1 {
+		return nil, false
+	}
+	under, ki, ok2 := aStalkEdge(ki, bend, func(k float64) (chain, error) {
+		return aEdge(tb.Out.At, tb.Out.Dir, tb.Out.Kappa, inner, pt(1, 0), -k)
 	})
 	if !ok1 || !ok2 {
 		return nil, false
 	}
 	outerShoulder := shoulderSpline(so, crest, shoulderHandle(so, crest, ko, nArchShape.ShoulderHigh), nArchShape.ShoulderLow, nArchShape.ShoulderHigh)
 	innerShoulder := shoulderSpline(si, inner, shoulderHandle(si, inner, ki, nArchShape.UnderShoulderHigh), nArchShape.UnderShoulderLow, nArchShape.UnderShoulderHigh)
-	return join(outerShoulder, splitAtExtrema(outer), tb.Chain, splitAtExtrema(under), innerShoulder.reversed()), true
+	return join(outerShoulder, outer, tb.Chain, under, innerShoulder.reversed()), true
 }
 
 // aStalkEdge returns the edge of the stalk of a between the ball and the
@@ -345,7 +394,7 @@ func aArc(p design.Params, tb placedBall, x float64, bend bool) (chain, bool) {
 // point, if it turns one way only.  If bend is set and there is no such curve,
 // it lowers k step by step to a tenth of its value and returns the first curve
 // it finds, with its curvature.
-func aStalkEdge(k float64, bend bool, edge func(k float64) (cubic, error)) (cubic, float64, bool) {
+func aStalkEdge(k float64, bend bool, edge func(k float64) (chain, error)) (chain, float64, bool) {
 	steps := 1
 	if bend {
 		steps = 90
@@ -353,11 +402,33 @@ func aStalkEdge(k float64, bend bool, edge func(k float64) (cubic, error)) (cubi
 	for i := 0; i < steps; i++ {
 		kk := k * (1 - 0.01*float64(i))
 		c, err := edge(kk)
-		if err == nil && oneWay(c, math.Copysign(1, c.curvature(0.5))) {
+		if err == nil {
 			return c, kk, true
 		}
 	}
-	return cubic{}, 0, false
+	return nil, 0, false
+}
+
+// aEdge returns the edge from p0, leaving in the direction t0 with the
+// curvature k0, to p3, arriving in the direction t3 with the curvature k3, as
+// one curve which turns one way only.
+func aEdge(p0, t0 outline.Point, k0 float64, p3, t3 outline.Point, k3 float64) (chain, error) {
+	c, err := g2Cubic(p0, t0, k0, p3, t3, k3)
+	if err != nil {
+		return nil, err
+	}
+	if !oneWay(c, math.Copysign(1, c.curvature(0.5))) {
+		return nil, fmt.Errorf("glyphs: edge of a turns both ways")
+	}
+	// The curvature stays between those of the ends: no hump.
+	a, b := math.Abs(k0), math.Abs(k3)
+	for i := 0; i <= 100; i++ {
+		k := math.Abs(c.curvature(float64(i) / 100))
+		if k > math.Max(a, b)*1.02 || k < math.Min(a, b)*0.9 {
+			return nil, fmt.Errorf("glyphs: edge of a has a hump in its curvature")
+		}
+	}
+	return splitAtExtrema(c), nil
 }
 
 // nShoulderHandles returns the handles at the top of the shoulder splines of
@@ -383,17 +454,87 @@ func aCrestX(p design.Params) float64 {
 
 // aCrest is the place of the crest of a between the leftmost ink and the
 // right-hand edge of the stem, as a fraction of that distance.
-const aCrest = 0.40
+const aCrest = 0.395
 
 // aInnerRaise is the height by which the underside of the arc of a meets the
 // left-hand edge of the stem above ShoulderStartInner, the height at which the
 // underside of the arch of n meets its right stem.
-const aInnerRaise = -10.0
+const aInnerRaise = -25.0
+
+// aUnderJoin returns the height at which the underside of the arc of a meets
+// the left-hand edge of the stem: aInnerRaise above ShoulderStartInner, but not
+// lower than aJoinClear above the upper notch of the bowl.
+func aUnderJoin(p design.Params) float64 {
+	_, notch := eBar(p)
+	return math.Max(p.ShoulderStartInner+aInnerRaise, notch+aJoinClear)
+}
+
+// aJoinClear is the least height of the join of the underside of the arc of a
+// with the stem above the upper notch of the bowl.
+const aJoinClear = 7.0
+
+// aUnderPeak returns the highest point of the underside of the arc of a for the
+// crest of rise r: the thickness of the stalk below the crest, less the rise of the
+// crest; at the abscissa of the crest or, where that is further right, at
+// aUnderX.
+func aUnderPeak(p design.Params, crest outline.Point, r float64) outline.Point {
+	return outline.Point{X: math.Min(crest.X, aUnderX(p)), Y: crest.Y - p.BallStalk - r}
+}
+
+// aUnderX returns the abscissa of the highest point of the underside of the arc
+// of a, the fraction aUnder of the way from the leftmost ink of the ball to the
+// right-hand edge of the stem.
+func aUnderX(p design.Params) float64 {
+	x0 := p.ASideLeft + p.AArcReach
+	return x0 + aUnder*(design.AStemLeft(p)+p.Stem-x0)
+}
+
+// aUnder is the place of the highest point of the underside of the arc of a, as
+// a fraction like aCrest.
+const aUnder = 0.36
 
 // aOuterDrop is the distance by which the outer edge of the arc of a leaves the
 // right-hand edge of the stem below ShoulderStart, where the outer edge of the
 // arch of n leaves its right stem.
 const aOuterDrop = 25.0
+
+// aCrestY returns the height of the crest of a: aRise above the top of the o.
+func aCrestY(p design.Params) float64 { return p.XHeight + p.OvershootLower + aRise(p) }
+
+// aRise returns the height by which the crest of a stands above the top of the
+// o, and by which the underside of the arc lies below the stalk there.  The ball
+// stands as far above its place at the top of the o.  It is the fraction
+// aCrestRise of BallStalk, or the largest multiple of a hundredth of that
+// fraction below it for which an arc joins the crest to the ball turned by
+// aBallAngle (aCrestNear) without lowering the curvature of the splines, or zero where there is none.
+func aRise(p design.Params) float64 {
+	riseMu.Lock()
+	defer riseMu.Unlock()
+	if r, ok := rises[p]; ok {
+		return r
+	}
+	r := 0.0
+	for i := 0; i <= 20; i++ {
+		f := aCrestRise - 0.01*float64(i)
+		if f < 0 {
+			break
+		}
+		if _, bend, ok := aCrestNearR(p, f*p.BallStalk, aTerminalAtR(p, f*p.BallStalk, aBallAngle)); ok && !bend {
+			r = f * p.BallStalk
+			break
+		}
+	}
+	rises[p] = r
+	return r
+}
+
+var (
+	riseMu sync.Mutex
+	rises  = map[design.Params]float64{}
+)
+
+// aCrestRise is aRise as a fraction of BallStalk.
+const aCrestRise = 0.12
 
 // aBallDrop returns the distance of the centre of the ball of a below the
 // crest: the radius of the ball, the stalk and aBallGap.
@@ -435,10 +576,15 @@ func aTerminal(p design.Params) placedBall {
 // aTerminalAt returns the ball terminal of a turned by the angle a (radians),
 // placed as aTerminal places it.
 func aTerminalAt(p design.Params, a float64) placedBall {
+	return aTerminalAtR(p, aRise(p), a)
+}
+
+// aTerminalAtR is aTerminalAt with the crest rise r.
+func aTerminalAtR(p design.Params, r, a float64) placedBall {
 	b := newBallPart(p)
 	pl := ballPlace{Angle: a, Mirror: true}
 	x0, _, _, _ := chainBBox(b.place(pl).Chain)
-	pl.Centre = outline.Point{X: p.ASideLeft + p.AArcReach - x0, Y: p.XHeight + p.OvershootLower - aBallDrop(p)}
+	pl.Centre = outline.Point{X: p.ASideLeft + p.AArcReach - x0, Y: p.XHeight + p.OvershootLower + r - aBallDrop(p)}
 	return b.place(pl).snapped()
 }
 

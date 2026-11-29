@@ -96,8 +96,12 @@ func fHookChain(p design.Params, tb placedBall) chain {
 	return must(windHook("f",
 		stalkFoot{At: in, Dir: dirOf(math.Pi / 2)},
 		tb,
-		stalkFoot{At: out, Dir: dirOf(-math.Pi / 2)}, fWindRises))
+		stalkFoot{At: out, Dir: dirOf(-math.Pi / 2)}, fWindRises, fOuterRamp))
 }
+
+// fOuterRamp is the turn in degrees over which the outer edge of the hook of f runs
+// into the stem without curvature (windHook).
+const fOuterRamp = 25.0
 
 // fWindRises is the range of the directions (degrees above the horizontal) in
 // which the outer edge of the hook, walked towards the ball, may run where it

@@ -71,7 +71,7 @@ func init() {
 		{"dong", 0x20AB, source{rounds: bowlCounters("dong")}},
 		{"uni0E3F", 0x0E3F, source{rounds: bowlCounters("uni0E3F")}},
 		{"uni20B2", 0x20B2, source{}},
-		{"florin", 0x0192, source{ball: figureBall, zone: 1.5, refit: refitFlorin}},
+		{"florin", 0x0192, source{ball: figureBall, zone: 1.45, refit: refitFlorin}},
 		{"dollar.oldstyle", 0xF724, source{dots: punctDots, tabular: true, oldstyle: true, refit: refitDollar}},
 		{"cent.oldstyle", 0xF7A2, source{rounds: centRoundOf("cent.oldstyle", 50, 310), tabular: true, oldstyle: true}},
 

@@ -71,7 +71,7 @@ func TestALeftSide(t *testing.T) {
 	x0, y0, x1, y1 := path.BBox()
 	near(t, "left extreme of the glyph", x0, p.ASideLeft)
 	near(t, "bottom with overshoot", y0, -p.OvershootLower)
-	near(t, "top of the arc with overshoot", y1, p.XHeight+p.OvershootLower)
+	near(t, "top of the arc with overshoot", y1, aCrestY(p))
 	near(t, "right end of the tail", x1, design.AStemLeft(p)+p.Stem+p.ATailReach)
 	// The leftmost ink above the bowl is the ball.
 	left := math.Inf(1)
@@ -116,7 +116,7 @@ func TestAStem(t *testing.T) {
 	}
 	// Above the upper notch the left-hand edge is the stem's up to the height at
 	// which the underside of the arc meets it.
-	for y := b.NotchUpper + 10; y < p.ShoulderStartInner+aInnerRaise-2; y += 20 {
+	for y := b.NotchUpper + 10; y < aUnderJoin(p)-2; y += 20 {
 		xs := path.CrossingsX(y)
 		near(t, "left edge above the bowl", xs[len(xs)-2], stemLeft)
 	}

@@ -666,7 +666,7 @@ func Regular() Params {
 		SLowerWidth:    320,
 		SUpperWidth:    293,
 		SUpperShift:    12,
-		SUpperDrop:     156,
+		SUpperDrop:     143,
 		SLowerDrop:     172,
 		SBeakDrop:      92,
 		SBeakLift:      11,
@@ -715,7 +715,7 @@ func Regular() Params {
 
 		JStemLeft:  125,
 		JDepth:     200,
-		JOuterDrop: 120,
+		JOuterDrop: 140,
 		JInnerDrop: 140,
 		JReach:     184,
 

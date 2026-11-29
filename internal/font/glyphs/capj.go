@@ -38,11 +38,15 @@ func capJ(p design.Params) (outline.Path, float64) {
 	from := outline.Point{X: s.right(p), Y: outerY}
 	top := s.top(p, from, innerY)
 	tb := capJTerminal(p, s)
-	return capContour(join(top, capJTail(p, s, tb))), design.CapJAdvance(p)
+	tail := capJTail(p, s, tb)
+	return capContour(join(top, tail, lineChain(tail.end(), from))), design.CapJAdvance(p)
 }
 
 // capJBallAngle is the turn of the ball terminal of J (radians): that of j.
-var capJBallAngle = jBallAngle + 20*math.Pi/180
+var capJBallAngle = jBallAngle + (-2)*math.Pi/180
+
+// capEngBallAngle is the turn of the ball terminal of Ŋ (radians).
+var capEngBallAngle = jBallAngle + 20*math.Pi/180
 
 // capJBall returns the ball terminal of J.
 func capJBall(p design.Params) ballPart {
@@ -53,16 +57,20 @@ func capJBall(p design.Params) ballPart {
 	return b
 }
 
+// capJRamp is the turn in degrees over which the outer edge of the tail of J runs
+// into the stem without curvature (stalkChainStraight).
+const capJRamp = 35.0
+
 // capJTail returns the tail of J with the ball terminal tb: from the left-hand
 // edge of the stem, where it begins to curve, along the inner edge, round the
 // ball and back along the outer edge to the right-hand edge.
 func capJTail(p design.Params, s capStem, tb placedBall) chain {
 	g := p.Caps.CGSJQ
 	low := -p.OvershootUpper
-	return stalkChain("J",
+	return stalkChainStraight("J",
 		footRising(outline.Point{X: s.Left, Y: low + g.JInnerDrop}, -math.Pi/2),
 		tb,
-		footAt(outline.Point{X: s.right(p), Y: low + g.JOuterDrop}, math.Pi/2))
+		footAt(outline.Point{X: s.right(p), Y: low + g.JOuterDrop}, math.Pi/2), capJRamp, false)
 }
 
 // capJTerminal returns the ball terminal of J: its leftmost ink JReach left of

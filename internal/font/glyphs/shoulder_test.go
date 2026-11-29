@@ -61,10 +61,10 @@ func shoulderEdges(name string, p design.Params) []shoulderEdge {
 	case "a":
 		left := design.AStemLeft(p)
 		x, _ := aCrestAt(p, aTerminal(p))
-		crest := pt(x, p.XHeight+p.OvershootLower)
+		crest := pt(x, aCrestY(p))
 		res = append(res,
 			shoulderEdge{"outer edge", pt(left+p.Stem, p.ShoulderStart-aOuterDrop), crest, true},
-			shoulderEdge{"underside", pt(left, p.ShoulderStartInner+aInnerRaise), pt(crest.X, crest.Y-p.BallStalk), false})
+			shoulderEdge{"underside", pt(left, aUnderJoin(p)), aUnderPeak(p, crest, aRise(p)), false})
 	default:
 		panic("shoulderEdges: " + name)
 	}

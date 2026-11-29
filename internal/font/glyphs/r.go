@@ -91,7 +91,7 @@ func rArm(p design.Params) chain {
 // notch (windHook).
 func rArmChain(p design.Params, tb placedBall) chain {
 	join, notch := rArmFeet(p)
-	return must(windHook("r", join, tb, notch, rWindRises))
+	return must(windHook("r", join, tb, notch, rWindRises, stemRamp))
 }
 
 // rWindRises is the range of the directions (degrees above the horizontal) in

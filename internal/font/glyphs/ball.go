@@ -973,8 +973,9 @@ const leaveHump = 0.02
 // for which the spiral meets the circle of the ball at one of its extremes, a
 // node which the circle has anyway.  A foot whose curvature is zero, on a
 // straight stem, is reached by a transition curve (straightFoot) over the last
-// stemRamp degrees of the turn of the edge.
-func windHook(letter string, in stalkFoot, tb placedBall, out stalkFoot, rises [2]float64) (chain, error) {
+// stemRamp degrees of the turn of the edge, the outer edge over the last outRamp
+// degrees.
+func windHook(letter string, in stalkFoot, tb placedBall, out stalkFoot, rises [2]float64, outRamp float64) (chain, error) {
 	tip, arc := innerEnd(tb)
 	free := func(f stalkFoot) stalkFoot { return stalkFoot{At: f.At, Dir: f.Dir, Kappa: math.NaN()} }
 	a, err := edgeIn(free(in), tip)
@@ -1051,7 +1052,7 @@ func windHook(letter string, in stalkFoot, tb placedBall, out stalkFoot, rises [
 	rest := outer.sub(t, 1)
 	tail := splitAtExtrema(rest)
 	if out.Kappa == 0 {
-		u := tTurned(rest, 1, stemRamp)
+		u := tTurned(rest, 1, outRamp)
 		ramp := straightFoot(rest.at(u), rest.tangent(u), rest.curvature(u), out.At, out.Dir)
 		tail = join(splitAtExtrema(rest.sub(0, u)), chain{curveSeg(ramp)})
 	}

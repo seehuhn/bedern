@@ -128,7 +128,7 @@ func regularCaps() Caps {
 		FTopArm:    380,
 		FMiddleArm: 235,
 		LArm:       358,
-		TArm:       261,
+		TArm:       245,
 
 		SideStemLeft:   121,
 		SideStemRight:  120,

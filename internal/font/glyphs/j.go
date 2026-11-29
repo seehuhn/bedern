@@ -84,7 +84,7 @@ func jTailFeet(p design.Params) (in, out stalkFoot) {
 
 // jRamp is the turn in degrees over which the outer edge of the tail of j runs
 // into the stem without curvature (stalkChainStraight).
-const jRamp = 15.0
+const jRamp = 25.0
 
 // jTails holds the tails of j by the parameters, so that j, ŋ and the
 // ligature of f and j of one set of parameters draw the tail once.

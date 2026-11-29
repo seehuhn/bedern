@@ -126,9 +126,20 @@ func refitBlank(p outline.Path) outline.Path {
 }
 
 // refitFlorin draws the inner edge of the hook again, ending without curvature
-// where it meets the stem.
+// where it meets the stem, with its handles next to the stem back on the
+// lattice.
 func refitFlorin(p outline.Path) outline.Path {
-	return setEnds(p, pt(207, 576), keep, 0)
+	p = setEnds(p, pt(207, 576), keep, 0)
+	ci, si := segAt(p, pt(207, 576))
+	c := curveAt(p[ci], si)
+	d := Default()
+	c[2] = latticeHandle(c[3], c[2], d.slant(), d.SlantDen)
+	c[1] = latticeInner(c[3], c[2], c[1], d.slant(), d.SlantDen)
+	nc := outline.Contour{Start: p[ci].Start, Segs: append([]outline.Segment(nil), p[ci].Segs...)}
+	setCurve(&nc, si, c)
+	out := append(outline.Path(nil), p...)
+	out[ci] = nc
+	return out
 }
 
 // refitOmega makes the short curve at the foot of the leg a line and trims the
