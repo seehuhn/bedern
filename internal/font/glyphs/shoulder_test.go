@@ -225,36 +225,67 @@ func normalisedShoulder(smp []shoulderSample, e shoulderEdge) []outline.Point {
 	return res
 }
 
-// The shoulder of a is the shoulder of n in kind: scaled to the same height
-// and width, each edge of a lies within maxShoulderApart (as a fraction of the
-// height and the width) of the same edge of n.
-const maxShoulderApart = 0.01
+// The top of a is a round arch which turns once.  Along the outer edge the
+// curvature grows from the join with the stem to its greatest value and falls
+// from there to the crest, each within shoulderWobble of its value: there is
+// no flat stretch between two tighter ones.  Scaled to the height and the
+// width one, the outer edge crosses the diagonal of the shoulder between
+// minShoulderRound and maxShoulderRound from the inner corner, where a quarter
+// of an ellipse crosses it at the distance one: the shoulder neither sags nor
+// has a square corner.  The crest lies at least minCrestPlace of the way from
+// the leftmost ink of the ball to the right-hand edge of the stem.
+const (
+	shoulderWobble   = 0.02
+	minShoulderRound = 1.03
+	maxShoulderRound = 1.08
+	minCrestPlace    = 0.40
+)
 
-func TestAShoulderIsTheShoulderOfN(t *testing.T) {
+func TestATopIsARoundArch(t *testing.T) {
 	t.Parallel()
 	for _, np := range allParams() {
 		t.Run(np.name, func(t *testing.T) {
 			t.Parallel()
-			pathN, _ := cachedOutline(np, "n")
+			p := np.params
 			pathA, _ := cachedOutline(np, "a")
-			en, ea := shoulderEdges("n", np.params), shoulderEdges("a", np.params)
-			for k := range en {
-				sn, _ := sampleShoulder(t, pathN, en[k])
-				sa, _ := sampleShoulder(t, pathA, ea[k])
-				qn, qa := normalisedShoulder(sn, en[k]), normalisedShoulder(sa, ea[k])
-				worst := 0.0
-				for _, q := range qa {
-					best := math.Inf(1)
-					for i := 1; i < len(qn); i++ {
-						best = math.Min(best, math.Hypot(q.X-nearestOnSeg(q, qn[i-1], qn[i]).X, q.Y-nearestOnSeg(q, qn[i-1], qn[i]).Y))
-					}
-					worst = math.Max(worst, best)
+			e := shoulderEdges("a", p)[0]
+			smp, _ := sampleShoulder(t, pathA, e)
+			// The distance from the inner corner at which the normalised edge
+			// crosses the diagonal of the shoulder.
+			d := math.NaN()
+			q := normalisedShoulder(smp, e)
+			for i := 1; i < len(q); i++ {
+				if (q[i-1].X-q[i-1].Y)*(q[i].X-q[i].Y) <= 0 {
+					d = math.Hypot(q[i].X, q[i].Y)
+					break
 				}
-				if np.name == "regular" {
-					t.Logf("%s: the shoulders of a and n are at most %.3f apart", en[k].what, worst)
+			}
+			x0 := p.ASideLeft + p.AArcReach
+			place := (e.top.X - x0) / (e.join.X - x0)
+			if np.name == "regular" || np.name == "bold" {
+				t.Logf("the outer edge crosses the diagonal at %.3f, the crest lies at %.3f", d, place)
+			}
+			if !(d >= minShoulderRound && d <= maxShoulderRound) {
+				t.Errorf("parameter set %s: the outer edge of the shoulder of a crosses the diagonal at %.3f, want %v to %v", np.name, d, minShoulderRound, maxShoulderRound)
+			}
+			if place < minCrestPlace {
+				t.Errorf("parameter set %s: the crest of a lies at %.3f of the width of the top, want at least %v", np.name, place, minCrestPlace)
+			}
+			peak := 0
+			for i, s := range smp {
+				if s.k > smp[peak].k {
+					peak = i
 				}
-				if worst > maxShoulderApart {
-					t.Errorf("parameter set %s, %s: scaled to the same size the shoulder of a lies %.3f from that of n, want at most %v", np.name, en[k].what, worst, maxShoulderApart)
+			}
+			for i := 1; i < len(smp); i++ {
+				a, b := smp[i-1], smp[i]
+				if i <= peak && b.k < a.k*(1-shoulderWobble) {
+					t.Errorf("parameter set %s: the curvature of the outer edge of a falls from %.5f to %.5f at %v, before its greatest value", np.name, a.k, b.k, b.at)
+					break
+				}
+				if i > peak && b.k > a.k*(1+shoulderWobble) {
+					t.Errorf("parameter set %s: the curvature of the outer edge of a grows from %.5f to %.5f at %v, after its greatest value", np.name, a.k, b.k, b.at)
+					break
 				}
 			}
 		})

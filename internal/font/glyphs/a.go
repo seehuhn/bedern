@@ -35,12 +35,14 @@ import (
 // and the counter is the counter of the bowl (bowlCounter), bounded by the
 // left-hand edge of the stem between the joins.
 //
-// The arc.  From the crest to the stem it is the shoulder of n stretched to the
-// width and the height of a: both edges are shoulder splines (arch.go), which
-// leave the stem vertically and with zero curvature, the outer edge aOuterDrop
-// below ShoulderStart and the underside aInnerRaise above ShoulderStartInner
-// (below it, since aInnerRaise is negative).  From the crest to the section of
-// the terminal each edge is one cubic curve which takes the curvature of the
+// The arc.  From the crest to the stem both edges are shoulder splines
+// (arch.go), as those of the shoulder of n are, which leave the stem vertically
+// and with zero curvature, the outer edge aOuterDrop below ShoulderStart and
+// the underside aInnerRaise above ShoulderStartInner (below it, since
+// aInnerRaise is negative).  The shoulder has its own shape (aShoulderLow,
+// aShoulderHigh, aShoulderHandle): the top is a round arch, and the curvature
+// of the outer edge grows steadily from the crest to the turn into the stem.
+// From the crest to the section of the terminal each edge is one cubic curve which takes the curvature of the
 // spline at the crest and that of the stalk at the section.  The stroke keeps
 // the thickness of the stalk, BallStalk, over the top and thickens into the stem
 // as the shoulder of n does (aArcChain).  The terminal is turned by aBallAngle
@@ -244,13 +246,15 @@ func aBowl(p design.Params) bowlSpec {
 const aSuperness = 0.70
 
 // aArcChain returns the arc of a with the ball terminal tb.  From the crest
-// to the stem it is the shoulder of n with the height and the width of a: the
-// outer edge is a shoulder spline (shoulderSpline) from the right-hand edge of
+// to the stem it is a shoulder as that of n, with the height and the width of
+// a: the outer edge is a shoulder spline (shoulderSpline) from the right-hand edge of
 // the stem, which it leaves aOuterDrop below ShoulderStart, to the crest, and
 // the underside is one from the left-hand edge of the stem, which it meets
 // aInnerRaise above ShoulderStartInner, to its own highest point, BallStalk
-// below the crest.  The handles of the splines at the top are the fractions of
-// the widths of the shoulders which those of n are (nShoulderHandles).  Left of
+// below the crest.  The corners of their control polygons lie at aShoulderHigh;
+// the handle of the outer edge at the crest is aShoulderHandle of the width of
+// the shoulder, and that of the underside is the fraction which that of n is
+// (nUnderShoulderHandle).  Left of
 // the crest each edge is one cubic curve between its highest point, where it
 // runs horizontally with the curvature of the spline, and the section of the
 // ball, where it takes the direction and the curvature of the stalk (g2Cubic).
@@ -369,9 +373,8 @@ func aArcR(p design.Params, r float64, tb placedBall, x float64, bend bool) (cha
 	inner := aUnderPeak(p, crest, r)
 	so := pt(right, p.ShoulderStart-aOuterDrop)
 	si := pt(left, aUnderJoin(p))
-	fo, fi := nShoulderHandles(p)
-	ko := shoulderK(so, crest, fo*(so.X-crest.X), nArchShape.ShoulderHigh)
-	ki := shoulderK(si, inner, fi*(si.X-inner.X), nArchShape.UnderShoulderHigh)
+	ko := shoulderK(so, crest, aShoulderHandle*(so.X-crest.X), aShoulderHigh)
+	ki := shoulderK(si, inner, nUnderShoulderHandle(p)*(si.X-inner.X), aShoulderHigh)
 	outer, ko, ok1 := aStalkEdge(ko, bend, func(k float64) (chain, error) {
 		return aEdge(crest, pt(-1, 0), k, tb.In.At, tb.In.Dir, tb.In.Kappa)
 	})
@@ -384,8 +387,8 @@ func aArcR(p design.Params, r float64, tb placedBall, x float64, bend bool) (cha
 	if !ok1 || !ok2 {
 		return nil, false
 	}
-	outerShoulder := shoulderSpline(so, crest, shoulderHandle(so, crest, ko, nArchShape.ShoulderHigh), nArchShape.ShoulderLow, nArchShape.ShoulderHigh)
-	innerShoulder := shoulderSpline(si, inner, shoulderHandle(si, inner, ki, nArchShape.UnderShoulderHigh), nArchShape.UnderShoulderLow, nArchShape.UnderShoulderHigh)
+	outerShoulder := shoulderSpline(so, crest, shoulderHandle(so, crest, ko, aShoulderHigh), aShoulderLow, aShoulderHigh)
+	innerShoulder := shoulderSpline(si, inner, shoulderHandle(si, inner, ki, aShoulderHigh), nArchShape.UnderShoulderLow, aShoulderHigh)
 	return join(outerShoulder, outer, tb.Chain, under, innerShoulder.reversed()), true
 }
 
@@ -431,17 +434,31 @@ func aEdge(p0, t0 outline.Point, k0 float64, p3, t3 outline.Point, k3 float64) (
 	return splitAtExtrema(c), nil
 }
 
-// nShoulderHandles returns the handles at the top of the shoulder splines of
-// the outer edge and of the underside of the arch of n, as fractions of the
-// widths of their shoulders.
-func nShoulderHandles(p design.Params) (outer, under float64) {
+// aShoulderHigh is the height of the corner of the control polygon of both
+// shoulder splines of the arc of a on the line of the edge of the stem, as a
+// fraction of the height of the shoulder (see shoulderSpline).  With
+// aShoulderLow and aShoulderHandle it makes the top of a a round arch, which
+// the shoulder of n, stretched to the width of that of a, is not.
+const aShoulderHigh = 0.70
+
+// aShoulderLow is the height of the second control point of the shoulder
+// spline of the outer edge of the arc of a, as a fraction like aShoulderHigh;
+// that of the underside is the one of n.
+const aShoulderLow = 0.20
+
+// aShoulderHandle is the handle at the crest of the shoulder spline of the
+// outer edge of the arc of a, as a fraction of the width of the shoulder.
+const aShoulderHandle = 0.35
+
+// nUnderShoulderHandle returns the handle at the top of the shoulder spline of
+// the underside of the arch of n, as a fraction of the width of its shoulder.
+func nUnderShoulderHandle(p design.Params) float64 {
 	left := stemSpec{Left: p.SideStemLeft, Width: p.Stem}
 	right := stemSpec{Left: left.right() + p.NCounter, Width: p.Stem}
 	a := archBetween(p, left, right)
-	o, u := archOuter(nArchShape, a), archUnder(nArchShape, a)
-	sh := o[1].cubic // the upper curve of the outer shoulder, ending at the peak
-	under = u[len(u)-2].cubic.P1.X - u[len(u)-2].cubic.P0.X
-	return (sh.P2.X - sh.P3.X) / (a.X3 - a.XPeak), under / (a.X2 - u[0].P3.X)
+	u := archUnder(nArchShape, a)
+	top := u[len(u)-2].cubic // the upper curve of the shoulder of the underside
+	return (top.P1.X - top.P0.X) / (a.X2 - u[0].P3.X)
 }
 
 // aCrestX returns the abscissa of the crest of a, the highest point of its top:
@@ -454,12 +471,12 @@ func aCrestX(p design.Params) float64 {
 
 // aCrest is the place of the crest of a between the leftmost ink and the
 // right-hand edge of the stem, as a fraction of that distance.
-const aCrest = 0.395
+const aCrest = 0.45
 
 // aInnerRaise is the height by which the underside of the arc of a meets the
 // left-hand edge of the stem above ShoulderStartInner, the height at which the
 // underside of the arch of n meets its right stem.
-const aInnerRaise = -25.0
+const aInnerRaise = -15.0
 
 // aUnderJoin returns the height at which the underside of the arc of a meets
 // the left-hand edge of the stem: aInnerRaise above ShoulderStartInner, but not
@@ -491,12 +508,12 @@ func aUnderX(p design.Params) float64 {
 
 // aUnder is the place of the highest point of the underside of the arc of a, as
 // a fraction like aCrest.
-const aUnder = 0.36
+const aUnder = 0.42
 
 // aOuterDrop is the distance by which the outer edge of the arc of a leaves the
 // right-hand edge of the stem below ShoulderStart, where the outer edge of the
 // arch of n leaves its right stem.
-const aOuterDrop = 25.0
+const aOuterDrop = 20.0
 
 // aCrestY returns the height of the crest of a: aRise above the top of the o.
 func aCrestY(p design.Params) float64 { return p.XHeight + p.OvershootLower + aRise(p) }
@@ -542,7 +559,7 @@ func aBallDrop(p design.Params) float64 { return p.BallDiameter/2 + p.BallStalk 
 
 // aBallGap is the distance from the top of the ball of a to the underside of
 // the stalk above it.
-const aBallGap = 18.0
+const aBallGap = 30.0
 
 // aTerminal returns the ball terminal of a, the mirror image of that of r turned
 // by aBallAngle: its leftmost ink AArcReach inside the free extreme of the bowl,
@@ -594,7 +611,7 @@ const aBallTurn = 20.0
 
 // aBallAngle is the angle (radians) by which the mirrored ball terminal of a is
 // turned: a little clockwise.
-var aBallAngle = -10 * math.Pi / 180
+var aBallAngle = -5 * math.Pi / 180
 
 // a draws the lowercase letter a, see the comment above.
 func a(p design.Params) (outline.Path, float64) {
