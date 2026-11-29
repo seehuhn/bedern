@@ -76,7 +76,7 @@ func eng(p Params) letter {
 	l := n(p)
 	e1 := p.SideStemLeft
 	e2 := e1 + p.Stem + p.NCounter
-	a := stroke.Stroke{Nib: p.nib(), Nodes: p.archNodes(e1, e2), Start: hidden}
+	a := evenShoulder(p, thinRise(p, stroke.Stroke{Nib: p.nib(), Nodes: p.archNodes(e1, e2), Start: hidden}))
 	nodes, end := p.tail(e2)
 	a.Nodes, a.End = append(a.Nodes, nodes...), end
 	l.strokes[1] = a

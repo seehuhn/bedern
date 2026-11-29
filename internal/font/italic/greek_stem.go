@@ -90,7 +90,7 @@ func pi(p Params) letter {
 func eta(p Params) letter {
 	e1 := p.SideStemLeft
 	e2 := e1 + p.Stem + p.NCounter
-	a := stroke.Stroke{Nib: p.nib(), Nodes: p.archNodes(e1, e2), Start: hidden, End: foot}
+	a := evenShoulder(p, thinRise(p, stroke.Stroke{Nib: p.nib(), Nodes: p.archNodes(e1, e2), Start: hidden, End: foot}))
 	a.Nodes = append(a.Nodes, p.stemNode(e2+p.Stem/2, -p.TailDepth))
 	return letter{
 		strokes: []stroke.Stroke{p.stem(e1, p.XHeight, false), a},
