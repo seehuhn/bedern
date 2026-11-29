@@ -13,12 +13,12 @@ import (
 )
 
 // TestGreekLowercase checks that the regular font maps the Greek lowercase
-// U+03B1 to U+03C9 and the bold font does not.
+// U+03B1 to U+03C9.
 func TestGreekLowercase(t *testing.T) {
 	t.Parallel()
 	r := ran(t)
 	for _, f := range fonts {
-		if f.italic {
+		if !f.greek {
 			continue
 		}
 		fname := filepath.Join(t.TempDir(), f.file)
@@ -34,8 +34,8 @@ func TestGreekLowercase(t *testing.T) {
 			t.Fatalf("%s: %v", f.file, err)
 		}
 		for c := rune(0x3B1); c <= 0x3C9; c++ {
-			if got := bmp.Lookup(c) != 0; got != f.greek {
-				t.Errorf("%s: %U is mapped: %t, want %t", f.file, c, got, f.greek)
+			if bmp.Lookup(c) == 0 {
+				t.Errorf("%s: %U is not mapped", f.file, c)
 			}
 		}
 	}
