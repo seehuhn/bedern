@@ -190,7 +190,7 @@ func Default() Params {
 		CrossbarLeft: 50, CrossbarRight: 95,
 		TSideLeft: 70,
 		TWidth:    300,
-		TTop:      566,
+		TTop:      616,
 		TCutAngle: 35,
 
 		ExitLowW: 40,
