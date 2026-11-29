@@ -47,11 +47,14 @@ type Params struct {
 	Space float64       // the advance of the word space and the no-break space
 }
 
+// CapStem is the stem of the capitals, horizontally.  It makes a line of
+// capitals a little darker than a line of the lowercase, as in the roman.
+const CapStem = 92
+
 // CapWeight is the weight of the capitals over that of the roman capitals,
-// at right angles to the strokes.  The stem of the capitals over the stem of
-// the lowercase in the italic is 1.141 times that of the roman: 96/81 times
-// 0.963, which is 84 horizontally over the 74 of the lowercase.
-const CapWeight = 84 * 0.970143 / 96
+// at right angles to the strokes: the stem CapStem at the slant over the
+// stem of the roman capitals.
+const CapWeight = CapStem * 0.970143 / 96
 
 // WordSpace is the advance of the word space: 340, which makes the white
 // between two italic words 0.97 of the roman's.
@@ -77,7 +80,7 @@ func Kerning() design.Params {
 func Default() Params {
 	c := upper.Default()
 	c.Weight = CapWeight
-	c.CapStem = 84
+	c.CapStem = CapStem
 	return Params{Lower: italic.Default(), Upper: upper.Default(), Caps: c, Fit: true, Space: WordSpace}
 }
 
