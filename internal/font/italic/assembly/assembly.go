@@ -56,6 +56,10 @@ const CapStem = 92
 // stem of the roman capitals.
 const CapWeight = CapStem * 0.970143 / 96
 
+// CapWidth is the ink width of the capitals over that of the roman
+// capitals: they are narrowed by this factor, with their side spaces.
+const CapWidth = 0.91
+
 // WordSpace is the advance of the word space: 340, which makes the white
 // between two italic words 0.97 of the roman's.
 const WordSpace = 340
@@ -81,6 +85,7 @@ func Default() Params {
 	c := upper.Default()
 	c.Weight = CapWeight
 	c.CapStem = CapStem
+	c.Width = CapWidth
 	return Params{Lower: italic.Default(), Upper: upper.Default(), Caps: c, Fit: true, Space: WordSpace}
 }
 

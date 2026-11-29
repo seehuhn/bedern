@@ -435,3 +435,25 @@ func TestFitLimits(t *testing.T) {
 		}
 	}
 }
+
+// TestCapitalWidth asks that the capitals be as wide beside the lowercase as
+// those of the roman are: the mean advance of A to Z over that of a to z is
+// 0.97 to 1.05 of the same quotient of the roman.
+func TestCapitalWidth(t *testing.T) {
+	adv := map[rune]float64{}
+	for _, g := range fullTable(t) {
+		adv[g.Rune] = g.Advance
+	}
+	rp := design.Regular()
+	var ic, il, rc, rl float64
+	for c := 'A'; c <= 'Z'; c++ {
+		_, a, _ := glyphs.Outline(string(c), rp)
+		ic, rc = ic+adv[c], rc+a
+		l := c - 'A' + 'a'
+		_, a, _ = glyphs.Outline(string(l), rp)
+		il, rl = il+adv[l], rl+a
+	}
+	if q := (ic / il) / (rc / rl); q < 0.97 || q > 1.05 {
+		t.Errorf("the capitals of the italic are %.3f of the lowercase, those of the roman %.3f: the quotient is %.3f, want 0.97 to 1.05", ic/il, rc/rl, q)
+	}
+}
