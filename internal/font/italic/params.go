@@ -181,8 +181,8 @@ func Default() Params {
 		RBallReach: 175,
 		RWidth:     395,
 
-		Dot:       100,
-		DotCentre: 612,
+		Dot:       116,
+		DotCentre: 620,
 		DotOffset: design.DotOffset(r),
 
 		HLeftLess: 13,
