@@ -19,12 +19,31 @@ import (
 // waves gives the number of waves of the signs made with the wave of ∼.  The
 // centre line of a wave turns from one side to the other in its middle, so
 // that each edge of a wave has one inflection there, which is intended.
-var waves = map[string]int{"uni223C": 1, "uni2248": 2, "uni2243": 1, "uni2245": 1}
+var waves = map[string]int{"uni223C": 1, "uni2248": 2, "uni2243": 1, "uni2245": 1,
+	"uni2A85": 2, "uni2A86": 2, "uni2A89": 2, "uni2A8A": 2, "uni2AB9": 2, "uni2ABA": 2,
+	"uni227E": 1, "uni227F": 1, "uni22E6": 1, "uni22E7": 1, "uni22E8": 1, "uni22E9": 1,
+	"uni2242": 1, "uni224A": 2, "uni2247": 1, "uni223D": 1, "uni22CD": 1, "uni2240": 1}
+
+// squiggles gives the number of inflections of each edge of the squiggle of
+// ↝ and ↭ (slotarrows.go), which lie anywhere along it.
+var squiggles = map[string]int{"uni219D": 3, "uni21AD": 3}
 
 // unintended returns the findings of the fairness analysis of the glyph less
 // those which its design intends: one inflection on each edge of each wave,
 // within 40 units of the middle of the ink.
 func unintended(g Glyph, fs []fair.Finding) []fair.Finding {
+	if n := squiggles[g.Name]; n > 0 {
+		var out []fair.Finding
+		allowed := 2 * n
+		for _, f := range fs {
+			if f.Kind == fair.Inflection && allowed > 0 {
+				allowed--
+				continue
+			}
+			out = append(out, f)
+		}
+		return out
+	}
 	n := waves[g.Name]
 	if n == 0 {
 		return fs

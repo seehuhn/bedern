@@ -103,3 +103,9 @@ func CapArmTop(p design.Params, edge, end, lower, upper, drop float64) outline.C
 func CapArmBottom(p design.Params, edge, end, lower, upper, rise float64) outline.Contour {
 	return openContour(capArmBottom(capArm{Edge: edge, End: end, Lower: lower, Upper: upper, Rise: rise, SerifThick: p.Caps.ArmSerifThick}))
 }
+
+// CircledCapital returns the capital letter in the ring of ® (the glyph
+// registered is CircledCapital(p, "R")) and its advance.
+func CircledCapital(p design.Params, letter string) (outline.Path, float64) {
+	return circled(p, letter)
+}

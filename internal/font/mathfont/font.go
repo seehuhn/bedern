@@ -131,6 +131,7 @@ func Glyphs(p design.Params) ([]Glyph, error) {
 			out[i].Variants, out[i].Parts, out[i].Horizontal = c.Variants, c.Parts, true
 		}
 	}
+	out = append(out, slotPartGlyphs(p, out)...)
 	return out, nil
 }
 

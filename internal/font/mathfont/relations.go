@@ -227,25 +227,30 @@ func subsetNeqSign(r *roman) (outline.Path, float64) {
 
 // cup draws ∪: a stroke of the rule down the left stem, round through half a
 // turn and up the right stem, the stems straight and cut level.
-func cup(r *roman) outline.Path {
+func cup(r *roman) outline.Path { return cupOf(r, cupWidth, cupHeight) }
+
+// cupOf draws ∪ with the ink w wide and h high.
+func cupOf(r *roman, w, h float64) outline.Path {
 	t := r.p.Punct.MathThick
-	a := cupWidth/2 - t/2 // the radius of the centre line of the round
-	top, bottom := cupHeight/2, -cupHeight/2+t/2
+	a := w/2 - t/2 // the radius of the centre line of the round
+	top, bottom := h/2, -h/2+t/2
 	return glyphs.Stroke([]glyphs.Station{
 		{X: t / 2, Y: top, Dir: 270, W: t, Flat: true},
 		{X: t / 2, Y: bottom + a, Dir: 270, W: t},
-		{X: cupWidth / 2, Y: bottom, Dir: 0, W: t},
-		{X: cupWidth - t/2, Y: bottom + a, Dir: 90, W: t, Flat: true},
-		{X: cupWidth - t/2, Y: top, Dir: 90, W: t},
+		{X: w / 2, Y: bottom, Dir: 0, W: t},
+		{X: w - t/2, Y: bottom + a, Dir: 90, W: t, Flat: true},
+		{X: w - t/2, Y: top, Dir: 90, W: t},
 	})
 }
 
 // vee draws ∨: two straight strokes of the rule from the top corners of its
 // ink to a vertex at the bottom, cut flat MathVertexFlat wide as the vertex
 // of <, the free ends cut level.
-func vee(r *roman) outline.Path {
+func vee(r *roman) outline.Path { return veeOf(r, cupWidth, cupHeight) }
+
+// veeOf draws ∨ with the ink w wide and h high.
+func veeOf(r *roman, w, h float64) outline.Path {
 	t, f := r.p.Punct.MathThick, r.p.Punct.MathVertexFlat
-	w, h := float64(cupWidth), float64(cupHeight)
 	xm := w / 2
 	a := math.Atan2(h, xm-f/2)
 	c := t / math.Sin(a) // the width of a stroke along a level line
@@ -371,6 +376,8 @@ func circled(kind string) func(r *roman) outline.Path {
 			parts = append(parts, rotated(bar, o, math.Pi/4), rotated(bar, o, -math.Pi/4))
 		case "dot":
 			return join(parts[0], dotAt(r, 0, 0))
+		default:
+			return unionOf(parts[0], circledInner(r, kind, rad, t))
 		}
 		return glyphs.Union(parts...)
 	}
@@ -386,8 +393,10 @@ func circ(r *roman) outline.Path {
 // star draws ⋆: a five-pointed star, starShare as wide as the plus, the
 // radius of its notches starInner of that of its points, the centre of the
 // points on the axis.
-func star(r *roman) outline.Path {
-	w := starShare * r.p.Punct.MathWidth
+func star(r *roman) outline.Path { return starOf(starShare * r.p.Punct.MathWidth) }
+
+// starOf draws the star of ⋆ w wide, the centre of its points at (0, 0).
+func starOf(w float64) outline.Path {
 	ro := w / 2 / math.Sin(2*math.Pi/5)
 	ri := starInner * ro
 	var pts []outline.Point

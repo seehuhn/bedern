@@ -37,8 +37,10 @@ const (
 	// the law of the big operators and circOpBar the bars over the ring.
 	circOpText    = 1000.0
 	circOpDisplay = 1300.0
-	circOpRing    = 0.60
-	circOpBar     = 0.94
+	// circOpDot is the radius of the dot of ⨀ over the bar of ⨁.
+	circOpDot  = 1.4
+	circOpRing = 0.60
+	circOpBar  = 0.94
 	// ointRingText and ointRingDisplay are the outer diameters of the ring
 	// of ∮ over the height of the integral.  ointRingWeight is its stroke
 	// over the thin stroke of the integral, which puts it at 41 and 56; the
@@ -93,6 +95,9 @@ func circOp(p design.Params, d float64, kind string) (outline.Path, float64) {
 		parts = append(parts, bar, rotated(bar, o, math.Pi/2))
 	case "times":
 		parts = append(parts, rotated(bar, o, math.Pi/4), rotated(bar, o, -math.Pi/4))
+	case "dot":
+		// ⨀: a disc circOpDot times the bar across
+		parts = append(parts, outline.Path{circle(o, math.Round(circOpDot*tb), false)})
 	}
 	return withSides(glyphs.Union(parts...), p.Punct.MathSide, p.Punct.MathSide)
 }
@@ -233,6 +238,12 @@ var bigSetOps = []bigOp{
 			return circOp(p, circOpDisplay, "plus")
 		}
 		return circOp(p, circOpText, "plus")
+	}},
+	{"uni2A00", 0x2A00, func(p design.Params, d bool) (outline.Path, float64) {
+		if d {
+			return circOp(p, circOpDisplay, "dot")
+		}
+		return circOp(p, circOpText, "dot")
 	}},
 	{"uni2A02", 0x2A02, func(p design.Params, d bool) (outline.Path, float64) {
 		if d {
