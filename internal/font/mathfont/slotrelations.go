@@ -43,14 +43,19 @@ const (
 	smallOpShare = 0.8
 	// fork is how far the stem of ⋔ reaches above ∩ over the height of ∩.
 	fork = 0.25
+	// curlyBend is the turn of the edges of ⋎ and ⋏ in degrees, curlyLength
+	// their length from the tip over the height of ∨.
+	curlyLength = 0.92
+	curlyBend   = 56.0
 	// precNegShift moves the solidus of ⊀ off the middle of ≺, towards its
 	// open end, clear of the meeting of the inner edges; congNegShift moves
 	// that of ≇ off the middle.
 	precNegShift = 40.0
 	congNegShift = 8.0
-	// questShare is the height of the question mark of ⩼ over the cap
-	// height.
-	questShare = 0.55
+	// questCap is the cap height at which the question mark of ⩼ is drawn
+	// over that of the regular, and questScale the scale applied to it.
+	questCap   = 0.45
+	questScale = 0.65
 )
 
 // lessPart returns the < of ≤: the construction of < flattened to leave
@@ -374,16 +379,19 @@ func precCurly(r *roman) outline.Path {
 	return mirroredX(join(pr, low), 0)
 }
 
-// gtQuest draws ⩼: > with the question mark of the regular drawn to
-// questShare of the cap height, with its weights, above its opening.
+// gtQuest draws ⩼: the > of ≥ below a small question mark, the white of ±
+// between: the question mark of the regular drawn to questCap of the cap
+// height and scaled by questScale.
 func gtQuest(r *roman) outline.Path {
-	gt, _ := r.get("greater")
 	small := r.p
-	small.CapHeight = math.Round(questShare * r.p.CapHeight)
+	small.CapHeight = math.Round(questCap * r.p.CapHeight)
 	q, _, _ := glyphs.Outline("question", small)
-	x0, _, x1, y1 := gt.BBox()
+	q = scaledPath(q, questScale)
 	qx0, qy0, qx1, _ := q.BBox()
-	q = shifted(q, x0+0.15*(x1-x0)-(qx0+qx1)/2, y1+pmGap(r)-qy0)
+	gap := pmGap(r)
+	gt := mirroredX(lessPart(r), 0)
+	x0, _, x1, y1 := gt.BBox()
+	q = shifted(q, x0+0.2*(x1-x0)-(qx0+qx1)/2, y1+gap-qy0)
 	return join(gt, q)
 }
 
@@ -492,10 +500,13 @@ func veeBars(n int, up bool) func(r *roman) outline.Path {
 	}
 }
 
-// curlyVee draws ⋎: ≺ turned by a quarter to stand on its vertex, as high as
-// ∨.
+// curlyVee draws ⋎: a ≺ whose edges turn by curlyBend, so that the arms
+// curl outwards at their ends, turned by a quarter to stand on its vertex,
+// as high and as wide as ∨.
 func curlyVee(r *roman) outline.Path {
-	return turnedBy(precOf(r, cupWidth), math.Pi/2)
+	p := r.p.Punct
+	ch := chevronOfLength(cupWidth/2, curlyLength*cupHeight, curlyBend*math.Pi/180, p.MathVertexFlat, p.MathThick)
+	return turnedBy(mirroredX(ch.path(), 0), math.Pi/2)
 }
 
 // diagonal returns the parallelogram of the rule from a to b with level

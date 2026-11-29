@@ -26,7 +26,7 @@ const (
 	// equals.
 	tripleShare = 0.82
 	// loopShare is the height of the loop of ↬ over that of the hook of ↪.
-	loopShare = 1.0
+	loopShare = 0.6
 	// curveRadius is the radius of the centre line of ↶ and ↷;
 	// circleRadius that of ⥀ and ⥁, whose arc starts circleGap (radians)
 	// past the top.
@@ -71,6 +71,19 @@ func arrowLike(draw func(r *roman) outline.Path, mirror bool, turn float64) func
 	}
 }
 
+// shaftOnAxis wraps a construction of an arrow whose shaft lies about y = 0
+// as a glyph: mirrored if mirror is set, the shaft on the axis, with
+// MathSide on each side.
+func shaftOnAxis(draw func(r *roman) outline.Path, mirror bool) func(r *roman) (outline.Path, float64) {
+	return func(r *roman) (outline.Path, float64) {
+		path := draw(r)
+		if mirror {
+			path = mirroredX(path, 0)
+		}
+		return withSides(shifted(path, 0, r.p.Punct.MathAxis), r.p.Punct.MathSide, r.p.Punct.MathSide)
+	}
+}
+
 // plain returns the construction of a plain arrow pointing right.
 func plain(width float64, double, both bool) func(r *roman) outline.Path {
 	return func(r *roman) outline.Path { return newArrowParts(r).arrow(width, double, both) }
@@ -110,9 +123,10 @@ func tailed(r *roman) outline.Path {
 	return glyphs.Union(tail, shaft)
 }
 
-// looped draws ↬: → whose shaft runs back from the head, turns up round a
-// loop as high as the hook of ↪ and comes down across itself, ending below
-// the shaft; the bends leave the straight runs as the hook does.
+// looped draws ↬: → as long as →, whose shaft runs back from the head to
+// the tail, turns up round a small loop and comes down across itself,
+// ending below the shaft; the bends leave the straight runs as the hook
+// does.
 func looped(r *roman) outline.Path {
 	a := newArrowParts(r)
 	t := a.t
@@ -326,8 +340,8 @@ var slotArrowDerivations = []derivation{
 	{"uni219E", 0x219E, Rel, "minus", arrowLike(twoHeads, true, 0)},
 	{"uni21A3", 0x21A3, Rel, "minus", arrowLike(tailed, false, 0)},
 	{"uni21A2", 0x21A2, Rel, "minus", arrowLike(tailed, true, 0)},
-	{"uni21AC", 0x21AC, Rel, "minus", arrowLike(looped, false, 0)},
-	{"uni21AB", 0x21AB, Rel, "minus", arrowLike(looped, true, 0)},
+	{"uni21AC", 0x21AC, Rel, "minus", shaftOnAxis(looped, false)},
+	{"uni21AB", 0x21AB, Rel, "minus", shaftOnAxis(looped, true)},
 	{"uni219D", 0x219D, Rel, "minus", arrowLike(squiggled(2, false), false, 0)},
 	{"uni21AD", 0x21AD, Rel, "minus", arrowLike(squiggled(2, true), false, 0)},
 	{"uni21B1", 0x21B1, Rel, "minus", arrowLike(shArrow, false, 0)},

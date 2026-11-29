@@ -24,12 +24,12 @@ const (
 	// heavy strokes are the capital stem, their light ones the rule.
 	bethWidth, gimelWidth, dalethWidth = 0.66, 0.46, 0.62
 	hebJut                             = 0.10
-	// measuredWidth is the ink width of ∡ over the width of the plus, angleRise
-	// the angle of its diagonal in degrees and angleArc the radius of its arc
-	// over its width.
-	measuredWidth = 0.9
-	angleRise     = 50.0
-	angleArc      = 0.62
+	// gimelFoot is the level run of the foot of ℷ over the capital stem and
+	// gimelRise the height at which it meets the upright over the cap height.
+	gimelFoot = 1.3
+	gimelRise = 0.55
+	// angleArc is the outer radius of the arc of ∡ over its width.
+	angleArc = 0.62
 	// cornerArm is the length of the arms of ⌜ ⌝ ⌞ ⌟ over the cap height.
 	cornerArm = 0.38
 	// diagonalSpan is the height and width of ╱ and ╲, which reach
@@ -55,6 +55,12 @@ const (
 	// heartSide is the radius of the lower edges of ♡ over the width of
 	// the plus.
 	heartSide = 0.60
+	// spadeRadius, spadeSpread, spadeDepth and spadeSide shape the body of
+	// ♠ as the heart* constants shape ♡.
+	spadeRadius = 0.27
+	spadeSpread = 0.17
+	spadeDepth  = 0.62
+	spadeSide   = 0.62
 	// musicHeight is the height of ♯ and ♮ over the cap height.
 	musicHeight = 1.2
 	// maltese is the width of ✠ over that of the plus.
@@ -129,31 +135,40 @@ func daleth(r *roman) outline.Path {
 		pt(0, h), pt(0, h-th), pt(w-j-sv, h-th))}
 }
 
-// gimel draws ℷ: a heavy top bar, a light upright down from its right end
-// and a heavy foot from the lower half of the upright to the bottom left.
+// gimel draws ℷ: a heavy top bar and a light upright down from its right
+// end, as ℸ, and a heavy foot rising from the baseline at the left into the
+// lower half of the upright, its foot cut level.
 func gimel(r *roman) outline.Path {
 	p := r.p
 	h, th, sv := p.CapHeight, p.Caps.Stem, p.Punct.MathThick
 	w := math.Round(gimelWidth * h)
 	top := outline.Path{polygon(pt(w-sv, 0), pt(w, 0), pt(w, h), pt(0, h), pt(0, h-th), pt(w-sv, h-th))}
-	run := th * 1.3
-	foot := outline.Path{polygon(pt(0, 0), pt(run, 0), pt(w-sv/2, 0.5*h), pt(w-sv/2-run, 0.5*h))}
+	run := gimelFoot * th
+	xm := w - sv/2 // the foot ends in the middle of the upright
+	ya := gimelRise * h
+	yb := ya * (xm - run) / xm
+	foot := outline.Path{polygon(pt(0, 0), pt(run, 0), pt(xm, yb), pt(xm, ya))}
 	return glyphs.Union(top, foot)
 }
 
-// measuredAngle draws ∡: a level bar and a diagonal of the rule meeting at
-// the bottom left, and an arc of the rule about their meeting point which
-// reaches a little beyond both.
+// measuredAngle draws ∡: the angle of a level bar and a diagonal of the
+// rule, as wide and as high as the ink of <, meeting at the bottom left, and
+// an arc of the rule about their meeting point inside the angle, its ends in
+// the middle of the two strokes.
 func measuredAngle(r *roman) outline.Path {
-	t, w := r.p.Punct.MathThick, measuredWidth*r.p.Punct.MathWidth
-	a := angleRise * math.Pi / 180
-	h := w * math.Sin(a)
-	l := h / math.Sin(a)
+	t := r.p.Punct.MathThick
+	less, _ := r.get("less")
+	lx0, ly0, lx1, ly1 := less.BBox()
+	w, h := lx1-lx0, ly1-ly0
+	a := math.Atan2(h, w)
+	a = math.Atan2(h, w-t/math.Sin(a)) // the diagonal ends at the right edge
 	run := t / math.Sin(a)
+	xt := h / math.Tan(a)
 	angle := outline.Path{polygon(pt(0, 0), pt(w, 0), pt(w, t), pt(run+t/math.Tan(a), t),
-		pt(l*math.Cos(a)+run, h), pt(l*math.Cos(a), h))}
+		pt(xt+run, h), pt(xt, h))}
 	rad := angleArc * w
-	arc := arcBand(pt(0, 0), rad-t, rad, -0.12, a+0.18)
+	e := math.Asin(t / 2 / rad)
+	arc := arcBand(pt(0, 0), rad-t, rad, e, a-e)
 	return glyphs.Union(angle, arc)
 }
 
@@ -289,18 +304,24 @@ func heart(filled bool) func(r *roman) outline.Path {
 	}
 }
 
-// suitStem returns the flared stem of ♠ and ♣: from t wide at y = 0 down to the
-// width w at y = -h.
-func suitStem(t, w, h float64) outline.Path {
-	return outline.Path{polygon(pt(-w/2, -h), pt(w/2, -h), pt(t/2, 0), pt(-t/2, 0))}
+// suitStem returns the stem of ♠ and ♣: t wide from y = 0 down to y =
+// -s*h, then flaring to the width w at y = -h.
+func suitStem(t, w, h, s float64) outline.Path {
+	if s == 0 {
+		return outline.Path{polygon(pt(-w/2, -h), pt(w/2, -h), pt(t/2, 0), pt(-t/2, 0))}
+	}
+	return outline.Path{polygon(pt(-w/2, -h), pt(w/2, -h), pt(t/2, -s*h), pt(t/2, 0), pt(-t/2, 0), pt(-t/2, -s*h))}
 }
 
-// spade draws ♠: the filled heart turned upside down on a flared stem.
+// spade draws ♠: a heart of its own proportions turned upside down, with
+// two distinct lobes and a point, on the stem of ♣, which flares only below
+// the lobes.
 func spade(r *roman) outline.Path {
 	t := r.p.Punct.MathThick
-	h := mirroredY(heart(true)(r), 0)
-	rad := widthShare(r, heartRadius)
-	return unionOf(h, suitStem(t, 2*rad, 1.6*rad))
+	rad, d, depth := widthShare(r, spadeRadius), widthShare(r, spadeSpread), widthShare(r, spadeDepth)
+	body, _ := heartContour(rad, spadeSide*r.p.Punct.MathWidth, d, depth)
+	h := mirroredY(withExtremes(outline.Path{body}), 0)
+	return unionOf(h, suitStem(t, 1.5*rad, 1.75*rad, 0.6))
 }
 
 // club draws ♣: three discs and the stem of ♠.
@@ -310,7 +331,7 @@ func club(r *roman) outline.Path {
 	o := 0.9 * rad
 	disc := func(x, y float64) outline.Path { return outline.Path{circle(pt(x, y), rad, false)} }
 	return unionOf(disc(0, o), disc(-o, -0.35*o), disc(o, -0.35*o), outline.Path{box(-t/2, -0.4*o, t/2, 0.4*o)},
-		shifted(suitStem(t, 2*rad, 1.4*rad), 0, -0.2*o))
+		shifted(suitStem(t, 2*rad, 1.4*rad, 0), 0, -0.2*o))
 }
 
 // sharp draws ♯: two upright stems of the rule and two bars of the capital
@@ -328,27 +349,35 @@ func sharp(r *roman) outline.Path {
 		bar(yb), bar(-yb))
 }
 
-// natural draws ♮: as ♯, the left stem from the top to the lower bar, the
-// right stem from the upper bar to the bottom, the bars between the stems.
+// natural draws ♮: the left stem of the rule from the top down to the lower
+// bar, the right stem from the upper bar down to the bottom, and two parallel
+// bars of the capital stem rising to the right between them, as one outline
+// with the counter between the bars; the ends of the stems are cut along the
+// outer edges of the bars.
 func natural(r *roman) outline.Path {
 	p := r.p
 	t, th := p.Punct.MathThick, p.Caps.Stem
 	h := musicHeight * p.CapHeight / 2
 	sx, rise := 0.13*p.Punct.MathWidth, 0.04*p.CapHeight
-	bar := func(yc float64) outline.Path {
-		return outline.Path{polygon(pt(-sx, yc-rise-th/2), pt(sx, yc+rise-th/2), pt(sx, yc+rise+th/2), pt(-sx, yc-rise+th/2))}
-	}
 	yb := 0.17 * p.CapHeight
-	return glyphs.Union(outline.Path{box(-sx-t/2, -yb-rise-th, -sx+t/2, h)}, outline.Path{box(sx-t/2, -h, sx+t/2, yb+rise+th)},
-		bar(yb), bar(-yb))
+	s := rise / sx
+	// the lower and upper edges of the bar about yc
+	lo := func(yc, x float64) float64 { return yc - th/2 + s*x }
+	hi := func(yc, x float64) float64 { return yc + th/2 + s*x }
+	xl0, xl1, xr0, xr1 := -sx-t/2, -sx+t/2, sx-t/2, sx+t/2
+	outer := polygon(pt(xl0, h), pt(xl0, lo(-yb, xl0)), pt(xr0, lo(-yb, xr0)), pt(xr0, -h),
+		pt(xr1, -h), pt(xr1, hi(yb, xr1)), pt(xl1, hi(yb, xl1)), pt(xl1, h))
+	counter := polygon(pt(xl1, hi(-yb, xl1)), pt(xl1, lo(yb, xl1)), pt(xr0, lo(yb, xr0)), pt(xr0, hi(-yb, xr0)))
+	return outline.Path{outer, counter}
 }
 
-// flat draws ♭: an upright stem of the rule as high as the cap height and a
+// flat draws ♭: an upright stem of the rule from the baseline to the top of
+// ♮ and a
 // bowl of the rule from its middle round to the right and back to its foot.
 func flat(r *roman) outline.Path {
 	p := r.p
 	t := p.Punct.MathThick
-	h := p.CapHeight
+	h := p.Punct.MathAxis + musicHeight*p.CapHeight/2 // the top of ♮ and ♯
 	stemPath := outline.Path{box(0, 0, t, h)}
 	rad := 0.17 * h
 	yc := 0.25 * h
