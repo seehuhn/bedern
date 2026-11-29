@@ -36,7 +36,6 @@ var specialList = []entry{
 	{"IJ", 'Ĳ', sideCapStem, sideCapStem, capIJ},
 	{"ldot", 'ŀ', sideNarrow, sideOverhang, ldot},
 	{"Ldot", 'Ŀ', sideCapStem, sideCapArmL, capLdot},
-	{"napostrophe", 'ŉ', sideOpen, sideStem, napostrophe},
 	{"uni018F", 'Ə', sideCapRound, sideCapRound, capSchwa},
 	{"uni0259", 'ə', sideOpen, sideRound, schwa},
 	{"S_S", 0, sideCapS, sideCapS, capSS},

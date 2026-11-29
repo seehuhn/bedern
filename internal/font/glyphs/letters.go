@@ -10,7 +10,7 @@ import (
 	"seehuhn.de/go/bedern/internal/outline"
 )
 
-// The letters þ, Þ, ſ, ĸ, ŋ, Ŋ, æ, Æ, œ, Œ, ĳ, Ĳ, ŀ, Ŀ and ŉ, made of the parts
+// The letters þ, Þ, ſ, ĸ, ŋ, Ŋ, æ, Æ, œ, Œ, ĳ, Ĳ, ŀ and Ŀ, made of the parts
 // of the letters of the basic alphabet.
 
 // Shape constants of these letters.
@@ -25,7 +25,6 @@ const (
 	ldotHeight      = 0.79  // the middle of the dot of ŀ, in x-heights
 	capLdotHeight   = 0.36  // the middle of the dot of Ŀ, in cap heights
 	ldotGap         = 52.0  // the white between the stem of ŀ and Ŀ and the dot
-	napGap          = 40.0  // the least distance between the apostrophe of ŉ and the n
 )
 
 // thorn draws þ: the p with its stem carried up to the ascender height, where
@@ -356,25 +355,4 @@ func eth(p design.Params) (outline.Path, float64) {
 	counter := ellipseChain(l+cl, bottom+p.ThinLower, r-cl, top-p.ThinLower, p.SupernessInner, false)
 	bar := slantBar(sts[1].X, sts[1].Y, ethBarLen*wb, ethBarAngle, p.ThinLower)
 	return chainsPath(union(bowl, counter, bar)...), design.OAdvance(p)
-}
-
-// napostrophe draws ŉ: the apostrophe, with its leftmost ink where that of n
-// is, and the n moved to the right by the least whole number of units which
-// keeps napGap between the two.
-func napostrophe(p design.Params) (outline.Path, float64) {
-	q, _, _ := Outline("quoteright", p)
-	x0, _, _, _ := q.BBox()
-	q = shiftInk(q, p.SideStemLeft-p.SerifJut-x0, 0)
-	n, adv, _ := Outline("n", p)
-	lo, hi := 0.0, 400.0
-	for hi-lo > 0.5 {
-		mid := (lo + hi) / 2
-		if pathsDistance(q, shiftInk(n, mid, 0), napGap) < napGap {
-			lo = mid
-		} else {
-			hi = mid
-		}
-	}
-	d := math.Ceil(hi)
-	return append(q, shiftInk(n, d, 0)...), adv + d
 }
