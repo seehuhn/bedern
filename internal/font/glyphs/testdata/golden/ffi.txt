@@ -15,10 +15,10 @@ curve100 ffi 810 d002a59d8f2d
 thin26 ffi 810 54ac2f0a632c
 e-a-s-up ffi 810 d002a59d8f2d
 e-a-s-down ffi 810 d002a59d8f2d
-f-t-j-up ffi 810 6f03c86cc9bd
-f-t-j-down ffi 810 8f769c6ea942
-g-up ffi 810 2a1de0ebfa36
-g-down ffi 810 a8bcae853eb9
+f-t-j-up ffi 810 ca21395a47ef
+f-t-j-down ffi 810 1dadef1370c1
+g-up ffi 810 d002a59d8f2d
+g-down ffi 810 d002a59d8f2d
 v-w-y-up ffi 810 d002a59d8f2d
 v-w-y-down ffi 810 d002a59d8f2d
 x-z-k-up ffi 810 d002a59d8f2d

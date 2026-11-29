@@ -56,16 +56,15 @@ import (
 // of the handles are fitted while the points and the directions stay.  The
 // straight parts of the link, a1 and b1, are kept as they are.
 //
-// The ear (gEarFrame).  A thin stalk with the shared ball terminal of ball.go at
-// the size of the ear: a ball GEarBall across with its centre GEarDrop below the
-// x-height and its right extreme GEarReach beyond the bowl, on a stalk GEarThick
-// thick (gEarPart, with the curl gEarCurl).  The part is turned so that the crest
-// of the outer edge lies GEarRise above the x-height.  The two edges of the
-// stalk, the underside and the upper edge, are single cubic curves from the bowl,
-// which they leave at gEarLeave on either side of a stalk standing on the middle
-// of its stroke at gEarRoot, to the section of the part, where they have its
-// direction and curvature (edgeIn, edgeOut); the underside meets the ball at the
-// wedge, which opens on the side of the bowl.
+// The ear (gEarFrame).  A stalk which swells to a round end: a circle GEarBall
+// across whose right extreme lies GEarReach beyond the bowl and whose top GEarRise
+// above the x-height.  The two edges of the stalk, the underside and the upper
+// edge, are single cubic curves from the bowl, which they leave at gEarLeave on
+// either side of a stalk GEarThick thick standing on the middle of its stroke at
+// gEarRoot, to the circle, where they have its direction and curvature: the
+// upper edge at the top of the circle, the underside at gEarUnder.  The underside
+// turns to the right over the neck of the ear and then to the left into the
+// circle (gEarUnderside).
 //
 // The outer contour runs counter-clockwise from the top of the bowl: over the
 // left extreme of the bowl to the notch, down the left edge of the link and round
@@ -73,12 +72,12 @@ import (
 // along the bottom, up the right end, back along the top of the loop and up the
 // right edge of the link to the corner of the pocket, along the underside of the
 // bowl and up its right side to the underside of the stalk, out along it, round
-// the ball, back along the upper edge of the stalk to the bowl and over the bowl
+// the end, back along the upper edge of the stalk to the bowl and over the bowl
 // to the start.
 //
 // Side kinds: sideLoopG on the left (GSideLeft to the left extreme of the loop)
-// and sideEarG on the right (GSideRight from the rightmost ink, the right end of
-// the loop; design.GAdvance).
+// and sideEarG on the right (GSideRight from the rightmost ink, the end of the
+// ear or the right end of the loop; design.GAdvance).
 
 // gShapeSpec holds the shape constants of g.
 type gShapeSpec struct {
@@ -597,64 +596,43 @@ func gFrameOf(p design.Params) gFrame {
 }
 
 // The ear: constants for the direction in which the stalk of the ear leaves the
-// bowl, the point of the bowl on which it stands and the part of the ear.  The
-// ball and the end of the stalk are the shared ball terminal (ball.go) at the
-// size of the ear.
+// bowl, the point of the bowl on which it stands and the place where its
+// underside runs into the round end.
 const (
 	// gEarLeave is the direction in which the edges of the stalk leave the
 	// bowl, degrees above the horizontal.
-	gEarLeave = 40.0
+	gEarLeave = 20.0
 	// gEarRoot is the angle on the bowl, counter-clockwise from the right
 	// extreme, of the point in the middle of its stroke on which the stalk
 	// stands.
-	gEarRoot = 55.0
-	// gEarCurl is the radius of the outer edge of the stalk at the section of
-	// the part, as a multiple of the radius of the ball.
-	gEarCurl = 2.0
+	gEarRoot = 58.0
+	// gEarUnder is the direction, seen from the centre of the round end, of the
+	// point where the underside of the stalk runs into it, degrees.
+	gEarUnder = 270.0
 )
 
-// A gEarFrame holds the curves of the ear: the shared ball terminal at the size
-// of the ear, and the two edges of the stalk which join it to the bowl.
+// A gEarFrame holds the curves of the ear: the circle of the round end and the
+// two edges of the stalk which join it to the bowl.
 type gEarFrame struct {
-	centre outline.Point // the centre of the ball
+	centre outline.Point // the centre of the round end
 	r      float64       // its radius
-	part   placedBall    // the ball terminal in its place
-	under  cubic         // the underside of the stalk, from the bowl to the part
-	up     cubic         // the upper edge of the stalk, from the part to the bowl
+	under  cubic         // the underside of the stalk, from the bowl to the round end
+	up     cubic         // the upper edge of the stalk, from the round end to the bowl
 
 	tLq, tUq float64 // the underside and the upper edge meet the quarter 0 of the bowl at these parameters
 }
 
-// gEarPart returns the ball terminal of the ear: the ball of GEarBall across on a
-// stalk GEarThick thick.  The angle over which the outer edge blends into the ball
-// grows with the square root of the diameter against the full size.
-func gEarPart(p design.Params) (ballPart, error) {
-	return makeBallPart(p.GEarBall/2, p.GEarThick, gEarCurl, ballSection, ballBlend*math.Sqrt(p.GEarBall/p.BallDiameter))
-}
-
-// newGEarFrame returns the curves of the ear on the bowl of f.  The ball stands
-// with its right extreme GEarReach beyond the bowl and its centre GEarDrop below
-// the x-height; the part is turned so that the crest of the outer edge, the top of
-// the outer circle of the stalk, lies GEarRise above the x-height; the edges of the
-// stalk leave the bowl at gEarLeave on either side of a stalk which stands on the
-// middle of the stroke of the bowl at gEarRoot.
+// newGEarFrame returns the curves of the ear on the bowl of f.  The round end is
+// a circle GEarBall across whose right extreme lies GEarReach beyond the bowl and
+// whose top GEarRise above the x-height.  The edges of the stalk leave the bowl
+// at gEarLeave on either side of a stalk GEarThick thick which stands on the
+// middle of the stroke of the bowl at gEarRoot.  The upper edge leaves the top of
+// the circle and the underside runs into the circle at gEarUnder, each with the
+// direction and the curvature of the circle.
 func newGEarFrame(p design.Params, f gFrame) (gEarFrame, error) {
 	var e gEarFrame
-	part, err := gEarPart(p)
-	if err != nil {
-		return e, err
-	}
-	e.r = part.R
-	e.centre = outline.Point{X: design.GEarEnd(p) - e.r, Y: p.XHeight - p.GEarDrop}
-	// The part in its frame has the centre of curl C = (-d, 0); turned by theta,
-	// the top of the outer circle is at Cy + Ro with Cy = -d sin(theta).
-	d := part.Ro - part.R
-	sin := (e.centre.Y + part.Ro - design.GEarCrest(p)) / d
-	if !(math.Abs(sin) < 0.5) {
-		return e, fmt.Errorf("the ear cannot be turned to put its crest at %v", design.GEarCrest(p))
-	}
-	pl := ballPlace{Centre: e.centre, Angle: math.Asin(sin)}
-	e.part = part.place(pl)
+	e.r = p.GEarBall / 2
+	e.centre = outline.Point{X: design.GEarEnd(p) - e.r, Y: design.GEarCrest(p) - e.r}
 
 	// The stalk stands on the bowl: its straight edges, GEarThick apart, leave the
 	// stroke of the bowl at the angle gEarRoot in the direction gEarLeave.
@@ -693,28 +671,81 @@ func newGEarFrame(p design.Params, f gFrame) (gEarFrame, error) {
 	}
 	e.tLq, e.tUq = tL, tU
 	upper.Dir = neg(upper.Dir) // the contour runs back into the bowl
-	if e.under, err = edgeIn(under, e.part.In); err != nil {
+
+	// The edges take the direction and the curvature of the arcs of the circle
+	// as they are drawn.
+	ball := e.ball()
+	first, last := ball[0].cubic, ball[len(ball)-1].cubic
+	in := stalkEnd{At: first.P0, Dir: first.tangent(0), Kappa: first.curvature(0)}
+	out := stalkEnd{At: last.P3, Dir: last.tangent(1), Kappa: last.curvature(1)}
+	if e.under, err = gEarUnderside(under, in); err != nil {
 		return e, fmt.Errorf("the underside of the ear: %v", err)
 	}
-	if e.up, err = edgeOut(e.part.Out, upper); err != nil {
+	if e.up, err = edgeOut(out, upper); err != nil {
 		return e, fmt.Errorf("the upper edge of the ear: %v", err)
 	}
 	return e, nil
 }
 
-// ball returns the part of the circle of the ball which is outline: from the tip
-// of the wedge, counter-clockwise round the ball, to the point where the outer
-// edge runs into it, in arcs of at most a quarter turn.
+// gEarUnderside returns the underside of the stalk of the ear: one cubic curve
+// from the foot on the bowl, which it leaves in the direction of the foot, to the
+// round end, where it arrives with the direction and the curvature of the
+// circle.  The curve turns to the right over the neck of the ear and then to the
+// left into the circle; among the curves which turn over once, it is the fairest
+// (bending).
+func gEarUnderside(f stalkFoot, e stalkEnd) (cubic, error) {
+	chord := math.Hypot(e.At.X-f.At.X, e.At.Y-f.At.Y)
+	best, bestE := cubic{}, math.Inf(1)
+	var lastErr error = fmt.Errorf("no curve from %v to %v turns over once", f.At, e.At)
+	for i := 0; i <= 170; i++ {
+		c, err := g2End(f.At, f.Dir, (0.05+0.005*float64(i))*chord, e.At, e.Dir, e.Kappa)
+		if err != nil {
+			lastErr = err
+			continue
+		}
+		if gTurnsOver(c) != 1 {
+			continue
+		}
+		if b := bending(c); b < bestE {
+			best, bestE = c, b
+		}
+	}
+	if math.IsInf(bestE, 1) {
+		return best, lastErr
+	}
+	return best, nil
+}
+
+// gTurnsOver returns how often the curvature of c changes its sign.
+func gTurnsOver(c cubic) int {
+	const n = 100
+	var count int
+	prev := 0.0
+	for i := 0; i <= n; i++ {
+		k := c.curvature(float64(i) / n)
+		if k == 0 {
+			continue
+		}
+		if prev != 0 && (k > 0) != (prev > 0) {
+			count++
+		}
+		prev = k
+	}
+	return count
+}
+
+// ball returns the part of the circle of the round end which is outline: from
+// the point where the underside runs into it, counter-clockwise over the right
+// extreme to the top.
 func (e gEarFrame) ball() chain {
-	b, th := e.part.Part, e.part.Place.Angle
-	return arcPieces(e.centre, e.r, b.BallW+th, b.Alpha+th+2*math.Pi)
+	return arcPieces(e.centre, e.r, (gEarUnder-360)*math.Pi/180, math.Pi/2)
 }
 
 // chain returns the ear as one chain of the outer contour, from the point where
-// its underside leaves the bowl, along the underside into the ball terminal and
+// its underside leaves the bowl, along the underside, round the round end and
 // back along the upper edge to the bowl.
 func (e gEarFrame) chain() chain {
-	return join(splitAtExtrema(e.under), e.part.Chain, splitAtExtrema(e.up))
+	return join(splitAtExtrema(e.under), e.ball(), splitAtExtrema(e.up))
 }
 
 // outer returns the outer contour as one chain, from the top of the bowl round to

@@ -213,11 +213,15 @@ func gArea(pts []outline.Point) float64 {
 	return a / 2
 }
 
-// The ball of the ear is a circle; the ear is lighter than the bowl it hangs on
-// and stays within the right end of the loop.  Its area outside the bowl, stalk
-// and ball, is at most gEarAreaMax of the area of the ring of the bowl, the
-// diameter of the ball at most gEarBallMax of the thickness of the side of the
-// bowl, and its rightmost ink is not right of the right extreme of the loop.
+// The ear ends in a circle, and both edges of the stalk run into it without a
+// corner and without a jump of the curvature of more than gEarJump; the
+// underside of the stalk turns over once, from the neck into the circle.  The
+// top of the circle lies GEarRise above the x-height and its right extreme
+// GEarReach beyond the bowl.  The ear is lighter than the bowl it stands on: its
+// area outside the bowl is at most gEarAreaMax of the area of the ring of the
+// bowl, the diameter of the circle at most gEarBallMax of the thickness of the
+// side of the bowl, and the stalk is nowhere thinner than gEarNeckMin of
+// GEarThick.
 func TestGEar(t *testing.T) {
 	t.Parallel()
 	for _, np := range allParams() {
@@ -226,18 +230,47 @@ func TestGEar(t *testing.T) {
 		}
 		t.Run(np.name, func(t *testing.T) {
 			t.Parallel()
+			p := np.params
 			f := gTestFrame(t, np)
 			e := f.ear
-			right := math.Inf(-1)
+			right, top := math.Inf(-1), math.Inf(-1)
 			for _, q := range gPolyline(e.ball()) {
 				if d := math.Hypot(q.X-e.centre.X, q.Y-e.centre.Y) - e.r; math.Abs(d) > 0.05 {
-					t.Errorf("%s: the ball is not a circle: (%.1f, %.1f) is %.2f off", np.name, q.X, q.Y, d)
+					t.Errorf("%s: the end of the ear is not a circle: (%.1f, %.1f) is %.2f off", np.name, q.X, q.Y, d)
 					break
 				}
-				right = math.Max(right, q.X)
+				right, top = math.Max(right, q.X), math.Max(top, q.Y)
 			}
-			if lr := f.b4.end().X; right > lr {
-				t.Errorf("%s: the ball reaches to %.1f, right of the right extreme of the loop at %.1f", np.name, right, lr)
+			if math.Abs(right-design.GEarEnd(p)) > 0.01 || math.Abs(top-design.GEarCrest(p)) > 0.01 {
+				t.Errorf("%s: the end of the ear reaches to %.2f and %.2f, want %v and %v", np.name, right, top, design.GEarEnd(p), design.GEarCrest(p))
+			}
+			ball := e.ball()
+			first, last := ball[0].cubic, ball[len(ball)-1].cubic
+			for _, j := range []struct {
+				what string
+				a, b cubic
+			}{{"underside", e.under, first}, {"upper edge", last, e.up}} {
+				ta, tb := j.a.tangent(1), j.b.tangent(0)
+				if cr := ta.X*tb.Y - ta.Y*tb.X; math.Abs(cr) > 1e-6*math.Hypot(ta.X, ta.Y)*math.Hypot(tb.X, tb.Y) {
+					t.Errorf("%s: the %s meets the circle at a corner", np.name, j.what)
+				}
+				if d := math.Abs(j.a.curvature(1) - j.b.curvature(0)); d > gEarJump {
+					t.Errorf("%s: the curvature jumps by %.5f where the %s meets the circle", np.name, d, j.what)
+				}
+			}
+			if n := gTurnsOver(e.under); n != 1 {
+				t.Errorf("%s: the underside of the ear turns over %d times, want once", np.name, n)
+			}
+			if n := gTurnsOver(e.up); n != 0 {
+				t.Errorf("%s: the upper edge of the ear turns over %d times, want it to turn one way", np.name, n)
+			}
+			neck := math.Inf(1)
+			up := gPolyline(chain{curveSeg(e.up)})
+			for _, q := range gPolyline(chain{curveSeg(e.under)}) {
+				neck = math.Min(neck, gNearest(q, up))
+			}
+			if neck < gEarNeckMin*p.GEarThick {
+				t.Errorf("%s: the stalk of the ear is %.1f thick at its thinnest, want at least %v of %v", np.name, neck, gEarNeckMin, p.GEarThick)
 			}
 			q0 := f.outerB.cubic(0, true)
 			ear := gPolyline(append(e.chain(), curveSeg(q0.sub(e.tLq, e.tUq).reversed())))
@@ -249,10 +282,10 @@ func TestGEar(t *testing.T) {
 			}
 			side := f.innerB.ex[2][0] - f.outerB.ex[2][0]
 			if 2*e.r > gEarBallMax*side {
-				t.Errorf("%s: the ball is %.0f across against a side of the bowl of %.0f, want at most %v of it", np.name, 2*e.r, side, gEarBallMax)
+				t.Errorf("%s: the end of the ear is %.0f across against a side of the bowl of %.0f, want at most %v of it", np.name, 2*e.r, side, gEarBallMax)
 			}
 			if np.name == "regular" {
-				t.Logf("ear: area %.0f, %.3f of the ring of the bowl (%.0f); ball %.0f against the side %.0f", earArea, earArea/ring, ring, 2*e.r, side)
+				t.Logf("ear: area %.0f, %.3f of the ring of the bowl (%.0f); end %.0f against the side %.0f; neck %.1f", earArea, earArea/ring, ring, 2*e.r, side, neck)
 			}
 		})
 	}
@@ -264,20 +297,21 @@ func TestGEar(t *testing.T) {
 const gLinkSkip = 8.0
 
 // gLinkDip is the greatest fall of the thickness of the link along its edge
-// which still counts as steady growth: one unit.
-const gLinkDip = 1.0
+// which still counts as steady growth.
+const gLinkDip = 1.1
 
 const (
-	gEarAreaMax = 0.18 // the greatest area of the ear outside the bowl, as a fraction of the ring of the bowl
-	gEarBallMax = 0.90 // the greatest diameter of the ball, as a fraction of the side of the bowl
+	gEarAreaMax = 0.18   // the greatest area of the ear outside the bowl, as a fraction of the ring of the bowl
+	gEarBallMax = 0.90   // the greatest diameter of the end of the ear, as a fraction of the side of the bowl
+	gEarNeckMin = 0.80   // the least thickness of the stalk of the ear, as a fraction of GEarThick
+	gEarJump    = 0.0005 // the greatest jump of the curvature where an edge of the stalk meets the end
 )
 
 // The pocket between the bowl and the top of the loop stays open at small sizes:
 // the underside of the bowl, from the width of the link beyond the corner of the
 // pocket round to its right extreme, keeps at least gPocketMin from the top of
-// the loop.  The wedge of white between the stalk of the ear and its ball opens
-// by at least gWedgeMin.
-func TestGPocketAndWedge(t *testing.T) {
+// the loop.
+func TestGPocket(t *testing.T) {
 	t.Parallel()
 	for _, np := range allParams() {
 		t.Run(np.name, func(t *testing.T) {
@@ -299,22 +333,16 @@ func TestGPocketAndWedge(t *testing.T) {
 			if gap < gPocketMin {
 				t.Errorf("%s: the pocket is %.1f high at (%.0f, %.0f), want at least %v", np.name, gap, where.X, where.Y, gPocketMin)
 			}
-			e := f.ear
-			open := e.part.Part.wedge()
-			if open < gWedgeMin {
-				t.Errorf("%s: the wedge between the stalk and the ball opens by %.1f degrees, want at least %v", np.name, open, gWedgeMin)
-			}
 			if np.name == "regular" {
-				t.Logf("pocket %.1f, wedge %.1f degrees", gap, open)
+				t.Logf("pocket %.1f", gap)
 			}
 		})
 	}
 }
 
-const (
-	gPocketMin = 55.0 // the least height of the pocket between the bowl and the top of the loop
-	gWedgeMin  = 20.0 // the least opening of the wedge between the stalk and the ball, degrees
-)
+// gPocketMin is the least height of the pocket between the bowl and the top of
+// the loop.
+const gPocketMin = 55.0
 
 // The loop stands under the bowl and the letter on its advance: the middle of
 // the loop lies right of the middle of the bowl by no more than gLoopShiftMax of

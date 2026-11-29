@@ -15,10 +15,10 @@ curve100 ffl 810 da54c0fe4d91
 thin26 ffl 810 efecf93fee6b
 e-a-s-up ffl 810 da54c0fe4d91
 e-a-s-down ffl 810 da54c0fe4d91
-f-t-j-up ffl 810 f3f8fc212782
-f-t-j-down ffl 810 cf3a45fac3c0
-g-up ffl 810 284f3ebc7ea6
-g-down ffl 810 4838596fafda
+f-t-j-up ffl 810 fde1db78bea0
+f-t-j-down ffl 810 7cd3db033a1f
+g-up ffl 810 da54c0fe4d91
+g-down ffl 810 da54c0fe4d91
 v-w-y-up ffl 810 da54c0fe4d91
 v-w-y-down ffl 810 da54c0fe4d91
 x-z-k-up ffl 810 da54c0fe4d91

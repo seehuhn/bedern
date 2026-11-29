@@ -324,15 +324,19 @@ type Params struct {
 	// edge of the cell of the stem (SideStemLeft + Stem) to the rightmost ink
 	// of the terminal.  The bar extends FBarLeft to the left and FBarRight to
 	// the right of the stem.  FSideRight is the space from the rightmost ink to
-	// the edge of the advance, negative where the hook overhangs it.
-	FFootRight float64
-	FOvershoot float64
-	FOuterDrop float64
-	FInnerDrop float64
-	FReach     float64
-	FBarLeft   float64
-	FBarRight  float64
-	FSideRight float64
+	// the edge of the advance, negative where the hook overhangs it.  The hook
+	// of an f which stands before another f in a ligature has a ball of the
+	// diameter FSmallBall on a stalk FSmallStalk thick.
+	FFootRight  float64
+	FOvershoot  float64
+	FOuterDrop  float64
+	FInnerDrop  float64
+	FReach      float64
+	FSmallBall  float64
+	FSmallStalk float64
+	FBarLeft    float64
+	FBarRight   float64
+	FSideRight  float64
 
 	// The letter t: a stem of the thickness Stem which rises TRise above the
 	// x-height, with an oblique top (see TObliqueDrop); a crossbar of
@@ -375,7 +379,7 @@ type Params struct {
 	JReach     float64
 
 	// The letter g, the two-storey form (internal/glyphs/g.go): a round upper bowl
-	// with an ear which ends in a ball, and one stroke which leaves the bowl at its
+	// with an ear which swells to a round end, and one stroke which leaves the bowl at its
 	// lower left as the link, sweeps to the right as the top of the lower loop,
 	// runs round the loop and closes on the link.  The bowl is GBowlWidth wide and
 	// GBowlHeight high with its top at the top of the o; its sides are GBowlThick
@@ -388,10 +392,10 @@ type Params struct {
 	// left edge of the link stands GLinkLeft to the right of the left extreme of
 	// the loop and GLinkDrop below the bottom of the bowl; GLinkThick sets the
 	// thickness of the link, the distance from its left edge to its right edge at
-	// the bowl and at that leftmost point.  The ear: a ball of the diameter GEarBall
-	// whose centre is GEarDrop below the x-height and whose right extreme lies
-	// GEarReach beyond the right extreme of the bowl, on a stalk GEarThick thick
-	// whose upper edge rises to GEarRise above the x-height.  GSideLeft is the space
+	// the bowl and at that leftmost point.  The ear: a stalk GEarThick thick
+	// where it stands on the bowl, which swells to a round end of the diameter
+	// GEarBall; the right extreme of the end lies GEarReach beyond the right
+	// extreme of the bowl and its top GEarRise above the x-height.  GSideLeft is the space
 	// from the edge of the advance to the left extreme of the loop and GSideRight
 	// the space from the rightmost ink to the edge.
 	GBowlWidth      float64
@@ -410,7 +414,6 @@ type Params struct {
 	GEarBall        float64
 	GEarReach       float64
 	GEarRise        float64
-	GEarDrop        float64
 	GEarThick       float64
 	GSideLeft       float64
 	GSideRight      float64
@@ -693,14 +696,16 @@ func Regular() Params {
 		RSideLeft:  94,
 		RSideRight: 7,
 
-		FFootRight: 80,
-		FOvershoot: 10,
-		FOuterDrop: 120,
-		FInnerDrop: 100,
-		FReach:     180,
-		FBarLeft:   75,
-		FBarRight:  112,
-		FSideRight: -55,
+		FFootRight:  80,
+		FOvershoot:  10,
+		FOuterDrop:  120,
+		FInnerDrop:  100,
+		FReach:      180,
+		FSmallBall:  72,
+		FSmallStalk: 26,
+		FBarLeft:    75,
+		FBarRight:   112,
+		FSideRight:  -55,
 
 		TRise:      178,
 		TBarLeft:   88,
@@ -723,7 +728,7 @@ func Regular() Params {
 		GBowlHeight:     312,
 		GBowlThick:      80,
 		GBowlInset:      32,
-		GLoopWidth:      440,
+		GLoopWidth:      420,
 		GLoopDepth:      200,
 		GLoopFloor:      60,
 		GLoopTopThick:   54,
@@ -732,11 +737,10 @@ func Regular() Params {
 		GLinkThick:      42,
 		GLinkLeft:       46,
 		GLinkDrop:       40,
-		GEarBall:        72,
-		GEarReach:       76,
-		GEarRise:        20,
-		GEarDrop:        42,
-		GEarThick:       26,
+		GEarBall:        66,
+		GEarReach:       83,
+		GEarRise:        16,
+		GEarThick:       30,
 		GSideLeft:       20,
 		GSideRight:      18,
 

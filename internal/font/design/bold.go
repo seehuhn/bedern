@@ -155,10 +155,11 @@ func boldDerive(reg Params, r BoldFactors) Params {
 		&p.ETerminalTip, &p.ATailTipThick, &p.TTipThick, &p.SArcThick, &p.SUpperArcThick,
 		&p.SBeakArc, &p.SSerifThick, &p.GLinkThick, &p.GLoopTopThick,
 		&p.ZUpperBeakThick, &p.ZLowerBeakThick, &p.SerifThick, &p.DiagVertexFlat)
-	mul(r.Ball, &p.BallDiameter, &p.GEarBall)
+	mul(r.Ball, &p.BallDiameter, &p.GEarBall, &p.FSmallBall)
 	// The stalk of the ear of g leaves the bowl as the lower stroke of a bowl
-	// leaves the stem: it grows by the factor of that join.
-	mul(r.BowlJoinBottom, &p.GEarThick)
+	// leaves the stem: it grows by the factor of that join, and so does the
+	// stalk of the small hook of f.
+	mul(r.BowlJoinBottom, &p.GEarThick, &p.FSmallStalk)
 	// The tip of the tail of t and the radii of its corners grow with the
 	// thin strokes.
 	p.TTipScale = r.Thin
@@ -182,10 +183,7 @@ func boldDerive(reg Params, r BoldFactors) Params {
 	mul((r.Ball+r.Thin)/2, &p.BallStalk)
 	// The dot is rounded to an even number of units.
 	p.DotDiameter = 2 * whole(reg.DotDiameter*r.Dot/2)
-	// The distance from the centre of the ball of the ear of g to the crest
-	// of the ear grows with the ball, and the reach of the ear grows by the
-	// growth of the ball.
-	p.GEarDrop = whole((reg.GEarDrop+reg.GEarRise)*r.Ball - reg.GEarRise)
+	// The reach of the ear of g grows by the growth of its round end.
 	p.GEarReach = whole(reg.GEarReach + grow(reg.GEarBall, r.Ball))
 	mul(r.Jut, &p.SerifJut, &p.BracketReach, &p.SerifJutInner, &p.FFootRight, &p.RFootRight,
 		&p.DiagOverThick, &p.DiagOverThin)

@@ -22,7 +22,7 @@ import (
 //	dot of i: its centre stands over the stem of the next letter where the
 //	centre of the dot of i stands (fDotHook); the dot and the head serif of i
 //	and j are left out.
-//	An f before f ends in a free hook with the small ball of the ear of g
+//	An f before f ends in a free hook with a small ball
 //	(smallHook), and the next f rises beside it with its own hook.
 //	An f before l runs over its crest into the stem of l (archInto): the outer
 //	edge of the hook of f up to the crest, and beyond it its mirror image, which
@@ -506,8 +506,8 @@ func freeHookBefore(p design.Params, dx float64, next chain, xn, xr, barTop floa
 }
 
 // smallHook returns the hook of an f before another f: the hook of f
-// (fHookChain) with the ball and the stalk of the ear of g (GEarBall,
-// GEarThick) and the reach of f less smallHookShort.
+// (fHookChain) with the ball FSmallBall across on the stalk FSmallStalk thick
+// and the reach of f less smallHookShort.
 func smallHook(p design.Params) chain {
 	f, _ := smallHookCache.LoadOrStore(p, sync.OnceValue(func() chain { return drawSmallHook(p) }))
 	return f.(func() chain)()
@@ -519,8 +519,8 @@ var smallHookCache sync.Map // design.Params -> func() chain
 // drawSmallHook draws the hook of smallHook.
 func drawSmallHook(p design.Params) chain {
 	q := p
-	q.BallDiameter = p.GEarBall
-	q.BallStalk = p.GEarThick
+	q.BallDiameter = p.FSmallBall
+	q.BallStalk = p.FSmallStalk
 	q.FReach -= smallHookShort
 	return fHookChain(q, fTerminal(q))
 }

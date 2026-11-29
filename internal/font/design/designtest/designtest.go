@@ -89,7 +89,7 @@ func named(all []Set, names []string, n int) []Set {
 // of the upper terminal of s).  The same for f, t and j (the reach, hang and
 // joins of the hooks and the tail, the reach of the bars and the height of the
 // tip of t).  Two sets which move the parameters of g (the sizes and weights of
-// the bowl and of the loop, the size, reach and height of the ear and its ball,
+// the bowl and of the loop, the size, reach and height of the ear and its end,
 // and the place of the link).  Two sets which move the parameters of v, w and y
 // (the widths of the ink, the serifs, the vertices, the apex of w and the tail
 // of y), two for x, z and k, two for the capitals and two for the punctuation.
@@ -187,33 +187,35 @@ var perturbed = sync.OnceValue(func() []Set {
 		p.EBarHeight, p.AArcReach = 235, 14
 		p.SUpperDrop, p.SBeakDrop, p.SSerifThick = 136, 86, 36
 	})
-	// f, t and j: the reach of the hooks and the tail, the
+	// f, t and j: the reach of the hooks and the tail, the small hook of f, the
 	// heights at which the edges leave the stems, the extent of the bars and the
 	// height of the tip of t.
 	add("f-t-j-up", func(p *design.Params) {
 		p.FReach, p.FOuterDrop, p.FInnerDrop, p.FBarRight = 188, 130, 112, 120
+		p.FSmallBall, p.FSmallStalk = 76, 30
 		p.TReach, p.TTipHeight, p.TBarRight = 190, 125, 150
 		p.JStemLeft, p.JReach, p.JOuterDrop, p.JInnerDrop = 135, 180, 95, 110
 	})
 	add("f-t-j-down", func(p *design.Params) {
 		p.FReach, p.FOuterDrop, p.FInnerDrop, p.FBarRight = 172, 110, 90, 100
+		p.FSmallBall, p.FSmallStalk = 64, 24
 		p.TReach, p.TTipHeight, p.TBarRight = 154, 95, 128
 		p.JStemLeft, p.JReach, p.JOuterDrop, p.JInnerDrop = 120, 160, 70, 85
 	})
-	// g: a larger, heavier bowl with a longer, higher ear and a larger ball, a
+	// g: a larger, heavier bowl with a longer, higher ear and a larger end, a
 	// deeper and heavier loop and a link further to the right; and the
 	// opposite.
 	add("g-up", func(p *design.Params) {
 		p.GBowlWidth, p.GBowlHeight, p.GBowlThick, p.GBowlInset = 335, 322, 86, 38
 		p.GLoopWidth, p.GLoopDepth, p.GLoopFloor, p.GLoopTopThick = 450, 210, 64, 58
 		p.GLoopLeftThick, p.GLoopRightThick, p.GLinkThick, p.GLinkLeft, p.GLinkDrop = 70, 72, 46, 50, 36
-		p.GEarBall, p.GEarReach, p.GEarRise, p.GEarDrop, p.GEarThick = 70, 74, 24, 40, 34
+		p.GEarBall, p.GEarReach, p.GEarRise, p.GEarThick = 70, 88, 20, 34
 	})
 	add("g-down", func(p *design.Params) {
 		p.GBowlWidth, p.GBowlHeight, p.GBowlThick, p.GBowlInset = 310, 300, 72, 26
 		p.GLoopWidth, p.GLoopDepth, p.GLoopFloor, p.GLoopTopThick = 425, 194, 56, 50
 		p.GLoopLeftThick, p.GLoopRightThick, p.GLinkThick, p.GLinkLeft, p.GLinkDrop = 58, 62, 38, 42, 44
-		p.GEarBall, p.GEarReach, p.GEarRise, p.GEarDrop, p.GEarThick = 58, 70, 14, 46, 26
+		p.GEarBall, p.GEarReach, p.GEarRise, p.GEarThick = 58, 78, 12, 26
 	})
 	// v, w and y: wider letters with longer serifs, a wider flat of the vertices
 	// which dips deeper, a wider apex of w and a lighter thick diagonal of w, and a

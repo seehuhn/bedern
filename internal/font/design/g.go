@@ -31,7 +31,7 @@ func GBowlTop(p Params) float64 { return p.XHeight + p.OvershootLower }
 // GBowlBottom returns the height of the bottom of the upper bowl.
 func GBowlBottom(p Params) float64 { return GBowlTop(p) - p.GBowlHeight }
 
-// GEarEnd returns the position of the right extreme of the ball of the ear.
+// GEarEnd returns the position of the right extreme of the round end of the ear.
 func GEarEnd(p Params) float64 { return GBowlRight(p) + p.GEarReach }
 
 // GEarCrest returns the height of the highest point of the ear.

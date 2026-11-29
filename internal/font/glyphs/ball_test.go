@@ -48,8 +48,6 @@ func terminalOfUncached(p design.Params, letter string) placedBall {
 		return rTerminal(p)
 	case "y":
 		return yTerminal(p)
-	case "g":
-		return gFrameOf(p).ear.part
 	}
 	panic("terminalOf: " + letter)
 }
@@ -404,48 +402,6 @@ func TestBallTerminalIsOnePart(t *testing.T) {
 				t.Errorf("rounded %v, %s: the outline near the ball lies up to %.2f from that of %s, want at most %v", round, letter, worst, ballLetters[0], limit)
 			}
 		}
-	}
-}
-
-// The ear of g is the same part as the terminals of the six letters, built by the
-// same construction at the size of the ear: the ball is 72 across on a stalk 26
-// thick, with the angle of the blend scaled with the root of the diameter.  The
-// test measures the ear on the outline, rounded and not: the diameter, the stalk
-// at the tip and the opening of the wedge, which is that of the shared part.  The
-// stalk is 0.36 of the diameter thick (0.35 on the other letters) and is
-// attached over 66 degrees of the ball (99 on the other letters); the shape
-// constant of the ear is gEarCurl.
-func TestGEarIsTheBallTerminal(t *testing.T) {
-	t.Parallel()
-	p := design.Regular()
-	shared := newBallPart(p)
-	for _, round := range []bool{false, true} {
-		path, _, _ := outlineOf("g", p)
-		if round {
-			path = path.Round()
-		}
-		m := measureTerminal(t, p, "g", path).measures()
-		tol := ballTolerances[round]
-		t.Logf("rounded %v, g: diameter %.2f, attachment %.1f degrees, wedge %.1f degrees, stalk %.2f", round, m.diameter, m.attach, m.wedge, m.stalk)
-		if math.Abs(m.diameter-p.GEarBall) > tol[0] {
-			t.Errorf("rounded %v: diameter %.2f, want %v", round, m.diameter, p.GEarBall)
-		}
-		if math.Abs(m.stalk-p.GEarThick) > tol[1]+0.5 {
-			t.Errorf("rounded %v: stalk %.2f, want %v", round, m.stalk, p.GEarThick)
-		}
-		if math.Abs(m.wedge-shared.wedge()) > tol[2]+1 {
-			t.Errorf("rounded %v: wedge %.1f degrees, the shared part has %.1f", round, m.wedge, shared.wedge())
-		}
-	}
-	ear, err := gEarPart(p)
-	if err != nil {
-		t.Fatal(err)
-	}
-	if d := math.Abs(ear.wedge() - shared.wedge()); d > 3 {
-		t.Errorf("wedge of the ear %.2f degrees, of the shared part %.2f", ear.wedge(), shared.wedge())
-	}
-	if ear.R != p.GEarBall/2 || ear.T != p.GEarThick {
-		t.Errorf("the part of the ear has the radius %v and the stalk %v", ear.R, ear.T)
 	}
 }
 

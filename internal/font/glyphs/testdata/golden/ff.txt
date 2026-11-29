@@ -15,10 +15,10 @@ curve100 ff 575 fde36a2969e5
 thin26 ff 575 b1504a30785f
 e-a-s-up ff 575 fde36a2969e5
 e-a-s-down ff 575 fde36a2969e5
-f-t-j-up ff 583 7c89efde85d9
-f-t-j-down ff 567 dad009572934
-g-up ff 575 9693199e21b7
-g-down ff 575 e8db08857414
+f-t-j-up ff 583 fc27b7706d4e
+f-t-j-down ff 567 650c32b0d9fb
+g-up ff 575 fde36a2969e5
+g-down ff 575 fde36a2969e5
 v-w-y-up ff 575 fde36a2969e5
 v-w-y-down ff 575 fde36a2969e5
 x-z-k-up ff 575 fde36a2969e5
