@@ -147,7 +147,8 @@ func RangeList(rs [][2]rune) string {
 // \setBedernMath, which loads the font with that range and then points the
 // hyphen, the asterisk and the colon at the font's minus, ∗ and ∶, the
 // primes at its primes, \mathbb{1} at its double-struck one, \widecheck at
-// its caron and \mapstochar at the bar of \xmapsto; the double-struck
+// its caron, \vec and \surd at its arrow and radical and \mapstochar at the
+// bar of \xmapsto; the double-struck
 // capitals come through the alphabet bb/Latin of the range.  A document loads
 // another maths font first for what Bedern Math lacks and Bedern Math last,
 // whose constants then hold:
@@ -207,6 +208,17 @@ func WriteRanges(w io.Writer, gs []Glyph) error {
 	// it is pointed at the font's bar.
 	if has[MapstocharRune] {
 		primes = append(primes, fmt.Sprintf("  \\Umathchardef\\mapstochar=3 \\BedernMathFamily\\space\"%X \\relax\n", MapstocharRune))
+	}
+	// unicode-math keeps only the first command listed for a code point
+	// (\vec after \overrightarrow, \surd after \sqrt), and with a ranged font
+	// that command is left to the font loaded first; the other is pointed at
+	// the font's glyph (\surd is the character U+221A, whose mathematical code
+	// the font of the radical does not set).
+	if has[0x20D7] {
+		primes = append(primes, "  \\protected\\def\\vec{\\Umathaccent fixed 7 \\BedernMathFamily\\space\"20D7 }\n")
+	}
+	if has[0x221A] {
+		primes = append(primes, "  \\Umathcode\"221A=0 \\BedernMathFamily\\space\"221A \\relax\n")
 	}
 	_, err := fmt.Fprintf(w, `\def\BedernMathRanges{%s}
 \def\BedernMathFamily{\number\numexpr(\Umathcodenum"%X-8388608)/16777216\relax}
