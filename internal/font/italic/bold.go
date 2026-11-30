@@ -100,18 +100,18 @@ func boldShapes(p *Params) {
 	p.EntryVert = 116
 	p.EntryJoin = 192
 	p.ILean = 5
-	p.ILeanDir = -1.5
+	p.ILeanDir = -1
 	p.ILeanStraight = 0.9
 	p.ILeanDot = -9
 
-	p.ExitLowShift = 118
-	p.ExitReach = 124
-	p.ExitVert = 132
+	p.ExitLowShift = 134
+	p.ExitReach = 140
+	p.ExitVert = 126
 	p.ExitTurn = 176
 	p.ExitLowW = 55
-	p.ExitLowDW = -0.1
-	p.ExitTipHeight = 112
-	p.ExitAngle = 85
+	p.ExitLowDW = -0.15
+	p.ExitTipHeight = 120
+	p.ExitAngle = 87
 
 	// The right stems of n and m stand further in.
 	p.NLegIn = 8
@@ -204,10 +204,12 @@ func boldShapes(p *Params) {
 	p.YLeanStraight = 0.9
 
 	// b and p
-	p.BBranch = 272
-	p.BBackDir = 50
-	p.BTopAt = 0.54
-	p.BSideY = 0.56
+	p.BBranch = 280
+	p.BBackDir = 64
+	p.BTopAt = 0.48
+	p.BSideY = 0.46
+	p.BTopK = 0.018
+	p.BTopW = 1
 	p.BTurnW = 0.94
 	p.BTurnVert = 0.3
 	p.BBottomAt = 0.45
@@ -249,21 +251,25 @@ func boldShapes(p *Params) {
 	p.SEndDir = 86
 
 	// v and w
-	p.VTurn = 184
-	p.VVert = 88
+	p.VTurn = 208
+	p.VVert = 106
+	p.VVertIn = 0.01
+	p.VVertOut = 0.002
+	p.VBottomW = 60
 	p.VBottom = 0.44
 	p.VSideW = 0.71
 	p.VDropW = 96
 	p.WFree = 328
-	p.WBottom = 0.47
+	p.WBottom = 0.53
 
 	// k
 	p.KLegY = 252
 	p.KLegStartW = 70
 	p.KLegMid = 124
-	p.KLegLean = 18
+	p.KLegLean = 20
 	p.KLegW = 0.82
 	p.KLegK = -0.002
+	p.KLegLowShift = -8
 	p.KArmY = 222
 	p.KArmX = 260
 
@@ -277,8 +283,8 @@ func boldShapes(p *Params) {
 	p.XMeetDir = -11
 	p.XEntryDir = 4
 	p.XEntryReach = 10
-	p.XExitRun = 50
-	p.XExitTip = 81
+	p.XExitRun = 65
+	p.XExitTip = 97
 
 	// z
 	p.ZWidth = 477

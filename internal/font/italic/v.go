@@ -34,11 +34,14 @@ func v(p Params) letter {
 // thickness grows steadily.
 func (p Params) vTurn(c, adv float64) ([]stroke.Node, stroke.End) {
 	wv, wh := p.nibWidth(90), p.nibWidth(0)
+	if p.VBottomW != 0 {
+		wh = p.VBottomW
+	}
 	free := adv - p.VSideX
 	side := pt(free-p.VSideW*wv/2-oSide[1], p.VSideY*p.XHeight)
 	r := p.VDropW / 2
 	drop := pt(side.X+p.VSideW*wv/2-r-p.VDropIn, p.XHeight+p.TopLift-r)
-	vert := p.vertNode(c, p.VTurn, p.VVert, p.ShoulderW)
+	vert := p.vertNode(c, p.VTurn, p.VVert, p.vVertW())
 	vert.Edge = &stroke.EdgeK{Right: p.VVertOut, Left: p.VVertIn}
 	return []stroke.Node{
 		p.stemNode(c, p.VTurn),
@@ -48,4 +51,13 @@ func (p Params) vTurn(c, adv float64) ([]stroke.Node, stroke.End) {
 		{P: drop, Dir: p.VDropDir, K: auto, W: p.VDropW, DW: 0,
 			Edge: &stroke.EdgeK{Right: p.VDropOut / r, Left: -p.VDropInner / r}},
 	}, stroke.End{Kind: stroke.Round}
+}
+
+// vVertW returns the thickness of the turn of v and w where it runs
+// vertically in the italic.
+func (p Params) vVertW() float64 {
+	if p.VVertW != 0 {
+		return p.VVertW
+	}
+	return p.ShoulderW
 }

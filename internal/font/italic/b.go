@@ -15,6 +15,17 @@ func b(p Params) letter {
 	free := p.BWidth - p.SideRoundRight
 	s := stroke.Stroke{Nib: p.nib(), Nodes: p.entry(e, p.XHeight+p.AscenderEntryRise), Start: round, End: hidden}
 	s.Nodes = append(s.Nodes, p.bpBowlNodes(e, free)...)
+	if k := len(s.Nodes); p.BTopK != 0 || p.BTopW != 0 {
+		top := &s.Nodes[k-1]
+		if p.BTopK != 0 {
+			top.K = p.BTopK
+		}
+		if p.BTopW != 0 {
+			w := p.nibWidth(0) * p.BTopW
+			top.W = w
+			top.P.Y = p.XHeight + p.Overshoot - w/2
+		}
+	}
 	q := p
 	q.ArchStartDir = p.BBackDir
 	if p.BBranch != 0 {

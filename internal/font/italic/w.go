@@ -20,14 +20,20 @@ func w(p Params) letter {
 	e1 := p.SideStemLeft
 	e2 := e1 + p.Stem + p.WCounter
 	c1, c2 := e1+p.Stem/2, e2+p.Stem/2
-	yb := -p.Overshoot + p.nibWidth(0)/2
+	// The lowest node of the first turn is as thick as the pen is there,
+	// or VBottomW.
+	wh, wb := p.nibWidth(0), auto
+	if p.VBottomW != 0 {
+		wh, wb = p.VBottomW, p.VBottomW
+	}
+	yb := -p.Overshoot + wh/2
 	xb := c1 + p.WBottom*(c2-c1)
 	join := pt(c2, yb+(c2-xb)*math.Tan(p.WJoinDir/2*math.Pi/180))
 	first := stroke.Stroke{Nib: p.nib(), Nodes: p.entry(e1, p.XHeight), Start: round, End: hidden}
 	first.Nodes = append(first.Nodes,
 		p.stemNode(c1, p.VTurn),
-		p.vertNode(c1, p.VTurn, p.VVert, p.ShoulderW),
-		stroke.Node{P: pt(xb, yb), Dir: 0, K: auto, W: auto, DW: 0},
+		p.vertNode(c1, p.VTurn, p.VVert, p.vVertW()),
+		stroke.Node{P: pt(xb, yb), Dir: 0, K: auto, W: wb, DW: 0},
 		stroke.Node{P: join, Dir: p.WJoinDir, K: auto, W: p.URiseW, DW: 0},
 	)
 	adv := c2 + p.WFree + p.VSideX

@@ -56,6 +56,10 @@ type Diag struct {
 	VSideY   float64 // the height of the node at the free side of v, as a share of the x-height
 	VSideX   float64 // the outer edge there, left of the set width
 	VSideW   float64 // the thickness there, as a share of what the pen gives
+	VVertW   float64 // the thickness of the turn of v and w where it runs vertically in the italic; 0: ShoulderW
+	VBottomW float64 // the thickness of the turn of v and w at its lowest node; 0: what the pen gives
+	BTopK    float64 // the curvature of the centre line of the bowl of b at its top, turning left; 0: left to the rules
+	BTopW    float64 // the thickness of the top of the bowl of b over what the pen gives; 0: 1
 	VVertOut float64 // the curvature of the outer edge of the turn of v and w at the node where it runs vertically
 	VVertIn  float64 // the curvature of its inner edge there
 
@@ -84,38 +88,39 @@ type Diag struct {
 	ZBotLeft  float64 // the corner at the left of the bottom bar of z, on the baseline, in the italic
 	ZExitRun  float64 // the end of the exit of z right of the lowest node of its bottom stroke, upright
 
-	KLegCounter float64 // the white between the stem of k and the stem of its leg, horizontally at ShearHeight
-	KLegY       float64 // the height of the start of the leg of k inside the stem
-	KLegStartW  float64 // the thickness of the leg of k where it leaves the stem
-	KLegMid     float64 // the height of the middle node of the leg of k
-	KLegIn      float64 // that node left of the centre line of the stem of the exit of the leg
-	KLegLean    float64 // how far the leg leans out from the vertical of the italic there, in degrees
-	KLegK       float64 // the curvature of the centre line of the leg there, turning right
-	KLegW       float64 // the thickness of the leg there, as a share of the stem
-	KLegThin    float64 // the rate at which the leg thins there, per unit of its length
-	VDropIn     float64 // the teardrop which ends the free side of v and w: its outer edge left of the outer edge of the free side
-	VDropW      float64 // its width at the end, where the round cap closes it, its top on the x-height raised by TopLift
-	VDropDir    float64 // the direction of the stroke at the end
-	VDropOut    float64 // the curvature of its outer (right) edge at the end, in units of that of the cap
-	VDropInner  float64 // the curvature of its inner (left) edge at the end, in units of that of the cap
-	KArmY       float64 // the arm of k: the height of its start on the centre line of the stem
-	KArmX       float64 // the centre of its round end right of the right edge of the stem
-	KArmBow     float64 // how far its ends turn from its chord, in degrees, bowing down and to the right
-	KArmEndW    float64 // the thickness of its round end, as a share of the minor axis of the pen
-	ZBarW       float64 // the thickness of the bars of z, as a share of the hairline
-	ZDiagW      float64 // the thickness of the diagonal of z at right angles, as a share of what the pen gives
-	ZStartY     float64 // the height of the centre of the start of the top stroke of z
-	ZStartDir   float64 // the direction, upright, in which the top stroke of z leaves its start
-	ZCrestIn    float64 // the crest of the top stroke of z right of its start, in the italic
-	ZLowX       float64 // the lowest node of the bottom stroke of z, in the italic
-	ZCrestOver  float64 // how far the outer edge of the top stroke of z rises above the x-height at its crest
-	ZTopDir     float64 // the direction of the top stroke of z where it meets the diagonal, in the italic, in degrees
-	ZBotDir     float64 // the direction of the outer edge of the bottom stroke of z where it leaves the corner, in the italic, in degrees
-	ZBotK       float64 // the curvature of that edge there, in the italic, turning left
-	ZDip        float64 // how far the outer edge of the bottom stroke of z reaches below the baseline
-	ZLowW       float64 // the thickness of the bottom stroke of z at its lowest node, as a share of the hairline
-	ZCornerCut  float64 // the angle between the cut of each stroke of z at a corner and the outer edge of the other stroke, in the italic, in degrees
-	ZBotCut     float64 // the same at the corner of the bottom bar, where the bar leaves the diagonal at a shallow angle
+	KLegCounter  float64 // the white between the stem of k and the stem of its leg, horizontally at ShearHeight
+	KLegY        float64 // the height of the start of the leg of k inside the stem
+	KLegStartW   float64 // the thickness of the leg of k where it leaves the stem
+	KLegMid      float64 // the height of the middle node of the leg of k
+	KLegIn       float64 // that node left of the centre line of the stem of the exit of the leg
+	KLegLean     float64 // how far the leg leans out from the vertical of the italic there, in degrees
+	KLegK        float64 // the curvature of the centre line of the leg there, turning right
+	KLegW        float64 // the thickness of the leg there, as a share of the stem
+	KLegLowShift float64 // the lowest node of the exit of the leg of k right of where that of the other exits stands
+	KLegThin     float64 // the rate at which the leg thins there, per unit of its length
+	VDropIn      float64 // the teardrop which ends the free side of v and w: its outer edge left of the outer edge of the free side
+	VDropW       float64 // its width at the end, where the round cap closes it, its top on the x-height raised by TopLift
+	VDropDir     float64 // the direction of the stroke at the end
+	VDropOut     float64 // the curvature of its outer (right) edge at the end, in units of that of the cap
+	VDropInner   float64 // the curvature of its inner (left) edge at the end, in units of that of the cap
+	KArmY        float64 // the arm of k: the height of its start on the centre line of the stem
+	KArmX        float64 // the centre of its round end right of the right edge of the stem
+	KArmBow      float64 // how far its ends turn from its chord, in degrees, bowing down and to the right
+	KArmEndW     float64 // the thickness of its round end, as a share of the minor axis of the pen
+	ZBarW        float64 // the thickness of the bars of z, as a share of the hairline
+	ZDiagW       float64 // the thickness of the diagonal of z at right angles, as a share of what the pen gives
+	ZStartY      float64 // the height of the centre of the start of the top stroke of z
+	ZStartDir    float64 // the direction, upright, in which the top stroke of z leaves its start
+	ZCrestIn     float64 // the crest of the top stroke of z right of its start, in the italic
+	ZLowX        float64 // the lowest node of the bottom stroke of z, in the italic
+	ZCrestOver   float64 // how far the outer edge of the top stroke of z rises above the x-height at its crest
+	ZTopDir      float64 // the direction of the top stroke of z where it meets the diagonal, in the italic, in degrees
+	ZBotDir      float64 // the direction of the outer edge of the bottom stroke of z where it leaves the corner, in the italic, in degrees
+	ZBotK        float64 // the curvature of that edge there, in the italic, turning left
+	ZDip         float64 // how far the outer edge of the bottom stroke of z reaches below the baseline
+	ZLowW        float64 // the thickness of the bottom stroke of z at its lowest node, as a share of the hairline
+	ZCornerCut   float64 // the angle between the cut of each stroke of z at a corner and the outer edge of the other stroke, in the italic, in degrees
+	ZBotCut      float64 // the same at the corner of the bottom bar, where the bar leaves the diagonal at a shallow angle
 }
 
 // defaultDiag returns the starting values of the parameters.

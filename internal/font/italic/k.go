@@ -70,7 +70,9 @@ func k(p Params) letter {
 		},
 		Start: hidden, End: round,
 	}
-	leg.Nodes = append(leg.Nodes, p.exit(e2)[2:]...)
+	tip := p.exit(e2)[2:]
+	tip[0].P.X += p.KLegLowShift
+	leg.Nodes = append(leg.Nodes, tip...)
 	return letter{
 		strokes: []stroke.Stroke{
 			p.stem(e, p.XHeight+p.AscenderEntryRise, false),
