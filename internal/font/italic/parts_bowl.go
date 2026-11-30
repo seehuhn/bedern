@@ -41,16 +41,25 @@ func (p Params) bowl(edge float64) stroke.Stroke {
 	// arrives still growing and goes on into the left side without a plateau.  With
 	// BowlTopRise zero the pen's rule gives the rate.
 	crown := node(cx+p.BowlTop, top-wh/2, 180)
+	side := node(left+wv/2+oSide[0], cy, 270)
+	low := node(cx+p.BowlBottom, bottom+wh/2, 360+p.BowlBottomDir)
+	nib := p.nib()
+	if p.BowlPlain {
+		// No pen, as on o with OPlain: the thickness is given at the
+		// nodes and does not change at the left and the bottom.
+		nib = nil
+		crown.W, side.W, side.DW, low.W, low.DW = wh, wv, 0, wh, 0
+	}
 	if p.BowlTopRise != 0 {
 		crown.DW = p.BowlTopRise * (wh - enter.W) / math.Hypot(crown.P.X-enter.P.X, crown.P.Y-enter.P.Y)
 	}
 	return stroke.Stroke{
-		Nib: p.nib(),
+		Nib: nib,
 		Nodes: []stroke.Node{
 			enter,
 			crown,
-			node(left+wv/2+oSide[0], cy, 270),
-			node(cx+p.BowlBottom, bottom+wh/2, 360+p.BowlBottomDir),
+			side,
+			low,
 			{P: inside(p.BowlLowJoin, p.BowlLowDir, p.BowlDepth), Dir: p.BowlLowDir, K: auto, W: p.BowlJoinW, DW: auto},
 		},
 		Start: hidden,

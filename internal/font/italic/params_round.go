@@ -45,6 +45,7 @@ type RoundParams struct {
 	BowlBottomDir               float64 // the turn of the bowl from the horizontal at its bottom node, upright; the extreme of its outer edge lies a whole piece away from it
 	BowlSideY                   float64 // the height of the leftmost node of the bowl, as a fraction of the height of the bowl from its bottom; 0: the middle
 	BowlTop, BowlBottom         float64 // the nodes at the top and the bottom of the bowl right of its middle; negative: its top and bottom lie further left than on o
+	BowlPlain                   bool    // the bowl is drawn without the pen, as the o is with OPlain: its thickness is that of the pen at its top, left and bottom nodes
 
 	QWidth float64 // the set width of q
 

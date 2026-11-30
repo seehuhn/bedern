@@ -8,6 +8,7 @@ import (
 	"io"
 	"math"
 	"slices"
+	"strings"
 
 	"seehuhn.de/go/bedern/internal/font/design"
 	"seehuhn.de/go/bedern/internal/font/glyphs"
@@ -89,10 +90,39 @@ func Sidings(p Params) (map[string]Sides, error) {
 	return out, nil
 }
 
-// BoldSidings returns the sides which the fit table of the bold italic gives
-// to the letters: the sides of the
-// letter as the bold italic draws it, changed by what the fit table of the
-// italic changes in the italic as drawn.
+// BoldAnchorSpace is what the bold italic adds to each drawn side of the
+// anchors of its fit, n and o for the lowercase and H and O for the capitals.
+const BoldAnchorSpace = 16
+
+// boldAnchors are the letters whose sides in the bold italic are their drawn
+// sides plus BoldAnchorSpace.
+const boldAnchors = "noHO"
+
+// boldLike gives for the letters of the bold italic which are made from
+// others the letters whose fitted sides they follow, left and right; an
+// empty name keeps the rule of the figures for that side.
+var boldLike = map[string][2]string{
+	"AE": {"A", "E"}, "Dcroat": {"D", "D"}, "Eng": {"N", "N"}, "Eth": {"D", "D"},
+	"Hbar": {"H", "H"}, "IJ": {"I", "J"}, "Ldot": {"L", ""}, "Lslash": {"L", "L"},
+	"OE": {"O", "E"}, "Oslash": {"O", "O"}, "Tbar": {"T", "T"}, "Thorn": {"P", "P"},
+	"ae": {"a", "e"}, "dcroat": {"d", "d"}, "dotlessi": {"i", "i"}, "eng": {"n", "n"},
+	"eth": {"o", "o"}, "f_b": {"f", "b"}, "f_h": {"f", "h"}, "f_k": {"f", "k"},
+	"ff": {"f", "f"}, "ffl": {"f", "l"}, "fl": {"f", "l"}, "hbar": {"h", "h"},
+	"ij": {"i", "j"}, "kgreenlandic": {"k", "k"}, "ldot": {"l", ""}, "longs": {"f", "f"},
+	"lslash": {"l", "l"}, "mu": {"u", "u"}, "oe": {"o", "e"}, "oslash": {"o", "o"},
+	"tbar": {"t", "t"}, "thorn": {"p", "p"}, "uni0237": {"j", "j"},
+}
+
+// BoldSidings returns the sides which the fit table of the bold italic is to
+// hold.  The letters a to z and A to Z keep the sides of the table, except
+// the anchors, whose sides are their drawn sides plus BoldAnchorSpace; the
+// others are fitted against the anchors by measurement
+// (tools/measure/fititalic.py --bold in the private repository), which
+// changes the table through cmd/italicfont -bold -write-fit -apply.  The
+// figures and the other letters follow a rule: the sides of the glyph as the
+// bold italic draws it, changed by what the fit table of the italic changes
+// in the italic as drawn; a letter of boldLike then moves each side by as
+// much as the fit moves that side of the letter it follows from the rule.
 func BoldSidings() (map[string]Sides, error) {
 	pb, pi := Bold(), Default()
 	pb.Fit, pi.Fit = false, false
@@ -108,6 +138,7 @@ func BoldSidings() (map[string]Sides, error) {
 	for _, g := range drawn {
 		was[g.Name] = g
 	}
+	rule := map[string]Sides{}
 	out := map[string]Sides{}
 	for _, g := range bold {
 		want, ok := fitTable[g.Name]
@@ -120,7 +151,29 @@ func BoldSidings() (map[string]Sides, error) {
 		if !ok1 || !ok2 {
 			continue
 		}
-		out[g.Name] = Sides{math.Round(now.Left + want.Left - old.Left), math.Round(now.Right + want.Right - old.Right)}
+		rule[g.Name] = Sides{math.Round(now.Left + want.Left - old.Left), math.Round(now.Right + want.Right - old.Right)}
+		out[g.Name] = rule[g.Name]
+		switch {
+		case len(g.Name) == 1 && strings.Contains(boldAnchors, g.Name):
+			out[g.Name] = Sides{math.Round(now.Left + BoldAnchorSpace), math.Round(now.Right + BoldAnchorSpace)}
+		case len(g.Name) == 1 && (k == "lower" || k == "upper"):
+			if s, ok := fitTableBold[g.Name]; ok {
+				out[g.Name] = s
+			}
+		}
+	}
+	for n, like := range boldLike {
+		s, ok := out[n]
+		if !ok {
+			continue
+		}
+		if l := like[0]; l != "" {
+			s.Left += out[l].Left - rule[l].Left
+		}
+		if r := like[1]; r != "" {
+			s.Right += out[r].Right - rule[r].Right
+		}
+		out[n] = s
 	}
 	return out, nil
 }
@@ -134,7 +187,7 @@ func WriteTable(w io.Writer, sides map[string]Sides) error {
 // WriteBoldTable writes the Go source of the fit table of the bold italic.
 func WriteBoldTable(w io.Writer, sides map[string]Sides) error {
 	return writeTable(w, "fitTableBold", "go run ./cmd/italicfont -bold -write-fit",
-		"the side spaces of the letters of the bold italic (fit.go)", sides)
+		"the side spaces of the letters and figures of the bold italic (fit.go)", sides)
 }
 
 // writeTable writes the source of a fit table, the variable name, produced

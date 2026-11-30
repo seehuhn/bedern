@@ -97,6 +97,7 @@ type Diag struct {
 	KLegK        float64 // the curvature of the centre line of the leg there, turning right
 	KLegW        float64 // the thickness of the leg there, as a share of the stem
 	KLegLowShift float64 // the lowest node of the exit of the leg of k right of where that of the other exits stands
+	KLegLowDW    float64 // the rate at which the thickness of the exit of the leg of k changes at its lowest node over that of the other exits
 	KLegThin     float64 // the rate at which the leg thins there, per unit of its length
 	VDropIn      float64 // the teardrop which ends the free side of v and w: its outer edge left of the outer edge of the free side
 	VDropW       float64 // its width at the end, where the round cap closes it, its top on the x-height raised by TopLift

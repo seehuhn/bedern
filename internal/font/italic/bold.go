@@ -99,17 +99,13 @@ func boldShapes(p *Params) {
 	p.EntryReach = 108
 	p.EntryVert = 116
 	p.EntryJoin = 192
-	p.ILean = 5
-	p.ILeanDir = -1
-	p.ILeanStraight = 0.9
-	p.ILeanDot = -9
 
-	p.ExitLowShift = 134
-	p.ExitReach = 140
-	p.ExitVert = 126
+	p.ExitLowShift = 110
+	p.ExitReach = 124
+	p.ExitVert = 100
 	p.ExitTurn = 176
-	p.ExitLowW = 55
-	p.ExitLowDW = -0.15
+	p.ExitLowW = 70
+	p.ExitLowDW = -0.45
 	p.ExitTipHeight = 120
 	p.ExitAngle = 87
 
@@ -118,10 +114,6 @@ func boldShapes(p *Params) {
 	p.NFootLean = 2
 	p.NShoulderLean = 1
 	p.MLegIn = 6
-
-	// h
-	p.HLean = 7
-	p.HLeanAt = 428
 
 	p.Branch = 224
 	p.ArchStartW = 36
@@ -144,9 +136,6 @@ func boldShapes(p *Params) {
 	p.UShoulderW = 116
 	p.UBottomW = 70
 	p.UBottomDW = -0.2
-	p.ULean = 4
-	p.ULeanDir = -5
-	p.ULeanStraight = 0.9
 
 	// r
 	p.RCounter = 60
@@ -159,16 +148,17 @@ func boldShapes(p *Params) {
 	p.RWidth = 452
 
 	// The bowl of a, d, g and q
-	p.BowlTop = 38
-	p.BowlSideY = 0.64
-	p.BowlBottom = 55
-	p.BowlBottomDir = 4
-	p.BowlLowJoin = 144
+	p.BowlPlain = true
+	p.BowlTopJoin = 30
+	p.BowlTop = 50
+	p.BowlSideY = 0.5
+	p.BowlBottom = 42
+	p.BowlLowJoin = 134
 	p.BowlLowDir = 73
 	p.BowlJoinW = 27
 	p.BowlDepth = 68
 	p.BowlTopW = 36
-	p.BowlPlainJoin = 94
+	p.BowlPlainJoin = 95
 	p.BowlPlainDir = 57
 
 	// The turn of the stem of æ into the top of its e is a little longer, so that the wider pen turns with room.
@@ -202,9 +192,6 @@ func boldShapes(p *Params) {
 	p.YTurnW = 70
 	p.YTurnDW = -0.2
 	p.YCounter = 124
-	p.YLean = 6
-	p.YLeanDir = -10
-	p.YLeanStraight = 0.9
 
 	// b and p
 	p.BBranch = 280
@@ -272,7 +259,8 @@ func boldShapes(p *Params) {
 	p.KLegLean = 20
 	p.KLegW = 0.82
 	p.KLegK = -0.002
-	p.KLegLowShift = -8
+	p.KLegLowShift = -1
+	p.KLegLowDW = 0.24
 	p.KArmY = 222
 	p.KArmX = 260
 
