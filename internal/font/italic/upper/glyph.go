@@ -131,7 +131,7 @@ func Build(p Params, name string) (*Glyph, error) {
 	}
 	raw, adv, m := p.italicise(name, path, adv, rs, cs, rp)
 	if src.refit != nil {
-		raw = src.refit(raw)
+		raw = p.refitted(src.refit, raw)
 	}
 	return &Glyph{Name: name, Rune: src.r, Advance: adv, Path: raw.Round(), Raw: raw, Map: m}, nil
 }
@@ -214,4 +214,18 @@ func Glyphs(p Params) ([]*Glyph, error) {
 		}
 	}
 	return out, nil
+}
+
+// refitted returns the outline after the refit.  The refits are made for the
+// outlines of the roman; where another base gives a glyph without the nodes
+// which a refit looks for, the glyph stays as the shear left it.
+func (p Params) refitted(refit func(outline.Path) outline.Path, raw outline.Path) (out outline.Path) {
+	if p.Base != nil {
+		defer func() {
+			if recover() != nil {
+				out = raw
+			}
+		}()
+	}
+	return refit(raw)
 }

@@ -224,8 +224,8 @@ func (p Params) Roman() design.Params {
 	y.AtRing *= w
 	y.AtBowlThick *= w / n
 	y.AtStem *= w / n
+	r.BallStalk *= r.Figures.Ball / r.BallDiameter
 	r.BallDiameter = r.Figures.Ball
-	r.BallStalk *= r.Figures.Ball / design.Regular().BallDiameter
 
 	f := &r.Figures
 	f.Stem = p.FigStem / n

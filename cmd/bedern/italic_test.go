@@ -30,7 +30,7 @@ func italicFont(t *testing.T) *rendered {
 	}
 	r := ran(t)
 	for i, f := range fonts {
-		if f.italic {
+		if f.italic() && f.series == "m" {
 			return r.fonts[i]
 		}
 	}

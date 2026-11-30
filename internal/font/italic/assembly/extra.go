@@ -8,7 +8,6 @@ import (
 	"math"
 	"slices"
 
-	"seehuhn.de/go/bedern/internal/font/design"
 	"seehuhn.de/go/bedern/internal/font/glyphs"
 	"seehuhn.de/go/bedern/internal/outline"
 
@@ -38,6 +37,9 @@ const (
 // addOrdinals adds ª and º to the table of bases.
 func (p Params) addOrdinals(gs []glyphs.Glyph) ([]glyphs.Glyph, error) {
 	q := p.Lower.WithStem(p.Lower.Stem * ordWeight / ordScale)
+	if p.Heavy != nil {
+		q = p.Heavy(p.Lower.Stem * ordWeight / ordScale)
+	}
 	for _, o := range []struct {
 		name   string
 		r      rune
@@ -108,8 +110,8 @@ var fixedSpaces = []sign{
 }
 
 // addSpaces adds the spaces of fixed width and the compound word mark.
-func addSpaces(gs []glyphs.Glyph) []glyphs.Glyph {
-	rp := design.Regular()
+func (p Params) addSpaces(gs []glyphs.Glyph) []glyphs.Glyph {
+	rp := p.Design
 	for _, sg := range fixedSpaces {
 		_, adv, ok := glyphs.Outline(sg.name, rp)
 		if !ok {

@@ -8,7 +8,6 @@ import (
 	"slices"
 	"strings"
 
-	"seehuhn.de/go/bedern/internal/font/design"
 	"seehuhn.de/go/bedern/internal/font/glyphs"
 	"seehuhn.de/go/bedern/internal/outline"
 )
@@ -50,7 +49,7 @@ func lowestEdge(path outline.Path) float64 {
 // addTS1Marks adds the tie accents, the two modifier signs and the compound
 // word marks to the table after the fit; they have no sides in the fit table.
 func (p Params) addTS1Marks(gs []glyphs.Glyph) []glyphs.Glyph {
-	rp := design.Regular()
+	rp := p.Design
 	k := p.slant()
 	for _, t := range []struct {
 		name string
@@ -101,7 +100,7 @@ func (p Params) addTS1Marks(gs []glyphs.Glyph) []glyphs.Glyph {
 // of the roman's marks, as the composed capitals use it), placed as the lower
 // case form is in compose.
 func (p Params) addCaseMarks(gs []glyphs.Glyph) []glyphs.Glyph {
-	rp := design.Regular()
+	rp := p.Design
 	acc := rp.Acc
 	k := p.slant()
 	frame := math.Round(rp.CapHeight + acc.GapCap)

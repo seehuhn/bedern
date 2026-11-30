@@ -174,7 +174,7 @@ func TestMain(m *testing.M) {
 		// The routine tier leaves out the italic, which costs about 20
 		// seconds of processor time; the tree then has the italic shape
 		// of the slanted instance.
-		fonts = slices.DeleteFunc(slices.Clone(fonts), func(f fontSpec) bool { return f.italic })
+		fonts = slices.DeleteFunc(slices.Clone(fonts), func(f fontSpec) bool { return f.italic() })
 	}
 	code := m.Run()
 	if treeDir != "" {
@@ -354,6 +354,7 @@ func TestFamily(t *testing.T) {
 		{"Bedern-Regular.otf", "Regular", "Bedern-Regular", 400, 0x40, 0},
 		{"Bedern-Bold.otf", "Bold", "Bedern-Bold", 700, 0x20, 0x01},
 		{"Bedern-Italic.otf", "Italic", "Bedern-Italic", 400, 0x01, 0x02},
+		{"Bedern-BoldItalic.otf", "Bold Italic", "Bedern-BoldItalic", 700, 0x21, 0x03},
 	}
 	versions := map[string]bool{}
 	ids := map[string]string{}
@@ -496,6 +497,14 @@ func TestTree(t *testing.T) {
 			"fonts/tfm/public/bedern/bedern-italic-t1.tfm",
 			"fonts/tfm/public/bedern/bedern-italic-ts1.tfm",
 			"fonts/type1/public/bedern/Bedern-Italic.pfb")
+		slices.Sort(want)
+	}
+	if slices.Contains(fontFiles(), "Bedern-BoldItalic.otf") {
+		want = append(want,
+			"fonts/opentype/public/bedern/Bedern-BoldItalic.otf",
+			"fonts/tfm/public/bedern/bedern-bolditalic-t1.tfm",
+			"fonts/tfm/public/bedern/bedern-bolditalic-ts1.tfm",
+			"fonts/type1/public/bedern/Bedern-BoldItalic.pfb")
 		slices.Sort(want)
 	}
 	var got []string
@@ -757,11 +766,11 @@ func TestMetricFiles(t *testing.T) {
 			t.Errorf("%s: parameters %v", name, file.Param)
 		}
 		wantFace := byte(0)
-		switch {
-		case f.style().Bold:
+		if f.style().Bold {
 			wantFace = 2
-		case f.style().Italic:
-			wantFace = 1
+		}
+		if f.style().Italic {
+			wantFace++
 		}
 		if face, ok := file.Face(); !ok || face != wantFace {
 			t.Errorf("%s: face byte %d, want %d", name, face, wantFace)
@@ -940,7 +949,7 @@ func TestSlantedMetricFiles(t *testing.T) {
 	r := ran(t)
 	mapFile := string(r.tree[tex.DirMap+"/"+tex.MapFile])
 	for _, f := range fonts {
-		if f.italic {
+		if f.italic() {
 			continue
 		}
 		upright := &tex.Font{Style: f.style()}

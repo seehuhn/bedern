@@ -90,7 +90,7 @@ func (f *Font) Shape() string {
 // without the ending: the family, the style, sl for a slanted font and the
 // encoding in lower case, joined by hyphens.
 func (f *Font) TFM(e *Encoding) string {
-	name := Family + "-" + strings.ToLower(f.Style.Subfamily)
+	name := Family + "-" + strings.ToLower(strings.ReplaceAll(f.Style.Subfamily, " ", ""))
 	if f.Slant != 0 {
 		name += "-sl"
 	}
@@ -352,7 +352,7 @@ func privateUseCommands(gs []glyphs.Glyph) []puCommand {
 // the options oldstyle and proportional give a warning.  An option which the
 // package does not know gives a warning.  Under LuaTeX and XeTeX the italic
 // shape is the italic font if there is one, else the slanted regular, which
-// fontspec makes by slanting the outlines; the bold italic is the slanted bold.
+// fontspec makes by slanting the outlines; the bold italic is the bold italic font if there is one, else the slanted bold.
 func Package(fonts []*Font, now time.Time) []byte {
 	var b strings.Builder
 	b.WriteString(Header("%%", Family+".sty", "the Bedern fonts for LaTeX"))
@@ -378,7 +378,7 @@ func Package(fonts []*Font, now time.Time) []byte {
 	b.WriteString("\\ifbedern@opentype\n")
 	b.WriteString("  \\RequirePackage{fontspec}\n")
 	commands := privateUseCommands(fonts[0].Glyphs)
-	var regular, bold, italic string
+	var regular, bold, italic, boldItalic string
 	for _, f := range fonts {
 		if f.Slant != 0 {
 			continue
@@ -390,6 +390,8 @@ func Package(fonts []*Font, now time.Time) []byte {
 			regular = f.Style.PostScript
 		case f.Series == "b" && !f.Style.Italic:
 			bold = f.Style.PostScript
+		case f.Series == "b":
+			boldItalic = f.Style.PostScript
 		}
 	}
 	slant := fmt.Sprintf("{FakeSlant=%.4f}", SlantRatio)
@@ -399,7 +401,11 @@ func Package(fonts []*Font, now time.Time) []byte {
 	}
 	fmt.Fprintf(&b, "  \\edef\\bedern@do{\\noexpand\\setmainfont{%s}[Extension=.otf,UprightFont=*,ItalicFont=%s", regular, italicFont)
 	if bold != "" {
-		fmt.Fprintf(&b, ",BoldFont=%s,BoldItalicFont=%s,BoldItalicFeatures=%s", bold, bold, slant)
+		if boldItalic != "" {
+			fmt.Fprintf(&b, ",BoldFont=%s,BoldItalicFont=%s", bold, boldItalic)
+		} else {
+			fmt.Fprintf(&b, ",BoldFont=%s,BoldItalicFont=%s,BoldItalicFeatures=%s", bold, bold, slant)
+		}
 	}
 	b.WriteString("\\bedern@numbers]}\\bedern@do\n")
 	for _, c := range commands {

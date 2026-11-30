@@ -171,6 +171,9 @@ func boldShapes(p *Params) {
 	p.BowlPlainJoin = 94
 	p.BowlPlainDir = 57
 
+	// The turn of the stem of æ into the top of its e is a little longer, so that the wider pen turns with room.
+	p.AeTopIn = 36
+
 	// The tails
 	p.TailTurn = 40
 	p.TailReach = 170

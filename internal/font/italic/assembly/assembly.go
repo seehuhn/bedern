@@ -32,10 +32,13 @@ import (
 	"seehuhn.de/go/bedern/internal/font/italic/upper"
 )
 
-// File is the name of the font file.
+// File is the name of the file of the italic.
 const File = "Bedern-Italic.otf"
 
-// Style is the style of the font.
+// BoldFile is the name of the file of the bold italic.
+const BoldFile = "Bedern-BoldItalic.otf"
+
+// Style is the style of the italic.
 func Style() design.Style { return design.ItalicStyle() }
 
 // Params are the parameters of the assembly.
@@ -45,6 +48,16 @@ type Params struct {
 	Caps  upper.Params  // the capitals and the ampersand
 	Fit   bool          // apply the fit table
 	Space float64       // the advance of the word space and the no-break space
+
+	Design design.Params    // the upright font which supplies the signs, the spaces and the marks
+	Kern   design.Params    // the parameters of the kerning
+	Style  design.Style     // the style of the font
+	File   string           // the name of the font file
+	Fits   map[string]Sides // the side spaces of the glyphs which are not composed
+
+	// Heavy, if it is not nil, gives the parameters of the lowercase with
+	// the stem given, for the letters of ª and º, in place of Lower.WithStem.
+	Heavy func(stem float64) italic.Params
 }
 
 // CapStem is the stem of the capitals, horizontally.  It makes a line of
@@ -80,13 +93,83 @@ func Kerning() design.Params {
 	return rp
 }
 
-// Default returns the parameters of the font.
+// Default returns the parameters of the italic.
 func Default() Params {
 	c := upper.Default()
 	c.Weight = CapWeight
 	c.CapStem = CapStem
 	c.Width = CapWidth
-	return Params{Lower: italic.Default(), Upper: upper.Default(), Caps: c, Fit: true, Space: WordSpace}
+	return Params{Lower: italic.Default(), Upper: upper.Default(), Caps: c, Fit: true, Space: WordSpace,
+		Design: design.Regular(), Kern: Kerning(), Style: Style(), File: File, Fits: fitTable}
+}
+
+// The shape of the bold italic: the stem of its capitals, horizontally; the
+// ink width of its capitals and of Z over those of the bold upright; and the
+// hook of J, which is wider than that of the bold upright and whose ball is
+// turned so that the tail rises into it.
+const (
+	BoldCapStem  = 141
+	BoldCapWidth = 0.91
+	boldZWide    = 1.10
+	boldJReach   = 300
+	boldJOuter   = 280
+	boldJInner   = 250
+	boldJTurn    = -10
+	boldJZone    = 2.5
+)
+
+// BoldKerning returns the parameters with which the bold italic is kerned:
+// those of the bold with the floor of the italic, the approach limit and the
+// allowance for two capitals of the kerning of the italic.
+func BoldKerning() design.Params {
+	rp := design.Bold()
+	rp.Kern.Floor = KernFloor
+	rp.Kern.Approach = 0.6
+	rp.Kern.AllowanceUpper = 10
+	return rp
+}
+
+// Bold returns the parameters of the bold italic: the lowercase of
+// italic.Bold, the capitals, the figures and the signs made from those of
+// the bold upright as the capitals of the italic are made from the roman's,
+// the signs, spaces and marks of the bold, and the fit table of the bold
+// italic.
+func Bold() Params {
+	rp := design.Bold()
+	up := upper.Default()
+	up.BallZone = map[string]float64{"J": boldJZone}
+	up.Base = func() design.Params {
+		r := design.Bold()
+		g := &r.Caps.CGSJQ
+		g.JReach, g.JOuterDrop, g.JInnerDrop, g.JBallTurn = boldJReach, boldJOuter, boldJInner, boldJTurn
+		r.CapDiag.ZInk *= boldZWide
+		r.CapDiag.ZInkTop *= boldZWide
+		return r
+	}
+	up.Amp = upper.BoldAmp()
+	up.CapStem = BoldCapStem
+	up.Weight = BoldCapStem * 0.970143 / rp.Caps.Stem
+	up.Width = BoldCapWidth
+	up.FigStem = math.Round(up.FigStem * rp.Figures.Stem / design.Regular().Figures.Stem)
+	return Params{Lower: italic.Bold(italic.BoldDefault()), Upper: up, Caps: up, Fit: true, Space: WordSpace,
+		Design: rp, Kern: BoldKerning(), Style: BoldStyle(), File: BoldFile, Fits: fitTableBold,
+		Heavy: func(stem float64) italic.Params {
+			f := italic.BoldDefault()
+			f.Stem = math.Round(stem)
+			return italic.Bold(f)
+		}}
+}
+
+// BoldStyle is the style of the bold italic.
+func BoldStyle() design.Style {
+	return design.Style{
+		Family:     "Bedern",
+		Subfamily:  "Bold Italic",
+		PostScript: "Bedern-BoldItalic",
+		Weight:     700,
+		Italic:     true,
+		Bold:       true,
+	}
 }
 
 // slant returns the tangent of the slant.
@@ -108,7 +191,7 @@ func isCap(name string) bool {
 // of the roman, the lowercase, the dotless i and j and the glyphs of the
 // upper package, unfitted and without anchors.
 func bases(p Params) ([]glyphs.Glyph, error) {
-	rp := design.Regular()
+	rp := p.Design
 	var out []glyphs.Glyph
 	for _, name := range []string{".notdef", "space"} {
 		path, adv, _ := glyphs.Outline(name, rp)
@@ -165,7 +248,7 @@ func bases(p Params) ([]glyphs.Glyph, error) {
 		out = append(out, glyphs.Glyph{Name: g.Name, Rune: g.Rune, Advance: g.Advance, Path: g.Path})
 	}
 	out = p.addSigns(out)
-	out = addSpaces(out)
+	out = p.addSpaces(out)
 	out, err = p.addOrdinals(out)
 	if err != nil {
 		return nil, err
@@ -199,7 +282,7 @@ func Table(p Params) ([]glyphs.Glyph, error) {
 	}
 	if p.Fit {
 		for i := range gs {
-			if s, ok := fitTable[gs[i].Name]; ok {
+			if s, ok := p.Fits[gs[i].Name]; ok {
 				gs[i] = fitted(gs[i], s)
 			}
 		}
@@ -244,7 +327,7 @@ func Font(p Params, now time.Time) (f *sfnt.Font, err error) {
 	if err != nil {
 		return nil, err
 	}
-	return FontOf(p, gs, KernTable(gs), now)
+	return FontOf(p, gs, p.KernTable(gs), now)
 }
 
 // FontOf is Font for the glyphs gs and their kerns kt, as Table and
@@ -256,7 +339,7 @@ func FontOf(p Params, gs []glyphs.Glyph, kt *kern.Table, now time.Time) (f *sfnt
 			err = fmt.Errorf("assembly: %v", r)
 		}
 	}()
-	f, err = build.FontWith(Kerning(), Style(), gs, now, build.Options{Kern: kt, NoKern: kt == nil})
+	f, err = build.FontWith(p.Kern, p.Style, gs, now, build.Options{Kern: kt, NoKern: kt == nil})
 	if err != nil {
 		return nil, err
 	}

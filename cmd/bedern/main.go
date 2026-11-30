@@ -9,7 +9,7 @@
 //	bedern -private-use
 //
 // The command writes the font files Bedern-Regular.otf, Bedern-Bold.otf,
-// Bedern-Italic.otf and BedernMath-Regular.otf, the file
+// Bedern-BoldItalic.otf, Bedern-Italic.otf and BedernMath-Regular.otf, the file
 // bedern-math-ranges.tex and the licence OFL.txt into the directory DIR, which
 // is the current directory by default.
 // BedernMath-Regular.otf is the mathematics font for unicode-math, and
@@ -21,7 +21,7 @@
 // otherwise the unique identifier is the full name and the version.
 //
 // With -font the command builds only the font NAME, which is regular, bold,
-// italic or math, and writes only its file (with math, also
+// italic, bolditalic or math, and writes only its file (with math, also
 // bedern-math-ranges.tex); the default is all, which builds everything.
 // With -nokern the text fonts are built without the feature kern.  -font and
 // -nokern do not go with -tex.
@@ -30,7 +30,8 @@
 // fonts, below the directory TREE in the layout of the TeX Directory
 // Structure: the fonts in the PFB format and as OpenType fonts, the metric
 // files of the encodings T1 and TS1, the encoding files, the map file, the
-// font definition files, which declare the shapes n, sl and it, and the
+// font definition files, which declare the shapes n, sl and it (in the series
+// m and b), and the
 // package bedern for LaTeX, the macro file
 // bedern.tex for plain TeX, the mappings of the glyphs to Unicode and the
 // licence.
@@ -50,6 +51,7 @@ import (
 	"maps"
 	"os"
 	"path/filepath"
+	"slices"
 	"sync"
 	"time"
 
@@ -65,22 +67,27 @@ import (
 )
 
 // A fontSpec is one font of the family: the name of its file, its parameters,
-// its style and its series in LaTeX.  The glyphs of the font with italic set
-// are those of the italic (assembly), with their own kerning; the parameters
-// are then those of that kerning.
+// its style and its series in LaTeX.  The glyphs of a font with asm set are
+// those of the italic or the bold italic (assembly), with their own kerning;
+// the parameters are then those of that kerning.
 type fontSpec struct {
+	name   string // the name for the option -font
 	file   string
 	params func() design.Params
 	style  func() design.Style
 	series string
-	italic bool
+	asm    func() assembly.Params
 }
+
+// italic says whether the glyphs of the font are put together by assembly.
+func (f fontSpec) italic() bool { return f.asm != nil }
 
 // fonts lists the fonts which the command writes.
 var fonts = []fontSpec{
-	{"Bedern-Regular.otf", design.Regular, design.RegularStyle, "m", false},
-	{"Bedern-Bold.otf", design.Bold, design.BoldStyle, "b", false},
-	{assembly.File, assembly.Kerning, design.ItalicStyle, "m", true},
+	{"regular", "Bedern-Regular.otf", design.Regular, design.RegularStyle, "m", nil},
+	{"bold", "Bedern-Bold.otf", design.Bold, design.BoldStyle, "b", nil},
+	{"italic", assembly.File, assembly.Kerning, design.ItalicStyle, "m", assembly.Default},
+	{"bolditalic", assembly.BoldFile, assembly.BoldKerning, assembly.BoldStyle, "b", assembly.Bold},
 }
 
 func usage() {
@@ -91,7 +98,7 @@ func usage() {
 func main() {
 	dir := flag.String("o", ".", "write the font files into `DIR`")
 	tree := flag.String("tex", "", "write the files for TeX below `TREE`")
-	only := flag.String("font", "all", "build only the font `NAME`: regular, bold, italic or math; all builds every font")
+	only := flag.String("font", "all", "build only the font `NAME`: regular, bold, italic, bolditalic or math; all builds every font")
 	nokern := flag.Bool("nokern", false, "build the text fonts without the feature kern")
 	table := flag.Bool("private-use", false, "print the table of the glyphs in the Private Use Area and write no files")
 	flag.Usage = usage
@@ -114,7 +121,7 @@ func main() {
 		log.Print(err)
 		os.Exit(2)
 	}
-	if *only != "all" && *only != "math" && *only != "regular" && *only != "bold" && *only != "italic" {
+	if *only != "all" && *only != "math" && !slices.ContainsFunc(fonts, func(f fontSpec) bool { return f.name == *only }) {
 		log.Printf("unknown font %q", *only)
 		os.Exit(2)
 	}
@@ -135,7 +142,11 @@ func run(dir, tree, only string, noKern bool, now time.Time, dated bool) error {
 		return runOne(dir, only, noKern, now, dated)
 	}
 	if noKern {
-		for _, name := range []string{"regular", "bold", "italic", "math"} {
+		names := []string{"math"}
+		for _, f := range fonts {
+			names = append(names, f.name)
+		}
+		for _, name := range names {
 			if err := runOne(dir, name, true, now, dated); err != nil {
 				return err
 			}
@@ -173,9 +184,8 @@ func runOne(dir, only string, noKern bool, now time.Time, dated bool) error {
 		}
 		return writeFiles(dir, math)
 	}
-	names := map[string]string{"regular": "Bedern-Regular.otf", "bold": "Bedern-Bold.otf", "italic": assembly.File}
 	for _, f := range fonts {
-		if f.file != names[only] {
+		if f.name != only {
 			continue
 		}
 		r, err := render(f, now, dated, false, noKern)
@@ -255,8 +265,8 @@ func texFiles(out []*rendered, now time.Time) (map[string][]byte, []tex.Report, 
 	)
 	for i, f := range fonts {
 		t := &tex.Font{Style: f.style(), Series: f.series, Glyphs: out[i].tex}
-		if f.italic {
-			t.Angle, t.Correction = assembly.Default().Slant(), assembly.TeXItalicCorrection
+		if f.italic() {
+			t.Angle, t.Correction = f.asm().Slant(), assembly.TeXItalicCorrection
 		}
 		tf = append(tf, t)
 		params = append(params, out[i].params)
@@ -336,13 +346,13 @@ func render(f fontSpec, now time.Time, dated, withPFB, noKern bool) (*rendered, 
 		font *sfnt.Font
 		err  error
 	)
-	if f.italic {
-		ip := assembly.Default()
+	if f.italic() {
+		ip := f.asm()
 		if r.glyphs, err = assembly.Table(ip); err != nil {
 			return nil, err
 		}
 		if !noKern {
-			r.kern = assembly.KernTable(r.glyphs)
+			r.kern = ip.KernTable(r.glyphs)
 		}
 		if font, err = assembly.FontOf(ip, r.glyphs, r.kern, now); err != nil {
 			return nil, err

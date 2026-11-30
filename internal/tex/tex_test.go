@@ -772,6 +772,54 @@ func TestItalicFiles(t *testing.T) {
 	}
 }
 
+// TestBoldItalicFiles checks the files of a family with a bold italic font:
+// the shape it of the series b is its metric file, the shape bx of it is the
+// series b, the slanted bold stays the shape sl, the package names the font
+// without a slanted substitute, and the face byte is bold italic.
+func TestBoldItalicFiles(t *testing.T) {
+	p := design.Regular()
+	gs := allGlyphs()
+	style := design.Style{Family: "Bedern", Subfamily: "Bold Italic", PostScript: "Bedern-BoldItalic", Weight: 700, Italic: true, Bold: true}
+	fonts := []*Font{
+		{Style: design.RegularStyle(), Series: "m", Glyphs: gs},
+		{Style: design.BoldStyle(), Series: "b", Glyphs: gs},
+		{Style: design.ItalicStyle(), Series: "m", Glyphs: gs, Angle: 0.25},
+		{Style: style, Series: "b", Glyphs: gs, Angle: 0.25},
+	}
+	if got := len(Slanted(fonts)); got != 2 {
+		t.Errorf("%d slanted instances, want 2", got)
+	}
+	none := func(a, b int) int { return 0 }
+	files, _, err := Files(fonts, []design.Params{p, p, p, p}, []KernFunc{none, none, none, none}, testNow)
+	if err != nil {
+		t.Fatal(err)
+	}
+	fd := string(files[DirLaTeX+"/"+FDFile(T1)])
+	for _, want := range []string{
+		`\DeclareFontShape{T1}{bedern}{b}{it}{<-> bedern-bolditalic-t1}{}`,
+		`\DeclareFontShape{T1}{bedern}{b}{sl}{<-> bedern-bold-sl-t1}{}`,
+		`\DeclareFontShape{T1}{bedern}{bx}{it}{<->ssub * bedern/b/it}{}`,
+	} {
+		if !strings.Contains(fd, want+"\n") {
+			t.Errorf("the font definition file lacks %s", want)
+		}
+	}
+	if strings.Contains(fd, "{b}{it}{<->ssub") {
+		t.Error("the font definition file takes the bold italic from the slanted bold")
+	}
+	pkg := string(Package(append(fonts, Slanted(fonts)...), testNow))
+	if !strings.Contains(pkg, "BoldFont=Bedern-Bold,BoldItalicFont=Bedern-BoldItalic\\bedern@numbers]") || strings.Contains(pkg, "BoldItalicFeatures") {
+		t.Errorf("the package does not take the bold italic font:\n%s", pkg)
+	}
+	file, err := tfm.Read(bytes.NewReader(files[DirTFM+"/bedern-bolditalic-t1.tfm"]))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if face, ok := file.Face(); !ok || face != 3 {
+		t.Errorf("face byte %d, want 3", face)
+	}
+}
+
 // TestSlantedItalics checks that the italic correction of a slanted instance
 // is the extent of the slanted outline beyond the advance.
 func TestSlantedItalics(t *testing.T) {

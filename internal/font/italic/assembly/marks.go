@@ -37,7 +37,7 @@ var rigid = []string{"dieresis", "dotaccent", "acute", "hungarumlaut"}
 
 // sloped returns the mark of the roman, sloped.
 func (p Params) sloped(mark, form string) outline.Path {
-	m, ok := glyphs.MarkOutline(design.Regular(), mark, form)
+	m, ok := glyphs.MarkOutline(p.Design, mark, form)
 	if !ok {
 		panic(fmt.Sprintf("assembly: no mark %s in the form %s", mark, form))
 	}
@@ -343,7 +343,7 @@ func like(name string, comps map[string]glyphs.Composition) string {
 // compose adds the spacing accents, the combining marks and the composed
 // letters to the bases, and the anchors of the bases.
 func compose(p Params, gs []glyphs.Glyph) ([]glyphs.Glyph, error) {
-	rp := design.Regular()
+	rp := p.Design
 	a := &anchorer{p: p, rp: rp, k: p.slant(), dots: map[string]float64{}}
 	index := map[string]int{}
 	for i, g := range gs {

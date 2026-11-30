@@ -8,7 +8,6 @@ import (
 	"math"
 	"slices"
 
-	"seehuhn.de/go/bedern/internal/font/design"
 	"seehuhn.de/go/bedern/internal/font/glyphs"
 	"seehuhn.de/go/bedern/internal/outline"
 
@@ -76,7 +75,7 @@ var barred = []struct {
 // bars returns the bars of the barred letter in the upright description of
 // its base u.
 func (p Params) bars(name string, u outline.Path) []barSpec {
-	rp := design.Regular()
+	rp := p.Design
 	st, cs := p.Lower.Stem, p.Caps.CapStem
 	thin, cbar := p.Lower.Thin, rp.Caps.Bar*p.Caps.Weight
 	mid := func(y float64) float64 { lo, hi := leftStroke(u, y); return (lo + hi) / 2 }
@@ -165,7 +164,7 @@ type sign struct {
 // addSigns adds the signs of the roman which the italic takes upright, and the
 // soft hyphen as a copy of the hyphen.
 func (p Params) addSigns(gs []glyphs.Glyph) []glyphs.Glyph {
-	rp := design.Regular()
+	rp := p.Design
 	for _, sg := range uprightSigns {
 		path, adv, _ := glyphs.Outline(sg.name, rp)
 		if sg.name == "uni00A0" && p.Space > 0 {

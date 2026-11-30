@@ -36,8 +36,14 @@ var closingMarks = []rune{'.', ',', ':', ';', '!', '?', '’', '”'}
 //
 // The pairs which the reading floor and the closing marks set by hand are
 // passed to the kerning as extra exceptions.
-func KernTable(gs []glyphs.Glyph) *kern.Table {
-	first := kern.Compute(Kerning(), gs)
+func KernTable(gs []glyphs.Glyph) *kern.Table { return kernTable(Kerning(), gs) }
+
+// KernTable computes the kerns of the glyphs of the font p, as the
+// function KernTable does for the italic.
+func (p Params) KernTable(gs []glyphs.Glyph) *kern.Table { return kernTable(p.Kern, gs) }
+
+func kernTable(kp design.Params, gs []glyphs.Glyph) *kern.Table {
+	first := kern.Compute(kp, gs)
 	f := first.Font
 	var exc []design.KernException
 	var f1, r1 *kern.Glyph
@@ -92,5 +98,5 @@ func KernTable(gs []glyphs.Glyph) *kern.Table {
 				Reason: "the closest approach of two lowercase letters is at least the reading floor"})
 		}
 	}
-	return kern.ComputeWith(Kerning(), gs, exc)
+	return kern.ComputeWith(kp, gs, exc)
 }
