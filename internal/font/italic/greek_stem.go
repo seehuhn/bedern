@@ -102,7 +102,9 @@ func eta(p Params) letter {
 // the depth of the tails and ends in a flat cut; the turn leaves it from
 // inside the stem at the node where it runs vertically in the italic.
 func mu(p Params) letter {
-	l := u(p)
+	q := p
+	q.UShoulder, q.UBottomW, q.ULean = 0, 0, 0
+	l := u(q)
 	turn := l.strokes[0]
 	k := len(p.entry(0, p.XHeight))
 	c1 := p.SideStemLeft + p.Stem/2

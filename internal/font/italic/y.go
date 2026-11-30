@@ -24,6 +24,18 @@ func y(p Params) letter {
 	p.TailWider = p.YTailWider
 	q := p
 	q.NCounter, q.URiseDir, q.Shoulder = p.YCounter, p.YRiseDir, p.YShoulder
+	// The turn of y has its own shoulder, rise and bottom.
+	q.UShoulder, q.UBottomW = 0, 0
+	q.ULean, q.ULeanMid, q.ULeanDir, q.ULeanStraight = p.YLean, p.YLeanMid, p.YLeanDir, p.YLeanStraight
+	if p.YShoulderTop != 0 {
+		q.UShoulder, q.UShoulderTop, q.UShoulderW = p.YShoulder, p.YShoulderTop, p.YShoulderW
+	}
+	if p.YRise != 0 {
+		q.URise = p.YRise
+	}
+	if p.YPeak != 0 {
+		q.UPeak = p.YPeak
+	}
 	turn := u(q).strokes[0]
 	// The rise ends further inside the right stem than that of u, and the
 	// bottom of the turn lies further left and is thicker, so that the outer
@@ -33,7 +45,7 @@ func y(p Params) letter {
 	b := &turn.Nodes[len(turn.Nodes)-2]
 	b.P.X -= p.YTurnBack
 	if p.YTurnW > 0 {
-		b.W = p.YTurnW
+		b.W, b.DW = p.YTurnW, p.YTurnDW
 		b.P.Y = b.W/2 - p.Overshoot
 	}
 	e2 := p.SideStemLeft + p.Stem + p.YCounter

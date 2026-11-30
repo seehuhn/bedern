@@ -68,6 +68,10 @@ type Params struct {
 	// are made; nil stands for the regular.
 	Base func() design.Params
 
+	// BallZone is the zone of the balls (see circle), by letter; a letter
+	// without an entry has the zone of its source.
+	BallZone map[string]float64
+
 	// Lean is the extra slant of the diagonal capitals whose apex or vertex
 	// the shear lets fall, by letter.
 	Lean map[string]Lean

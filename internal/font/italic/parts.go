@@ -28,6 +28,14 @@ func (p Params) across(w float64) float64 {
 	return w / math.Sqrt(1+k*k)
 }
 
+// acrossAt is across for a stem which runs, upright, in the direction dir
+// (degrees) instead of straight down.
+func (p Params) acrossAt(w, dir float64) float64 {
+	k := p.slant()
+	s, c := math.Sincos(dir * math.Pi / 180)
+	return w * math.Abs(s) / math.Hypot(c+k*s, s)
+}
+
 // stemNode returns a node of a straight stem whose centre line passes
 // through x at the height y, travelling down.
 func (p Params) stemNode(x, y float64) stroke.Node {
@@ -95,7 +103,7 @@ func (p Params) exit(edge float64) []stroke.Node {
 	return []stroke.Node{
 		p.stemNode(c, p.ExitTurn),
 		p.vertNode(c, p.ExitTurn, p.ExitVert, p.across(p.Stem)),
-		{P: pt(c+p.ExitLowShift, -p.Overshoot+p.ExitLowW/2), Dir: 0, K: auto, W: p.ExitLowW, DW: 0},
+		{P: pt(c+p.ExitLowShift, -p.Overshoot+p.ExitLowW/2), Dir: 0, K: auto, W: p.ExitLowW, DW: p.ExitLowDW},
 		{P: pt(edge+p.Stem+p.ExitReach-p.ExitEndW/2, p.ExitTipHeight-p.ExitEndW/2), Dir: p.ExitAngle, K: p.ExitEndK, W: p.ExitEndW, DW: 0},
 	}
 }
@@ -125,6 +133,29 @@ func (p Params) stem(edge, top float64, exit bool) stroke.Stroke {
 		s.Nodes = append(s.Nodes, p.stemNode(edge+p.Stem/2, 0))
 		s.End = foot
 	}
+	return s
+}
+
+// leanStem returns the stroke s, a stem with a plain foot (stem), leaning
+// further than the slant: over its length the stem runs d further to the
+// right than a stem on the slant, through its place on the slant at the
+// height at.  It stays straight.
+func leanStem(p Params, s stroke.Stroke, d, at float64) stroke.Stroke {
+	if d == 0 {
+		return s
+	}
+	s.Nodes = append([]stroke.Node(nil), s.Nodes...)
+	n := len(s.Nodes)
+	top, foot := &s.Nodes[n-2], &s.Nodes[n-1]
+	slope := d / (top.P.Y - foot.P.Y)
+	up := slope * (top.P.Y - at)
+	for j := 0; j < n-1; j++ {
+		s.Nodes[j].P.X += up
+	}
+	foot.P.X -= slope * (at - foot.P.Y)
+	dir := math.Atan2(foot.P.Y-top.P.Y, foot.P.X-top.P.X) * 180 / math.Pi
+	top.Dir, foot.Dir = dir, dir
+	top.W, foot.W = p.acrossAt(p.Stem, dir), p.acrossAt(p.Stem, dir)
 	return s
 }
 

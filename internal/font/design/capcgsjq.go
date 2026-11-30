@@ -71,12 +71,15 @@ type CGSJQ struct {
 	// left-hand edge of the stem; JOuterDrop and JInnerDrop are the heights
 	// above the lowest point at which the right-hand and the left-hand edge of
 	// the stem begin to curve; JHeadRight is the length of the head serif on
-	// the right (the left one is SerifJut); JBall is the diameter of the ball.
+	// the right (the left one is SerifJut); JBall is the diameter of the ball,
+	// and JBallTurn is the angle in degrees by which the ball terminal is
+	// turned further than on the upright J, so that the tail rises into it.
 	JReach     float64
 	JOuterDrop float64
 	JInnerDrop float64
 	JHeadRight float64
 	JBall      float64
+	JBallTurn  float64
 
 	// Q.  The tail leaves the bowl at the bottom QTailStart from the left
 	// extreme of the round and meets it again on the lower right QTailJoin

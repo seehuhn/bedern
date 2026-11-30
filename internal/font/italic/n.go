@@ -9,7 +9,7 @@ import "seehuhn.de/go/bedern/internal/stroke"
 // arch from the left stem into the right stem, which ends in the exit.
 func n(p Params) letter {
 	e1 := p.SideStemLeft
-	e2 := e1 + p.Stem + p.NCounter
+	e2 := e1 + p.Stem + p.NCounter - p.NLegIn
 	// The counter is narrower where the stem leans, and the white between two n
 	// stays as wide as the counter: the advance is shorter by both the leans.
 	return letter{

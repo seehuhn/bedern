@@ -110,6 +110,9 @@ func Build(p Params, name string) (*Glyph, error) {
 		cs = circlesOf(path, src.ball(rp)/2)
 		for i := range cs {
 			cs[i].Zone = src.zone
+			if z, ok := p.BallZone[name]; ok {
+				cs[i].Zone = z
+			}
 			if cs[i].Zone == 0 {
 				cs[i].Zone = 1.5
 			}

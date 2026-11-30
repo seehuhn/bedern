@@ -99,12 +99,28 @@ func boldShapes(p *Params) {
 	p.EntryReach = 108
 	p.EntryVert = 116
 	p.EntryJoin = 192
-	p.ExitLowShift = 100
+	p.ILean = 5
+	p.ILeanDir = -1.5
+	p.ILeanStraight = 0.9
+	p.ILeanDot = -9
+
+	p.ExitLowShift = 118
 	p.ExitReach = 124
-	p.ExitVert = 108
-	p.ExitTurn = 168
-	p.ExitLowW = 52
+	p.ExitVert = 132
+	p.ExitTurn = 176
+	p.ExitLowW = 55
 	p.ExitTipHeight = 120
+	p.ExitAngle = 81
+
+	// The right stems of n and m stand further in.
+	p.NLegIn = 8
+	p.NFootLean = 2
+	p.NShoulderLean = 1
+	p.MLegIn = 6
+
+	// h
+	p.HLean = 7
+	p.HLeanAt = 428
 
 	p.Branch = 224
 	p.ArchStartW = 36
@@ -115,11 +131,21 @@ func boldShapes(p *Params) {
 	p.ShoulderTop = 360
 	p.ShoulderW = 112
 
-	p.URise = 172
+	// The turn of u starts higher on the left stem than the arch of n ends,
+	// and is still thinning at its bottom.
+	p.URise = 180
 	p.URiseDir = 74
 	p.URiseBack = 15
 	p.URiseW = 38
-	p.UPeak = 0.5
+	p.UPeak = 0.54
+	p.UShoulder = 236
+	p.UShoulderTop = 316
+	p.UShoulderW = 116
+	p.UBottomW = 70
+	p.UBottomDW = -0.2
+	p.ULean = 4
+	p.ULeanDir = -5
+	p.ULeanStraight = 0.9
 
 	// r
 	p.RCounter = 60
@@ -132,20 +158,29 @@ func boldShapes(p *Params) {
 	p.RWidth = 452
 
 	// The bowl of a, d, g and q
-	p.BowlLowJoin = 124
+	p.BowlTop = 38
+	p.BowlSideY = 0.58
+	p.BowlBottom = 58
+	p.BowlBottomDir = 4
+	p.BowlLowJoin = 140
 	p.BowlLowDir = 69
 	p.BowlJoinW = 27
 	p.BowlDepth = 56
 	p.BowlTopW = 30
-	p.BowlPlainJoin = 100
+	p.BowlPlainJoin = 94
+	p.BowlPlainDir = 57
 
 	// The tails
-	p.TailTurn = 88
+	p.TailTurn = 40
 	p.TailReach = 170
 	p.TailBallDepth = 104
-	p.TailLow = 72
+	p.TailLow = 96
 	p.GTailWider = 130
-	p.GTailTurn = 16
+	p.GTailTurn = -26
+
+	// f
+	p.FStem = 106 / p.Stem
+	p.FLean = -5
 
 	// y
 	p.YStem = 108 / p.Stem
@@ -153,38 +188,63 @@ func boldShapes(p *Params) {
 	p.YEntryJoin = 200
 	p.YTailWider = 4
 	p.YRiseDir = 60
-	p.YTurnBack = 24
+	p.YRise = 172
+	p.YPeak = 0.46
+	p.YShoulder = 244
+	p.YShoulderTop = 332
+	p.YShoulderW = 100
+	p.YTurnBack = 8
 	p.YRiseIn = 34
-	p.YTurnW = 78
+	p.YTurnW = 70
+	p.YTurnDW = -0.2
+	p.YCounter = 124
+	p.YLean = 6
+	p.YLeanDir = -10
+	p.YLeanStraight = 0.9
 
 	// b and p
 	p.BBranch = 272
 	p.BBackDir = 52
 	p.BTopAt = 0.54
-	p.BBottomAt = 0.44
 	p.BSideY = 0.56
 	p.BTurnW = 0.94
+	p.BTurnVert = 0.3
+	p.BBottomAt = 0.47
+	p.BBottomW = 60
+	p.BBottomDW = -0.16
 	p.PStartDir = 68
 	p.PBottomAt = 0.54
 	p.PSideY = 0.48
 
-	// The rounds
+	// The rounds.  The heavier pen is so much longer than it is wide that
+	// its end shows in the outer edge of o; the o is drawn without it.
+	p.OPlain = true
 	p.OBowlWidth = 415
 	p.CBallLow = 150
 	p.CTipInk = 336
-	p.RoundLowW = 76
+	p.RoundLowShift = 26
+	p.RoundLowW = 72
+	p.RoundLowThin = 0.25
 	p.CBowlWidth = 374
 	p.CWidth = 394
 	p.EBarW = 40
 	p.EEye = 328
-	p.ETipInk = 324
+	p.ETipInk = 334
 	p.EBarRise = 13
 
-	// s
+	// s, drawn without the pen as the o is: the end of the pen shows in the
+	// inner edges of its two counters.
+	p.SPlain = true
+	p.SSideW = 0.7
+	p.SSpineW = 1.25
+	p.SArcW = 1.2
+	p.SSideAt = 0.58
+	p.SSpineAngle = 24
+	p.SUpperShift = -8
 	p.SLower = 338
 	p.SUpper = 320
 	p.STopShift = -14
-	p.SDropW = 66
+	p.SDropW = 64
 	p.SEndDir = 86
 
 	// v and w
@@ -199,7 +259,9 @@ func boldShapes(p *Params) {
 	// k
 	p.KLegY = 236
 	p.KLegStartW = 70
-	p.KLegMid = 120
+	p.KLegMid = 128
+	p.KLegLean = 18
+	p.KLegW = 0.85
 	p.KArmY = 222
 	p.KArmX = 260
 

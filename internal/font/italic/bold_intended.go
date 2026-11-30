@@ -19,14 +19,17 @@ func init() {
 		{Kind: fair.Jump, X: 523, Y: 387, Dir: 32.5, Reason: end},
 		{Kind: fair.Jump, X: 488, Y: 443, Dir: -149, Reason: end},
 	}
-	spine := "the spine of s turns from the upper half into the lower: each edge inflects once"
+	intendedFindings["bold j"] = []intended{{
+		Kind: fair.Wiggle, X: 121, Y: 315, Dir: -95.7,
+		Reason: "the inner edge under the entry is that of the other stems; the check pairs the extremes of its curvature with those of the straight stem, which on j runs on into the tail",
+	}}
 	sNeck := "the inner edge of s turns from the stroke into the teardrop at its end"
+	spine := "the spine of s turns from the upper half into the lower: each edge inflects once"
 	intendedFindings["bold s"] = []intended{
-		{Kind: fair.Inflection, X: 173, Y: 204, Dir: -17.9, Reason: spine},
-		{Kind: fair.Inflection, X: 203, Y: 260, Dir: 166, Reason: spine},
-		{Kind: fair.Inflection, X: 54, Y: 87, Dir: 68.1, Reason: sNeck},
-		{Kind: fair.Inflection, X: 319, Y: 362, Dir: -109.9, Reason: sNeck},
-		{Kind: fair.Kink, X: 203, Y: 260, Dir: 162.9, Reason: "the rounding to whole units turns the handle of 4 units with which the inner edge of the upper half leaves the spine by 3.1 degrees"},
+		{Kind: fair.Inflection, X: 165, Y: 191, Dir: -27.2, Reason: spine},
+		{Kind: fair.Inflection, X: 215, Y: 272, Dir: 153.4, Reason: spine},
+		{Kind: fair.Inflection, X: 52, Y: 86, Dir: 67.1, Reason: sNeck},
+		{Kind: fair.Inflection, X: 312, Y: 360, Dir: -110.1, Reason: sNeck},
 	}
 	intendedFindings["bold v"] = []intended{{Kind: fair.Inflection, X: 403, Y: 385, Dir: -81.6, Reason: neck}}
 	intendedFindings["bold w"] = []intended{{Kind: fair.Inflection, X: 655, Y: 383, Dir: -81.7, Reason: neck}}

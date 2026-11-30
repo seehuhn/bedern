@@ -12,7 +12,7 @@ import "seehuhn.de/go/bedern/internal/stroke"
 func m(p Params) letter {
 	e1 := p.SideStemLeft
 	e2 := e1 + p.Stem + p.MCounter
-	e3 := e2 + p.Stem + p.MCounter
+	e3 := e2 + p.Stem + p.MCounter - p.MLegIn
 	q := p
 	q.Shoulder += p.MShoulder
 	q.ShoulderTop += p.MShoulder

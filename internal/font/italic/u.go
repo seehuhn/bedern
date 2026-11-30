@@ -35,11 +35,25 @@ func u(p Params) letter {
 	q.TopLift = 0
 	q.ShoulderTop = p.ShoulderTop - p.TopLift
 	q.Shoulder = p.Shoulder - p.TopLift
+	if p.UShoulder != 0 {
+		q.Shoulder, q.ShoulderTop, q.ShoulderW = p.UShoulder, p.UShoulderTop, p.UShoulderW
+	}
 	arch := q.archNodes(e1, e2)
+	if p.UBottomW != 0 {
+		// The outer edge keeps its place.
+		arch[1].P.Y -= (p.UBottomW - p.nibWidth(0)) / 2
+		arch[1].W, arch[1].DW = p.UBottomW, p.UBottomDW
+	}
 	for k := len(arch) - 1; k >= 0; k-- {
 		nd := arch[k]
 		nd.P = pt(c1+c2-nd.P.X, p.XHeight-nd.P.Y)
 		turn.Nodes = append(turn.Nodes, nd)
+	}
+	if p.ULean != 0 {
+		// The left stem leans as that of i does; the bottom of the turn
+		// keeps its place.
+		k := len(p.entry(e1, p.XHeight))
+		turn.Nodes = leaning(turn.Nodes, k, k+2, p.ULean, p.ULeanMid, p.ULeanDir, p.ULeanStraight)
 	}
 	right := stroke.Stroke{Nodes: []stroke.Node{p.stemNode(c2, p.XHeight)}, Start: flatTop, End: round}
 	right.Nodes = append(right.Nodes, p.exit(e2)...)

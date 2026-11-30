@@ -43,6 +43,7 @@ type RoundParams struct {
 	BowlDepth                   float64 // how far inside the stem the ends of the bowl lie
 	BowlStemTop                 float64 // the height of the flat cut at the top of the stem of a, g and q, a multiple of SlantDen
 	BowlBottomDir               float64 // the turn of the bowl from the horizontal at its bottom node, upright; the extreme of its outer edge lies a whole piece away from it
+	BowlSideY                   float64 // the height of the leftmost node of the bowl, as a fraction of the height of the bowl from its bottom; 0: the middle
 	BowlTop, BowlBottom         float64 // the nodes at the top and the bottom of the bowl right of its middle; negative: its top and bottom lie further left than on o
 
 	QWidth float64 // the set width of q
@@ -55,24 +56,36 @@ type RoundParams struct {
 	TailBallDepth float64 // the depth of the centre of the ball above the tangent of the outer edge at the lowest point of the tail
 	TailLow       float64 // the lowest node of the tail left of the centre of the stem
 
-	JSideLeft  float64 // the side of j left of its stem, at ShearHeight
-	JWidth     float64 // the set width of j
-	YCounter   float64 // the counter of y between the stem edges, at ShearHeight
-	YRiseDir   float64 // the direction of the rise of y where it meets the right stem, upright, in degrees
-	YShoulder  float64 // the arch of n whose turning round is the turn of y: the height down to which it runs before the right stem is straight (Shoulder)
-	YStem      float64 // the stem of y over the stem of the italic, a fraction
-	YTurnBack  float64 // the bottom node of the turn of y left of where the turn of u has it
-	YRiseIn    float64 // the end of the rise of y, further right than that of u, into the right stem
-	YTurnW     float64 // the thickness of the turn of y at its bottom
-	YSideRight float64 // the side of y right of its right stem
-	YEntryVert float64 // EntryVert of the entry of y; 0: that of the other letters
-	YEntryJoin float64 // EntryJoin of the entry of y; 0: that of the other letters
-	YTailWider float64 // how much further left than TailLow the lowest node of the tail of y lies
-	FSideLeft  float64 // the left edge of the stem of f, at ShearHeight
-	FWidth     float64 // the set width of f
-	FHookAxis  float64 // the height about which the hook at the top of f is the tail turned through half a turn
-	FBarLeft   float64 // the crossbar of f: its reach left of the left edge of the stem
-	FBarRight  float64 // its reach right of the right edge of the stem
+	JSideLeft    float64 // the side of j left of its stem, at ShearHeight
+	JWidth       float64 // the set width of j
+	YCounter     float64 // the counter of y between the stem edges, at ShearHeight
+	YRiseDir     float64 // the direction of the rise of y where it meets the right stem, upright, in degrees
+	YShoulder    float64 // the arch of n whose turning round is the turn of y: the height down to which it runs before the right stem is straight (Shoulder)
+	YStem        float64 // the stem of y over the stem of the italic, a fraction
+	YTurnBack    float64 // the bottom node of the turn of y left of where the turn of u has it
+	YRiseIn      float64 // the end of the rise of y, further right than that of u, into the right stem
+	YTurnW       float64 // the thickness of the turn of y at its bottom
+	YSideRight   float64 // the side of y right of its right stem
+	YEntryVert   float64 // EntryVert of the entry of y; 0: that of the other letters
+	YEntryJoin   float64 // EntryJoin of the entry of y; 0: that of the other letters
+	YTailWider   float64 // how much further left than TailLow the lowest node of the tail of y lies
+	YShoulderTop float64 // the height below the x-height at which the turn of y runs vertically; 0: that of n
+	YShoulderW   float64 // the thickness of the turn of y there
+	YRise        float64 // the height at which the rise of y meets the right stem; 0: URise
+	YPeak        float64 // the place of the bottom of the turn of y, as UPeak on u; 0: UPeak
+	YTurnDW      float64 // the rate at which the thickness of the turn of y changes at its bottom
+	SPlain       bool    // the s is drawn without the pen, as the o is with OPlain
+	SSideW       float64 // the thickness of its sides, in the same measure
+	SArcW        float64 // and that of its top and bottom
+	SSpineW      float64 // the thickness of the spine of such an s over that which the pen gives it
+	OPlain       bool    // the o is drawn without the pen: its thickness is that of the pen at its four nodes and changes evenly between them
+	FSideLeft    float64 // the left edge of the stem of f, at ShearHeight
+	FLean        float64 // how far the hook of f stands to the right, and its tail to the left, of their places on a stem on the slant; negative for a stem more upright than the slant
+	FStem        float64 // the stem of f over the stem of the italic, a fraction; 0 for the full stem
+	FWidth       float64 // the set width of f
+	FHookAxis    float64 // the height about which the hook at the top of f is the tail turned through half a turn
+	FBarLeft     float64 // the crossbar of f: its reach left of the left edge of the stem
+	FBarRight    float64 // its reach right of the right edge of the stem
 
 	EBarRise float64 // the direction of the bar of e, upright, in degrees above the horizontal
 	EBarRun  float64 // how far the bar of e runs straight from its start, as a share of the width of the round

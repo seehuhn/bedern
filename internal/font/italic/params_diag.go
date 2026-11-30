@@ -17,6 +17,8 @@ type Diag struct {
 	BBranch   float64 // the height at which the underside of the top of the bowl of b meets the stem, as Branch does on n; 0: Branch
 	BTurnVert float64 // the height of the node where the turn of b from the stem into the bowl runs vertically in the italic, as a share of the x-height
 	BTurnW    float64 // the thickness of the turn there, as a share of the major axis of the pen
+	BBottomW  float64 // the thickness of the bowl of b at its lowest node; 0: that of the pen
+	BBottomDW float64 // the rate at which the thickness changes there along the stroke
 
 	PWidth    float64 // the set width of p
 	PSideY    float64 // the height of the node at the free side of the bowl of p, as a share of the x-height

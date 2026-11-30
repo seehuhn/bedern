@@ -24,6 +24,9 @@ func (p Params) bowl(edge float64) stroke.Stroke {
 	cx := (left + edge) / 2
 	top, bottom := p.XHeight+p.Overshoot, -p.Overshoot
 	cy := (top + bottom) / 2
+	if p.BowlSideY != 0 {
+		cy = bottom + p.BowlSideY*(top-bottom)
+	}
 	wv, wh := p.nibWidth(90), p.nibWidth(0)
 	node := func(x, y, dir float64) stroke.Node {
 		return stroke.Node{P: pt(x, y), Dir: dir, K: auto, W: auto, DW: auto}

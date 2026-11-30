@@ -47,6 +47,8 @@ type Params struct {
 	MShoulder         float64 // how far the shoulder and the node above it (Shoulder, ShoulderTop) of the arches of m lie higher than those of n
 	NFootLean         float64 // how far the stem below the shoulder and the exit of n lie left of where the counter puts them
 	NShoulderLean     float64 // how far the shoulder of the right stem of n lies left of there
+	NLegIn            float64 // how far the right stem of n, with its arch and its exit, stands left of where the counter puts it
+	MLegIn            float64 // the same for the last stem of m
 	SideStemLeft      float64 // the side of n left of its left stem, at ShearHeight
 	SideStemRight     float64 // the side of n right of its right stem, at ShearHeight
 	OBowlWidth        float64 // the width of the bowl of o between its outer extremes, upright
@@ -58,6 +60,25 @@ type Params struct {
 	URiseW            float64 // the thickness of the rise of u inside the right stem
 	URise             float64 // the height at which the rise of u meets the right stem
 	UPeak             float64 // the place of the bottom of the turn of u between the stem centres, counted from the right; 0: ArchPeak
+	ILean             float64 // how far the entry of i stands to the right, and its exit to the left, of their places on the other stems, so that the stem between them leans more
+	ILeanMid          float64 // how far above the middle of the stem of the leaning i the node lies where it leans most
+	ILeanDir          float64 // how many degrees more than the line between its ends the stem of i leans there
+	ILeanDot          float64 // how far the dot of the leaning i stands to the right of its place over a plain stem
+	ILeanStraight     float64 // the part of the stem of the leaning i which is straight, a fraction of the plain stem
+	ULean             float64 // the same values for the left stem of u, whose turn keeps its bottom
+	ULeanMid          float64
+	ULeanDir          float64
+	ULeanStraight     float64
+	YLean             float64 // and for the left stem of y
+	YLeanMid          float64
+	YLeanDir          float64
+	YLeanStraight     float64
+	UShoulder         float64 // the height below the x-height down to which the left stem of u runs straight, as Shoulder does on n; 0: the shoulder of n
+	UShoulderTop      float64 // the height below the x-height at which the turn of u runs vertically, as ShoulderTop does on n
+	UShoulderW        float64 // the thickness of the turn of u there, as ShoulderW on n
+	UBottomW          float64 // the thickness of the turn of u at its bottom; 0: that of the pen
+	UBottomDW         float64 // the rate at which the thickness changes there along the stroke
+	ExitLowDW         float64 // the rate at which the thickness of the exit changes at its lowest node
 	EndW              float64 // the thickness of the start of the entry, at its cut
 	ExitEndW          float64 // the thickness of the end of the exit, at its cut
 	EntryReach        float64 // the entry: the centre of its start left of the stem edge
@@ -97,6 +118,8 @@ type Params struct {
 	DotCentre float64 // the height of the centre of the dot
 	DotOffset float64 // the distance of the centre of the dot right of the vertical through the centre of the stem at the x-height, that of the roman (design.DotOffset)
 
+	HLean     float64 // how much further to the right than a stem on the slant the stem of h runs over its length
+	HLeanAt   float64 // the height at which the leaning stem of h keeps its place on the slant
 	HLeftLess float64 // how much less the left side of h is than that of n
 
 	CrossbarLeft, CrossbarRight float64 // the crossbar of t, left and right of the stem edges

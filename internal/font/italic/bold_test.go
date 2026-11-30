@@ -69,9 +69,31 @@ func TestLeftStemsStandFree(t *testing.T) {
 				continue
 			}
 			edge := func(y float64) float64 { return runs(g.Path, y)[0][0] - y*p.slant() }
-			ref := edge((c.y0 + c.y1) / 2)
+			if c.name == "i" && p.ILean != 0 {
+				// The stem of the leaning i is not on the slant: its
+				// left edge moves to the right, measured from the
+				// slant, all the way up.
+				for y := c.y0 + 2; y <= c.y1-4; y += 2 {
+					if edge(y+2) <= edge(y) {
+						t.Errorf("%s i: at the height %.0f the stem does not lean more than the slant", set.name, y)
+						break
+					}
+				}
+				continue
+			}
+			mid := (c.y0 + c.y1) / 2
+			ref := edge(mid)
+			// The stem of h is straight and leans further than the slant
+			// where HLean is set: its line is the one through its ends.
+			var lean float64
+			if c.name == "h" && p.HLean != 0 {
+				lean = (edge(c.y1-2) - edge(c.y0+2)) / (c.y1 - c.y0 - 4)
+				if lean <= 0 {
+					t.Errorf("%s h: the stem leans by %.3f, want more than the slant", set.name, lean)
+				}
+			}
 			for y := c.y0 + 2; y <= c.y1-2; y += 2 {
-				if d := edge(y) - ref; d < -0.6 || d > 0.6 {
+				if d := edge(y) - ref - lean*(y-mid); d < -0.6 || d > 0.6 {
 					t.Errorf("%s %s: at the height %.0f the leftmost ink lies %.1f off the line of the stem (negative: left of it)", set.name, c.name, y, d)
 					break
 				}

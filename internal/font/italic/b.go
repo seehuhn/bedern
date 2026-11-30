@@ -39,10 +39,15 @@ func (p Params) bpBowlNodes(e, free float64) []stroke.Node {
 	node := func(x, y, dir, dw float64) stroke.Node {
 		return stroke.Node{P: pt(x, y), Dir: dir, K: auto, W: auto, DW: dw}
 	}
+	bottom := node(c+p.BBottomAt*(free-c), -p.Overshoot+wh/2, 0, 0)
+	if p.BBottomW != 0 {
+		bottom.P.Y = -p.Overshoot + p.BBottomW/2
+		bottom.W, bottom.DW = p.BBottomW, p.BBottomDW
+	}
 	return []stroke.Node{
 		p.stemNode(c, low),
 		p.vertNode(c, low, p.BTurnVert*p.XHeight, p.BTurnW*p.Curve),
-		node(c+p.BBottomAt*(free-c), -p.Overshoot+wh/2, 0, 0),
+		bottom,
 		node(free-wv/2-oSide[1], p.BSideY*p.XHeight, 90, auto),
 		node(c+p.BTopAt*(free-c), p.XHeight+p.Overshoot-wh/2, 180, 0),
 	}

@@ -18,10 +18,23 @@ func o(p Params) letter {
 	node := func(x, y, dir float64) stroke.Node {
 		return stroke.Node{P: pt(x, y), Dir: dir, K: auto, W: auto, DW: auto}
 	}
+	nib := p.nib()
+	if p.OPlain {
+		// No pen: the thickness is given at the four nodes, where it is
+		// greatest and least, and changes evenly between them.
+		nib = nil
+		node = func(x, y, dir float64) stroke.Node {
+			w := wv
+			if dir == 0 || dir == 180 {
+				w = wh
+			}
+			return stroke.Node{P: pt(x, y), Dir: dir, K: auto, W: w, DW: 0}
+		}
+	}
 	return letter{
 		strokes: []stroke.Stroke{{
 			Closed: true,
-			Nib:    p.nib(),
+			Nib:    nib,
 			Nodes: []stroke.Node{
 				node(r-wv/2-oSide[1], cy, 90),
 				node(cx+oTurn, top-wh/2, 180),

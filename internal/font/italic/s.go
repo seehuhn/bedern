@@ -46,16 +46,38 @@ func s(p Params) letter {
 		return stroke.Node{P: pt(x, y), Dir: dir, K: auto, W: auto, DW: dw}
 	}
 	r := p.SDropW / 2
+	nib := p.nib()
+	if p.SPlain {
+		nib = nil
+		node = func(x, y, dir, dw float64) stroke.Node {
+			w := p.nibWidth(dir)
+			if dir == 270 {
+				w *= p.SSideW
+			} else {
+				w = wh
+			}
+			return stroke.Node{P: pt(x, y), Dir: dir, K: auto, W: w, DW: dw}
+		}
+	}
+	sw := wv
+	if p.SPlain {
+		sw *= p.SSideW
+		wh *= p.SArcW
+	}
+	spineW := auto
+	if p.SPlain {
+		spineW = p.nibWidth(-p.SSpineAngle) * p.SSpineW
+	}
 	return letter{
 		strokes: []stroke.Stroke{{
-			Nib: p.nib(),
+			Nib: nib,
 			Nodes: []stroke.Node{
 				{P: pt(ur-r, top-p.SEndDrop), Dir: p.SEndDir, K: auto, W: p.SDropW, DW: 0,
 					Edge: &stroke.EdgeK{Right: p.SDropOut / r, Left: -p.SDropInner / r}},
 				node((ul+ur)/2+p.STopShift, top-wh/2, 180, 0),
-				node(ul+wv/2, cy+p.SSideAt*(top-cy), 270, auto),
-				{P: pt(mid, cy), Dir: -p.SSpineAngle, K: 0, W: auto, DW: auto},
-				node(lr-wv/2, cy-p.SSideAt*(cy-bot), 270, auto),
+				node(ul+sw/2, cy+p.SSideAt*(top-cy), 270, auto),
+				{P: pt(mid, cy), Dir: -p.SSpineAngle, K: 0, W: spineW, DW: auto},
+				node(lr-sw/2, cy-p.SSideAt*(cy-bot), 270, auto),
 				node((ll+lr)/2-p.STopShift, bot+wh/2, 180, 0),
 				{P: pt(ll+r, bot+p.SEndDrop), Dir: p.SEndDir, K: auto, W: p.SDropW, DW: 0,
 					Edge: &stroke.EdgeK{Right: p.SDropInner / r, Left: -p.SDropOut / r}},
