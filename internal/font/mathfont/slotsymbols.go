@@ -36,7 +36,7 @@ const (
 	// diagonalDrop below the baseline.
 	diagonalSpan = 900.0
 	diagonalDrop = 200.0
-	// diamondShare is the half diagonal of ◇ over the width of the plus;
+	// diamondShare is the half diagonal of ⋄ over the width of the plus;
 	// lozengeWidth and lozengeHeight the half diagonals of ◊ and ⧫, and
 	// suitWidth and suitHeight those of ♢.
 	diamondShare                = 0.55
@@ -65,7 +65,8 @@ const (
 	musicHeight = 1.2
 	// maltese is the width of ✠ over that of the plus.
 	maltese = 0.95
-	// bigSlash is the height of ⧸ and ⧹.
+	// bigSlash is the height of the first larger sizes of the slash and the
+	// backslash.
 	bigSlash = 1200.0
 )
 
@@ -417,7 +418,7 @@ func circledCapital(name string) func(r *roman) (outline.Path, float64) {
 	return func(r *roman) (outline.Path, float64) { return glyphs.CircledCapital(r.p, name) }
 }
 
-// bigSolidus draws ⧸: the solidus of the slash, bigSlash high, centred on
+// bigSolidus draws the first larger size of the slash: the solidus of the slash, bigSlash high, centred on
 // the axis, with the side spaces of the slash.
 func bigSolidus(r *roman) (outline.Path, float64) {
 	p := r.p
@@ -429,13 +430,14 @@ func bigSolidus(r *roman) (outline.Path, float64) {
 	return withSides(path, p.Punct.Slash.Left, p.Punct.Slash.Right)
 }
 
-// bigBackslash draws ⧹: ⧸ mirrored.
+// bigBackslash draws the first larger size of the backslash: bigSolidus
+// mirrored.
 func bigBackslash(r *roman) (outline.Path, float64) {
 	path, _ := bigSolidus(r)
 	return withSides(mirroredX(path, 0), r.p.Punct.Backslash.Left, r.p.Punct.Backslash.Right)
 }
 
-// halfRing draws ˓ (the hook of ↪ alone, open to the right) at the
+// halfRing draws the hook of ↪ alone, open to the right, at the
 // height at which ↪ has it: its lower arm on the axis.
 func halfRing(r *roman) (outline.Path, float64) {
 	t := r.p.Punct.MathThick
@@ -457,7 +459,7 @@ func backprime(r *roman) (outline.Path, float64) {
 	return withSides(mirroredX(path, 0), adv-x1, x0)
 }
 
-// tie draws ⁀: ⌢ with its ink starting at the x-height.
+// tie draws the tie: ⌢ with its ink starting at the x-height.
 func tie(r *roman) (outline.Path, float64) {
 	path := frown(r)
 	_, y0, _, _ := path.BBox()
@@ -467,11 +469,11 @@ func tie(r *roman) (outline.Path, float64) {
 // slotSymbolDerivations are the ordinary symbols of the slots, in the order
 // of the font.
 var slotSymbolDerivations = []derivation{
-	{"uni02D3", 0x02D3, Ord, "plus", halfRing},
-	{"uni02D2", 0x02D2, Ord, "plus", halfRingRight},
+	{"arrowhookleft", ArrowHookLeftRune, Ord, "plus", halfRing},
+	{"arrowhookright", ArrowHookRightRune, Ord, "plus", halfRingRight},
 	{"uni03F6", 0x03F6, Ord, "plus", onBaseline(backEpsilon)},
 	{"uni2035", 0x2035, Ord, "minute", backprime},
-	{"uni2040", 0x2040, Ord, "plus", tie},
+	{"tieaccentlowercase", TieAccentLowercaseRune, Ord, "plus", tie},
 	{"uni2132", 0x2132, Ord, "F", turnedCapital("F")},
 	{"uni2141", 0x2141, Ord, "G", turnedCapital("G")},
 	{"uni2136", 0x2136, Ord, "plus", onBaseline(beth)},
@@ -483,8 +485,8 @@ var slotSymbolDerivations = []derivation{
 	{"uni231D", 0x231D, Ord, "plus", cornerSign(true, true)},
 	{"uni231E", 0x231E, Ord, "plus", cornerSign(false, false)},
 	{"uni231F", 0x231F, Ord, "plus", cornerSign(false, true)},
-	{"uni2571", 0x2571, Ord, "plus", func(r *roman) (outline.Path, float64) { return symbolSides(r, diagonalLine(r)) }},
-	{"uni2572", 0x2572, Ord, "plus", func(r *roman) (outline.Path, float64) {
+	{"uni27CB", 0x27CB, Ord, "plus", func(r *roman) (outline.Path, float64) { return symbolSides(r, diagonalLine(r)) }},
+	{"uni27CD", 0x27CD, Ord, "plus", func(r *roman) (outline.Path, float64) {
 		return symbolSides(r, mirroredX(diagonalLine(r), 0))
 	}},
 	{"uni25B5", 0x25B5, Ord, "plus", axisSymbol(tri(triSmall*setHeight*0.866, triSmall*setHeight, 3, false))},
@@ -497,7 +499,7 @@ var slotSymbolDerivations = []derivation{
 		w := widthShare(r, triBig)
 		return tri(w*0.866, w, 1, false)(r)
 	})},
-	{"uni25C7", 0x25C7, Bin, "plus", axisSymbol(func(r *roman) outline.Path {
+	{"uni22C4", 0x22C4, Bin, "plus", axisSymbol(func(r *roman) outline.Path {
 		d := widthShare(r, diamondShare)
 		return rhombus(d, d, false)(r)
 	})},
@@ -522,8 +524,8 @@ var slotSymbolDerivations = []derivation{
 	{"uni2720", 0x2720, Ord, "plus", axisSymbol(malteseCross)},
 	{"uni24C7", 0x24C7, Ord, "registered", circledCapital("R")},
 	{"uni24C8", 0x24C8, Ord, "registered", circledCapital("S")},
-	{"uni29F8", 0x29F8, Ord, "slash", bigSolidus},
-	{"uni29F9", 0x29F9, Ord, "backslash", bigBackslash},
+	{"slash.v1", 0, Ord, "slash", bigSolidus},
+	{"backslash.v1", 0, Ord, "backslash", bigBackslash},
 }
 
 func init() {

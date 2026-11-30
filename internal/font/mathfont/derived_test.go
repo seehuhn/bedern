@@ -81,9 +81,6 @@ func TestDerivedSignsPassTheChecks(t *testing.T) {
 					t.Errorf("%s: %v", g.Name, err)
 				}
 				scale := glyphs.AnalysisScale(s.Params, g.Like)
-				if f, ok := scaledMark[g.Name]; ok {
-					scale = f
-				}
 				fs := unintended(g, fair.Analyse(g.Name, g.Path.Round(), fair.Default.Scaled(scale)).Findings)
 				if src, ok := turnedFrom[g.Name]; ok {
 					// a turned capital has the findings of the capital
@@ -100,14 +97,9 @@ func TestDerivedSignsPassTheChecks(t *testing.T) {
 	}
 }
 
-// scaledMark gives the scale of the analysis of the signs which carry a
-// glyph of the regular scaled down: the question mark of ⩼.
-var scaledMark = map[string]float64{"uni2A7C": questScale}
-
 // turnedFrom names the glyphs of the regular which Ⅎ and ⅁ turn, whose
-// ring and letter Ⓡ and Ⓢ take, and whose question mark ⩼ takes; they have
-// no more findings than these.
-var turnedFrom = map[string]string{"uni2132": "F", "uni2141": "G", "uni24C7": "registered", "uni24C8": "registered", "uni2A7C": "question"}
+// ring and letter Ⓡ and Ⓢ take; they have no more findings than these.
+var turnedFrom = map[string]string{"uni2132": "F", "uni2141": "G", "uni24C7": "registered", "uni24C8": "registered"}
 
 // onAxis are the derived signs whose ink is centred on the axis.
 var onAxis = []string{

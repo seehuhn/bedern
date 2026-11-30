@@ -26,7 +26,7 @@ var waves = map[string]int{"uni223C": 1, "uni2248": 2, "uni2243": 1, "uni2245": 
 
 // squiggles gives the number of inflections of each edge of the squiggle of
 // ↝ and ↭ (slotarrows.go), which lie anywhere along it.
-var squiggles = map[string]int{"uni219D": 3, "uni21AD": 3}
+var squiggles = map[string]int{"uni21DD": 3, "uni21AD": 3}
 
 // unintended returns the findings of the fairness analysis of the glyph less
 // those which its design intends: one inflection on each edge of each wave,

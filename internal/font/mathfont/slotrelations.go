@@ -52,10 +52,6 @@ const (
 	// that of ≇ off the middle.
 	precNegShift = 40.0
 	congNegShift = 8.0
-	// questCap is the cap height at which the question mark of ⩼ is drawn
-	// over that of the regular, and questScale the scale applied to it.
-	questCap   = 0.45
-	questScale = 0.65
 )
 
 // lessPart returns the < of ≤: the construction of < flattened to leave
@@ -329,31 +325,6 @@ func lll(r *roman) outline.Path {
 	return join(less, shifted(less, d, 0), shifted(less, 2*d, 0))
 }
 
-// supEqDot draws ⫄: ⊇ with the full stop above it, the white of ± away.
-func supEqDot(r *roman) outline.Path {
-	s := mirroredX(subsetEq(r), 0)
-	x0, _, x1, y1 := s.BBox()
-	d := dotRadius(r)
-	return join(s, shifted(dotAt(r, 0, 0), (x0+x1)/2, y1+pmGap(r)+d))
-}
-
-// revNmid draws ⫮: ∤ mirrored.
-func revNmid(r *roman) (outline.Path, float64) {
-	path, _ := nmid(r)
-	return withSides(mirroredX(path, 0), r.p.Punct.MathSide, r.p.Punct.MathSide)
-}
-
-// nhpar draws ⫲: ∥ crossed on the axis by a level bar of the rule which
-// reaches negOver beyond the bars on each side.
-func nhpar(r *roman) (outline.Path, float64) {
-	bars, _ := parallel(r)
-	x0, _, x1, _ := bars.BBox()
-	t := r.p.Punct.MathThick
-	y := r.p.Punct.MathAxis
-	path := glyphs.Union(bars, outline.Path{box(x0-negOver, y-t/2, x1+negOver, y+t/2)})
-	return withSides(path, r.p.Punct.MathSide, r.p.Punct.MathSide)
-}
-
 // precChevron returns the head whose mirror image is ≺ of the height.
 func precChevron(r *roman, height float64) chevron {
 	p := r.p.Punct
@@ -377,27 +348,6 @@ func precCurly(r *roman) outline.Path {
 	}
 	low := shifted(band, 0, -(thick + pmGap(r)))
 	return mirroredX(join(pr, low), 0)
-}
-
-// gtQuest draws ⩼: the > of ≥ below a small question mark, the white of ±
-// between: the question mark of the regular drawn to questCap of the cap
-// height and scaled by questScale.
-func gtQuest(r *roman) outline.Path {
-	small := r.p
-	small.CapHeight = math.Round(questCap * r.p.CapHeight)
-	q, _, _ := glyphs.Outline("question", small)
-	q = scaledPath(q, questScale)
-	qx0, qy0, qx1, _ := q.BBox()
-	gap := pmGap(r)
-	gt := mirroredX(lessPart(r), 0)
-	x0, _, x1, y1 := gt.BBox()
-	q = shifted(q, x0+0.2*(x1-x0)-(qx0+qx1)/2, y1+gap-qy0)
-	return join(gt, q)
-}
-
-// scaledPath returns the path scaled by s about the origin.
-func scaledPath(p outline.Path, s float64) outline.Path {
-	return mapPoints(p, func(q outline.Point) outline.Point { return pt(s*q.X, s*q.Y) })
 }
 
 // triangle returns the counter-clockwise points of a triangle w wide and h
@@ -436,10 +386,9 @@ var triRel = tri(triRelWidth*setHeight, setHeight, 0, false)
 
 // circledInner returns what stands inside the ring of the circled operators
 // other than ⊕ ⊗ ⊙: the slash of ⊘, the ring of ∘ for ⊚, the asterisk of
-// ⊛ and the bars of the equals for ⊜, centred on (0, 0); rad is the outer
-// radius of the ring and t its stroke.
+// ⊛, centred on (0, 0); rad is the outer radius of the ring and t its
+// stroke.
 func circledInner(r *roman, kind string, rad, t float64) outline.Path {
-	p := r.p.Punct
 	reach := rad - t/2
 	switch kind {
 	case "slash":
@@ -451,10 +400,6 @@ func circledInner(r *roman, kind string, rad, t float64) outline.Path {
 		path, _ := centredAsterisk(r)
 		x0, y0, x1, y1 := path.BBox()
 		return shifted(path, -(x0+x1)/2, -(y0+y1)/2)
-	case "equal":
-		y := (p.EqualsGap + t) / 2
-		x := math.Sqrt(reach*reach - y*y)
-		return join(outline.Path{box(-x, y-t/2, x, y+t/2)}, outline.Path{box(-x, -y-t/2, x, -y+t/2)})
 	}
 	panic("mathfont: no circled " + kind)
 }
@@ -606,8 +551,6 @@ var slotRelationDerivations = []derivation{
 	{"uni227F", 0x227F, Rel, "plus", sign(over(gapPM, mirroredDraw(precPart), lowWave, false))},
 	{"uni22E8", 0x22E8, Rel, "plus", sign(over(gapPM, precPart, lowWave, true))},
 	{"uni22E9", 0x22E9, Rel, "plus", sign(over(gapPM, mirroredDraw(precPart), lowWave, true))},
-	{"uni2AB3", 0x2AB3, Rel, "plus", sign(over(gapPM, precPart, lowBar2, false))},
-	{"uni2AB4", 0x2AB4, Rel, "plus", mirroredSign(over(gapPM, precPart, lowBar2, false))},
 	{"uni2AB5", 0x2AB5, Rel, "plus", sign(over(gapPM, precPart, lowBar2, true))},
 	{"uni2AB6", 0x2AB6, Rel, "plus", sign(over(gapPM, mirroredDraw(precPart), lowBar2, true))},
 	{"uni2AB9", 0x2AB9, Rel, "plus", sign(over(gapPM, precPart, lowApprox, true))},
@@ -656,7 +599,6 @@ var slotRelationDerivations = []derivation{
 	{"uni22A3", 0x22A3, Rel, "plus", sign(mirroredDraw(turnstile(1, 1)))},
 	{"uni22A9", 0x22A9, Rel, "plus", sign(turnstile(2, 1))},
 	{"uni22AA", 0x22AA, Rel, "plus", sign(turnstile(3, 1))},
-	{"uni22AB", 0x22AB, Rel, "plus", sign(turnstile(2, 2))},
 	{"uni22AC", 0x22AC, Rel, "plus", sign(negatedClear(turnstile(1, 1)))},
 	{"uni22AD", 0x22AD, Rel, "plus", sign(negatedClear(turnstile(1, 2)))},
 	{"uni22AE", 0x22AE, Rel, "plus", sign(negatedClear(turnstile(2, 1)))},
@@ -670,17 +612,12 @@ var slotRelationDerivations = []derivation{
 	{"uni22D7", 0x22D7, Rel, "plus", mirroredSign(lessDot)},
 	{"uni22D8", 0x22D8, Rel, "plus", sign(lll)},
 	{"uni22D9", 0x22D9, Rel, "plus", mirroredSign(lll)},
-	{"uni2AC4", 0x2AC4, Rel, "plus", sign(supEqDot)},
-	{"uni2AEE", 0x2AEE, Rel, "plus", revNmid},
-	{"uni2AF2", 0x2AF2, Rel, "plus", nhpar},
-	{"uni2A7C", 0x2A7C, Rel, "plus", sign(gtQuest)},
 	{"uni2322", 0x2322, Rel, "plus", sign(frown)},
 	{"uni2323", 0x2323, Rel, "plus", turnedDown(frown)},
 	{"uni2214", 0x2214, Bin, "plus", dotPlus},
 	{"uni2298", 0x2298, Bin, "plus", sign(circled("slash"))},
 	{"uni229A", 0x229A, Bin, "plus", sign(circled("circ"))},
 	{"uni229B", 0x229B, Bin, "plus", sign(circled("ast"))},
-	{"uni229C", 0x229C, Bin, "plus", sign(circled("equal"))},
 	{"uni229E", 0x229E, Bin, "plus", sign(boxed("plus"))},
 	{"uni229F", 0x229F, Bin, "plus", sign(boxed("minus"))},
 	{"uni22A0", 0x22A0, Bin, "plus", sign(boxed("times"))},

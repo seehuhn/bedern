@@ -103,6 +103,8 @@ func Glyphs(p design.Params) ([]Glyph, error) {
 	if err != nil {
 		return nil, err
 	}
+	variants["slash"] = []string{"slash.v1"}
+	variants["backslash"] = []string{"backslash.v1"}
 	for i := range out {
 		out[i].Variants = variants[out[i].Name]
 		out[i].Parts = parts[out[i].Name]
@@ -131,7 +133,6 @@ func Glyphs(p design.Params) ([]Glyph, error) {
 			out[i].Variants, out[i].Parts, out[i].Horizontal = c.Variants, c.Parts, true
 		}
 	}
-	out = append(out, slotPartGlyphs(p, out)...)
 	return out, nil
 }
 

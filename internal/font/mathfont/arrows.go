@@ -254,6 +254,16 @@ func mapsto(width float64) func(a arrowParts, r *roman) outline.Path {
 // glyph instead.
 const MapstocharRune = 0xE500
 
+// The code points of the Private Use Area of the arrow parts and the tie
+// which stand in the place of no Unicode character.  0xE503 is reserved.
+const (
+	ArrowHookLeftRune      = 0xE501
+	ArrowHookRightRune     = 0xE502
+	ArrowAxisRightRune     = 0xE504
+	ArrowAxisLeftRune      = 0xE505
+	TieAccentLowercaseRune = 0xEB65
+)
+
 // mapstochar draws the bar of ↦, as high as the head and as heavy as the
 // rule, with the side space of the signs on its left and none on its right;
 // the shaft of the arrow which follows it starts one side space inside its
