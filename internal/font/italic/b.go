@@ -17,6 +17,9 @@ func b(p Params) letter {
 	s.Nodes = append(s.Nodes, p.bpBowlNodes(e, free)...)
 	q := p
 	q.ArchStartDir = p.BBackDir
+	if p.BBranch != 0 {
+		q.Branch = p.BBranch
+	}
 	back := q.archNodes(e, e+p.Stem+p.NCounter)[0]
 	back.Dir += 180
 	s.Nodes = append(s.Nodes, back)

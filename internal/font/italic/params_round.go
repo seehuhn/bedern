@@ -65,6 +65,9 @@ type RoundParams struct {
 	YRiseIn    float64 // the end of the rise of y, further right than that of u, into the right stem
 	YTurnW     float64 // the thickness of the turn of y at its bottom
 	YSideRight float64 // the side of y right of its right stem
+	YEntryVert float64 // EntryVert of the entry of y; 0: that of the other letters
+	YEntryJoin float64 // EntryJoin of the entry of y; 0: that of the other letters
+	YTailWider float64 // how much further left than TailLow the lowest node of the tail of y lies
 	FSideLeft  float64 // the left edge of the stem of f, at ShearHeight
 	FWidth     float64 // the set width of f
 	FHookAxis  float64 // the height about which the hook at the top of f is the tail turned through half a turn

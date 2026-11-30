@@ -52,7 +52,7 @@ func TestBPEntries(t *testing.T) {
 // x-height and the notch above it opens at more than 23 degrees.
 func TestBBranch(t *testing.T) {
 	p := Default()
-	checkBranch(t, p, "b", p.SideStemLeft-p.BLeftLess+p.Stem/2)
+	checkBranch(t, p, glyph(t, "b"), p.SideStemLeft-p.BLeftLess+p.Stem/2)
 }
 
 // bowlCentre returns the middle of the box of the counter of the glyph,

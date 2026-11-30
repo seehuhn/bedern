@@ -19,14 +19,14 @@ func TestNBranch(t *testing.T) {
 		name string
 		c    float64
 	}{{"n", n1}, {"m", n1}, {"m", n1 + p.Stem + p.MCounter}, {"h", n1 - p.HLeftLess}} {
-		checkBranch(t, p, cs.name, cs.c)
+		checkBranch(t, p, glyph(t, cs.name), cs.c)
 	}
 }
 
-// checkBranch checks the branch and the notch of the arch which leaves the
-// stem whose centre stands at c1 at ShearHeight.
-func checkBranch(t *testing.T, p Params, name string, c1 float64) {
-	g := glyph(t, name)
+// checkBranch checks the branch and the notch of the arch of the glyph which
+// leaves the stem whose centre stands at c1 at ShearHeight.
+func checkBranch(t *testing.T, p Params, g *Glyph, c1 float64) {
+	name := g.Name
 	// Going up the right edge of the left stem, the branch is the height at
 	// which the run of the stem first widens into the arch.
 	var branch float64

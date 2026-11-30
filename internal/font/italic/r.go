@@ -16,6 +16,12 @@ func r(p Params) letter {
 	if p.RStartDir > 0 {
 		q.ArchStartDir = p.RStartDir
 	}
+	if p.RStartW > 0 {
+		q.ArchStartW = p.RStartW
+	}
+	if p.RStartBack > 0 {
+		q.ArchStartBack = p.RStartBack
+	}
 	arm := q.archNodes(e1, e1+p.Stem+p.RCounter)[:2]
 	if p.RStalkW > 0 {
 		arm[1].W = p.RStalkW

@@ -12,12 +12,14 @@ type Diag struct {
 	BLeftLess float64 // how much less the left side of b is than that of n
 	BBottomAt float64 // the lowest node of the bowl of b, as a share of the way from the stem centre to the free side
 	BTopAt    float64 // the top node of the bowl of b, likewise
-	BSideY    float64 // the height of the node at the free side of the bowls of b and p, as a share of the x-height
+	BSideY    float64 // the height of the node at the free side of the bowl of b, as a share of the x-height
 	BBackDir  float64 // the direction, upright, opposite to that in which the bowl of b runs back into the stem
+	BBranch   float64 // the height at which the underside of the top of the bowl of b meets the stem, as Branch does on n; 0: Branch
 	BTurnVert float64 // the height of the node where the turn of b from the stem into the bowl runs vertically in the italic, as a share of the x-height
 	BTurnW    float64 // the thickness of the turn there, as a share of the major axis of the pen
 
 	PWidth    float64 // the set width of p
+	PSideY    float64 // the height of the node at the free side of the bowl of p, as a share of the x-height
 	PStartDir float64 // the direction, upright, in which the bowl of p leaves the stem
 	PTopAt    float64 // the top node of the bowl of p, as a share of the way from the stem centre to the free side
 	PBottomAt float64 // the lowest node of the bowl of p, likewise
@@ -122,6 +124,7 @@ func defaultDiag() Diag {
 		BBottomAt: 0.46,
 		BTopAt:    0.46,
 		BSideY:    0.5,
+		PSideY:    0.5,
 		BBackDir:  64,
 		BTurnVert: 0.24,
 		BTurnW:    0.81,

@@ -40,7 +40,7 @@ func p(p Params) letter {
 		Nodes: []stroke.Node{
 			start,
 			node(c+p.PTopAt*(free-c), p.XHeight+p.Overshoot-wh/2, 0, 0),
-			node(free-wv/2-oSide[1], p.BSideY*p.XHeight, -90, auto),
+			node(free-wv/2-oSide[1], p.PSideY*p.XHeight, -90, auto),
 			node(c+p.PBottomAt*(free-c), -p.Overshoot+wh/2, 180, 0),
 			{P: end, Dir: p.PJoinDir, K: auto, W: w, DW: 0},
 		},

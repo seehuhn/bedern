@@ -16,6 +16,8 @@ import (
 // Params are the parameters of the italic, all in the upright description and
 // in font units unless a comment says otherwise.
 type Params struct {
+	Set string // the name of the parameter set, by which the findings marked as intended are kept; empty for the italic
+
 	// The heights, those of the roman.
 	XHeight   float64 // the x-height
 	Ascender  float64 // the ascender
@@ -55,6 +57,7 @@ type Params struct {
 	URiseBack         float64 // how far into the right stem the rise of u runs on beyond where it meets it
 	URiseW            float64 // the thickness of the rise of u inside the right stem
 	URise             float64 // the height at which the rise of u meets the right stem
+	UPeak             float64 // the place of the bottom of the turn of u between the stem centres, counted from the right; 0: ArchPeak
 	EndW              float64 // the thickness of the start of the entry, at its cut
 	ExitEndW          float64 // the thickness of the end of the exit, at its cut
 	EntryReach        float64 // the entry: the centre of its start left of the stem edge
@@ -87,6 +90,8 @@ type Params struct {
 	RCounter   float64 // the counter of the arch of n of which the arm of r is the part up to the peak
 	RStalkW    float64 // the thickness of the arm of r at its peak; 0: the pen's
 	RStartDir  float64 // the direction in which the arm of r leaves the stem, upright, in degrees; 0: that of n
+	RStartW    float64 // the thickness of the arm of r where it starts inside the stem; 0: ArchStartW
+	RStartBack float64 // how far back along its direction the arm of r starts; 0: ArchStartBack
 
 	Dot       float64 // the diameter of the dot of i
 	DotCentre float64 // the height of the centre of the dot

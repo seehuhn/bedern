@@ -64,6 +64,10 @@ type Params struct {
 	// stem (left at the foot, right at the head) over that of the others.
 	ObtuseSerif float64
 
+	// Base returns the parameters of the upright font from which the glyphs
+	// are made; nil stands for the regular.
+	Base func() design.Params
+
 	// Lean is the extra slant of the diagonal capitals whose apex or vertex
 	// the shear lets fall, by letter.
 	Lean map[string]Lean
@@ -109,6 +113,9 @@ func (p Params) shift() float64 { return p.ShearHeight * p.slant() }
 // lengths of the serifs divided by Width, which the narrowing keeps.
 func (p Params) Roman() design.Params {
 	r := design.Regular()
+	if p.Base != nil {
+		r = p.Base()
+	}
 	w, n := p.Weight, p.Width
 	c := &r.Caps
 	c.Stem = p.CapStem / n

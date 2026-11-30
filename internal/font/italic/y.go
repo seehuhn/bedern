@@ -15,6 +15,13 @@ func y(p Params) letter {
 	w := p
 	p = p.WithStem(p.Stem * p.YStem)
 	p.EntryTopW, p.EndW = w.EntryTopW, w.EndW
+	if p.YEntryVert != 0 {
+		p.EntryVert = p.YEntryVert
+	}
+	if p.YEntryJoin != 0 {
+		p.EntryJoin = p.YEntryJoin
+	}
+	p.TailWider = p.YTailWider
 	q := p
 	q.NCounter, q.URiseDir, q.Shoulder = p.YCounter, p.YRiseDir, p.YShoulder
 	turn := u(q).strokes[0]

@@ -152,7 +152,7 @@ func buildLetter(p Params, name string, r rune, l letter) (*Glyph, error) {
 	g.Warnings = res.Warnings
 	hooks := p.entryHooks(l)
 	for _, f := range fair.Analyse(name, g.Path, fair.Italic).Findings {
-		if intendedFinding(name, f) == "" && !hookSpike(hooks, f) && !atHairpin(g.Strokes, f) {
+		if intendedFinding(p.Set, name, f) == "" && !hookSpike(hooks, f) && !atHairpin(g.Strokes, f) {
 			g.Findings = append(g.Findings, f)
 		}
 	}
@@ -245,11 +245,17 @@ type intended struct {
 	Reason string
 }
 
-// intendedFindings are the findings marked as intended, by glyph.
+// intendedFindings are the findings marked as intended, by glyph: those of
+// the italic under the name of the glyph, those of another parameter set
+// under the name of the set, a space and the name of the glyph.
 var intendedFindings = map[string][]intended{}
 
-// intendedFinding returns the reason if the finding is marked as intended.
-func intendedFinding(name string, f fair.Finding) string {
+// intendedFinding returns the reason if the finding is marked as intended
+// for the parameter set.
+func intendedFinding(set, name string, f fair.Finding) string {
+	if set != "" {
+		name = set + " " + name
+	}
 	for _, e := range intendedFindings[name] {
 		if fair.Same(e.Kind, e.X, e.Y, e.Dir, f) {
 			return e.Reason

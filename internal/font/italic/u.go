@@ -27,6 +27,9 @@ func u(p Params) letter {
 	q.ArchStartDir = p.URiseDir
 	q.ArchStartBack = p.URiseBack
 	q.ArchStartW = p.URiseW
+	if p.UPeak != 0 {
+		q.ArchPeak = p.UPeak
+	}
 	// The turn is the arch turned upside down about the x-height: its
 	// bottom and its shoulder node keep their heights over the baseline.
 	q.TopLift = 0
