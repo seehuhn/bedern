@@ -344,7 +344,7 @@ func topAccent(path outline.Path) float64 {
 // refuses a first maths font without the script math.  The library writes the
 // script math from the tag und-Zmth.
 func gsubInfo(id map[string]glyph.ID) *gtab.Info {
-	feat := &gtab.Features{Required: 0xFFFF, Optional: []gtab.FeatureIndex{0}}
+	feat := &gtab.Features{Optional: []gtab.FeatureIndex{0}}
 	return &gtab.Info{
 		ScriptList: gtab.ScriptListInfo{
 			language.MustParse("und-Zmth"): feat,

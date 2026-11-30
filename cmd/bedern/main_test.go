@@ -28,6 +28,7 @@ import (
 	"seehuhn.de/go/bedern/internal/outline"
 	"seehuhn.de/go/bedern/internal/tex"
 	"seehuhn.de/go/bedern/internal/tfm"
+	"seehuhn.de/go/membudget"
 	"seehuhn.de/go/sfnt/header"
 	"seehuhn.de/go/sfnt/name"
 )
@@ -321,7 +322,7 @@ func readFamilyFields(t *testing.T, file string, data []byte) familyFields {
 		}
 		return b
 	}
-	info, err := name.Decode(table("name", 6))
+	info, err := name.Decode(table("name", 6), membudget.New(64<<20))
 	if err != nil {
 		t.Fatalf("%s: name: %v", file, err)
 	}

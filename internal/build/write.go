@@ -7,8 +7,10 @@ import (
 	"bytes"
 	"io"
 	"maps"
+	"math"
 	"strings"
 
+	"seehuhn.de/go/membudget"
 	"seehuhn.de/go/sfnt"
 	"seehuhn.de/go/sfnt/header"
 	"seehuhn.de/go/sfnt/name"
@@ -80,7 +82,7 @@ func editNames(data []byte, edit func(*name.Table)) ([]byte, error) {
 		}
 		tables[tag] = b
 	}
-	info, err := name.Decode(tables["name"])
+	info, err := name.Decode(tables["name"], membudget.New(math.MaxInt64))
 	if err != nil {
 		return nil, err
 	}
@@ -89,7 +91,10 @@ func editNames(data []byte, edit func(*name.Table)) ([]byte, error) {
 			edit(t)
 		}
 	}
-	tables["name"] = info.Encode(1)
+	tables["name"], err = info.Encode(1)
+	if err != nil {
+		return nil, err
+	}
 	var buf bytes.Buffer
 	if _, err := header.Write(&buf, h.ScalerType, tables); err != nil {
 		return nil, err

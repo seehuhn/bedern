@@ -68,7 +68,7 @@ func kernInfo(t *kern.Table) *gtab.Info {
 		}
 		subtables = append(subtables, &gtab.Gpos2_2{Cov: cov, Class1: c1, Class2: c2, Adjust: rows})
 	}
-	features := &gtab.Features{Required: 0xFFFF, Optional: []gtab.FeatureIndex{0}}
+	features := &gtab.Features{Optional: []gtab.FeatureIndex{0}}
 	return &gtab.Info{
 		ScriptList: gtab.ScriptListInfo{
 			language.MustParse("und-Latn"): features,
@@ -106,7 +106,7 @@ func gposInfo(t *kern.Table, gs []glyphs.Glyph) *gtab.Info {
 	for i := range info.FeatureList {
 		optional = append(optional, gtab.FeatureIndex(i))
 	}
-	features := &gtab.Features{Required: 0xFFFF, Optional: optional}
+	features := &gtab.Features{Optional: optional}
 	info.ScriptList = gtab.ScriptListInfo{
 		language.MustParse("und-Latn"): features,
 		language.MustParse("und-Zzzz"): features,

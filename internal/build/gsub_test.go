@@ -13,6 +13,7 @@ import (
 	"strings"
 	"testing"
 
+	"seehuhn.de/go/membudget"
 	"seehuhn.de/go/sfnt/header"
 	"seehuhn.de/go/sfnt/name"
 	"seehuhn.de/go/sfnt/opentype/gtab"
@@ -256,7 +257,7 @@ func nameTables(t *testing.T, data []byte) map[string]*name.Table {
 	if err != nil {
 		t.Fatal(err)
 	}
-	info, err := name.Decode(b)
+	info, err := name.Decode(b, membudget.New(64<<20))
 	if err != nil {
 		t.Fatal(err)
 	}

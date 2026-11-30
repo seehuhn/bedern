@@ -297,7 +297,7 @@ func gsubInfo(gs []glyphs.Glyph) *gtab.Info {
 	if len(info.FeatureList) == 0 {
 		return nil
 	}
-	features := &gtab.Features{Required: 0xFFFF, Optional: common}
+	features := &gtab.Features{Optional: common}
 	info.ScriptList = gtab.ScriptListInfo{
 		language.MustParse("und-Latn"): features,
 		language.MustParse("und-Zzzz"): features,
@@ -305,7 +305,7 @@ func gsubInfo(gs []glyphs.Glyph) *gtab.Info {
 	if len(local) > 0 {
 		all := slices.Sorted(slices.Values(append(slices.Clone(common), local...)))
 		for _, tag := range loclLanguages {
-			info.ScriptList[language.MustParse(tag)] = &gtab.Features{Required: 0xFFFF, Optional: all}
+			info.ScriptList[language.MustParse(tag)] = &gtab.Features{Optional: all}
 		}
 	}
 	return info

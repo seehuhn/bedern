@@ -19,6 +19,7 @@ import (
 	"testing"
 	"time"
 
+	"seehuhn.de/go/membudget"
 	"seehuhn.de/go/postscript/type1"
 	"seehuhn.de/go/sfnt"
 	"seehuhn.de/go/sfnt/glyph"
@@ -458,7 +459,7 @@ func TestLicenceNames(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	info, err := name.Decode(data)
+	info, err := name.Decode(data, membudget.New(64<<20))
 	if err != nil {
 		t.Fatal(err)
 	}
