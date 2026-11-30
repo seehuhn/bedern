@@ -109,8 +109,9 @@ func boldShapes(p *Params) {
 	p.ExitVert = 132
 	p.ExitTurn = 176
 	p.ExitLowW = 55
-	p.ExitTipHeight = 120
-	p.ExitAngle = 81
+	p.ExitLowDW = -0.1
+	p.ExitTipHeight = 112
+	p.ExitAngle = 85
 
 	// The right stems of n and m stand further in.
 	p.NLegIn = 8
@@ -159,14 +160,14 @@ func boldShapes(p *Params) {
 
 	// The bowl of a, d, g and q
 	p.BowlTop = 38
-	p.BowlSideY = 0.58
-	p.BowlBottom = 58
+	p.BowlSideY = 0.64
+	p.BowlBottom = 55
 	p.BowlBottomDir = 4
-	p.BowlLowJoin = 140
-	p.BowlLowDir = 69
+	p.BowlLowJoin = 144
+	p.BowlLowDir = 73
 	p.BowlJoinW = 27
-	p.BowlDepth = 56
-	p.BowlTopW = 30
+	p.BowlDepth = 68
+	p.BowlTopW = 36
 	p.BowlPlainJoin = 94
 	p.BowlPlainDir = 57
 
@@ -204,14 +205,14 @@ func boldShapes(p *Params) {
 
 	// b and p
 	p.BBranch = 272
-	p.BBackDir = 52
+	p.BBackDir = 50
 	p.BTopAt = 0.54
 	p.BSideY = 0.56
 	p.BTurnW = 0.94
 	p.BTurnVert = 0.3
-	p.BBottomAt = 0.47
-	p.BBottomW = 60
-	p.BBottomDW = -0.16
+	p.BBottomAt = 0.45
+	p.BBottomW = 72
+	p.BBottomDW = 0
 	p.PStartDir = 68
 	p.PBottomAt = 0.54
 	p.PSideY = 0.48
@@ -222,13 +223,13 @@ func boldShapes(p *Params) {
 	p.OBowlWidth = 415
 	p.CBallLow = 150
 	p.CTipInk = 336
-	p.RoundLowShift = 26
-	p.RoundLowW = 72
+	p.RoundLowShift = 29
+	p.RoundLowW = 66
 	p.RoundLowThin = 0.25
 	p.CBowlWidth = 374
 	p.CWidth = 394
 	p.EBarW = 40
-	p.EEye = 328
+	p.EEye = 324
 	p.ETipInk = 334
 	p.EBarRise = 13
 
@@ -257,11 +258,12 @@ func boldShapes(p *Params) {
 	p.WBottom = 0.47
 
 	// k
-	p.KLegY = 236
+	p.KLegY = 252
 	p.KLegStartW = 70
-	p.KLegMid = 128
+	p.KLegMid = 124
 	p.KLegLean = 18
-	p.KLegW = 0.85
+	p.KLegW = 0.82
+	p.KLegK = -0.002
 	p.KArmY = 222
 	p.KArmX = 260
 
@@ -270,30 +272,31 @@ func boldShapes(p *Params) {
 	p.XOverlap = 49
 	p.XTopIn = 176
 	p.XEndY = 25
-	p.XEndDir = 146
+	p.XEndDir = 149
 	p.XThickAt = 46
 	p.XMeetDir = -11
 	p.XEntryDir = 4
 	p.XEntryReach = 10
 	p.XExitRun = 50
-	p.XExitTip = 85
+	p.XExitTip = 81
 
 	// z
-	p.ZWidth = 437
+	p.ZWidth = 477
 	p.ZBarW = 1.6
 	p.ZDiagW = 0.9
-	p.ZTopRight = 402
-	p.ZTopLeft = 108
+	p.ZTopRight = 442
+	p.ZTopLeft = 124
 	p.ZBotLeft = 12
-	p.ZExitRun = 130
-	p.ZStartY = 345
-	p.ZStartDir = 84
-	p.ZCrestIn = 125
-	p.ZLowX = 250
-	p.ZTopDir = -12
+	p.ZExitRun = 140
+	p.ZStartY = 350
+	p.ZStartDir = 88
+	p.ZCrestIn = 130
+	p.ZCrestOver = 14
+	p.ZLowX = 270
+	p.ZTopDir = -13
 	p.ZBotDir = 14
 	p.ZDip = 11
-	p.ZLowW = 1.6
+	p.ZLowW = 1.5
 	p.ZCornerCut = 9
 	p.ZBotCut = 17
 }

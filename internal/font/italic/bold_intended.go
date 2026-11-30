@@ -15,7 +15,7 @@ func init() {
 	bar := "the bottom stroke of z is the wave of an S: each edge inflects once between the crest and the lowest point"
 	intendedFindings["bold k"] = []intended{
 		{Kind: fair.Inflection, X: 265, Y: 106, Dir: -71.8, Reason: leg},
-		{Kind: fair.Inflection, X: 361, Y: 106, Dir: 97.9, Reason: leg},
+		{Kind: fair.Inflection, X: 358, Y: 128, Dir: 105.9, Reason: leg},
 		{Kind: fair.Jump, X: 523, Y: 387, Dir: 32.5, Reason: end},
 		{Kind: fair.Jump, X: 488, Y: 443, Dir: -149, Reason: end},
 	}
