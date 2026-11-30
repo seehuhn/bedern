@@ -51,7 +51,7 @@ var fitTable = map[string]Sides{
 	"Z":                   {-49, -72},
 	"a":                   {13, 27},
 	"ae":                  {14, 2},
-	"ampersand":           {49, 4},
+	"ampersand":           {40, 24},
 	"angleleft":           {60, 65},
 	"angleright":          {65, 60},
 	"arrowdown":           {59, 59},

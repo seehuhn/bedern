@@ -75,6 +75,9 @@ type Params struct {
 	// Lean is the extra slant of the diagonal capitals whose apex or vertex
 	// the shear lets fall, by letter.
 	Lean map[string]Lean
+
+	// Amp is the shape of the ampersand.
+	Amp Amp
 }
 
 // Default returns the parameters of the italic.
@@ -101,6 +104,8 @@ func Default() Params {
 		ObtuseSerif: 0.92,
 
 		Lean: map[string]Lean{},
+
+		Amp: defaultAmp(),
 	}
 }
 

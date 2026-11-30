@@ -55,6 +55,13 @@ const beakExtreme = "the curve under the arm runs into the straight inner edge o
 const serifExtreme = "the roman's node where the bracket of the head serif meets the diagonal stands at its upright extreme with a handle of 4 units; the shear moves the extreme 4 units below that node, too close for a node of its own, and less than 0.7 beyond the nodes"
 
 // sectionWeights is the reason of the findings of the section sign.
+// The findings which belong to the form of the ampersand.
+const (
+	ampTurn     = "the stroke of the ampersand turns one way round the bowl and the other way round the loop: its outer edge inflects once between them"
+	ampEnd      = "the half circle of a round end of the stroke of the ampersand meets the side of the stroke, as every round end does"
+	ampEndInner = "the stroke of the ampersand is curved where it ends: its inner edge is concave and the round end convex"
+)
+
 const sectionWeights = "the roman code of the section sign, which fits its hooks and its spine to its weights, draws at the weights of the italic (the spine and the hooks 0.94 of the roman) the inner turns of the hooks tighter (r 21 to 24 against r 52) and the spine with sharper turns; at its own weights it has none of these"
 
 // archTurn is the reason of the inner turn at the top right of the arch of the
@@ -81,8 +88,13 @@ var judgedFindings = map[string][]judged{
 		{Kind: fair.Inflection, X: 162, Y: 606, Dir: 37, Defect: true, Reason: "the inflection in the neck of the upper ball, on the short curve beside it"},
 	},
 	"ampersand": {
-		{Kind: fair.Jump, X: 717, Y: 610, Dir: 90, Reason: "the half circle of the round end of the stem of the t meets the side of the stem, as every round end does"},
-		{Kind: fair.Jump, X: 387, Y: 663, Dir: 0, Defect: true, Reason: "the curvature of the counter of the upper bowl falls from r 57 to r 132 at its top node, where the automatic curvatures of the stroke tool share the turn between the top and the stalk unevenly; a stated curvature there is the repair"},
+		{Kind: fair.Inflection, X: 218, Y: 326, Dir: -157, Reason: ampTurn},
+		{Kind: fair.Jump, X: 650, Y: 41, Dir: 36, Reason: ampEnd},
+		{Kind: fair.Jump, X: 618, Y: 87, Dir: -143, Reason: ampEnd},
+		{Kind: fair.Inflection, X: 618, Y: 87, Dir: -144, Reason: ampEndInner},
+		{Kind: fair.Jump, X: 731, Y: 409, Dir: 63, Reason: ampEnd},
+		{Kind: fair.Jump, X: 670, Y: 440, Dir: -117, Reason: ampEnd},
+		{Kind: fair.Inflection, X: 670, Y: 440, Dir: -116, Reason: ampEndInner},
 	},
 	"uni00B2": {
 		{Kind: fair.Spike, X: 300, Y: 667, Dir: -44, Defect: true, Reason: archTurn},
