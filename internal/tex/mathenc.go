@@ -3,6 +3,8 @@
 
 package tex
 
+import "fmt"
+
 // The encodings of the fonts which pdfTeX uses for mathematics.  Each uses the
 // positions 0 to 127.  A position holds the glyph of Bedern Math with the
 // given code point, or the glyph with the given name where a glyph has no code
@@ -14,15 +16,22 @@ var (
 	// OT1 is the encoding of the upright letters, the figures and the
 	// accents, for the names of operators and for \mathrm.  The accents are
 	// those of Bedern Math, with the accents of the text font as stand-ins.
+	// The positions 128 to 255 hold the upright lowercase Greek, each at the
+	// low byte of its code point.
 	OT1 = &Encoding{Name: "OT1", Scheme: "TEX TEXT", Slots: ot1Slots()}
 
 	// OML is the encoding of the letters of formulas.
 	OML = &Encoding{Name: "OML", Scheme: "TEX MATH ITALIC", Slots: omlSlots()}
 
-	// OMS is the encoding of the symbols.
+	// OMS is the encoding of the symbols.  The positions 128 to 255 hold
+	// symbols which the kernel of LaTeX builds from pieces or has no command
+	// for (omsUpper).
 	OMS = &Encoding{Name: "OMS", Scheme: "TEX MATH SYMBOLS", Slots: omsSlots()}
 
-	// OMX is the encoding of the large delimiters and operators.
+	// OMX is the encoding of the large delimiters and operators.  The
+	// positions 128 to 255 hold the sizes .v2, .v4 and .v6 of the delimiters
+	// (omxDelimiters), the wider forms of the accents beyond the three of
+	// Computer Modern (omxAccents) and further integrals (omxOperators).
 	OMX = &Encoding{Name: "OMX", Scheme: "TEX MATH EXTENSION", Slots: omxSlots()}
 )
 
@@ -66,7 +75,31 @@ func ot1Slots() [256]Slot {
 	} {
 		s[c].Name = name
 	}
+	for _, m := range ot1Greek() {
+		s[m.Rune&0xFF].Rune = m.Rune
+	}
 	return s
+}
+
+// ot1Greek returns the upright lowercase Greek of the positions 128 to 255 of
+// OT1, α to ω and the forms ϑ, ϕ, ϖ, ϰ, ϱ and ϵ, with the names of their
+// commands: those of the package upgreek and of unicode-math, where \upepsilon
+// is ϵ and \upvarepsilon ε, as \epsilon and \varepsilon of the kernel.
+func ot1Greek() []mathSymbol {
+	names := []string{
+		"alpha", "beta", "gamma", "delta", "varepsilon", "zeta", "eta",
+		"theta", "iota", "kappa", "lambda", "mu", "nu", "xi", "omicron", "pi",
+		"rho", "varsigma", "sigma", "tau", "upsilon", "varphi", "chi", "psi",
+		"omega",
+	}
+	var ms []mathSymbol
+	for i, n := range names {
+		ms = append(ms, mathSymbol{0x03B1 + rune(i), "ord", "up" + n})
+	}
+	return append(ms,
+		mathSymbol{0x03D1, "ord", "upvartheta"}, mathSymbol{0x03D5, "ord", "upphi"},
+		mathSymbol{0x03D6, "ord", "upvarpi"}, mathSymbol{0x03F0, "ord", "upvarkappa"},
+		mathSymbol{0x03F1, "ord", "upvarrho"}, mathSymbol{0x03F5, "ord", "upepsilon"})
 }
 
 func omlSlots() [256]Slot {
@@ -136,7 +169,49 @@ func omsSlots() [256]Slot {
 	} {
 		s[c].Name = name
 	}
+	for i, m := range omsUpper {
+		s[0x80+i].Rune = m.Rune
+	}
 	return s
+}
+
+// omsUpper are the symbols of the positions from 128 of OMS, in order, each
+// with its class in TeX and the name of its command, which bedern.sty
+// declares: the names of the kernel of LaTeX and, for a symbol without one,
+// the name which unicode-math gives it.
+var omsUpper = []mathSymbol{
+	{0x2260, "rel", "neq"},
+	{0x2245, "rel", "cong"},
+	{0x2209, "rel", "notin"},
+	{0x21A6, "rel", "mapsto"},
+	{0x21AA, "rel", "hookrightarrow"},
+	{0x27F5, "rel", "longleftarrow"},
+	{0x27F6, "rel", "longrightarrow"},
+	{0x27F7, "rel", "longleftrightarrow"},
+	{0x27F8, "rel", "Longleftarrow"},
+	{0x27F9, "rel", "Longrightarrow"},
+	{0x27FA, "rel", "Longleftrightarrow"},
+	{0x27FC, "rel", "longmapsto"},
+	{0x2249, "rel", "napprox"},
+	{0x2262, "rel", "nequiv"},
+	{0x2284, "rel", "nsubset"},
+	{0x2285, "rel", "nsupset"},
+	{0x220C, "rel", "nni"},
+	{0x2254, "rel", "coloneq"},
+	{0x2255, "rel", "eqcolon"},
+	{0x2026, "ord", "unicodeellipsis"},
+	{0x22EF, "ord", "unicodecdots"},
+	{0x22EE, "ord", "vdots"},
+	{0x22F1, "ord", "ddots"},
+	{0x22F0, "ord", "adots"},
+}
+
+// A mathSymbol is a symbol with its class in TeX (ord, op, rel) and the name
+// of its command, without the backslash.
+type mathSymbol struct {
+	Rune  rune
+	Class string
+	Name  string
 }
 
 func omxSlots() [256]Slot {
@@ -279,5 +354,48 @@ func omxSlots() [256]Slot {
 	} {
 		s[c].Name = name
 	}
+	for i, base := range omxSized {
+		for j, size := range []string{".v2", ".v4", ".v6"} {
+			s[0x80+0x10*j+i].Name = base + size
+		}
+	}
+	for i, base := range []string{"uni0302", "tildecomb"} {
+		for j := range 3 {
+			s[0xB0+3*i+j].Name = fmt.Sprintf("%s.h%d", base, j+4)
+		}
+	}
+	for i, base := range []string{"uni030C", "uni0306"} {
+		for j := range 6 {
+			s[0xB6+6*i+j].Name = fmt.Sprintf("%s.h%d", base, j+1)
+		}
+	}
+	for i, m := range omxIntegrals {
+		s[0xC8+2*i].Rune = m.Rune
+		s[0xC9+2*i].Name = fmt.Sprintf("uni%04X.d", m.Rune)
+	}
 	return s
+}
+
+// omxIntegrals are the integrals at the positions from 0xC8 of OMX, each
+// followed by its size for display style, with the names of their commands.
+var omxIntegrals = []mathSymbol{
+	{0x222C, "op", "iint"}, {0x222D, "op", "iiint"}, {0x222F, "op", "oiint"},
+}
+
+// omxWideAccents are the wide accents of OMX which the package declares,
+// with the first positions of their lists and the names of their commands.
+// \widehat and \widetilde are among them since amsfonts defines them to
+// take a wide form from its own font.
+var omxWideAccents = []struct {
+	Pos  int
+	Name string
+}{{0x62, "widehat"}, {0x65, "widetilde"}, {0xB6, "widecheck"}, {0xBC, "widebreve"}}
+
+// omxSized are the delimiters of OMX with seven sizes, in the order of
+// omxDelimiters: the sizes .v2, .v4 and .v6 of the delimiter i are at the
+// positions 0x80+i, 0x90+i and 0xA0+i.
+var omxSized = []string{
+	"parenleft", "parenright", "bracketleft", "bracketright",
+	"uni230A", "uni230B", "uni2308", "uni2309", "braceleft", "braceright",
+	"uni27E8", "uni27E9", "slash", "backslash", "uni221A",
 }

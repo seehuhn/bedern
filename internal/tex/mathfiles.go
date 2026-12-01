@@ -76,3 +76,113 @@ func mathFD(e *Encoding, now time.Time) []byte {
 	b.WriteString("\\endinput\n")
 	return []byte(b.String())
 }
+
+// mathClass gives the class of \DeclareMathSymbol for a class of mathSymbol.
+var mathClass = map[string]string{"ord": "\\mathord", "op": "\\mathop", "rel": "\\mathrel"}
+
+// notNegations are the symbols which the command \not of bedern.sty puts in
+// place of \not and the token after it, by that token.
+var notNegations = [][2]string{
+	{"=", "neq"}, {"\\in", "notin"}, {"\\ni", "nni"}, {"\\approx", "napprox"},
+	{"\\equiv", "nequiv"}, {"\\subset", "nsubset"}, {"\\supset", "nsupset"},
+}
+
+// mathCommands returns the lines of bedern.sty which give commands to the
+// positions 128 to 255 of the fonts of mathematics under pdfTeX, each
+// indented by indent.  The package declares each glyph under an internal
+// name, \bedern@NAME, and at the beginning of the document, after the
+// packages, it lets the commands be these:
+//
+//   - the symbols of omsUpper under their names, \ne as \neq, and the
+//     commands \coloneqq and \eqqcolon of mathtools as ≔ and ≕ if mathtools
+//     is loaded;
+//   - \not followed by a token of notNegations as the negated symbol, and
+//     as the slash of the kernel otherwise;
+//   - \mathellipsis and \cdots (or, under amsmath, the dots of \cdots,
+//     \dotsb and \dotsi) as the inner atoms … and ⋯; \vdots in mathematics
+//     as ⋮, and the \vdots of the kernel in text; \ddots and \adots as the
+//     inner atoms ⋱ and ⋰;
+//   - the integrals of omxIntegrals as operators with the limits of \int:
+//     \nolimits, or under amsmath those which its options intlimits and
+//     nointlimits choose;
+//   - the accents of omxWideAccents, and the upright Greek of ot1Greek as
+//     symbols of the class ord in the font operators, which \mathsf and
+//     \mathtt do not change.
+func mathCommands(indent string) string {
+	var b strings.Builder
+	line := func(format string, args ...any) {
+		b.WriteString(indent)
+		fmt.Fprintf(&b, format, args...)
+		b.WriteString("\n")
+	}
+	for i, m := range omsUpper {
+		line("\\DeclareMathSymbol{\\bedern@%s}{%s}{symbols}{\"%02X}", m.Name, mathClass[m.Class], 0x80+i)
+	}
+	for i, m := range omxIntegrals {
+		line("\\DeclareMathSymbol{\\bedern@%s}{%s}{largesymbols}{\"%02X}", m.Name, mathClass[m.Class], 0xC8+2*i)
+	}
+	for _, a := range omxWideAccents {
+		line("\\DeclareMathAccent{\\bedern@%s}{\\mathord}{largesymbols}{\"%02X}", a.Name, a.Pos)
+	}
+	for _, m := range ot1Greek() {
+		line("\\DeclareMathSymbol{\\bedern@%s}{%s}{operators}{\"%02X}", m.Name, mathClass[m.Class], m.Rune&0xFF)
+	}
+	line("\\DeclareMathSymbol{\\bedern@notchar}{\\mathrel}{symbols}{\"36}")
+	line("\\protected\\def\\bedern@not{\\futurelet\\bedern@next\\bedern@not@}")
+	var not strings.Builder
+	for _, n := range notNegations {
+		fmt.Fprintf(&not, "\\ifx\\bedern@next%s\\bedern@notuse\\bedern@%s\\fi", n[0], n[1])
+	}
+	line("\\def\\bedern@not@{%s\\bedern@notchar}", not.String())
+	// \csname fi\endcsname, since a \fi of its own would end the
+	// conditional in which the package skips these lines under nomath
+	line("\\def\\bedern@notuse#1#2\\bedern@notchar#3{\\csname fi\\endcsname#1}")
+	line("\\NewCommandCopy\\bedern@textvdots\\vdots")
+	line("\\def\\bedern@mathcommands{%%")
+	for _, m := range omsUpper {
+		if m.Class == "rel" {
+			line("  \\let\\%s\\bedern@%s", m.Name, m.Name)
+		}
+	}
+	line("  \\let\\ne\\bedern@neq")
+	line("  \\let\\not\\bedern@not")
+	line("  \\let\\unicodeellipsis\\bedern@unicodeellipsis")
+	line("  \\let\\unicodecdots\\bedern@unicodecdots")
+	line("  \\protected\\def\\mathellipsis{\\mathinner{\\bedern@unicodeellipsis}}%%")
+	line("  \\protected\\def\\vdots{\\ifmmode\\bedern@vdots\\else\\bedern@textvdots\\fi}%%")
+	line("  \\protected\\def\\ddots{\\mathinner{\\bedern@ddots}}%%")
+	line("  \\protected\\def\\adots{\\mathinner{\\bedern@adots}}%%")
+	for _, a := range omxWideAccents {
+		line("  \\let\\%s\\bedern@%s", a.Name, a.Name)
+	}
+	for _, m := range ot1Greek() {
+		line("  \\let\\%s\\bedern@%s", m.Name, m.Name)
+	}
+	line("  \\ifcsname ver@amsmath.sty\\endcsname")
+	line("    \\def\\@cdots{\\mathinner{\\bedern@unicodecdots}}%%")
+	line("    \\let\\dotsb@\\@cdots")
+	// amsmath asks for the sizes of \big to \Bigg by a box whose height
+	// follows the parenthesis of the font.  With seven sizes in the lists
+	// a size between two of the four classical ones can pass TeX's test
+	// for a delimiter (nine tenths of the box), so the test is made exact
+	// here and the four commands keep the first, third, fifth and seventh
+	// size.
+	line("    \\let\\bedern@bBigg\\bBigg@")
+	line("    \\def\\bBigg@##1##2{{\\delimiterfactor\\@m\\bedern@bBigg{##1}{##2}}}%%")
+	for _, m := range omxIntegrals {
+		line("    \\def\\%s{\\DOTSI\\bedern@%s\\ilimits@}%%", m.Name, m.Name)
+	}
+	line("  \\else")
+	line("    \\protected\\def\\cdots{\\mathinner{\\bedern@unicodecdots}}%%")
+	for _, m := range omxIntegrals {
+		line("    \\def\\%s{\\bedern@%s\\nolimits}%%", m.Name, m.Name)
+	}
+	line("  \\fi")
+	line("  \\ifcsname ver@mathtools.sty\\endcsname")
+	line("    \\let\\coloneqq\\bedern@coloneq")
+	line("    \\let\\eqqcolon\\bedern@eqcolon")
+	line("  \\fi")
+	line("}")
+	line("\\AddToHook{begindocument/end}{\\bedern@mathcommands}")
+	return b.String()
+}

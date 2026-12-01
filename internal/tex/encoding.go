@@ -5,6 +5,7 @@ package tex
 
 import (
 	"fmt"
+	"slices"
 	"strings"
 
 	"seehuhn.de/go/bedern/internal/font/glyphs"
@@ -34,6 +35,68 @@ type Encoding struct {
 
 	// Slots holds the glyph of each of the 256 positions.
 	Slots [256]Slot
+
+	// Figures, if it is not empty, is the glyph-name suffix of the figures
+	// which the positions 0 to 9 of the encoding hold, and Style the suffix
+	// of the family in LaTeX; see FigureStyles.
+	Figures, Style string
+}
+
+// A FigureStyle is a style of figures other than the default one, which is
+// tabular and lining: the suffix of the names of its glyphs and the suffix of
+// the family in LaTeX, which follows the usual convention.
+type FigureStyle struct {
+	Glyphs, Style string
+}
+
+// FigureStyles lists the styles of figures for which the fonts have further
+// metric files in T1: proportional lining, proportional old-style and tabular
+// old-style.
+var FigureStyles = []FigureStyle{
+	{"prop", "LF"}, {"oldstyle", "OsF"}, {"taboldstyle", "TOsF"},
+}
+
+// FamilyName returns the name of the family in LaTeX for the figures of s.
+func (s FigureStyle) FamilyName() string { return Family + s.Style }
+
+// T1 returns T1 with the figures of s at the positions 0x30 to 0x39.
+func (s FigureStyle) T1() *Encoding {
+	e := *T1
+	e.Figures, e.Style = s.Glyphs, s.Style
+	for c, name := range figureNames {
+		e.Slots[0x30+c] = Slot{Name: name + "." + s.Glyphs}
+	}
+	return &e
+}
+
+var figureNames = []string{
+	"zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine",
+}
+
+// FamilyName returns the name of the family in LaTeX which uses the metric
+// files of the encoding.
+func (e *Encoding) FamilyName() string { return Family + e.Style }
+
+// FigureEncodings lists the variants of T1 for the styles of FigureStyles.
+var FigureEncodings = func() []*Encoding {
+	var out []*Encoding
+	for _, s := range FigureStyles {
+		out = append(out, s.T1())
+	}
+	return out
+}()
+
+// TextEncodings lists the encodings of the metric files of the text fonts:
+// Encodings and FigureEncodings.
+func TextEncodings() []*Encoding { return append(slices.Clone(Encodings), FigureEncodings...) }
+
+// fileTag returns the name of the encoding as the names of the files use
+// it: Tag, and for a variant with other figures, the figures.
+func (e *Encoding) fileTag() string {
+	if e.Figures != "" {
+		return e.Tag() + "-" + e.Figures
+	}
+	return e.Tag()
 }
 
 // Tag returns the name of the encoding in lower case, as the names of files
@@ -41,10 +104,10 @@ type Encoding struct {
 func (e *Encoding) Tag() string { return strings.ToLower(e.Name) }
 
 // VectorName returns the name of the encoding vector in the encoding file.
-func (e *Encoding) VectorName() string { return "Bedern" + e.Name + "Encoding" }
+func (e *Encoding) VectorName() string { return "Bedern" + e.Name + e.Style + "Encoding" }
 
 // EncFile returns the name of the encoding file.
-func (e *Encoding) EncFile() string { return "bedern-" + e.Tag() + ".enc" }
+func (e *Encoding) EncFile() string { return "bedern-" + e.fileTag() + ".enc" }
 
 // Resolve returns, for each position of the encoding, the index in gs of its
 // glyph, or -1 for a position which the encoding does not use or for which gs

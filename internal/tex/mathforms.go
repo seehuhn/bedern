@@ -78,12 +78,15 @@ func accentBaseHeight(p design.Params) float64 {
 //     length, and each extender adds the length of its stroke.  A part of
 //     an assembly whose extender is not the one of its recipes (the right
 //     brace, whose recipes have the extender of the left one) moves
-//     sideways so that its stroke meets that extender.  The
-//     operators stand as they are drawn, and an operator with an italics
-//     correction (an integral) is narrower by the correction, since TeX
-//     sets the superscript of an operator after the width with the
+//     sideways so that its stroke meets that extender.  Each operator has
+//     the depth of the integral ∫ of its size, text or display, and moves
+//     up or down so that its box is its ink, and an operator with an
+//     italics correction (an integral) is narrower by the correction, since
+//     TeX sets the superscript of an operator after the width with the
 //     correction and LuaTeX after the advance.  The wide accents stand as
-//     they are drawn, with the depth zero.  The four tips of the horizontal
+//     they are drawn, with the depth zero; since only the width and the
+//     depth of an accent place it, its height may be rounded to fit the
+//     table of heights.  The four tips of the horizontal
 //     braces are placed so that the straight stroke of the brace runs from
 //     the baseline to their height, which the kernel gives to the rules
 //     between the tips.
@@ -161,6 +164,7 @@ func NewMathFonts(p design.Params, math []mathfont.Glyph, reg []glyphs.Glyph, ke
 	mathByName, mathByRune := indexMath(math)
 	regByName, regByRune := indexGlyphs(reg)
 	b.regByName = regByName
+	b.integralDepths(mathByName, mathByRune)
 	for _, e := range MathEncodings {
 		l := &mathLayout{Metrics: &Metrics{Encoding: e}}
 		for c := range l.regular {
@@ -265,6 +269,11 @@ type formBuilder struct {
 	// Bedern Math with ink.
 	ownExt  map[string]string
 	inkLeft map[string]float64
+
+	// opDepth gives the depth of the operators of OMX in text style and in
+	// display style, that of the integral, where hasOpDepth is set.
+	opDepth    [2]float64
+	hasOpDepth bool
 }
 
 // assemblies reads the connectors of the parts of the vertical assemblies
@@ -318,6 +327,25 @@ func (b *formBuilder) assemblies() error {
 		}
 	}
 	return nil
+}
+
+// integralDepths sets the depths of the operators of OMX: those of the two
+// sizes of the integral, if Bedern Math has both.
+func (b *formBuilder) integralDepths(byName map[string]int, byRune map[rune]int) {
+	for _, l := range omxOperators {
+		if l[0] != omxIntegral {
+			continue
+		}
+		for k, c := range l {
+			i, ok := lookup(OMX.Slots[c], byName, byRune)
+			if !ok || len(b.math[i].Path) == 0 {
+				return
+			}
+			_, y0, _, _ := b.math[i].Path.Round().BBox()
+			b.opDepth[k] = math.Max(0, -y0)
+		}
+		b.hasOpDepth = true
+	}
 }
 
 // add adds the form g to the glyphs of the font program and returns its
@@ -407,6 +435,17 @@ func omxRoleOf(c int) omxRole {
 	return roleSize
 }
 
+// omxOperatorSize returns 0 for an operator of OMX in its size for text style
+// and 1 for one in its size for display style.
+func omxOperatorSize(c int) int {
+	for _, l := range omxOperators {
+		if l[1] == c {
+			return 1
+		}
+	}
+	return 0
+}
+
 // mathForm enters the glyph g of Bedern Math at the position c of the
 // layout l.
 func (b *formBuilder) mathForm(l *mathLayout, c int, g mathfont.Glyph) error {
@@ -469,7 +508,16 @@ func (b *formBuilder) mathForm(l *mathLayout, c int, g mathfont.Glyph) error {
 		case roleOperator:
 			ch.Width = adv - g.Italic
 			ch.Height, ch.Depth = math.Max(0, y1), math.Max(0, -y0)
+			if b.hasOpDepth {
+				d := b.opDepth[omxOperatorSize(c)]
+				dy = ch.Depth - d
+				ch.Height, ch.Depth = ch.Height+ch.Depth-d, d
+				if ch.Height < 0 {
+					return fmt.Errorf("%s: shorter than the depth %g of the integral", g.Name, d)
+				}
+			}
 		case roleAccent:
+			l.fixed[c] = false
 			ch.Height, ch.Depth = math.Max(0, y1), 0
 		case roleTip:
 			s, ok := b.strokes[g.Name]

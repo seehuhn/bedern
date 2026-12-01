@@ -36,6 +36,7 @@ var pendingMath = map[string][]int{
 	},
 	"OMX": {
 		0x1E, 0x1F, 0x2C, 0x2D, 0x2E, 0x2F, // sizes of the slash and the backslash
+		0x8C, 0x8D, 0x9C, 0x9D, 0xAC, 0xAD,
 		0x3F, 0x77, 0x7E, 0x7F, // parts of the vertical arrows
 		0x46, 0x47, 0x55, 0x56, 0x57, 0x5D, 0x5E, 0x5F, // operators
 	},
@@ -416,5 +417,150 @@ func TestMathFiles(t *testing.T) {
 	}
 	if strings.Count(uni, `\endinput`) != 1 || !strings.HasSuffix(uni, "\\endinput\n") {
 		t.Error("the mappings to Unicode do not end with the one \\endinput")
+	}
+}
+
+// TestMathUpperHalf checks the positions 128 to 255 of the encodings of
+// mathematics: every list of larger characters of a delimiter runs through
+// the seven sizes .v1 to .v7 in order, those of the wide accents through
+// .h1 to .h6, each integral of omxIntegrals is followed by its display size,
+// OMS holds the symbols of omsUpper from 0x80 and OT1 the upright Greek at
+// the low bytes of the code points.
+func TestMathUpperHalf(t *testing.T) {
+	for _, list := range omxDelimiters {
+		base, _, _ := strings.Cut(OMX.Slots[list[0]].Name, ".")
+		for i := range 7 {
+			if got, want := OMX.Slots[list[i]].Name, fmt.Sprintf("%s.v%d", base, i+1); got != want {
+				t.Errorf("OMX: the size %d of %s is %s, want %s", i+1, base, got, want)
+			}
+		}
+	}
+	for _, list := range omxAccents {
+		base, _, _ := strings.Cut(OMX.Slots[list[0]].Name, ".")
+		if len(list) != 6 {
+			t.Errorf("OMX: %d wider forms of %s, want 6", len(list), base)
+		}
+		for i, c := range list {
+			if got, want := OMX.Slots[c].Name, fmt.Sprintf("%s.h%d", base, i+1); got != want {
+				t.Errorf("OMX: the wider form %d of %s is %s, want %s", i+1, base, got, want)
+			}
+		}
+	}
+	for _, a := range omxWideAccents {
+		if !slices.ContainsFunc(omxAccents, func(l []int) bool { return l[0] == a.Pos }) {
+			t.Errorf("OMX: \\%s starts at %#02x, which begins no list of wide accents", a.Name, a.Pos)
+		}
+	}
+	for i, m := range omxIntegrals {
+		c := 0xC8 + 2*i
+		if OMX.Slots[c].Rune != m.Rune || OMX.Slots[c+1].Name != fmt.Sprintf("uni%04X.d", m.Rune) ||
+			!slices.ContainsFunc(omxOperators, func(l []int) bool { return l[0] == c && l[1] == c+1 }) {
+			t.Errorf("OMX: the integral U+%04X is not at %#02x with its display size after it", m.Rune, c)
+		}
+	}
+	for i, m := range omsUpper {
+		if got := OMS.Slots[0x80+i].Rune; got != m.Rune {
+			t.Errorf("OMS: the position %#02x holds U+%04X, want U+%04X", 0x80+i, got, m.Rune)
+		}
+	}
+	greek := ot1Greek()
+	if len(greek) != 31 {
+		t.Errorf("%d upright Greek letters, want 31", len(greek))
+	}
+	for _, m := range greek {
+		if got := OT1.Slots[m.Rune&0xFF].Rune; got != m.Rune {
+			t.Errorf("OT1: the position %#02x holds U+%04X, want U+%04X", m.Rune&0xFF, got, m.Rune)
+		}
+	}
+	for _, e := range MathEncodings {
+		for c := range 0x80 {
+			if e.Slots[0x80+c].used() && e.Slots[c].used() && e.Slots[0x80+c] == e.Slots[c] {
+				t.Errorf("%s: the positions %#02x and %#02x hold the same glyph", e.Name, c, 0x80+c)
+			}
+		}
+	}
+}
+
+// TestMathOperatorDepths checks that every operator of OMX has the depth of
+// the integral of its size and a box as long as its ink.
+func TestMathOperatorDepths(t *testing.T) {
+	m, gs := realMath(t)
+	file := readMathTFM(t, m, OMX)
+	byName, byRune := indexMath(gs)
+	for _, l := range omxOperators {
+		for k, c := range l {
+			if !file.Exists(c) {
+				continue
+			}
+			if got, want := file.CharDepth(c), file.CharDepth(omxOperators[7][k]); got != want {
+				t.Errorf("OMX: the operator %#02x has the depth %v, the integral %v", c, got, want)
+			}
+			i, _ := lookup(OMX.Slots[c], byName, byRune)
+			_, y0, _, y1 := gs[i].Path.Round().BBox()
+			got := (file.CharHeight(c) + file.CharDepth(c)).Float() * 1000
+			if math.Abs(got-(y1-y0)) > 0.01 {
+				t.Errorf("OMX: the box of %s is %g long, its ink %g", gs[i].Name, got, y1-y0)
+			}
+		}
+	}
+}
+
+// TestPackageMathCommands checks the commands which the package gives to the
+// positions 128 to 255 of the fonts of mathematics: their declarations, the
+// commands of the kernel, of amsmath, of mathtools and of unicode-math which
+// it lets be them at the beginning of the document, and that all of this is
+// in the part for pdfTeX and only with the fonts of mathematics.
+func TestPackageMathCommands(t *testing.T) {
+	pkg := string(Package([]*Font{{Style: design.RegularStyle(), Series: "m", Glyphs: allGlyphs()}}, testNow))
+	wants := []string{
+		`\DeclareMathSymbol{\bedern@neq}{\mathrel}{symbols}{"80}`,
+		`\DeclareMathSymbol{\bedern@unicodecdots}{\mathord}{symbols}{"94}`,
+		`\DeclareMathSymbol{\bedern@iint}{\mathop}{largesymbols}{"C8}`,
+		`\DeclareMathSymbol{\bedern@oiint}{\mathop}{largesymbols}{"CC}`,
+		`\DeclareMathAccent{\bedern@widecheck}{\mathord}{largesymbols}{"B6}`,
+		`\DeclareMathAccent{\bedern@widebreve}{\mathord}{largesymbols}{"BC}`,
+		`\DeclareMathSymbol{\bedern@upalpha}{\mathord}{operators}{"B1}`,
+		`\DeclareMathSymbol{\bedern@upepsilon}{\mathord}{operators}{"F5}`,
+		`\DeclareMathSymbol{\bedern@upvarepsilon}{\mathord}{operators}{"B5}`,
+		`\DeclareMathSymbol{\bedern@upphi}{\mathord}{operators}{"D5}`,
+		`\DeclareMathSymbol{\bedern@upvarphi}{\mathord}{operators}{"C6}`,
+		`\let\neq\bedern@neq`, `\let\ne\bedern@neq`, `\let\not\bedern@not`,
+		`\let\nni\bedern@nni`, `\let\coloneq\bedern@coloneq`,
+		`\let\coloneqq\bedern@coloneq`, `\let\eqqcolon\bedern@eqcolon`,
+		`\let\widecheck\bedern@widecheck`, `\let\widehat\bedern@widehat`, `\let\upomega\bedern@upomega`,
+		`\ifx\bedern@next=\bedern@notuse\bedern@neq\fi`,
+		`\ifx\bedern@next\in\bedern@notuse\bedern@notin\fi`,
+		`\protected\def\mathellipsis{\mathinner{\bedern@unicodeellipsis}}`,
+		`\def\@cdots{\mathinner{\bedern@unicodecdots}}`, `\let\dotsb@\@cdots`,
+		`\def\bBigg@##1##2{{\delimiterfactor\@m\bedern@bBigg{##1}{##2}}}`,
+		`\protected\def\cdots{\mathinner{\bedern@unicodecdots}}`,
+		`\def\iint{\DOTSI\bedern@iint\ilimits@}`, `\def\iint{\bedern@iint\nolimits}`,
+		`\AddToHook{begindocument/end}{\bedern@mathcommands}`,
+	}
+	for _, m := range omsUpper {
+		wants = append(wants, fmt.Sprintf(`\DeclareMathSymbol{\bedern@%s}`, m.Name))
+	}
+	for _, want := range wants {
+		if !strings.Contains(pkg, want) {
+			t.Errorf("the package lacks %s", want)
+		}
+	}
+	// the declarations stand between \ifbedern@math and its \fi in the part
+	// for pdfTeX, after the symbol fonts
+	pdf := pkg[strings.Index(pkg, "\\else\n  \\RequirePackage[T1]{fontenc}"):]
+	start := strings.Index(pdf, "  \\ifbedern@math\n")
+	end := strings.Index(pdf, "\n  \\fi\n\\fi\n")
+	first := strings.Index(pdf, `\DeclareSymbolFont{symbols}`)
+	for _, want := range []string{`\DeclareMathSymbol{\bedern@neq}`, `\AddToHook{begindocument/end}`} {
+		i := strings.Index(pdf, want)
+		if start < 0 || i < start || i > end || i < first {
+			t.Errorf("%s is not among the declarations of the fonts of mathematics for pdfTeX", want)
+		}
+	}
+	// a skipped part must hold as many conditionals as \fi
+	part := pdf[start : end+len("\n  \\fi")]
+	opened := strings.Count(part, `\if`) + strings.Count(part, `\unless`)
+	if closed := strings.Count(part, `\fi`); opened != closed {
+		t.Errorf("the part for the fonts of mathematics opens %d conditionals and closes %d", opened, closed)
 	}
 }

@@ -64,7 +64,7 @@ func Files(fonts []*Font, params []design.Params, kerns []KernFunc, now time.Tim
 	fonts = append(slices.Clone(fonts), slanted...)
 	files := make(map[string][]byte)
 	var reports []Report
-	for _, e := range Encodings {
+	for _, e := range TextEncodings() {
 		enc := EncFile(e, fonts[0].Glyphs)
 		for _, f := range fonts[1:] {
 			if !bytes.Equal(enc, EncFile(e, f.Glyphs)) {
@@ -72,7 +72,9 @@ func Files(fonts []*Font, params []design.Params, kerns []KernFunc, now time.Tim
 			}
 		}
 		files[DirEnc+"/"+e.EncFile()] = enc
-		files[DirLaTeX+"/"+FDFile(e)] = FD(e, fonts, now)
+		if e.Figures == "" {
+			files[DirLaTeX+"/"+FDFile(e)] = FD(e, fonts, now)
+		}
 		for i, f := range fonts {
 			m := NewMetrics(e, params[i], f.Glyphs, kerns[i])
 			m.Bold, m.Italic = f.Style.Bold, f.Style.Italic
@@ -105,6 +107,15 @@ func Files(fonts []*Font, params []design.Params, kerns []KernFunc, now time.Tim
 			}
 			files[DirTFM+"/"+r.TFM+".tfm"] = data
 			reports = append(reports, r)
+		}
+	}
+	for _, s := range FigureStyles {
+		for _, e := range []*Encoding{T1, TS1} {
+			te := e
+			if e == T1 {
+				te = s.T1()
+			}
+			files[DirLaTeX+"/"+FamilyFDFile(e, s.FamilyName())] = FamilyFD(e, te, s.FamilyName(), fonts, now)
 		}
 	}
 	files[DirMap+"/"+MapFile] = Map(fonts)

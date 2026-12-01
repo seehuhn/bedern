@@ -522,6 +522,23 @@ func TestTree(t *testing.T) {
 			"fonts/type1/public/bedern/Bedern-BoldItalic.pfb")
 		slices.Sort(want)
 	}
+	// the other styles of figures
+	for _, w := range slices.Clone(want) {
+		if strings.HasSuffix(w, "-t1.tfm") {
+			for _, e := range tex.FigureEncodings {
+				want = append(want, strings.TrimSuffix(w, "-t1.tfm")+"-t1-"+e.Figures+".tfm")
+			}
+		}
+	}
+	for _, s := range tex.FigureStyles {
+		for _, e := range tex.Encodings {
+			want = append(want, tex.DirLaTeX+"/"+tex.FamilyFDFile(e, s.FamilyName()))
+		}
+	}
+	for _, e := range tex.FigureEncodings {
+		want = append(want, tex.DirEnc+"/"+e.EncFile())
+	}
+	slices.Sort(want)
 	var got []string
 	for path := range r.tree {
 		got = append(got, path)
@@ -939,26 +956,24 @@ func TestShapes(t *testing.T) {
 	}
 }
 
-// TestPackageOptions loads the package with the option of the figures, which
-// pdfTeX cannot use, and with an option which does not exist: both give a
-// warning and no error, and a global option of the class is no option of the
-// package.
+// TestPackageOptions loads the package with the options of the figures and
+// with an option which does not exist: the unknown option gives a warning and
+// no error, the options of the figures give no warning and select a family
+// which exists, and a global option of the class is no option of the package.
 func TestPackageOptions(t *testing.T) {
 	t.Parallel()
 	pdflatex := needTool(t, "pdflatex")
 	dir, tree := t.TempDir(), sharedTree(t)
 	_, log, ok := compile(t, dir, tree, pdflatex, "options",
 		"\\documentclass[12pt,a4paper]{article}\\usepackage[tabular,oldstyle,nonsense]{bedern}"+
-			"\\begin{document}x\\end{document}\n")
+			"\\begin{document}x 0123 \\textbf{4567} \\textit{89} \\textsl{1} \\textcopyright\\end{document}\n")
 	if !ok {
 		return
 	}
-	for _, want := range []string{"Unknown option `nonsense'", "The options oldstyle have no effect under pdfTeX"} {
-		if !bytes.Contains(bytes.ReplaceAll(log, []byte("\n"), nil), []byte(want)) {
-			t.Errorf("the log lacks the warning %q", want)
-		}
+	if !bytes.Contains(bytes.ReplaceAll(log, []byte("\n"), nil), []byte("Unknown option `nonsense'")) {
+		t.Error("the log lacks the warning about the unknown option")
 	}
-	for _, bad := range []string{"Unknown option `12pt'", "Unknown option `a4paper'", "tabular"} {
+	for _, bad := range []string{"Unknown option `12pt'", "Unknown option `a4paper'", "tabular", "no effect", "undefined", "substituted"} {
 		if bytes.Contains(log, []byte(bad)) {
 			t.Errorf("the log says %q", bad)
 		}

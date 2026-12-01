@@ -95,7 +95,7 @@ func (f *Font) TFM(e *Encoding) string {
 	if f.Slant != 0 {
 		name += "-sl"
 	}
-	return name + "-" + e.Tag()
+	return name + "-" + e.fileTag()
 }
 
 // PFB returns the name of the file of the outlines.
@@ -153,6 +153,14 @@ func workFiles() []string {
 	for _, e := range all {
 		files = append(files, e.EncFile())
 	}
+	for _, st := range FigureStyles {
+		for _, e := range Encodings {
+			files = append(files, FamilyFDFile(e, st.FamilyName()))
+		}
+	}
+	for _, e := range FigureEncodings {
+		files = append(files, e.EncFile())
+	}
 	return append(files, MapFile)
 }
 
@@ -191,7 +199,7 @@ func Map(fonts []*Font) []byte {
 	var b strings.Builder
 	b.WriteString(Header("%", MapFile, "the fonts of the Bedern family for TeX"))
 	for _, f := range fonts {
-		for _, e := range Encodings {
+		for _, e := range TextEncodings() {
 			slant := ""
 			if f.Slant != 0 {
 				slant = fmt.Sprintf("%.4f SlantFont ", f.Slant)
@@ -204,24 +212,37 @@ func Map(fonts []*Font) []byte {
 }
 
 // FDFile returns the name of the font definition file of the encoding e.
-func FDFile(e *Encoding) string { return e.Tag() + Family + ".fd" }
+func FDFile(e *Encoding) string { return FamilyFDFile(e, Family) }
 
-// FD returns the font definition file of the encoding e: the family with one
+// FamilyFDFile returns the name of the font definition file of the encoding e
+// for the family.
+func FamilyFDFile(e *Encoding, family string) string {
+	return e.Tag() + strings.ToLower(family) + ".fd"
+}
+
+// FD returns the font definition file of the encoding e.
+func FD(e *Encoding, fonts []*Font, now time.Time) []byte {
+	return FamilyFD(e, e, Family, fonts, now)
+}
+
+// FamilyFD returns the font definition file of the encoding e for the family, whose
+// metric files are those of the encoding te (e itself, or a variant of it with
+// other figures): the family with one
 // shape for each font, at every size, the shape it as a substitute for sl in
 // a series which has no italic, and the series bx as a substitute for b.  The file of TS1 also declares which
 // glyphs of TS1 the family has.
-func FD(e *Encoding, fonts []*Font, now time.Time) []byte {
+func FamilyFD(e, te *Encoding, family string, fonts []*Font, now time.Time) []byte {
 	var b strings.Builder
-	name := FDFile(e)
+	name := FamilyFDFile(e, family)
 	b.WriteString(Header("%%", name, "the Bedern fonts in the encoding "+e.Name))
 	fmt.Fprintf(&b, "\\ProvidesFile{%s}[%s v%s Font definitions for %s/%s]\n",
-		name, now.Format("2006/01/02"), Version, e.Name, Family)
-	fmt.Fprintf(&b, "\\DeclareFontFamily{%s}{%s}{}\n", e.Name, Family)
+		name, now.Format("2006/01/02"), Version, e.Name, family)
+	fmt.Fprintf(&b, "\\DeclareFontFamily{%s}{%s}{}\n", e.Name, family)
 	bold := false
 	slanted, italic := make(map[string]bool), make(map[string]bool)
 	for _, f := range fonts {
 		fmt.Fprintf(&b, "\\DeclareFontShape{%s}{%s}{%s}{%s}{<-> %s}{}\n",
-			e.Name, Family, f.Series, f.Shape(), f.TFM(e))
+			e.Name, family, f.Series, f.Shape(), f.TFM(te))
 		bold = bold || f.Series == "b"
 		if f.Slant != 0 {
 			slanted[f.Series] = true
@@ -233,19 +254,19 @@ func FD(e *Encoding, fonts []*Font, now time.Time) []byte {
 	for _, f := range fonts {
 		if f.Slant != 0 && !italic[f.Series] {
 			fmt.Fprintf(&b, "\\DeclareFontShape{%s}{%s}{%s}{it}{<->ssub * %s/%s/sl}{}\n",
-				e.Name, Family, f.Series, Family, f.Series)
+				e.Name, family, f.Series, family, f.Series)
 		}
 	}
 	if bold {
 		for _, shape := range []string{"n", "sl", "it"} {
 			if shape == "n" || slanted["b"] {
 				fmt.Fprintf(&b, "\\DeclareFontShape{%s}{%s}{bx}{%s}{<->ssub * %s/b/%s}{}\n",
-					e.Name, Family, shape, Family, shape)
+					e.Name, family, shape, family, shape)
 			}
 		}
 	}
 	if e == TS1 {
-		fmt.Fprintf(&b, "\\DeclareEncodingSubset{TS1}{%s}{%d}\n", Family, ts1SubsetOf(fonts))
+		fmt.Fprintf(&b, "\\DeclareEncodingSubset{TS1}{%s}{%d}\n", family, ts1SubsetOf(fonts))
 	}
 	b.WriteString("\\endinput\n")
 	return []byte(b.String())
@@ -368,16 +389,13 @@ func Package(fonts []*Font, now time.Time) []byte {
 	fmt.Fprintf(&b, "\\ProvidesPackage{%s}[%s v%s The Bedern fonts]\n",
 		Family, now.Format("2006/01/02"), Version)
 	b.WriteString("\\newif\\ifbedern@opentype\n")
-	b.WriteString("\\def\\bedern@numbers{}\\def\\bedern@lacking{}\n")
-	for _, o := range []struct{ name, value string }{
-		{"lining", "Lining"}, {"tabular", "Monospaced"},
-		{"oldstyle", "OldStyle"}, {"proportional", "Proportional"},
+	b.WriteString("\\def\\bedern@numbers{}\n")
+	b.WriteString("\\newif\\ifbedern@old\\newif\\ifbedern@prop\n")
+	for _, o := range []struct{ name, value, state string }{
+		{"lining", "Lining", "\\bedern@oldfalse"}, {"tabular", "Monospaced", "\\bedern@propfalse"},
+		{"oldstyle", "OldStyle", "\\bedern@oldtrue"}, {"proportional", "Proportional", "\\bedern@proptrue"},
 	} {
-		fmt.Fprintf(&b, "\\DeclareOption{%s}{\\edef\\bedern@numbers{\\bedern@numbers,Numbers=%s}", o.name, o.value)
-		if o.name == "oldstyle" || o.name == "proportional" {
-			fmt.Fprintf(&b, "\\edef\\bedern@lacking{\\bedern@lacking\\space %s}", o.name)
-		}
-		b.WriteString("}\n")
+		fmt.Fprintf(&b, "\\DeclareOption{%s}{\\edef\\bedern@numbers{\\bedern@numbers,Numbers=%s}%s}\n", o.name, o.value, o.state)
 	}
 	b.WriteString("\\newif\\ifbedern@math\\bedern@mathtrue\n")
 	b.WriteString("\\DeclareOption{nomath}{\\bedern@mathfalse}\n")
@@ -428,18 +446,22 @@ func Package(fonts []*Font, now time.Time) []byte {
 	b.WriteString("    \\setBedernMath\n")
 	b.WriteString("  \\fi\n")
 	b.WriteString("\\else\n")
-	b.WriteString("  \\ifx\\bedern@lacking\\@empty\\else\n")
-	fmt.Fprintf(&b, "    \\PackageWarning{%s}{The options\\bedern@lacking\\space have no effect under pdfTeX}\n", Family)
-	b.WriteString("  \\fi\n")
 	b.WriteString("  \\RequirePackage[T1]{fontenc}\n")
 	b.WriteString("  \\RequirePackage{textcomp}\n")
 	fmt.Fprintf(&b, "  \\DeclareEncodingSubset{TS1}{%s}{%d}\n", Family, ts1SubsetOf(fonts))
+	for _, st := range FigureStyles {
+		fmt.Fprintf(&b, "  \\DeclareEncodingSubset{TS1}{%s}{%d}\n", st.FamilyName(), ts1SubsetOf(fonts))
+	}
 	b.WriteString("  \\ifdefined\\pdfoutput\\ifnum\\pdfoutput>0\n")
 	fmt.Fprintf(&b, "    \\pdfmapfile{=%s}\n", MapFile)
 	fmt.Fprintf(&b, "    \\input{%s}\n", UnicodeFile)
 	b.WriteString("    \\pdfgentounicode=1\n")
 	b.WriteString("  \\fi\\fi\n")
-	fmt.Fprintf(&b, "  \\renewcommand{\\rmdefault}{%s}\n", Family)
+	b.WriteString("  \\ifbedern@old\n")
+	fmt.Fprintf(&b, "    \\ifbedern@prop\\renewcommand{\\rmdefault}{%s}\\else\\renewcommand{\\rmdefault}{%s}\\fi\n", Family+"OsF", Family+"TOsF")
+	b.WriteString("  \\else\n")
+	fmt.Fprintf(&b, "    \\ifbedern@prop\\renewcommand{\\rmdefault}{%s}\\else\\renewcommand{\\rmdefault}{%s}\\fi\n", Family+"LF", Family)
+	b.WriteString("  \\fi\n")
 	for _, c := range commands {
 		fmt.Fprintf(&b, "  \\ifdefined%s\\else\n", c.cmd)
 		fmt.Fprintf(&b, "    \\DeclareTextSymbol{%s}{%s}{%d}\n", c.cmd, c.enc, c.slot)
@@ -457,6 +479,7 @@ func Package(fonts []*Font, now time.Time) []byte {
 	b.WriteString("    \\DeclareMathAlphabet{\\mathcal}{OMS}{cmsy}{m}{n}\n")
 	b.WriteString("    \\SetMathAlphabet{\\mathcal}{bold}{OMS}{cmsy}{b}{n}\n")
 	fmt.Fprintf(&b, "    \\AddToHook{package/exscale/after}{\\DeclareSymbolFont{largesymbols}{OMX}{%s}{m}{n}}\n", Family)
+	b.WriteString(mathCommands("    "))
 	b.WriteString("  \\fi\n")
 	b.WriteString("\\fi\n")
 	b.WriteString("\\endinput\n")

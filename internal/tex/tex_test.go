@@ -39,7 +39,7 @@ func box(name string, r rune, bottom, top, right float64) glyphs.Glyph {
 func allGlyphs() []glyphs.Glyph {
 	gs := []glyphs.Glyph{{Name: ".notdef", Advance: 500}}
 	seen := make(map[Slot]bool)
-	for _, e := range Encodings {
+	for _, e := range TextEncodings() {
 		for _, s := range e.Slots {
 			if !s.used() || seen[s] {
 				continue
@@ -487,11 +487,11 @@ func TestFiles(t *testing.T) {
 			t.Errorf("the file %s is missing or empty", name)
 		}
 	}
-	if len(files) != 16 {
-		t.Errorf("%d files, want 16", len(files))
+	if len(files) != 37 {
+		t.Errorf("%d files, want 37", len(files))
 	}
-	if len(reports) != 8 {
-		t.Fatalf("%d reports, want 8", len(reports))
+	if len(reports) != 20 {
+		t.Fatalf("%d reports, want 20", len(reports))
 	}
 	for _, r := range reports {
 		if len(r.Missing) != 0 {
@@ -610,8 +610,8 @@ func TestLicence(t *testing.T) {
 			t.Errorf("%s names the licence of the fonts as its own", name)
 		}
 	}
-	if count != 16 {
-		t.Errorf("%d text files, want 16", count)
+	if count != 25 {
+		t.Errorf("%d text files, want 25", count)
 	}
 	for _, f := range strings.Split(listed, ", ") {
 		if f == MathRangesFile {
@@ -923,5 +923,107 @@ func TestPackageDeclaresTS1Subset(t *testing.T) {
 	}
 	if fd := string(FD(TS1, fonts, testNow)); !strings.Contains(fd, want) {
 		t.Errorf("the font definition file lacks the line %s", want)
+	}
+}
+
+// TestFigureStyles checks the metric files of the other styles of figures: in
+// each, the positions of the figures 0 to 9 hold the glyphs of the style, with
+// their own widths and kerns, in every font, and the families which use them
+// are declared, selected by the options of the package and given to TS1.
+func TestFigureStyles(t *testing.T) {
+	p := design.Regular()
+	gs := allGlyphs()
+	width := func(name string, w float64) {
+		for i := range gs {
+			if gs[i].Name == name {
+				gs[i].Advance = w
+			}
+		}
+	}
+	for i, d := range figureNames {
+		width(d+".prop", 300+float64(i)*10)
+		width(d+".oldstyle", 310+float64(i)*10)
+	}
+	byName := make(map[string]int)
+	for i, g := range gs {
+		byName[g.Name] = i
+	}
+	kern := func(a, b int) int {
+		if gs[a].Name == "one.prop" && gs[b].Name == "seven.prop" {
+			return -40
+		}
+		return 0
+	}
+	fonts := []*Font{
+		{Style: design.RegularStyle(), Series: "m", Glyphs: gs},
+		{Style: design.BoldStyle(), Series: "b", Glyphs: gs},
+	}
+	files, _, err := Files(fonts, []design.Params{p, p}, []KernFunc{kern, kern}, testNow)
+	if err != nil {
+		t.Fatal(err)
+	}
+	all := append(slices.Clone(fonts), Slanted(fonts)...)
+	for _, s := range FigureStyles {
+		fam := s.FamilyName()
+		for _, f := range all {
+			e := s.T1()
+			data := files[DirTFM+"/"+f.TFM(e)+".tfm"]
+			if len(data) == 0 {
+				t.Fatalf("%s is missing", f.TFM(e))
+			}
+			m := NewMetrics(e, p, gs, kern)
+			widths := make(map[float64]bool)
+			for c, name := range figureNames {
+				ch := m.Chars[0x30+c]
+				if ch == nil || gs[ch.Glyph].Name != name+"."+s.Glyphs {
+					t.Errorf("%s: position %#x does not hold %s.%s", f.TFM(e), 0x30+c, name, s.Glyphs)
+					continue
+				}
+				widths[ch.Width] = true
+			}
+			if s.Glyphs != "taboldstyle" && len(widths) < 2 {
+				t.Errorf("%s: the figures have the same width", f.TFM(e))
+			}
+			if s.Glyphs == "prop" {
+				found := slices.ContainsFunc(m.Chars['1'].Kerns, func(k Kern) bool { return k.Next == '7' && k.Amount == -40 })
+				if !found {
+					t.Errorf("%s: no kern between 1 and 7", f.TFM(e))
+				}
+			}
+		}
+		for _, e := range []*Encoding{T1, TS1} {
+			fd := string(files[DirLaTeX+"/"+FamilyFDFile(e, fam)])
+			for _, want := range []string{
+				`\DeclareFontFamily{` + e.Name + `}{` + fam + `}`,
+				`\DeclareFontShape{` + e.Name + `}{` + fam + `}{m}{n}`,
+				`\DeclareFontShape{` + e.Name + `}{` + fam + `}{bx}{sl}{<->ssub * ` + fam + `/b/sl}`,
+			} {
+				if !strings.Contains(fd, want) {
+					t.Errorf("%s lacks %s", FamilyFDFile(e, fam), want)
+				}
+			}
+		}
+		fd := string(files[DirLaTeX+"/"+FamilyFDFile(T1, fam)])
+		tfm := fonts[0].TFM(s.T1())
+		if !strings.Contains(fd, "{<-> "+tfm+"}") {
+			t.Errorf("%s does not use %s", FamilyFDFile(T1, fam), tfm)
+		}
+		mp := string(files[DirMap+"/"+MapFile])
+		line := tfm + ` Bedern-Regular "` + s.T1().VectorName() + ` ReEncodeFont" <` + s.T1().EncFile() + ` <Bedern-Regular.pfb`
+		if !strings.Contains(mp, line+"\n") {
+			t.Errorf("the map file lacks %q", line)
+		}
+		if !strings.Contains(string(files[DirEnc+"/"+s.T1().EncFile()]), "/zero."+s.Glyphs+" ") {
+			t.Errorf("the encoding file of %s does not name the figures", fam)
+		}
+	}
+	pkg := string(files[DirLaTeX+"/"+Family+".sty"])
+	for _, want := range []string{`{bedernLF}`, `{bedernOsF}`, `{bedernTOsF}`, `\bedern@oldtrue`, `\bedern@proptrue`} {
+		if !strings.Contains(pkg, want) {
+			t.Errorf("the package lacks %s", want)
+		}
+	}
+	if strings.Contains(pkg, "no effect") {
+		t.Error("the package still warns that the options have no effect")
 	}
 }

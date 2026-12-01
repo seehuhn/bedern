@@ -118,7 +118,7 @@ func NewMetrics(e *Encoding, p design.Params, gs []glyphs.Glyph, kern KernFunc) 
 		m.Chars[c] = ch
 	}
 
-	if e == T1 {
+	if e.Name == "T1" {
 		slotOf := make(map[int]int) // glyph index to the first position
 		for c := 255; c >= 0; c-- {
 			if index[c] >= 0 {
