@@ -23,6 +23,7 @@ type round struct {
 	From, To     float64
 	Taper        float64
 	Tol          float64 // how far outside the inner edge a node may lie, a fraction; 0 for 0.05
+	Depth        float64 // how far inside the inner edge a node may lie, a fraction; 0 for any
 	Exp          float64 // the exponent of the super-ellipse; 0 for 2.5
 	NoOuterCheck bool
 }
@@ -43,7 +44,7 @@ func (r round) share(q Point) float64 {
 		tol = 0.05
 	}
 	rho := math.Pow(math.Pow(math.Abs(u.X/r.A), n)+math.Pow(math.Abs(u.Y/r.B), n), 1/n)
-	if rho > 1+tol {
+	if rho > 1+tol || r.Depth > 0 && rho < 1-r.Depth {
 		return 0
 	}
 	if r.To-r.From >= 360 {

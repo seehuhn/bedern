@@ -64,6 +64,7 @@ var alphabets = []struct {
 	{append(append(runs(0x1D44E, 0x1D454), 0x210E), runs(0x1D456, 0x1D467)...), "it/latin"},
 	{append(runs(0x391, 0x3A1), runs(0x3A3, 0x3A9)...), "up/Greek"},
 	{runs(0x3B1, 0x3C9), "up/greek"},
+	{runs(0x1D6E2, 0x1D6FA), "it/Greek"},
 	{runs(0x1D6FC, 0x1D714), "it/greek"},
 	{doubleStruckCapitals(), "bb/Latin"},
 }

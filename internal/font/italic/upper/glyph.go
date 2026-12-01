@@ -136,6 +136,33 @@ func Build(p Params, name string) (*Glyph, error) {
 	return &Glyph{Name: name, Rune: src.r, Advance: adv, Path: raw.Round(), Raw: raw, Map: m}, nil
 }
 
+// A Round is a round of an upright outline drawn outside the package whose
+// inner edge turns to the stress of the italic: the nodes within the
+// super-ellipse of the inner edge, centre C and half axes A and B, and within
+// the directions from From to To (degrees, anticlockwise), with the taper
+// Taper beyond them, and no further inside the inner edge than the fraction
+// Depth, where Depth is not zero (see round).
+type Round struct {
+	C        Point
+	A, B     float64
+	From, To float64
+	Taper    float64
+	Depth    float64
+}
+
+// Italicised returns the italic of an upright glyph which another package
+// draws with the parameters p.Roman(), by the steps of Build: the inner
+// edges of the rounds turned, narrowed by Width with its side spaces, the
+// stems on the lattice, sheared and moved, and with nodes at the extremes.
+func Italicised(p Params, path outline.Path, adv float64, rounds []Round) *Glyph {
+	rs := make([]round, len(rounds))
+	for i, r := range rounds {
+		rs[i] = round{C: r.C, A: r.A, B: r.B, From: r.From, To: r.To, Taper: r.Taper, Depth: r.Depth}
+	}
+	raw, adv, m := p.italicise("", explicit(path), adv, rs, nil, p.Roman())
+	return &Glyph{Advance: adv, Path: raw.Round(), Raw: raw, Map: m}
+}
+
 // italicise makes the italic glyph from the upright outline of the roman code:
 // the stress turned, narrowed by Width with the lean of the letter, the stems
 // on the lattice, sheared and moved, and with nodes at the extremes.

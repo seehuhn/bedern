@@ -89,6 +89,11 @@ func Glyphs(p design.Params) ([]Glyph, error) {
 		return nil, err
 	}
 	out = append(out, it...)
+	gi, err := greekItalicGlyphs()
+	if err != nil {
+		return nil, err
+	}
+	out = append(out, gi...)
 	lower, err := greekLower()
 	if err != nil {
 		return nil, err

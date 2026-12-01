@@ -84,10 +84,10 @@ func TestItalicIsClean(t *testing.T) {
 	}
 }
 
-// TestItalicOverhangs asks every form for ink at most maxOverhangLeft before
+// TestItalicOverhangs asks every form, the italic Greek capitals included, for ink at most maxOverhangLeft before
 // its origin and maxOverhangRight beyond its advance.
 func TestItalicOverhangs(t *testing.T) {
-	for _, f := range forms(t) {
+	for _, f := range allForms(t) {
 		x0, _, x1, _ := f.Path.BBox()
 		if -x0 > maxOverhangLeft+0.5 || x1-f.Advance > maxOverhangRight+0.5 {
 			t.Errorf("%s reaches %.0f before the origin and %.0f beyond the advance, want at most %d and %d", f.Name, -x0, x1-f.Advance, maxOverhangLeft, maxOverhangRight)
@@ -182,7 +182,7 @@ func TestItalicNeighbours(t *testing.T) {
 func TestItalicCorrectionsClearSuperscripts(t *testing.T) {
 	c := Constants(design.Regular())
 	shift := float64(c.SuperscriptShiftUp.V)
-	for _, f := range forms(t) {
+	for _, f := range allForms(t) {
 		_, _, _, top := f.Path.BBox()
 		if top <= shift {
 			continue
@@ -199,7 +199,7 @@ func TestItalicCorrectionsClearSuperscripts(t *testing.T) {
 }
 
 // TestItalicAccentAttachments asks that the top accent attachment of every
-// form lie over its ink near the top, between the leftmost and the
+// form, the italic Greek capitals included, lie over its ink near the top, between the leftmost and the
 // rightmost ink of its top 15 per cent, widened by the shift of the rule;
 // that it lie right of the middle of the advance on the slanted capitals
 // and lowercase where the half advance leaves the accent behind; and
@@ -207,7 +207,7 @@ func TestItalicCorrectionsClearSuperscripts(t *testing.T) {
 // middle of the bowl or the arch.
 func TestItalicAccentAttachments(t *testing.T) {
 	xh := design.Regular().XHeight
-	for _, f := range forms(t) {
+	for _, f := range allForms(t) {
 		_, _, _, top := f.Path.BBox()
 		lo, hi := inkSpan(f.Path, 0.85*top, top)
 		if f.Attach < lo || f.Attach > hi+accentLower*xh+0.5 {
@@ -224,12 +224,13 @@ func TestItalicAccentAttachments(t *testing.T) {
 	}
 }
 
-// TestItalicKernsLeaveTheGap places a subscript box with its top at the
+// TestItalicKernsLeaveTheGap places, for every form and every italic Greek
+// capital with kerns, a subscript box with its top at the
 // upper end of each interval of the kerns at the bottom right, its left edge
 // at the advance plus the kern, and asks for at least kernGap of white to the
 // ink of the letter below that top.
 func TestItalicKernsLeaveTheGap(t *testing.T) {
-	for _, f := range forms(t) {
+	for _, f := range allForms(t) {
 		if f.Kern == nil || f.Kern.BottomRight == nil {
 			continue
 		}

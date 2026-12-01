@@ -46,14 +46,13 @@ func KnownCodePoints(table io.Reader) ([]rune, error) {
 // option range of unicode-math names them.  A command such as \mathcal
 // switches to the font of its alphabet, which the code points of the alphabet
 // in a range do not give it; the range names the alphabets as well as
-// the code points.  An alphabet which the font has in part (the italic
-// Greek capitals, the double-struck lowercase and figures) is named by style and alphabet.
-//
-// The double-struck lowercase and figures cannot be named: with bb/latin or
-// bb/num in the range \mathbb sets no double-struck letter at all.
+// the code points.  A lacked alphabet of a style which the font has in part
+// would be named by style and alphabet, but the only ones, the double-struck
+// lowercase and figures, cannot be named: with bb/latin or bb/num in the
+// range \mathbb sets no double-struck letter at all.
 var lackedAlphabets = []string{
 	"cal", "scr", "bfcal", "bfscr", "frak", "bffrak", "tt", "sfup", "sfit",
-	"bfup", "bfit", "bfsfup", "bfsfit", "bbit", "it/Greek",
+	"bfup", "bfit", "bfsfup", "bfsfit", "bbit",
 }
 
 // inAlphabet holds the code points of the letters of the alphabets of
