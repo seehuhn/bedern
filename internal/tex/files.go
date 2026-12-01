@@ -5,6 +5,7 @@ package tex
 
 import (
 	"fmt"
+	"slices"
 	"sort"
 	"strconv"
 	"strings"
@@ -145,10 +146,11 @@ const LPPLURL = "https://www.latex-project.org/lppl.txt"
 // Project Public License.
 func workFiles() []string {
 	files := []string{Family + ".sty", PlainFile, UnicodeFile, MathRangesFile}
-	for _, e := range Encodings {
+	all := slices.Concat(Encodings, MathEncodings)
+	for _, e := range all {
 		files = append(files, FDFile(e))
 	}
-	for _, e := range Encodings {
+	for _, e := range all {
 		files = append(files, e.EncFile())
 	}
 	return append(files, MapFile)
@@ -158,6 +160,12 @@ func workFiles() []string {
 // the 256 glyph names, with .notdef for a position without a glyph.
 func EncFile(e *Encoding, gs []glyphs.Glyph) []byte {
 	index, _ := e.Resolve(gs)
+	return encFile(e, gs, index)
+}
+
+// encFile returns the encoding file of e in which the position c holds the
+// glyph gs[index[c]], or .notdef where index[c] is negative.
+func encFile(e *Encoding, gs []glyphs.Glyph, index [256]int) []byte {
 	var b strings.Builder
 	b.WriteString(Header("%", e.EncFile(), "the encoding "+e.Name+" for the Bedern fonts"))
 	fmt.Fprintf(&b, "/%s [\n", e.VectorName())
@@ -371,6 +379,8 @@ func Package(fonts []*Font, now time.Time) []byte {
 		}
 		b.WriteString("}\n")
 	}
+	b.WriteString("\\newif\\ifbedern@math\\bedern@mathtrue\n")
+	b.WriteString("\\DeclareOption{nomath}{\\bedern@mathfalse}\n")
 	fmt.Fprintf(&b, "\\DeclareOption*{\\PackageWarning{%s}{Unknown option `\\CurrentOption'}}\n", Family)
 	b.WriteString("\\ProcessOptions\\relax\n")
 	b.WriteString("\\ifdefined\\directlua\\bedern@opentypetrue\\fi\n")
@@ -411,6 +421,12 @@ func Package(fonts []*Font, now time.Time) []byte {
 	for _, c := range commands {
 		fmt.Fprintf(&b, "  \\DeclareTextSymbol{%s}{TU}{\"%04X}\n", c.cmd, c.r)
 	}
+	b.WriteString("  \\ifbedern@math\n")
+	b.WriteString("    \\RequirePackage{unicode-math}\n")
+	fmt.Fprintf(&b, "    \\input{%s}\n", MathRangesFile)
+	b.WriteString("    \\setmathfont{latinmodern-math.otf}\n")
+	b.WriteString("    \\setBedernMath\n")
+	b.WriteString("  \\fi\n")
 	b.WriteString("\\else\n")
 	b.WriteString("  \\ifx\\bedern@lacking\\@empty\\else\n")
 	fmt.Fprintf(&b, "    \\PackageWarning{%s}{The options\\bedern@lacking\\space have no effect under pdfTeX}\n", Family)
@@ -430,6 +446,18 @@ func Package(fonts []*Font, now time.Time) []byte {
 		fmt.Fprintf(&b, "    \\DeclareTextSymbolDefault{%s}{%s}\n", c.cmd, c.enc)
 		b.WriteString("  \\fi\n")
 	}
+	b.WriteString("  \\ifbedern@math\n")
+	for _, f := range [][3]string{
+		{"operators", "OT1", "m}{n"}, {"letters", "OML", "m}{it"},
+		{"symbols", "OMS", "m}{n"}, {"largesymbols", "OMX", "m}{n"},
+	} {
+		fmt.Fprintf(&b, "    \\DeclareSymbolFont{%s}{%s}{%s}{%s}\n", f[0], f[1], Family, f[2])
+	}
+	// The symbols font has no calligraphic capitals yet.
+	b.WriteString("    \\DeclareMathAlphabet{\\mathcal}{OMS}{cmsy}{m}{n}\n")
+	b.WriteString("    \\SetMathAlphabet{\\mathcal}{bold}{OMS}{cmsy}{b}{n}\n")
+	fmt.Fprintf(&b, "    \\AddToHook{package/exscale/after}{\\DeclareSymbolFont{largesymbols}{OMX}{%s}{m}{n}}\n", Family)
+	b.WriteString("  \\fi\n")
 	b.WriteString("\\fi\n")
 	b.WriteString("\\endinput\n")
 	return []byte(b.String())
@@ -515,47 +543,54 @@ func GlyphToUnicode(fonts []*Font) []byte {
 	var b strings.Builder
 	b.WriteString(Header("%", UnicodeFile, "the code points of the glyphs of the Bedern fonts"))
 	for _, f := range fonts {
-		byName := make(map[string]int, len(f.Glyphs))
-		for i, g := range f.Glyphs {
-			byName[g.Name] = i
-		}
 		for _, e := range Encodings {
 			index, _ := e.Resolve(f.Glyphs)
-			seen := make(map[int]bool)
-			names := make(map[string]bool)
-			for _, i := range index {
-				if i >= 0 {
-					names[f.Glyphs[i].Name] = true
-				}
-			}
-			for _, i := range index {
-				if i < 0 || seen[i] {
-					continue
-				}
-				seen[i] = true
-				rs := unicodeOf(f.Glyphs, byName, i)
-				if rs == nil {
-					continue
-				}
-				var codes []string
-				for _, r := range rs {
-					codes = append(codes, fmt.Sprintf("%04X", r))
-				}
-				fmt.Fprintf(&b, "\\pdfglyphtounicode{tfm:%s/%s}{%s}\n",
-					f.TFM(e), f.Glyphs[i].Name, strings.Join(codes, " "))
-				// pdfTeX takes the name of a form without its suffix before it
-				// looks for the glyph, so that the base has to be a key too, unless
-				// it is the name of another glyph of the encoding
-				if base, _, ok := strings.Cut(f.Glyphs[i].Name, "."); ok && base != "" && !names[base] {
-					names[base] = true
-					fmt.Fprintf(&b, "\\pdfglyphtounicode{tfm:%s/%s}{%s}\n",
-						f.TFM(e), base, strings.Join(codes, " "))
-				}
-			}
+			writeUnicode(&b, f.TFM(e), f.Glyphs, index)
 		}
 	}
 	b.WriteString("\\endinput\n")
 	return []byte(b.String())
+}
+
+// writeUnicode writes the lines of the file of the mappings to Unicode for
+// the metric file tfm, whose position c holds the glyph gs[index[c]] where
+// index[c] is not negative.
+func writeUnicode(b *strings.Builder, tfm string, gs []glyphs.Glyph, index [256]int) {
+	byName := make(map[string]int, len(gs))
+	for i, g := range gs {
+		byName[g.Name] = i
+	}
+	seen := make(map[int]bool)
+	names := make(map[string]bool)
+	for _, i := range index {
+		if i >= 0 {
+			names[gs[i].Name] = true
+		}
+	}
+	for _, i := range index {
+		if i < 0 || seen[i] {
+			continue
+		}
+		seen[i] = true
+		rs := unicodeOf(gs, byName, i)
+		if rs == nil {
+			continue
+		}
+		var codes []string
+		for _, r := range rs {
+			codes = append(codes, fmt.Sprintf("%04X", r))
+		}
+		fmt.Fprintf(b, "\\pdfglyphtounicode{tfm:%s/%s}{%s}\n",
+			tfm, gs[i].Name, strings.Join(codes, " "))
+		// pdfTeX takes the name of a form without its suffix before it
+		// looks for the glyph, so that the base has to be a key too, unless
+		// it is the name of another glyph of the encoding
+		if base, _, ok := strings.Cut(gs[i].Name, "."); ok && base != "" && !names[base] {
+			names[base] = true
+			fmt.Fprintf(b, "\\pdfglyphtounicode{tfm:%s/%s}{%s}\n",
+				tfm, base, strings.Join(codes, " "))
+		}
+	}
 }
 
 // plainAccents lists the accent commands of plain TeX and LaTeX for the

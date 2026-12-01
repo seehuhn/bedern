@@ -34,7 +34,10 @@
 // m and b), and the
 // package bedern for LaTeX, the macro file
 // bedern.tex for plain TeX, the mappings of the glyphs to Unicode and the
-// licence.
+// licence; and for mathematics BedernMath-Regular.otf, bedern-math-ranges.tex
+// and the fonts of the encodings OT1, OML, OMS and OMX over the font program
+// BedernMath-Regular.pfb, with their metric, encoding and font definition
+// files.
 //
 // With -private-use the command writes no files and prints the table of the
 // glyphs in the Private Use Area: one line for each glyph with the code
@@ -154,7 +157,7 @@ func run(dir, tree, only string, noKern bool, now time.Time, dated bool) error {
 		return writeFiles(dir, map[string][]byte{bedern.LicenseFile: []byte(bedern.OFL)})
 	}
 	var (
-		math    map[string][]byte
+		math    *renderedMath
 		mathErr error
 		wg      sync.WaitGroup
 	)
@@ -182,7 +185,7 @@ func runOne(dir, only string, noKern bool, now time.Time, dated bool) error {
 		if err != nil {
 			return err
 		}
-		return writeFiles(dir, math)
+		return writeFiles(dir, math.files)
 	}
 	for _, f := range fonts {
 		if f.name != only {
@@ -219,11 +222,14 @@ func renderAll(now time.Time, dated, withPFB bool) ([]*rendered, error) {
 	return out, nil
 }
 
-// write writes the font files, the files of the mathematics font and the
-// licence into dir and, if tree is not empty, the files for TeX below tree.
-func write(dir, tree string, out []*rendered, math map[string][]byte, now time.Time) error {
+// write writes the font files, the files of the mathematics font, if math is
+// not nil, and the licence into dir and, if tree is not empty, the files for
+// TeX below tree.
+func write(dir, tree string, out []*rendered, math *renderedMath, now time.Time) error {
 	files := map[string][]byte{bedern.LicenseFile: []byte(bedern.OFL)}
-	maps.Copy(files, math)
+	if math != nil {
+		maps.Copy(files, math.files)
+	}
 	for i, f := range fonts {
 		files[f.file] = out[i].otf
 	}
@@ -233,7 +239,7 @@ func write(dir, tree string, out []*rendered, math map[string][]byte, now time.T
 	if tree == "" {
 		return nil
 	}
-	files, _, err := texFiles(out, now)
+	files, _, err := texFiles(out, math, now)
 	if err != nil {
 		return err
 	}
@@ -254,10 +260,11 @@ func writeFiles(dir string, files map[string][]byte) error {
 	return nil
 }
 
-// texFiles returns the files for TeX of the rendered fonts, as a map from
-// the path of each file in the tree to its content, and the reports on the
-// metric files.
-func texFiles(out []*rendered, now time.Time) (map[string][]byte, []tex.Report, error) {
+// texFiles returns the files for TeX of the rendered fonts and, if math is
+// not nil, of the fonts of mathematics, as a map from the path of each file
+// in the tree to its content, and the reports on the metric files of the
+// text fonts.
+func texFiles(out []*rendered, math *renderedMath, now time.Time) (map[string][]byte, []tex.Report, error) {
 	var (
 		tf     []*tex.Font
 		params []design.Params
@@ -281,17 +288,55 @@ func texFiles(out []*rendered, now time.Time) (map[string][]byte, []tex.Report, 
 		files[tex.DirPFB+"/"+tf[i].PFB()] = out[i].pfb
 	}
 	files[tex.DirDoc+"/"+bedern.LicenseFile] = []byte(bedern.OFL)
+	if math != nil {
+		if err := mathTeXFiles(files, out, math, now); err != nil {
+			return nil, nil, err
+		}
+	}
 	return files, reports, nil
+}
+
+// mathTeXFiles adds the files of the fonts of mathematics for TeX to files:
+// those of tex.AddMath, the font program, the OpenType font and the file of
+// its ranges.  The fonts of mathematics take the glyphs and the kerns of the
+// regular, out[0], where Bedern Math lacks a glyph of OT1.
+func mathTeXFiles(files map[string][]byte, out []*rendered, math *renderedMath, now time.Time) error {
+	reg := out[0]
+	var kern tex.KernFunc
+	if reg.kern != nil {
+		kern = reg.kern.Kern
+	}
+	mf, err := tex.NewMathFonts(reg.params, math.glyphs, reg.tex, kern)
+	if err != nil {
+		return err
+	}
+	if err := tex.AddMath(files, mf, now); err != nil {
+		return err
+	}
+	pfb, err := build.PFB(reg.params, tex.MathStyle(), mf.Glyphs, now)
+	if err != nil {
+		return fmt.Errorf("%s: %w", tex.MathPFB, err)
+	}
+	files[tex.DirPFB+"/"+tex.MathPFB] = pfb
+	files[tex.DirOpenType+"/"+mathfont.File] = math.files[mathfont.File]
+	files[tex.DirLaTeX+"/"+mathfont.RangesFile] = math.files[mathfont.RangesFile]
+	return nil
 }
 
 // mathGlyphs returns the glyphs of Bedern Math.  Tests replace it by a
 // function which shares the builds.
 var mathGlyphs = mathfont.Glyphs
 
-// renderMath builds Bedern Math and returns the font file and the file of the
-// ranges of its code points, by name.  If dated is false, the unique
-// identifier carries no date.
-func renderMath(now time.Time, dated bool) (map[string][]byte, error) {
+// renderedMath holds what is built for Bedern Math: the font file and the file
+// of the ranges of its code points, by name, and the glyphs.
+type renderedMath struct {
+	files  map[string][]byte
+	glyphs []mathfont.Glyph
+}
+
+// renderMath builds Bedern Math.  If dated is false, the unique identifier
+// carries no date.
+func renderMath(now time.Time, dated bool) (*renderedMath, error) {
 	p := design.Regular()
 	gs, err := mathGlyphs(p)
 	if err != nil {
@@ -316,7 +361,8 @@ func renderMath(now time.Time, dated bool) (map[string][]byte, error) {
 	if err := mathfont.WriteRanges(&ranges, gs); err != nil {
 		return nil, fmt.Errorf("%s: %w", mathfont.RangesFile, err)
 	}
-	return map[string][]byte{mathfont.File: otf, mathfont.RangesFile: ranges.Bytes()}, nil
+	files := map[string][]byte{mathfont.File: otf, mathfont.RangesFile: ranges.Bytes()}
+	return &renderedMath{files: files, glyphs: gs}, nil
 }
 
 // glyphSet returns the glyphs of a parameter set.  Tests replace it by a

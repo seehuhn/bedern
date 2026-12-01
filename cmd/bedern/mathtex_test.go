@@ -4,6 +4,7 @@
 package main
 
 import (
+	"bytes"
 	"fmt"
 	"os"
 	"os/exec"
@@ -183,4 +184,155 @@ func writeTemp(t *testing.T, name string, data []byte) string {
 		t.Fatal(err)
 	}
 	return path
+}
+
+// TestMathPDFLaTeX sets formulas under pdfLaTeX with the four symbol fonts
+// of the kernel declared on the fonts of mathematics of the tree: letters,
+// Greek, scripts, fractions, radicals and delimiters of several sizes up to
+// the extensible ones, the big operators in text and display style, accents
+// and the names of operators.  The log reports no missing character and no
+// font warning, and every font of the PDF file is a subset of Bedern or
+// Bedern Math, embedded.
+func TestMathPDFLaTeX(t *testing.T) {
+	t.Parallel()
+	if testing.Short() {
+		t.Skip("Bedern Math is not built")
+	}
+	pdflatex := needTool(t, "pdflatex")
+	pdffonts := needTool(t, "pdffonts")
+	dir, tree := t.TempDir(), sharedTree(t)
+	_, log, ok := compile(t, dir, tree, pdflatex, "formulas", mathDocument)
+	if !ok {
+		return
+	}
+	for _, bad := range []string{"Missing character", "Font Warning", "not loadable", "pdfTeX warning"} {
+		if bytes.Contains(log, []byte(bad)) {
+			t.Errorf("the log says %q", bad)
+		}
+	}
+	out, err := exec.Command(pdffonts, filepath.Join(dir, "formulas.pdf")).Output()
+	if err != nil {
+		t.Fatal(err)
+	}
+	subset := regexp.MustCompile(`^[A-Z]{6}\+(Bedern-Regular|BedernMath-Regular)$`)
+	math := false
+	for _, line := range strings.Split(string(out), "\n")[2:] {
+		f := strings.Fields(line)
+		if len(f) < 7 {
+			continue
+		}
+		if !subset.MatchString(f[0]) {
+			t.Errorf("the PDF file has the font %s, not a subset of Bedern", f[0])
+		}
+		if emb := f[len(f)-5]; emb != "yes" {
+			t.Errorf("the font %s is not embedded", f[0])
+		}
+		math = math || strings.HasSuffix(f[0], "+BedernMath-Regular")
+	}
+	if !math {
+		t.Error("the PDF file does not have Bedern Math")
+	}
+}
+
+// mathDocument is the document of TestMathPDFLaTeX.
+const mathDocument = `\documentclass{article}
+\usepackage{bedern}
+\tracinglostchars=1
+\begin{document}
+Letters $a+b=c$, $f(x)=\alpha x^2+\beta_1 y_{ij}$, $\Gamma\Delta\Omega$, $T_n^2$,
+$f_j V_k P^2_3$, $\sin x\cos y+\log z$, $\mathrm{diff}\,f$,
+$\hat x+\vec f+\widehat{abc}+\tilde y+\widetilde{xyz}$.
+Fractions $\frac{1}{2}+\frac{a+b}{c}$ and roots $\sqrt{x}+\sqrt{\frac{a}{b}}$.
+Operators $\sum_{i=1}^n a_i$ and $\int_0^1 f(x)\,dx$ and $\oint g$.
+\[
+  \sum_{i=1}^{n} \int_{0}^{\infty} e^{-x^2}\,dx
+  = \sqrt{\pi}\cdot\prod_{k} \bigcup_j A_j \leq \left(\frac{a}{b}\right)
+  \left[\frac{\frac{a}{b}}{\frac{c}{d}}\right]
+  \left\{\begin{array}{c}1\\2\\3\\4\\5\\6\end{array}\right\}
+  \left(\begin{array}{c}1\\2\\3\\4\\5\\6\\7\\8\\9\end{array}\right)
+\]
+\[
+  \bigl(\Bigl(\biggl(\Biggl(x\Biggr)\biggr)\Bigr)\bigr)
+  \bigl\{\Bigl\{\biggl\{\Biggl\{x\Biggr\}\biggr\}\Bigr\}\bigr\}
+  \bigl\langle\Bigl\langle\biggl\langle\Biggl\langle x\Biggr\rangle\biggr\rangle\Bigr\rangle\bigr\rangle
+  \bigl\lfloor\Bigl\lceil\biggl|\Biggl\| x\Biggr\|\biggr|\Bigr\rceil\bigr\rfloor
+  \sqrt{\frac{\frac{a}{b}}{\frac{c}{d}}}
+  \sqrt{\begin{array}{c}1\\2\\3\\4\\5\\6\\7\end{array}}
+  \left|\begin{array}{c}1\\2\\3\\4\\5\\6\\7\end{array}\right\|
+  \left\lfloor\begin{array}{c}1\\2\\3\\4\\5\\6\\7\end{array}\right\rceil
+  \overbrace{a+b+c+d}^{n}\underbrace{x+y}_{2}
+\]
+\end{document}
+`
+
+// TestMathPackage requires that the package sets mathematics in Bedern Math
+// unless the option nomath is given: under pdfLaTeX alone, with amssymb
+// loaded before or after it and with exscale, and under LuaLaTeX.  The fonts
+// of the letters, the operators and the large symbols are then those of
+// Bedern, and with nomath no font of the PDF file is Bedern Math.
+func TestMathPackage(t *testing.T) {
+	t.Parallel()
+	if testing.Short() {
+		t.Skip("Bedern Math is not built")
+	}
+	pdffonts := needTool(t, "pdffonts")
+	tree := sharedTree(t)
+	const body = `\begin{document}\tracinglostchars=1
+$a+b=\sum_{i=1}^n \alpha_i$, $\oldstylenums{123}$, $\left(\frac ab\right)\leq\sqrt{x}$, $\mathbb{R}$
+\[\int_0^1 f\,\mathrm{d}x\]
+\end{document}
+`
+	for _, c := range []struct {
+		name, engine, preamble string
+		math                   bool
+	}{
+		{"alone", "pdflatex", `\usepackage{amsfonts}\usepackage{bedern}`, true},
+		{"before", "pdflatex", `\usepackage{amsmath,amssymb}\usepackage{bedern}`, true},
+		{"after", "pdflatex", `\usepackage{bedern}\usepackage{amssymb,amsmath,exscale}`, true},
+		{"nomath", "pdflatex", `\usepackage[nomath]{bedern}\usepackage{amssymb}`, false},
+		{"unicode", "lualatex", `\usepackage{amssymb}\usepackage{bedern}`, true},
+	} {
+		t.Run(c.name, func(t *testing.T) {
+			t.Parallel()
+			engine := needTool(t, c.engine)
+			dir := t.TempDir()
+			src := `\documentclass{article}` + c.preamble + "\n" + body
+			if c.engine == "lualatex" {
+				// \oldstylenums gives a font warning in a formula there.
+				src = strings.Replace(src, `$\oldstylenums{123}$, `, "", 1)
+			}
+			if err := os.WriteFile(filepath.Join(dir, "doc.tex"), []byte(src), 0o666); err != nil {
+				t.Fatal(err)
+			}
+			cmd := exec.Command(engine, "-interaction=nonstopmode", "-halt-on-error", "doc.tex")
+			cmd.Dir = dir
+			cmd.Env = append(os.Environ(), "TEXMFHOME="+tree)
+			if out, err := cmd.CombinedOutput(); err != nil {
+				t.Fatalf("%v\n%s", err, out)
+			}
+			log, err := os.ReadFile(filepath.Join(dir, "doc.log"))
+			if err != nil {
+				t.Fatal(err)
+			}
+			for _, bad := range []string{"Missing character", "Font Warning", "not loadable"} {
+				if bytes.Contains(log, []byte(bad)) {
+					t.Errorf("the log says %q", bad)
+				}
+			}
+			out, err := exec.Command(pdffonts, filepath.Join(dir, "doc.pdf")).Output()
+			if err != nil {
+				t.Fatal(err)
+			}
+			if got := bytes.Contains(out, []byte("+BedernMath-Regular")); got != c.math {
+				t.Errorf("the PDF file has Bedern Math: %v, want %v\n%s", got, c.math, out)
+			}
+			if c.math {
+				for _, other := range []string{"CMMI", "CMR", "CMEX", "LatinModernMath"} {
+					if bytes.Contains(out, []byte("+"+other)) {
+						t.Errorf("the PDF file has a font %s\n%s", other, out)
+					}
+				}
+			}
+		})
+	}
 }

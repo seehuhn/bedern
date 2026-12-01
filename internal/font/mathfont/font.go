@@ -171,7 +171,7 @@ func Font(p design.Params, gs []Glyph, now time.Time) (*sfnt.Font, error) {
 		Kerns:               map[glyph.ID]*mathtable.KernInfo{},
 		Vertical:            map[glyph.ID]*mathtable.Construction{},
 		Horizontal:          map[glyph.ID]*mathtable.Construction{},
-		MinConnectorOverlap: funit.Uint16(math.Round(p.Punct.MathThick / 2)),
+		MinConnectorOverlap: funit.Uint16(math.Round(MinConnectorOverlap(p))),
 	}
 	for i, g := range gs {
 		gid := glyph.ID(i)
@@ -330,6 +330,10 @@ func Font(p design.Params, gs []Glyph, now time.Time) (*sfnt.Font, error) {
 	font.Gsub = gsubInfo(id)
 	return font, nil
 }
+
+// MinConnectorOverlap returns the least overlap of two parts of an assembly,
+// the value of the MATH table: half the rule.
+func MinConnectorOverlap(p design.Params) float64 { return p.Punct.MathThick / 2 }
 
 // topAccent returns the attachment of a top accent: the middle of the ink.
 func topAccent(path outline.Path) float64 {

@@ -54,6 +54,7 @@ type runResult struct {
 	files map[string][]byte
 	tree  map[string][]byte
 	fonts []*rendered
+	math  *renderedMath
 }
 
 var (
@@ -81,15 +82,14 @@ func ran(t *testing.T) runResult {
 		}
 		// The routine tier leaves out Bedern Math, which costs about 15
 		// seconds of processor time, and the italic (see TestMain).
-		var math map[string][]byte
 		if !testing.Short() {
 			var err error
-			if math, err = renderMath(now, true); err != nil {
+			if runOut.math, err = renderMath(now, true); err != nil {
 				runFailed = err
 				return
 			}
 		}
-		if runFailed = write(dir, tree, runOut.fonts, math, now); runFailed != nil {
+		if runFailed = write(dir, tree, runOut.fonts, runOut.math, now); runFailed != nil {
 			return
 		}
 		entries, err := os.ReadDir(dir)
@@ -139,7 +139,7 @@ func texOf(t *testing.T) (map[string][]byte, []tex.Report) {
 	t.Helper()
 	r := ran(t)
 	texOnce.Do(func() {
-		texFilesOf, texReports, texErr = texFiles(r.fonts, time.Unix(runTime, 0).UTC())
+		texFilesOf, texReports, texErr = texFiles(r.fonts, r.math, time.Unix(runTime, 0).UTC())
 	})
 	if texErr != nil {
 		t.Fatal(texErr)
@@ -465,7 +465,8 @@ func readTables(t *testing.T, file string, data []byte) map[string][]byte {
 
 // TestTree checks the files for TeX which run writes: the fonts in both
 // formats, the licence, the metric files of both fonts in both encodings and
-// the text files, at their places in the tree.
+// the text files, at their places in the tree, and in the full tier the
+// files of the fonts of mathematics, Bedern Math and the file of its ranges.
 func TestTree(t *testing.T) {
 	t.Parallel()
 	r := ran(t)
@@ -500,6 +501,19 @@ func TestTree(t *testing.T) {
 			"fonts/type1/public/bedern/Bedern-Italic.pfb")
 		slices.Sort(want)
 	}
+	if !testing.Short() {
+		want = append(want,
+			"fonts/opentype/public/bedern/BedernMath-Regular.otf",
+			"fonts/type1/public/bedern/BedernMath-Regular.pfb",
+			"tex/latex/bedern/bedern-math-ranges.tex")
+		for _, e := range tex.MathEncodings {
+			want = append(want,
+				tex.DirTFM+"/"+tex.MathTFM(e)+".tfm",
+				tex.DirEnc+"/"+e.EncFile(),
+				tex.DirLaTeX+"/"+tex.FDFile(e))
+		}
+		slices.Sort(want)
+	}
 	if slices.Contains(fontFiles(), "Bedern-BoldItalic.otf") {
 		want = append(want,
 			"fonts/opentype/public/bedern/Bedern-BoldItalic.otf",
@@ -523,6 +537,16 @@ func TestTree(t *testing.T) {
 	}
 	if string(r.tree[tex.DirDoc+"/"+bedern.LicenseFile]) != bedern.OFL {
 		t.Error("OFL.txt in the tree differs from the embedded licence")
+	}
+	if !testing.Short() {
+		for path, file := range map[string]string{
+			tex.DirOpenType + "/" + mathfont.File:    mathfont.File,
+			tex.DirLaTeX + "/" + mathfont.RangesFile: mathfont.RangesFile,
+		} {
+			if !bytes.Equal(r.tree[path], r.files[file]) {
+				t.Errorf("%s in the tree differs from the file of the command", file)
+			}
+		}
 	}
 }
 

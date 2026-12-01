@@ -580,21 +580,12 @@ func TestUnicodeOf(t *testing.T) {
 	}
 }
 
-// TestLicence checks that every generated text file carries the notice of the
-// LaTeX Project Public License with the address of its text and the list of
-// the files of the work, and no other licence.
+// TestLicence checks that every generated text file, of the text fonts and
+// of the fonts of mathematics, carries the notice of the LaTeX Project
+// Public License with the address of its text and the list of the files of
+// the work, and no other licence.
 func TestLicence(t *testing.T) {
-	p := design.Regular()
-	gs := allGlyphs()
-	fonts := []*Font{
-		{Style: design.RegularStyle(), Series: "m", Glyphs: gs},
-		{Style: design.BoldStyle(), Series: "b", Glyphs: gs},
-	}
-	none := func(a, b int) int { return 0 }
-	files, _, err := Files(fonts, []design.Params{p, p}, []KernFunc{none, none}, testNow)
-	if err != nil {
-		t.Fatal(err)
-	}
+	files := syntheticFiles(t)
 	listed := strings.Join(workFiles(), ", ")
 	count := 0
 	for name, data := range files {
@@ -619,8 +610,8 @@ func TestLicence(t *testing.T) {
 			t.Errorf("%s names the licence of the fonts as its own", name)
 		}
 	}
-	if count != 8 {
-		t.Errorf("%d text files, want 8", count)
+	if count != 16 {
+		t.Errorf("%d text files, want 16", count)
 	}
 	for _, f := range strings.Split(listed, ", ") {
 		if f == MathRangesFile {
