@@ -1,30 +1,30 @@
-regular quotesinglbase.ts1 210 39de0d0df134
-stem70 quotesinglbase.ts1 210 39de0d0df134
-stem95 quotesinglbase.ts1 210 39de0d0df134
-xheight430 quotesinglbase.ts1 210 20d888453a1f
-xheight480 quotesinglbase.ts1 210 3e951a2bba65
-counter150 quotesinglbase.ts1 210 39de0d0df134
-counter230 quotesinglbase.ts1 210 39de0d0df134
-serif40 quotesinglbase.ts1 210 39de0d0df134
-serif90 quotesinglbase.ts1 210 39de0d0df134
-stem70-counter230 quotesinglbase.ts1 210 39de0d0df134
-stem95-counter150 quotesinglbase.ts1 210 39de0d0df134
-xheight430-serif90 quotesinglbase.ts1 210 20d888453a1f
-xheight480-serif40 quotesinglbase.ts1 210 3e951a2bba65
-curve100 quotesinglbase.ts1 210 39de0d0df134
-thin26 quotesinglbase.ts1 210 39de0d0df134
-e-a-s-up quotesinglbase.ts1 210 39de0d0df134
-e-a-s-down quotesinglbase.ts1 210 39de0d0df134
-f-t-j-up quotesinglbase.ts1 210 39de0d0df134
-f-t-j-down quotesinglbase.ts1 210 39de0d0df134
-g-up quotesinglbase.ts1 210 39de0d0df134
-g-down quotesinglbase.ts1 210 39de0d0df134
-v-w-y-up quotesinglbase.ts1 210 39de0d0df134
-v-w-y-down quotesinglbase.ts1 210 39de0d0df134
-x-z-k-up quotesinglbase.ts1 210 39de0d0df134
-x-z-k-down quotesinglbase.ts1 210 39de0d0df134
-caps-up quotesinglbase.ts1 210 39de0d0df134
-caps-down quotesinglbase.ts1 210 39de0d0df134
-punct-up quotesinglbase.ts1 206 ef415bdf9181
-punct-down quotesinglbase.ts1 190 9a3a62459d19
-bold quotesinglbase.ts1 236 0fa81aaa052a
+regular quotesinglbase.ts1 210 M 90 -149 L 120 -149 L 140 112 L 70 112 L 90 -149 Z
+stem70 quotesinglbase.ts1 210 M 90 -149 L 120 -149 L 140 112 L 70 112 L 90 -149 Z
+stem95 quotesinglbase.ts1 210 M 90 -149 L 120 -149 L 140 112 L 70 112 L 90 -149 Z
+xheight430 quotesinglbase.ts1 210 M 90 -153 L 120 -153 L 140 108 L 70 108 L 90 -153 Z
+xheight480 quotesinglbase.ts1 210 M 90 -141 L 120 -141 L 140 120 L 70 120 L 90 -141 Z
+counter150 quotesinglbase.ts1 210 M 90 -149 L 120 -149 L 140 112 L 70 112 L 90 -149 Z
+counter230 quotesinglbase.ts1 210 M 90 -149 L 120 -149 L 140 112 L 70 112 L 90 -149 Z
+serif40 quotesinglbase.ts1 210 M 90 -149 L 120 -149 L 140 112 L 70 112 L 90 -149 Z
+serif90 quotesinglbase.ts1 210 M 90 -149 L 120 -149 L 140 112 L 70 112 L 90 -149 Z
+stem70-counter230 quotesinglbase.ts1 210 M 90 -149 L 120 -149 L 140 112 L 70 112 L 90 -149 Z
+stem95-counter150 quotesinglbase.ts1 210 M 90 -149 L 120 -149 L 140 112 L 70 112 L 90 -149 Z
+xheight430-serif90 quotesinglbase.ts1 210 M 90 -153 L 120 -153 L 140 108 L 70 108 L 90 -153 Z
+xheight480-serif40 quotesinglbase.ts1 210 M 90 -141 L 120 -141 L 140 120 L 70 120 L 90 -141 Z
+curve100 quotesinglbase.ts1 210 M 90 -149 L 120 -149 L 140 112 L 70 112 L 90 -149 Z
+thin26 quotesinglbase.ts1 210 M 90 -149 L 120 -149 L 140 112 L 70 112 L 90 -149 Z
+e-a-s-up quotesinglbase.ts1 210 M 90 -149 L 120 -149 L 140 112 L 70 112 L 90 -149 Z
+e-a-s-down quotesinglbase.ts1 210 M 90 -149 L 120 -149 L 140 112 L 70 112 L 90 -149 Z
+f-t-j-up quotesinglbase.ts1 210 M 90 -149 L 120 -149 L 140 112 L 70 112 L 90 -149 Z
+f-t-j-down quotesinglbase.ts1 210 M 90 -149 L 120 -149 L 140 112 L 70 112 L 90 -149 Z
+g-up quotesinglbase.ts1 210 M 90 -149 L 120 -149 L 140 112 L 70 112 L 90 -149 Z
+g-down quotesinglbase.ts1 210 M 90 -149 L 120 -149 L 140 112 L 70 112 L 90 -149 Z
+v-w-y-up quotesinglbase.ts1 210 M 90 -149 L 120 -149 L 140 112 L 70 112 L 90 -149 Z
+v-w-y-down quotesinglbase.ts1 210 M 90 -149 L 120 -149 L 140 112 L 70 112 L 90 -149 Z
+x-z-k-up quotesinglbase.ts1 210 M 90 -149 L 120 -149 L 140 112 L 70 112 L 90 -149 Z
+x-z-k-down quotesinglbase.ts1 210 M 90 -149 L 120 -149 L 140 112 L 70 112 L 90 -149 Z
+caps-up quotesinglbase.ts1 210 M 90 -149 L 120 -149 L 140 112 L 70 112 L 90 -149 Z
+caps-down quotesinglbase.ts1 210 M 90 -149 L 120 -149 L 140 112 L 70 112 L 90 -149 Z
+punct-up quotesinglbase.ts1 206 M 85 -168 L 121 -168 L 136 112 L 70 112 L 85 -168 Z
+punct-down quotesinglbase.ts1 190 M 82 -128 L 108 -128 L 120 112 L 70 112 L 82 -128 Z
+bold quotesinglbase.ts1 236 M 97 -149 L 139 -149 L 166 112 L 71 112 L 97 -149 Z

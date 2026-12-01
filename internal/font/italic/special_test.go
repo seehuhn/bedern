@@ -94,7 +94,7 @@ func TestEthSchwaMicro(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if m.Advance != mu.Advance || fingerprint(m.Path) != fingerprint(mu.Path) {
+	if m.Advance != mu.Advance || outlineText(m.Path) != outlineText(mu.Path) {
 		t.Error("µ is not the μ of the maths italic")
 	}
 	if m.Rune != 'µ' || mu.Rune != 'μ' {

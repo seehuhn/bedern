@@ -1,30 +1,30 @@
-regular guilsinglleft 269 cb30d8c1c239
-stem70 guilsinglleft 269 efa9e5cfcf77
-stem95 guilsinglleft 269 a7da08fc744f
-xheight430 guilsinglleft 261 6fe4f694c8c2
-xheight480 guilsinglleft 282 27124c8f44bd
-counter150 guilsinglleft 269 cb30d8c1c239
-counter230 guilsinglleft 269 cb30d8c1c239
-serif40 guilsinglleft 269 cb30d8c1c239
-serif90 guilsinglleft 269 cb30d8c1c239
-stem70-counter230 guilsinglleft 269 efa9e5cfcf77
-stem95-counter150 guilsinglleft 269 a7da08fc744f
-xheight430-serif90 guilsinglleft 261 6fe4f694c8c2
-xheight480-serif40 guilsinglleft 282 27124c8f44bd
-curve100 guilsinglleft 269 cb30d8c1c239
-thin26 guilsinglleft 269 cb30d8c1c239
-e-a-s-up guilsinglleft 269 cb30d8c1c239
-e-a-s-down guilsinglleft 269 cb30d8c1c239
-f-t-j-up guilsinglleft 269 cb30d8c1c239
-f-t-j-down guilsinglleft 269 cb30d8c1c239
-g-up guilsinglleft 269 cb30d8c1c239
-g-down guilsinglleft 269 cb30d8c1c239
-v-w-y-up guilsinglleft 269 cb30d8c1c239
-v-w-y-down guilsinglleft 269 cb30d8c1c239
-x-z-k-up guilsinglleft 269 cb30d8c1c239
-x-z-k-down guilsinglleft 269 cb30d8c1c239
-caps-up guilsinglleft 269 cb30d8c1c239
-caps-down guilsinglleft 269 cb30d8c1c239
-punct-up guilsinglleft 269 cb30d8c1c239
-punct-down guilsinglleft 269 cb30d8c1c239
-bold guilsinglleft 269 b44fe2fc0eb6
+regular guilsinglleft 269 M 46 252 L 46 240 L 223 57 L 223 113 L 94 246 L 223 380 L 223 436 L 46 252 Z
+stem70 guilsinglleft 269 M 46 252 L 46 240 L 223 57 L 223 105 L 87 246 L 223 388 L 223 436 L 46 252 Z
+stem95 guilsinglleft 269 M 46 252 L 46 240 L 223 57 L 223 122 L 103 246 L 223 370 L 223 436 L 46 252 Z
+xheight430 guilsinglleft 261 M 46 243 L 46 231 L 216 55 L 216 111 L 94 237 L 216 362 L 216 418 L 46 243 Z
+xheight480 guilsinglleft 282 M 46 270 L 46 258 L 236 61 L 236 117 L 94 264 L 236 411 L 236 467 L 46 270 Z
+counter150 guilsinglleft 269 M 46 252 L 46 240 L 223 57 L 223 113 L 94 246 L 223 380 L 223 436 L 46 252 Z
+counter230 guilsinglleft 269 M 46 252 L 46 240 L 223 57 L 223 113 L 94 246 L 223 380 L 223 436 L 46 252 Z
+serif40 guilsinglleft 269 M 46 252 L 46 240 L 223 57 L 223 113 L 94 246 L 223 380 L 223 436 L 46 252 Z
+serif90 guilsinglleft 269 M 46 252 L 46 240 L 223 57 L 223 113 L 94 246 L 223 380 L 223 436 L 46 252 Z
+stem70-counter230 guilsinglleft 269 M 46 252 L 46 240 L 223 57 L 223 105 L 87 246 L 223 388 L 223 436 L 46 252 Z
+stem95-counter150 guilsinglleft 269 M 46 252 L 46 240 L 223 57 L 223 122 L 103 246 L 223 370 L 223 436 L 46 252 Z
+xheight430-serif90 guilsinglleft 261 M 46 243 L 46 231 L 216 55 L 216 111 L 94 237 L 216 362 L 216 418 L 46 243 Z
+xheight480-serif40 guilsinglleft 282 M 46 270 L 46 258 L 236 61 L 236 117 L 94 264 L 236 411 L 236 467 L 46 270 Z
+curve100 guilsinglleft 269 M 46 252 L 46 240 L 223 57 L 223 113 L 94 246 L 223 380 L 223 436 L 46 252 Z
+thin26 guilsinglleft 269 M 46 252 L 46 240 L 223 57 L 223 113 L 94 246 L 223 380 L 223 436 L 46 252 Z
+e-a-s-up guilsinglleft 269 M 46 252 L 46 240 L 223 57 L 223 113 L 94 246 L 223 380 L 223 436 L 46 252 Z
+e-a-s-down guilsinglleft 269 M 46 252 L 46 240 L 223 57 L 223 113 L 94 246 L 223 380 L 223 436 L 46 252 Z
+f-t-j-up guilsinglleft 269 M 46 252 L 46 240 L 223 57 L 223 113 L 94 246 L 223 380 L 223 436 L 46 252 Z
+f-t-j-down guilsinglleft 269 M 46 252 L 46 240 L 223 57 L 223 113 L 94 246 L 223 380 L 223 436 L 46 252 Z
+g-up guilsinglleft 269 M 46 252 L 46 240 L 223 57 L 223 113 L 94 246 L 223 380 L 223 436 L 46 252 Z
+g-down guilsinglleft 269 M 46 252 L 46 240 L 223 57 L 223 113 L 94 246 L 223 380 L 223 436 L 46 252 Z
+v-w-y-up guilsinglleft 269 M 46 252 L 46 240 L 223 57 L 223 113 L 94 246 L 223 380 L 223 436 L 46 252 Z
+v-w-y-down guilsinglleft 269 M 46 252 L 46 240 L 223 57 L 223 113 L 94 246 L 223 380 L 223 436 L 46 252 Z
+x-z-k-up guilsinglleft 269 M 46 252 L 46 240 L 223 57 L 223 113 L 94 246 L 223 380 L 223 436 L 46 252 Z
+x-z-k-down guilsinglleft 269 M 46 252 L 46 240 L 223 57 L 223 113 L 94 246 L 223 380 L 223 436 L 46 252 Z
+caps-up guilsinglleft 269 M 46 252 L 46 240 L 223 57 L 223 113 L 94 246 L 223 380 L 223 436 L 46 252 Z
+caps-down guilsinglleft 269 M 46 252 L 46 240 L 223 57 L 223 113 L 94 246 L 223 380 L 223 436 L 46 252 Z
+punct-up guilsinglleft 269 M 46 252 L 46 240 L 223 57 L 223 113 L 94 246 L 223 380 L 223 436 L 46 252 Z
+punct-down guilsinglleft 269 M 46 252 L 46 240 L 223 57 L 223 113 L 94 246 L 223 380 L 223 436 L 46 252 Z
+bold guilsinglleft 269 M 46 252 L 46 240 L 223 57 L 223 147 L 127 246 L 223 346 L 223 436 L 46 252 Z

@@ -1,30 +1,30 @@
-regular circumflex 376 ae20a6fc370c
-stem70 circumflex 376 ae20a6fc370c
-stem95 circumflex 376 ae20a6fc370c
-xheight430 circumflex 376 790c64bae5d7
-xheight480 circumflex 376 7c8685ccbe48
-counter150 circumflex 376 ae20a6fc370c
-counter230 circumflex 376 ae20a6fc370c
-serif40 circumflex 376 ae20a6fc370c
-serif90 circumflex 376 ae20a6fc370c
-stem70-counter230 circumflex 376 ae20a6fc370c
-stem95-counter150 circumflex 376 ae20a6fc370c
-xheight430-serif90 circumflex 376 790c64bae5d7
-xheight480-serif40 circumflex 376 7c8685ccbe48
-curve100 circumflex 376 ae20a6fc370c
-thin26 circumflex 376 ae20a6fc370c
-e-a-s-up circumflex 376 ae20a6fc370c
-e-a-s-down circumflex 376 ae20a6fc370c
-f-t-j-up circumflex 376 ae20a6fc370c
-f-t-j-down circumflex 376 ae20a6fc370c
-g-up circumflex 376 ae20a6fc370c
-g-down circumflex 376 ae20a6fc370c
-v-w-y-up circumflex 376 ae20a6fc370c
-v-w-y-down circumflex 376 ae20a6fc370c
-x-z-k-up circumflex 376 ae20a6fc370c
-x-z-k-down circumflex 376 ae20a6fc370c
-caps-up circumflex 376 ae20a6fc370c
-caps-down circumflex 376 ae20a6fc370c
-punct-up circumflex 376 ae20a6fc370c
-punct-down circumflex 376 ae20a6fc370c
-bold circumflex 400 db71a86c3768
+regular circumflex 376 M 40 508 L 105 508 L 188 593 L 271 508 L 336 508 L 188 658 L 40 508 Z
+stem70 circumflex 376 M 40 508 L 105 508 L 188 593 L 271 508 L 336 508 L 188 658 L 40 508 Z
+stem95 circumflex 376 M 40 508 L 105 508 L 188 593 L 271 508 L 336 508 L 188 658 L 40 508 Z
+xheight430 circumflex 376 M 40 490 L 105 490 L 188 575 L 271 490 L 336 490 L 188 640 L 40 490 Z
+xheight480 circumflex 376 M 40 540 L 105 540 L 188 625 L 271 540 L 336 540 L 188 690 L 40 540 Z
+counter150 circumflex 376 M 40 508 L 105 508 L 188 593 L 271 508 L 336 508 L 188 658 L 40 508 Z
+counter230 circumflex 376 M 40 508 L 105 508 L 188 593 L 271 508 L 336 508 L 188 658 L 40 508 Z
+serif40 circumflex 376 M 40 508 L 105 508 L 188 593 L 271 508 L 336 508 L 188 658 L 40 508 Z
+serif90 circumflex 376 M 40 508 L 105 508 L 188 593 L 271 508 L 336 508 L 188 658 L 40 508 Z
+stem70-counter230 circumflex 376 M 40 508 L 105 508 L 188 593 L 271 508 L 336 508 L 188 658 L 40 508 Z
+stem95-counter150 circumflex 376 M 40 508 L 105 508 L 188 593 L 271 508 L 336 508 L 188 658 L 40 508 Z
+xheight430-serif90 circumflex 376 M 40 490 L 105 490 L 188 575 L 271 490 L 336 490 L 188 640 L 40 490 Z
+xheight480-serif40 circumflex 376 M 40 540 L 105 540 L 188 625 L 271 540 L 336 540 L 188 690 L 40 540 Z
+curve100 circumflex 376 M 40 508 L 105 508 L 188 593 L 271 508 L 336 508 L 188 658 L 40 508 Z
+thin26 circumflex 376 M 40 508 L 105 508 L 188 593 L 271 508 L 336 508 L 188 658 L 40 508 Z
+e-a-s-up circumflex 376 M 40 508 L 105 508 L 188 593 L 271 508 L 336 508 L 188 658 L 40 508 Z
+e-a-s-down circumflex 376 M 40 508 L 105 508 L 188 593 L 271 508 L 336 508 L 188 658 L 40 508 Z
+f-t-j-up circumflex 376 M 40 508 L 105 508 L 188 593 L 271 508 L 336 508 L 188 658 L 40 508 Z
+f-t-j-down circumflex 376 M 40 508 L 105 508 L 188 593 L 271 508 L 336 508 L 188 658 L 40 508 Z
+g-up circumflex 376 M 40 508 L 105 508 L 188 593 L 271 508 L 336 508 L 188 658 L 40 508 Z
+g-down circumflex 376 M 40 508 L 105 508 L 188 593 L 271 508 L 336 508 L 188 658 L 40 508 Z
+v-w-y-up circumflex 376 M 40 508 L 105 508 L 188 593 L 271 508 L 336 508 L 188 658 L 40 508 Z
+v-w-y-down circumflex 376 M 40 508 L 105 508 L 188 593 L 271 508 L 336 508 L 188 658 L 40 508 Z
+x-z-k-up circumflex 376 M 40 508 L 105 508 L 188 593 L 271 508 L 336 508 L 188 658 L 40 508 Z
+x-z-k-down circumflex 376 M 40 508 L 105 508 L 188 593 L 271 508 L 336 508 L 188 658 L 40 508 Z
+caps-up circumflex 376 M 40 508 L 105 508 L 188 593 L 271 508 L 336 508 L 188 658 L 40 508 Z
+caps-down circumflex 376 M 40 508 L 105 508 L 188 593 L 271 508 L 336 508 L 188 658 L 40 508 Z
+punct-up circumflex 376 M 40 508 L 105 508 L 188 593 L 271 508 L 336 508 L 188 658 L 40 508 Z
+punct-down circumflex 376 M 40 508 L 105 508 L 188 593 L 271 508 L 336 508 L 188 658 L 40 508 Z
+bold circumflex 400 M 40 508 L 130 508 L 200 579 L 270 508 L 360 508 L 200 670 L 40 508 Z

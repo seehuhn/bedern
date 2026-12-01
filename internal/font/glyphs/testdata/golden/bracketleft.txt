@@ -1,30 +1,30 @@
-regular bracketleft 300 221650a6f5c4
-stem70 bracketleft 300 221650a6f5c4
-stem95 bracketleft 300 221650a6f5c4
-xheight430 bracketleft 300 221650a6f5c4
-xheight480 bracketleft 300 221650a6f5c4
-counter150 bracketleft 300 221650a6f5c4
-counter230 bracketleft 300 221650a6f5c4
-serif40 bracketleft 300 221650a6f5c4
-serif90 bracketleft 300 221650a6f5c4
-stem70-counter230 bracketleft 300 221650a6f5c4
-stem95-counter150 bracketleft 300 221650a6f5c4
-xheight430-serif90 bracketleft 300 221650a6f5c4
-xheight480-serif40 bracketleft 300 221650a6f5c4
-curve100 bracketleft 300 221650a6f5c4
-thin26 bracketleft 300 221650a6f5c4
-e-a-s-up bracketleft 300 221650a6f5c4
-e-a-s-down bracketleft 300 221650a6f5c4
-f-t-j-up bracketleft 300 221650a6f5c4
-f-t-j-down bracketleft 300 221650a6f5c4
-g-up bracketleft 300 221650a6f5c4
-g-down bracketleft 300 221650a6f5c4
-v-w-y-up bracketleft 300 221650a6f5c4
-v-w-y-down bracketleft 300 221650a6f5c4
-x-z-k-up bracketleft 300 221650a6f5c4
-x-z-k-down bracketleft 300 221650a6f5c4
-caps-up bracketleft 300 96181e4a73f0
-caps-down bracketleft 300 f2824017dd15
-punct-up bracketleft 312 4b0dc99f140e
-punct-down bracketleft 274 7ff84fc10a25
-bold bracketleft 344 fa48f4153820
+regular bracketleft 300 M 76 -215 L 262 -215 L 262 -177 L 150 -177 L 150 702 L 262 702 L 262 740 L 76 740 L 76 -215 Z
+stem70 bracketleft 300 M 76 -215 L 262 -215 L 262 -177 L 150 -177 L 150 702 L 262 702 L 262 740 L 76 740 L 76 -215 Z
+stem95 bracketleft 300 M 76 -215 L 262 -215 L 262 -177 L 150 -177 L 150 702 L 262 702 L 262 740 L 76 740 L 76 -215 Z
+xheight430 bracketleft 300 M 76 -215 L 262 -215 L 262 -177 L 150 -177 L 150 702 L 262 702 L 262 740 L 76 740 L 76 -215 Z
+xheight480 bracketleft 300 M 76 -215 L 262 -215 L 262 -177 L 150 -177 L 150 702 L 262 702 L 262 740 L 76 740 L 76 -215 Z
+counter150 bracketleft 300 M 76 -215 L 262 -215 L 262 -177 L 150 -177 L 150 702 L 262 702 L 262 740 L 76 740 L 76 -215 Z
+counter230 bracketleft 300 M 76 -215 L 262 -215 L 262 -177 L 150 -177 L 150 702 L 262 702 L 262 740 L 76 740 L 76 -215 Z
+serif40 bracketleft 300 M 76 -215 L 262 -215 L 262 -177 L 150 -177 L 150 702 L 262 702 L 262 740 L 76 740 L 76 -215 Z
+serif90 bracketleft 300 M 76 -215 L 262 -215 L 262 -177 L 150 -177 L 150 702 L 262 702 L 262 740 L 76 740 L 76 -215 Z
+stem70-counter230 bracketleft 300 M 76 -215 L 262 -215 L 262 -177 L 150 -177 L 150 702 L 262 702 L 262 740 L 76 740 L 76 -215 Z
+stem95-counter150 bracketleft 300 M 76 -215 L 262 -215 L 262 -177 L 150 -177 L 150 702 L 262 702 L 262 740 L 76 740 L 76 -215 Z
+xheight430-serif90 bracketleft 300 M 76 -215 L 262 -215 L 262 -177 L 150 -177 L 150 702 L 262 702 L 262 740 L 76 740 L 76 -215 Z
+xheight480-serif40 bracketleft 300 M 76 -215 L 262 -215 L 262 -177 L 150 -177 L 150 702 L 262 702 L 262 740 L 76 740 L 76 -215 Z
+curve100 bracketleft 300 M 76 -215 L 262 -215 L 262 -177 L 150 -177 L 150 702 L 262 702 L 262 740 L 76 740 L 76 -215 Z
+thin26 bracketleft 300 M 76 -215 L 262 -215 L 262 -177 L 150 -177 L 150 702 L 262 702 L 262 740 L 76 740 L 76 -215 Z
+e-a-s-up bracketleft 300 M 76 -215 L 262 -215 L 262 -177 L 150 -177 L 150 702 L 262 702 L 262 740 L 76 740 L 76 -215 Z
+e-a-s-down bracketleft 300 M 76 -215 L 262 -215 L 262 -177 L 150 -177 L 150 702 L 262 702 L 262 740 L 76 740 L 76 -215 Z
+f-t-j-up bracketleft 300 M 76 -215 L 262 -215 L 262 -177 L 150 -177 L 150 702 L 262 702 L 262 740 L 76 740 L 76 -215 Z
+f-t-j-down bracketleft 300 M 76 -215 L 262 -215 L 262 -177 L 150 -177 L 150 702 L 262 702 L 262 740 L 76 740 L 76 -215 Z
+g-up bracketleft 300 M 76 -215 L 262 -215 L 262 -177 L 150 -177 L 150 702 L 262 702 L 262 740 L 76 740 L 76 -215 Z
+g-down bracketleft 300 M 76 -215 L 262 -215 L 262 -177 L 150 -177 L 150 702 L 262 702 L 262 740 L 76 740 L 76 -215 Z
+v-w-y-up bracketleft 300 M 76 -215 L 262 -215 L 262 -177 L 150 -177 L 150 702 L 262 702 L 262 740 L 76 740 L 76 -215 Z
+v-w-y-down bracketleft 300 M 76 -215 L 262 -215 L 262 -177 L 150 -177 L 150 702 L 262 702 L 262 740 L 76 740 L 76 -215 Z
+x-z-k-up bracketleft 300 M 76 -215 L 262 -215 L 262 -177 L 150 -177 L 150 702 L 262 702 L 262 740 L 76 740 L 76 -215 Z
+x-z-k-down bracketleft 300 M 76 -215 L 262 -215 L 262 -177 L 150 -177 L 150 702 L 262 702 L 262 740 L 76 740 L 76 -215 Z
+caps-up bracketleft 300 M 76 -215 L 262 -215 L 262 -177 L 150 -177 L 150 736 L 262 736 L 262 774 L 76 774 L 76 -215 Z
+caps-down bracketleft 300 M 76 -215 L 262 -215 L 262 -177 L 150 -177 L 150 669 L 262 669 L 262 707 L 76 707 L 76 -215 Z
+punct-up bracketleft 312 M 76 -224 L 274 -224 L 274 -180 L 150 -180 L 150 709 L 274 709 L 274 753 L 76 753 L 76 -224 Z
+punct-down bracketleft 274 M 76 -206 L 236 -206 L 236 -172 L 136 -172 L 136 693 L 236 693 L 236 727 L 76 727 L 76 -206 Z
+bold bracketleft 344 M 76 -215 L 306 -215 L 306 -162 L 194 -162 L 194 687 L 306 687 L 306 740 L 76 740 L 76 -215 Z

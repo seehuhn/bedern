@@ -1,30 +1,30 @@
-regular emdash 980 bdf0f4bf6adf
-stem70 emdash 980 bdf0f4bf6adf
-stem95 emdash 980 bdf0f4bf6adf
-xheight430 emdash 980 bdf0f4bf6adf
-xheight480 emdash 980 bdf0f4bf6adf
-counter150 emdash 980 bdf0f4bf6adf
-counter230 emdash 980 bdf0f4bf6adf
-serif40 emdash 980 bdf0f4bf6adf
-serif90 emdash 980 bdf0f4bf6adf
-stem70-counter230 emdash 980 bdf0f4bf6adf
-stem95-counter150 emdash 980 bdf0f4bf6adf
-xheight430-serif90 emdash 980 bdf0f4bf6adf
-xheight480-serif40 emdash 980 bdf0f4bf6adf
-curve100 emdash 980 bdf0f4bf6adf
-thin26 emdash 980 bdf0f4bf6adf
-e-a-s-up emdash 980 bdf0f4bf6adf
-e-a-s-down emdash 980 bdf0f4bf6adf
-f-t-j-up emdash 980 bdf0f4bf6adf
-f-t-j-down emdash 980 bdf0f4bf6adf
-g-up emdash 980 bdf0f4bf6adf
-g-down emdash 980 bdf0f4bf6adf
-v-w-y-up emdash 980 bdf0f4bf6adf
-v-w-y-down emdash 980 bdf0f4bf6adf
-x-z-k-up emdash 980 bdf0f4bf6adf
-x-z-k-down emdash 980 bdf0f4bf6adf
-caps-up emdash 980 bdf0f4bf6adf
-caps-down emdash 980 bdf0f4bf6adf
-punct-up emdash 980 c476145abb70
-punct-down emdash 980 30ca5e740c3b
-bold emdash 980 4ea2615a693c
+regular emdash 980 M 20 224 L 960 224 L 960 276 L 20 276 Z
+stem70 emdash 980 M 20 224 L 960 224 L 960 276 L 20 276 Z
+stem95 emdash 980 M 20 224 L 960 224 L 960 276 L 20 276 Z
+xheight430 emdash 980 M 20 224 L 960 224 L 960 276 L 20 276 Z
+xheight480 emdash 980 M 20 224 L 960 224 L 960 276 L 20 276 Z
+counter150 emdash 980 M 20 224 L 960 224 L 960 276 L 20 276 Z
+counter230 emdash 980 M 20 224 L 960 224 L 960 276 L 20 276 Z
+serif40 emdash 980 M 20 224 L 960 224 L 960 276 L 20 276 Z
+serif90 emdash 980 M 20 224 L 960 224 L 960 276 L 20 276 Z
+stem70-counter230 emdash 980 M 20 224 L 960 224 L 960 276 L 20 276 Z
+stem95-counter150 emdash 980 M 20 224 L 960 224 L 960 276 L 20 276 Z
+xheight430-serif90 emdash 980 M 20 224 L 960 224 L 960 276 L 20 276 Z
+xheight480-serif40 emdash 980 M 20 224 L 960 224 L 960 276 L 20 276 Z
+curve100 emdash 980 M 20 224 L 960 224 L 960 276 L 20 276 Z
+thin26 emdash 980 M 20 224 L 960 224 L 960 276 L 20 276 Z
+e-a-s-up emdash 980 M 20 224 L 960 224 L 960 276 L 20 276 Z
+e-a-s-down emdash 980 M 20 224 L 960 224 L 960 276 L 20 276 Z
+f-t-j-up emdash 980 M 20 224 L 960 224 L 960 276 L 20 276 Z
+f-t-j-down emdash 980 M 20 224 L 960 224 L 960 276 L 20 276 Z
+g-up emdash 980 M 20 224 L 960 224 L 960 276 L 20 276 Z
+g-down emdash 980 M 20 224 L 960 224 L 960 276 L 20 276 Z
+v-w-y-up emdash 980 M 20 224 L 960 224 L 960 276 L 20 276 Z
+v-w-y-down emdash 980 M 20 224 L 960 224 L 960 276 L 20 276 Z
+x-z-k-up emdash 980 M 20 224 L 960 224 L 960 276 L 20 276 Z
+x-z-k-down emdash 980 M 20 224 L 960 224 L 960 276 L 20 276 Z
+caps-up emdash 980 M 20 224 L 960 224 L 960 276 L 20 276 Z
+caps-down emdash 980 M 20 224 L 960 224 L 960 276 L 20 276 Z
+punct-up emdash 980 M 20 223 L 960 223 L 960 277 L 20 277 Z
+punct-down emdash 980 M 20 230 L 960 230 L 960 270 L 20 270 Z
+bold emdash 980 M 20 215 L 960 215 L 960 285 L 20 285 Z

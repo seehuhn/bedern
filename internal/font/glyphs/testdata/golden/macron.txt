@@ -1,30 +1,30 @@
-regular macron 350 e42cf68483dd
-stem70 macron 350 e42cf68483dd
-stem95 macron 350 e42cf68483dd
-xheight430 macron 350 ee580481f5a2
-xheight480 macron 350 cacec75cf3e1
-counter150 macron 350 e42cf68483dd
-counter230 macron 350 e42cf68483dd
-serif40 macron 350 e42cf68483dd
-serif90 macron 350 e42cf68483dd
-stem70-counter230 macron 350 e42cf68483dd
-stem95-counter150 macron 350 e42cf68483dd
-xheight430-serif90 macron 350 ee580481f5a2
-xheight480-serif40 macron 350 cacec75cf3e1
-curve100 macron 350 e42cf68483dd
-thin26 macron 350 e42cf68483dd
-e-a-s-up macron 350 e42cf68483dd
-e-a-s-down macron 350 e42cf68483dd
-f-t-j-up macron 350 e42cf68483dd
-f-t-j-down macron 350 e42cf68483dd
-g-up macron 350 e42cf68483dd
-g-down macron 350 e42cf68483dd
-v-w-y-up macron 350 e42cf68483dd
-v-w-y-down macron 350 e42cf68483dd
-x-z-k-up macron 350 e42cf68483dd
-x-z-k-down macron 350 e42cf68483dd
-caps-up macron 350 e42cf68483dd
-caps-down macron 350 e42cf68483dd
-punct-up macron 350 e42cf68483dd
-punct-down macron 350 e42cf68483dd
-bold macron 372 e122611e5a8a
+regular macron 350 M 40 548 L 310 548 L 310 592 L 40 592 L 40 548 Z
+stem70 macron 350 M 40 548 L 310 548 L 310 592 L 40 592 L 40 548 Z
+stem95 macron 350 M 40 548 L 310 548 L 310 592 L 40 592 L 40 548 Z
+xheight430 macron 350 M 40 530 L 310 530 L 310 574 L 40 574 L 40 530 Z
+xheight480 macron 350 M 40 580 L 310 580 L 310 624 L 40 624 L 40 580 Z
+counter150 macron 350 M 40 548 L 310 548 L 310 592 L 40 592 L 40 548 Z
+counter230 macron 350 M 40 548 L 310 548 L 310 592 L 40 592 L 40 548 Z
+serif40 macron 350 M 40 548 L 310 548 L 310 592 L 40 592 L 40 548 Z
+serif90 macron 350 M 40 548 L 310 548 L 310 592 L 40 592 L 40 548 Z
+stem70-counter230 macron 350 M 40 548 L 310 548 L 310 592 L 40 592 L 40 548 Z
+stem95-counter150 macron 350 M 40 548 L 310 548 L 310 592 L 40 592 L 40 548 Z
+xheight430-serif90 macron 350 M 40 530 L 310 530 L 310 574 L 40 574 L 40 530 Z
+xheight480-serif40 macron 350 M 40 580 L 310 580 L 310 624 L 40 624 L 40 580 Z
+curve100 macron 350 M 40 548 L 310 548 L 310 592 L 40 592 L 40 548 Z
+thin26 macron 350 M 40 548 L 310 548 L 310 592 L 40 592 L 40 548 Z
+e-a-s-up macron 350 M 40 548 L 310 548 L 310 592 L 40 592 L 40 548 Z
+e-a-s-down macron 350 M 40 548 L 310 548 L 310 592 L 40 592 L 40 548 Z
+f-t-j-up macron 350 M 40 548 L 310 548 L 310 592 L 40 592 L 40 548 Z
+f-t-j-down macron 350 M 40 548 L 310 548 L 310 592 L 40 592 L 40 548 Z
+g-up macron 350 M 40 548 L 310 548 L 310 592 L 40 592 L 40 548 Z
+g-down macron 350 M 40 548 L 310 548 L 310 592 L 40 592 L 40 548 Z
+v-w-y-up macron 350 M 40 548 L 310 548 L 310 592 L 40 592 L 40 548 Z
+v-w-y-down macron 350 M 40 548 L 310 548 L 310 592 L 40 592 L 40 548 Z
+x-z-k-up macron 350 M 40 548 L 310 548 L 310 592 L 40 592 L 40 548 Z
+x-z-k-down macron 350 M 40 548 L 310 548 L 310 592 L 40 592 L 40 548 Z
+caps-up macron 350 M 40 548 L 310 548 L 310 592 L 40 592 L 40 548 Z
+caps-down macron 350 M 40 548 L 310 548 L 310 592 L 40 592 L 40 548 Z
+punct-up macron 350 M 40 548 L 310 548 L 310 592 L 40 592 L 40 548 Z
+punct-down macron 350 M 40 548 L 310 548 L 310 592 L 40 592 L 40 548 Z
+bold macron 372 M 40 548 L 332 548 L 332 610 L 40 610 L 40 548 Z

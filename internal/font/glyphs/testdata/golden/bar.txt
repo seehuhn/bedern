@@ -1,30 +1,30 @@
-regular bar 268 528f29784bb8
-stem70 bar 268 528f29784bb8
-stem95 bar 268 528f29784bb8
-xheight430 bar 268 528f29784bb8
-xheight480 bar 268 528f29784bb8
-counter150 bar 268 528f29784bb8
-counter230 bar 268 528f29784bb8
-serif40 bar 268 528f29784bb8
-serif90 bar 268 528f29784bb8
-stem70-counter230 bar 268 528f29784bb8
-stem95-counter150 bar 268 528f29784bb8
-xheight430-serif90 bar 268 528f29784bb8
-xheight480-serif40 bar 268 528f29784bb8
-curve100 bar 268 528f29784bb8
-thin26 bar 268 528f29784bb8
-e-a-s-up bar 268 528f29784bb8
-e-a-s-down bar 268 528f29784bb8
-f-t-j-up bar 268 528f29784bb8
-f-t-j-down bar 268 528f29784bb8
-g-up bar 268 528f29784bb8
-g-down bar 268 528f29784bb8
-v-w-y-up bar 268 528f29784bb8
-v-w-y-down bar 268 528f29784bb8
-x-z-k-up bar 268 528f29784bb8
-x-z-k-down bar 268 528f29784bb8
-caps-up bar 268 76978e6ad500
-caps-down bar 268 fc327280eaed
-punct-up bar 274 a7d7fdc330bd
-punct-down bar 262 94a261495355
-bold bar 302 54e9fd75039d
+regular bar 268 M 106 -215 L 162 -215 L 162 740 L 106 740 Z
+stem70 bar 268 M 106 -215 L 162 -215 L 162 740 L 106 740 Z
+stem95 bar 268 M 106 -215 L 162 -215 L 162 740 L 106 740 Z
+xheight430 bar 268 M 106 -215 L 162 -215 L 162 740 L 106 740 Z
+xheight480 bar 268 M 106 -215 L 162 -215 L 162 740 L 106 740 Z
+counter150 bar 268 M 106 -215 L 162 -215 L 162 740 L 106 740 Z
+counter230 bar 268 M 106 -215 L 162 -215 L 162 740 L 106 740 Z
+serif40 bar 268 M 106 -215 L 162 -215 L 162 740 L 106 740 Z
+serif90 bar 268 M 106 -215 L 162 -215 L 162 740 L 106 740 Z
+stem70-counter230 bar 268 M 106 -215 L 162 -215 L 162 740 L 106 740 Z
+stem95-counter150 bar 268 M 106 -215 L 162 -215 L 162 740 L 106 740 Z
+xheight430-serif90 bar 268 M 106 -215 L 162 -215 L 162 740 L 106 740 Z
+xheight480-serif40 bar 268 M 106 -215 L 162 -215 L 162 740 L 106 740 Z
+curve100 bar 268 M 106 -215 L 162 -215 L 162 740 L 106 740 Z
+thin26 bar 268 M 106 -215 L 162 -215 L 162 740 L 106 740 Z
+e-a-s-up bar 268 M 106 -215 L 162 -215 L 162 740 L 106 740 Z
+e-a-s-down bar 268 M 106 -215 L 162 -215 L 162 740 L 106 740 Z
+f-t-j-up bar 268 M 106 -215 L 162 -215 L 162 740 L 106 740 Z
+f-t-j-down bar 268 M 106 -215 L 162 -215 L 162 740 L 106 740 Z
+g-up bar 268 M 106 -215 L 162 -215 L 162 740 L 106 740 Z
+g-down bar 268 M 106 -215 L 162 -215 L 162 740 L 106 740 Z
+v-w-y-up bar 268 M 106 -215 L 162 -215 L 162 740 L 106 740 Z
+v-w-y-down bar 268 M 106 -215 L 162 -215 L 162 740 L 106 740 Z
+x-z-k-up bar 268 M 106 -215 L 162 -215 L 162 740 L 106 740 Z
+x-z-k-down bar 268 M 106 -215 L 162 -215 L 162 740 L 106 740 Z
+caps-up bar 268 M 106 -215 L 162 -215 L 162 774 L 106 774 Z
+caps-down bar 268 M 106 -215 L 162 -215 L 162 707 L 106 707 Z
+punct-up bar 274 M 106 -224 L 168 -224 L 168 753 L 106 753 Z
+punct-down bar 262 M 106 -206 L 156 -206 L 156 727 L 106 727 Z
+bold bar 302 M 106 -215 L 196 -215 L 196 740 L 106 740 Z

@@ -1,30 +1,30 @@
-regular uni200C 0 e3b0c44298fc
-stem70 uni200C 0 e3b0c44298fc
-stem95 uni200C 0 e3b0c44298fc
-xheight430 uni200C 0 e3b0c44298fc
-xheight480 uni200C 0 e3b0c44298fc
-counter150 uni200C 0 e3b0c44298fc
-counter230 uni200C 0 e3b0c44298fc
-serif40 uni200C 0 e3b0c44298fc
-serif90 uni200C 0 e3b0c44298fc
-stem70-counter230 uni200C 0 e3b0c44298fc
-stem95-counter150 uni200C 0 e3b0c44298fc
-xheight430-serif90 uni200C 0 e3b0c44298fc
-xheight480-serif40 uni200C 0 e3b0c44298fc
-curve100 uni200C 0 e3b0c44298fc
-thin26 uni200C 0 e3b0c44298fc
-e-a-s-up uni200C 0 e3b0c44298fc
-e-a-s-down uni200C 0 e3b0c44298fc
-f-t-j-up uni200C 0 e3b0c44298fc
-f-t-j-down uni200C 0 e3b0c44298fc
-g-up uni200C 0 e3b0c44298fc
-g-down uni200C 0 e3b0c44298fc
-v-w-y-up uni200C 0 e3b0c44298fc
-v-w-y-down uni200C 0 e3b0c44298fc
-x-z-k-up uni200C 0 e3b0c44298fc
-x-z-k-down uni200C 0 e3b0c44298fc
-caps-up uni200C 0 e3b0c44298fc
-caps-down uni200C 0 e3b0c44298fc
-punct-up uni200C 0 e3b0c44298fc
-punct-down uni200C 0 e3b0c44298fc
-bold uni200C 0 e3b0c44298fc
+regular uni200C 0
+stem70 uni200C 0
+stem95 uni200C 0
+xheight430 uni200C 0
+xheight480 uni200C 0
+counter150 uni200C 0
+counter230 uni200C 0
+serif40 uni200C 0
+serif90 uni200C 0
+stem70-counter230 uni200C 0
+stem95-counter150 uni200C 0
+xheight430-serif90 uni200C 0
+xheight480-serif40 uni200C 0
+curve100 uni200C 0
+thin26 uni200C 0
+e-a-s-up uni200C 0
+e-a-s-down uni200C 0
+f-t-j-up uni200C 0
+f-t-j-down uni200C 0
+g-up uni200C 0
+g-down uni200C 0
+v-w-y-up uni200C 0
+v-w-y-down uni200C 0
+x-z-k-up uni200C 0
+x-z-k-down uni200C 0
+caps-up uni200C 0
+caps-down uni200C 0
+punct-up uni200C 0
+punct-down uni200C 0
+bold uni200C 0

@@ -1,30 +1,30 @@
-regular backslash 449 e38f1abe92e2
-stem70 backslash 449 e38f1abe92e2
-stem95 backslash 449 e38f1abe92e2
-xheight430 backslash 449 e38f1abe92e2
-xheight480 backslash 449 e38f1abe92e2
-counter150 backslash 449 e38f1abe92e2
-counter230 backslash 449 e38f1abe92e2
-serif40 backslash 449 e38f1abe92e2
-serif90 backslash 449 e38f1abe92e2
-stem70-counter230 backslash 449 e38f1abe92e2
-stem95-counter150 backslash 449 e38f1abe92e2
-xheight430-serif90 backslash 449 e38f1abe92e2
-xheight480-serif40 backslash 449 e38f1abe92e2
-curve100 backslash 449 e38f1abe92e2
-thin26 backslash 449 e38f1abe92e2
-e-a-s-up backslash 449 e38f1abe92e2
-e-a-s-down backslash 449 e38f1abe92e2
-f-t-j-up backslash 449 e38f1abe92e2
-f-t-j-down backslash 449 e38f1abe92e2
-g-up backslash 449 e38f1abe92e2
-g-down backslash 449 e38f1abe92e2
-v-w-y-up backslash 449 e38f1abe92e2
-v-w-y-down backslash 449 e38f1abe92e2
-x-z-k-up backslash 449 e38f1abe92e2
-x-z-k-down backslash 449 e38f1abe92e2
-caps-up backslash 461 0637d637021a
-caps-down backslash 437 ca9b39495b1a
-punct-up backslash 491 275c0549c054
-punct-down backslash 408 bf0151a31839
-bold backslash 482 9e2df996ae6d
+regular backslash 449 M 409 -140 L 96 720 L 41 720 L 354 -140 L 409 -140 Z
+stem70 backslash 449 M 409 -140 L 96 720 L 41 720 L 354 -140 L 409 -140 Z
+stem95 backslash 449 M 409 -140 L 96 720 L 41 720 L 354 -140 L 409 -140 Z
+xheight430 backslash 449 M 409 -140 L 96 720 L 41 720 L 354 -140 L 409 -140 Z
+xheight480 backslash 449 M 409 -140 L 96 720 L 41 720 L 354 -140 L 409 -140 Z
+counter150 backslash 449 M 409 -140 L 96 720 L 41 720 L 354 -140 L 409 -140 Z
+counter230 backslash 449 M 409 -140 L 96 720 L 41 720 L 354 -140 L 409 -140 Z
+serif40 backslash 449 M 409 -140 L 96 720 L 41 720 L 354 -140 L 409 -140 Z
+serif90 backslash 449 M 409 -140 L 96 720 L 41 720 L 354 -140 L 409 -140 Z
+stem70-counter230 backslash 449 M 409 -140 L 96 720 L 41 720 L 354 -140 L 409 -140 Z
+stem95-counter150 backslash 449 M 409 -140 L 96 720 L 41 720 L 354 -140 L 409 -140 Z
+xheight430-serif90 backslash 449 M 409 -140 L 96 720 L 41 720 L 354 -140 L 409 -140 Z
+xheight480-serif40 backslash 449 M 409 -140 L 96 720 L 41 720 L 354 -140 L 409 -140 Z
+curve100 backslash 449 M 409 -140 L 96 720 L 41 720 L 354 -140 L 409 -140 Z
+thin26 backslash 449 M 409 -140 L 96 720 L 41 720 L 354 -140 L 409 -140 Z
+e-a-s-up backslash 449 M 409 -140 L 96 720 L 41 720 L 354 -140 L 409 -140 Z
+e-a-s-down backslash 449 M 409 -140 L 96 720 L 41 720 L 354 -140 L 409 -140 Z
+f-t-j-up backslash 449 M 409 -140 L 96 720 L 41 720 L 354 -140 L 409 -140 Z
+f-t-j-down backslash 449 M 409 -140 L 96 720 L 41 720 L 354 -140 L 409 -140 Z
+g-up backslash 449 M 409 -140 L 96 720 L 41 720 L 354 -140 L 409 -140 Z
+g-down backslash 449 M 409 -140 L 96 720 L 41 720 L 354 -140 L 409 -140 Z
+v-w-y-up backslash 449 M 409 -140 L 96 720 L 41 720 L 354 -140 L 409 -140 Z
+v-w-y-down backslash 449 M 409 -140 L 96 720 L 41 720 L 354 -140 L 409 -140 Z
+x-z-k-up backslash 449 M 409 -140 L 96 720 L 41 720 L 354 -140 L 409 -140 Z
+x-z-k-down backslash 449 M 409 -140 L 96 720 L 41 720 L 354 -140 L 409 -140 Z
+caps-up backslash 461 M 421 -140 L 96 754 L 40 754 L 366 -140 L 421 -140 Z
+caps-down backslash 437 M 397 -140 L 96 687 L 41 687 L 342 -140 L 397 -140 Z
+punct-up backslash 491 M 451 -140 L 104 720 L 41 720 L 388 -140 L 451 -140 Z
+punct-down backslash 408 M 368 -140 L 89 720 L 40 720 L 320 -140 L 368 -140 Z
+bold backslash 482 M 442 -140 L 129 720 L 41 720 L 354 -140 L 442 -140 Z

@@ -1,30 +1,30 @@
-regular quotedblbase.ts1 366 8daa9eeaecbb
-stem70 quotedblbase.ts1 366 8daa9eeaecbb
-stem95 quotedblbase.ts1 366 8daa9eeaecbb
-xheight430 quotedblbase.ts1 366 99ac1b3b02d1
-xheight480 quotedblbase.ts1 366 2b6b73002fe1
-counter150 quotedblbase.ts1 366 8daa9eeaecbb
-counter230 quotedblbase.ts1 366 8daa9eeaecbb
-serif40 quotedblbase.ts1 366 8daa9eeaecbb
-serif90 quotedblbase.ts1 366 8daa9eeaecbb
-stem70-counter230 quotedblbase.ts1 366 8daa9eeaecbb
-stem95-counter150 quotedblbase.ts1 366 8daa9eeaecbb
-xheight430-serif90 quotedblbase.ts1 366 99ac1b3b02d1
-xheight480-serif40 quotedblbase.ts1 366 2b6b73002fe1
-curve100 quotedblbase.ts1 366 8daa9eeaecbb
-thin26 quotedblbase.ts1 366 8daa9eeaecbb
-e-a-s-up quotedblbase.ts1 366 8daa9eeaecbb
-e-a-s-down quotedblbase.ts1 366 8daa9eeaecbb
-f-t-j-up quotedblbase.ts1 366 8daa9eeaecbb
-f-t-j-down quotedblbase.ts1 366 8daa9eeaecbb
-g-up quotedblbase.ts1 366 8daa9eeaecbb
-g-down quotedblbase.ts1 366 8daa9eeaecbb
-v-w-y-up quotedblbase.ts1 366 8daa9eeaecbb
-v-w-y-down quotedblbase.ts1 366 8daa9eeaecbb
-x-z-k-up quotedblbase.ts1 366 8daa9eeaecbb
-x-z-k-down quotedblbase.ts1 366 8daa9eeaecbb
-caps-up quotedblbase.ts1 366 8daa9eeaecbb
-caps-down quotedblbase.ts1 366 8daa9eeaecbb
-punct-up quotedblbase.ts1 362 88e72b729584
-punct-down quotedblbase.ts1 346 a431db9fce64
-bold quotedblbase.ts1 392 e0b5984e75ed
+regular quotedblbase.ts1 366 M 90 -149 L 120 -149 L 140 112 L 70 112 L 90 -149 Z M 246 -149 L 276 -149 L 296 112 L 226 112 L 246 -149 Z
+stem70 quotedblbase.ts1 366 M 90 -149 L 120 -149 L 140 112 L 70 112 L 90 -149 Z M 246 -149 L 276 -149 L 296 112 L 226 112 L 246 -149 Z
+stem95 quotedblbase.ts1 366 M 90 -149 L 120 -149 L 140 112 L 70 112 L 90 -149 Z M 246 -149 L 276 -149 L 296 112 L 226 112 L 246 -149 Z
+xheight430 quotedblbase.ts1 366 M 90 -153 L 120 -153 L 140 108 L 70 108 L 90 -153 Z M 246 -153 L 276 -153 L 296 108 L 226 108 L 246 -153 Z
+xheight480 quotedblbase.ts1 366 M 90 -141 L 120 -141 L 140 120 L 70 120 L 90 -141 Z M 246 -141 L 276 -141 L 296 120 L 226 120 L 246 -141 Z
+counter150 quotedblbase.ts1 366 M 90 -149 L 120 -149 L 140 112 L 70 112 L 90 -149 Z M 246 -149 L 276 -149 L 296 112 L 226 112 L 246 -149 Z
+counter230 quotedblbase.ts1 366 M 90 -149 L 120 -149 L 140 112 L 70 112 L 90 -149 Z M 246 -149 L 276 -149 L 296 112 L 226 112 L 246 -149 Z
+serif40 quotedblbase.ts1 366 M 90 -149 L 120 -149 L 140 112 L 70 112 L 90 -149 Z M 246 -149 L 276 -149 L 296 112 L 226 112 L 246 -149 Z
+serif90 quotedblbase.ts1 366 M 90 -149 L 120 -149 L 140 112 L 70 112 L 90 -149 Z M 246 -149 L 276 -149 L 296 112 L 226 112 L 246 -149 Z
+stem70-counter230 quotedblbase.ts1 366 M 90 -149 L 120 -149 L 140 112 L 70 112 L 90 -149 Z M 246 -149 L 276 -149 L 296 112 L 226 112 L 246 -149 Z
+stem95-counter150 quotedblbase.ts1 366 M 90 -149 L 120 -149 L 140 112 L 70 112 L 90 -149 Z M 246 -149 L 276 -149 L 296 112 L 226 112 L 246 -149 Z
+xheight430-serif90 quotedblbase.ts1 366 M 90 -153 L 120 -153 L 140 108 L 70 108 L 90 -153 Z M 246 -153 L 276 -153 L 296 108 L 226 108 L 246 -153 Z
+xheight480-serif40 quotedblbase.ts1 366 M 90 -141 L 120 -141 L 140 120 L 70 120 L 90 -141 Z M 246 -141 L 276 -141 L 296 120 L 226 120 L 246 -141 Z
+curve100 quotedblbase.ts1 366 M 90 -149 L 120 -149 L 140 112 L 70 112 L 90 -149 Z M 246 -149 L 276 -149 L 296 112 L 226 112 L 246 -149 Z
+thin26 quotedblbase.ts1 366 M 90 -149 L 120 -149 L 140 112 L 70 112 L 90 -149 Z M 246 -149 L 276 -149 L 296 112 L 226 112 L 246 -149 Z
+e-a-s-up quotedblbase.ts1 366 M 90 -149 L 120 -149 L 140 112 L 70 112 L 90 -149 Z M 246 -149 L 276 -149 L 296 112 L 226 112 L 246 -149 Z
+e-a-s-down quotedblbase.ts1 366 M 90 -149 L 120 -149 L 140 112 L 70 112 L 90 -149 Z M 246 -149 L 276 -149 L 296 112 L 226 112 L 246 -149 Z
+f-t-j-up quotedblbase.ts1 366 M 90 -149 L 120 -149 L 140 112 L 70 112 L 90 -149 Z M 246 -149 L 276 -149 L 296 112 L 226 112 L 246 -149 Z
+f-t-j-down quotedblbase.ts1 366 M 90 -149 L 120 -149 L 140 112 L 70 112 L 90 -149 Z M 246 -149 L 276 -149 L 296 112 L 226 112 L 246 -149 Z
+g-up quotedblbase.ts1 366 M 90 -149 L 120 -149 L 140 112 L 70 112 L 90 -149 Z M 246 -149 L 276 -149 L 296 112 L 226 112 L 246 -149 Z
+g-down quotedblbase.ts1 366 M 90 -149 L 120 -149 L 140 112 L 70 112 L 90 -149 Z M 246 -149 L 276 -149 L 296 112 L 226 112 L 246 -149 Z
+v-w-y-up quotedblbase.ts1 366 M 90 -149 L 120 -149 L 140 112 L 70 112 L 90 -149 Z M 246 -149 L 276 -149 L 296 112 L 226 112 L 246 -149 Z
+v-w-y-down quotedblbase.ts1 366 M 90 -149 L 120 -149 L 140 112 L 70 112 L 90 -149 Z M 246 -149 L 276 -149 L 296 112 L 226 112 L 246 -149 Z
+x-z-k-up quotedblbase.ts1 366 M 90 -149 L 120 -149 L 140 112 L 70 112 L 90 -149 Z M 246 -149 L 276 -149 L 296 112 L 226 112 L 246 -149 Z
+x-z-k-down quotedblbase.ts1 366 M 90 -149 L 120 -149 L 140 112 L 70 112 L 90 -149 Z M 246 -149 L 276 -149 L 296 112 L 226 112 L 246 -149 Z
+caps-up quotedblbase.ts1 366 M 90 -149 L 120 -149 L 140 112 L 70 112 L 90 -149 Z M 246 -149 L 276 -149 L 296 112 L 226 112 L 246 -149 Z
+caps-down quotedblbase.ts1 366 M 90 -149 L 120 -149 L 140 112 L 70 112 L 90 -149 Z M 246 -149 L 276 -149 L 296 112 L 226 112 L 246 -149 Z
+punct-up quotedblbase.ts1 362 M 85 -168 L 121 -168 L 136 112 L 70 112 L 85 -168 Z M 241 -168 L 277 -168 L 292 112 L 226 112 L 241 -168 Z
+punct-down quotedblbase.ts1 346 M 82 -128 L 108 -128 L 120 112 L 70 112 L 82 -128 Z M 238 -128 L 264 -128 L 276 112 L 226 112 L 238 -128 Z
+bold quotedblbase.ts1 392 M 97 -149 L 139 -149 L 166 112 L 71 112 L 97 -149 Z M 253 -149 L 295 -149 L 322 112 L 227 112 L 253 -149 Z

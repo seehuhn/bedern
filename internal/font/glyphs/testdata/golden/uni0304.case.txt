@@ -1,30 +1,30 @@
-regular uni0304.case 0 87fe0a6719fb
-stem70 uni0304.case 0 fca4d2182ad4
-stem95 uni0304.case 0 8606de5c52ea
-xheight430 uni0304.case 0 87fe0a6719fb
-xheight480 uni0304.case 0 87fe0a6719fb
-counter150 uni0304.case 0 726094136be8
-counter230 uni0304.case 0 baaee34f6f26
-serif40 uni0304.case 0 87fe0a6719fb
-serif90 uni0304.case 0 87fe0a6719fb
-stem70-counter230 uni0304.case 0 7f4b75daf91d
-stem95-counter150 uni0304.case 0 7ec4fbd1a2cb
-xheight430-serif90 uni0304.case 0 87fe0a6719fb
-xheight480-serif40 uni0304.case 0 87fe0a6719fb
-curve100 uni0304.case 0 87fe0a6719fb
-thin26 uni0304.case 0 87fe0a6719fb
-e-a-s-up uni0304.case 0 87fe0a6719fb
-e-a-s-down uni0304.case 0 87fe0a6719fb
-f-t-j-up uni0304.case 0 87fe0a6719fb
-f-t-j-down uni0304.case 0 87fe0a6719fb
-g-up uni0304.case 0 87fe0a6719fb
-g-down uni0304.case 0 87fe0a6719fb
-v-w-y-up uni0304.case 0 87fe0a6719fb
-v-w-y-down uni0304.case 0 87fe0a6719fb
-x-z-k-up uni0304.case 0 87fe0a6719fb
-x-z-k-down uni0304.case 0 87fe0a6719fb
-caps-up uni0304.case 0 1cdf5851aac7
-caps-down uni0304.case 0 c8ac465a72a8
-punct-up uni0304.case 0 87fe0a6719fb
-punct-down uni0304.case 0 87fe0a6719fb
-bold uni0304.case 0 64f2c7bd2e17
+regular uni0304.case 0 M -420 773 L -120 773 L -120 817 L -420 817 L -420 773 Z
+stem70 uni0304.case 0 M -409 773 L -109 773 L -109 817 L -409 817 L -409 773 Z
+stem95 uni0304.case 0 M -434 773 L -134 773 L -134 817 L -434 817 L -434 773 Z
+xheight430 uni0304.case 0 M -420 773 L -120 773 L -120 817 L -420 817 L -420 773 Z
+xheight480 uni0304.case 0 M -420 773 L -120 773 L -120 817 L -420 817 L -420 773 Z
+counter150 uni0304.case 0 M -401 773 L -101 773 L -101 817 L -401 817 L -401 773 Z
+counter230 uni0304.case 0 M -441 773 L -141 773 L -141 817 L -441 817 L -441 773 Z
+serif40 uni0304.case 0 M -420 773 L -120 773 L -120 817 L -420 817 L -420 773 Z
+serif90 uni0304.case 0 M -420 773 L -120 773 L -120 817 L -420 817 L -420 773 Z
+stem70-counter230 uni0304.case 0 M -430 773 L -130 773 L -130 817 L -430 817 L -430 773 Z
+stem95-counter150 uni0304.case 0 M -415 773 L -115 773 L -115 817 L -415 817 L -415 773 Z
+xheight430-serif90 uni0304.case 0 M -420 773 L -120 773 L -120 817 L -420 817 L -420 773 Z
+xheight480-serif40 uni0304.case 0 M -420 773 L -120 773 L -120 817 L -420 817 L -420 773 Z
+curve100 uni0304.case 0 M -420 773 L -120 773 L -120 817 L -420 817 L -420 773 Z
+thin26 uni0304.case 0 M -420 773 L -120 773 L -120 817 L -420 817 L -420 773 Z
+e-a-s-up uni0304.case 0 M -420 773 L -120 773 L -120 817 L -420 817 L -420 773 Z
+e-a-s-down uni0304.case 0 M -420 773 L -120 773 L -120 817 L -420 817 L -420 773 Z
+f-t-j-up uni0304.case 0 M -420 773 L -120 773 L -120 817 L -420 817 L -420 773 Z
+f-t-j-down uni0304.case 0 M -420 773 L -120 773 L -120 817 L -420 817 L -420 773 Z
+g-up uni0304.case 0 M -420 773 L -120 773 L -120 817 L -420 817 L -420 773 Z
+g-down uni0304.case 0 M -420 773 L -120 773 L -120 817 L -420 817 L -420 773 Z
+v-w-y-up uni0304.case 0 M -420 773 L -120 773 L -120 817 L -420 817 L -420 773 Z
+v-w-y-down uni0304.case 0 M -420 773 L -120 773 L -120 817 L -420 817 L -420 773 Z
+x-z-k-up uni0304.case 0 M -420 773 L -120 773 L -120 817 L -420 817 L -420 773 Z
+x-z-k-down uni0304.case 0 M -420 773 L -120 773 L -120 817 L -420 817 L -420 773 Z
+caps-up uni0304.case 0 M -420 807 L -120 807 L -120 851 L -420 851 L -420 807 Z
+caps-down uni0304.case 0 M -420 740 L -120 740 L -120 784 L -420 784 L -420 740 Z
+punct-up uni0304.case 0 M -420 773 L -120 773 L -120 817 L -420 817 L -420 773 Z
+punct-down uni0304.case 0 M -420 773 L -120 773 L -120 817 L -420 817 L -420 773 Z
+bold uni0304.case 0 M -462 773 L -138 773 L -138 835 L -462 835 L -462 773 Z

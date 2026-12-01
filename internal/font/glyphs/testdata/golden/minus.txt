@@ -1,30 +1,30 @@
-regular minus 670 db0be8c20f98
-stem70 minus 670 db0be8c20f98
-stem95 minus 670 db0be8c20f98
-xheight430 minus 670 db0be8c20f98
-xheight480 minus 670 db0be8c20f98
-counter150 minus 670 db0be8c20f98
-counter230 minus 670 db0be8c20f98
-serif40 minus 670 db0be8c20f98
-serif90 minus 670 db0be8c20f98
-stem70-counter230 minus 670 db0be8c20f98
-stem95-counter150 minus 670 db0be8c20f98
-xheight430-serif90 minus 670 db0be8c20f98
-xheight480-serif40 minus 670 db0be8c20f98
-curve100 minus 670 db0be8c20f98
-thin26 minus 670 db0be8c20f98
-e-a-s-up minus 670 db0be8c20f98
-e-a-s-down minus 670 db0be8c20f98
-f-t-j-up minus 670 db0be8c20f98
-f-t-j-down minus 670 db0be8c20f98
-g-up minus 670 db0be8c20f98
-g-down minus 670 db0be8c20f98
-v-w-y-up minus 670 db0be8c20f98
-v-w-y-down minus 670 db0be8c20f98
-x-z-k-up minus 670 db0be8c20f98
-x-z-k-down minus 670 db0be8c20f98
-caps-up minus 670 db0be8c20f98
-caps-down minus 670 db0be8c20f98
-punct-up minus 710 67e3ba958f0b
-punct-down minus 630 f5dd614a0b02
-bold minus 670 762078321267
+regular minus 670 M 55 223 L 615 223 L 615 277 L 55 277 Z
+stem70 minus 670 M 55 223 L 615 223 L 615 277 L 55 277 Z
+stem95 minus 670 M 55 223 L 615 223 L 615 277 L 55 277 Z
+xheight430 minus 670 M 55 223 L 615 223 L 615 277 L 55 277 Z
+xheight480 minus 670 M 55 223 L 615 223 L 615 277 L 55 277 Z
+counter150 minus 670 M 55 223 L 615 223 L 615 277 L 55 277 Z
+counter230 minus 670 M 55 223 L 615 223 L 615 277 L 55 277 Z
+serif40 minus 670 M 55 223 L 615 223 L 615 277 L 55 277 Z
+serif90 minus 670 M 55 223 L 615 223 L 615 277 L 55 277 Z
+stem70-counter230 minus 670 M 55 223 L 615 223 L 615 277 L 55 277 Z
+stem95-counter150 minus 670 M 55 223 L 615 223 L 615 277 L 55 277 Z
+xheight430-serif90 minus 670 M 55 223 L 615 223 L 615 277 L 55 277 Z
+xheight480-serif40 minus 670 M 55 223 L 615 223 L 615 277 L 55 277 Z
+curve100 minus 670 M 55 223 L 615 223 L 615 277 L 55 277 Z
+thin26 minus 670 M 55 223 L 615 223 L 615 277 L 55 277 Z
+e-a-s-up minus 670 M 55 223 L 615 223 L 615 277 L 55 277 Z
+e-a-s-down minus 670 M 55 223 L 615 223 L 615 277 L 55 277 Z
+f-t-j-up minus 670 M 55 223 L 615 223 L 615 277 L 55 277 Z
+f-t-j-down minus 670 M 55 223 L 615 223 L 615 277 L 55 277 Z
+g-up minus 670 M 55 223 L 615 223 L 615 277 L 55 277 Z
+g-down minus 670 M 55 223 L 615 223 L 615 277 L 55 277 Z
+v-w-y-up minus 670 M 55 223 L 615 223 L 615 277 L 55 277 Z
+v-w-y-down minus 670 M 55 223 L 615 223 L 615 277 L 55 277 Z
+x-z-k-up minus 670 M 55 223 L 615 223 L 615 277 L 55 277 Z
+x-z-k-down minus 670 M 55 223 L 615 223 L 615 277 L 55 277 Z
+caps-up minus 670 M 55 223 L 615 223 L 615 277 L 55 277 Z
+caps-down minus 670 M 55 223 L 615 223 L 615 277 L 55 277 Z
+punct-up minus 710 M 55 220 L 655 220 L 655 280 L 55 280 Z
+punct-down minus 630 M 55 226 L 575 226 L 575 274 L 55 274 Z
+bold minus 670 M 55 214 L 615 214 L 615 287 L 55 287 Z

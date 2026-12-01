@@ -1,30 +1,30 @@
-regular threequartersemdash 735 f98ac0a13b75
-stem70 threequartersemdash 735 f98ac0a13b75
-stem95 threequartersemdash 735 f98ac0a13b75
-xheight430 threequartersemdash 735 f98ac0a13b75
-xheight480 threequartersemdash 735 f98ac0a13b75
-counter150 threequartersemdash 735 f98ac0a13b75
-counter230 threequartersemdash 735 f98ac0a13b75
-serif40 threequartersemdash 735 f98ac0a13b75
-serif90 threequartersemdash 735 f98ac0a13b75
-stem70-counter230 threequartersemdash 735 f98ac0a13b75
-stem95-counter150 threequartersemdash 735 f98ac0a13b75
-xheight430-serif90 threequartersemdash 735 f98ac0a13b75
-xheight480-serif40 threequartersemdash 735 f98ac0a13b75
-curve100 threequartersemdash 735 f98ac0a13b75
-thin26 threequartersemdash 735 f98ac0a13b75
-e-a-s-up threequartersemdash 735 f98ac0a13b75
-e-a-s-down threequartersemdash 735 f98ac0a13b75
-f-t-j-up threequartersemdash 735 f98ac0a13b75
-f-t-j-down threequartersemdash 735 f98ac0a13b75
-g-up threequartersemdash 735 f98ac0a13b75
-g-down threequartersemdash 735 f98ac0a13b75
-v-w-y-up threequartersemdash 735 f98ac0a13b75
-v-w-y-down threequartersemdash 735 f98ac0a13b75
-x-z-k-up threequartersemdash 735 f98ac0a13b75
-x-z-k-down threequartersemdash 735 f98ac0a13b75
-caps-up threequartersemdash 735 f98ac0a13b75
-caps-down threequartersemdash 735 f98ac0a13b75
-punct-up threequartersemdash 735 4af66965e099
-punct-down threequartersemdash 735 c2d5de7f713f
-bold threequartersemdash 735 0bd3e61e3b35
+regular threequartersemdash 735 M 20 224 L 715 224 L 715 276 L 20 276 Z
+stem70 threequartersemdash 735 M 20 224 L 715 224 L 715 276 L 20 276 Z
+stem95 threequartersemdash 735 M 20 224 L 715 224 L 715 276 L 20 276 Z
+xheight430 threequartersemdash 735 M 20 224 L 715 224 L 715 276 L 20 276 Z
+xheight480 threequartersemdash 735 M 20 224 L 715 224 L 715 276 L 20 276 Z
+counter150 threequartersemdash 735 M 20 224 L 715 224 L 715 276 L 20 276 Z
+counter230 threequartersemdash 735 M 20 224 L 715 224 L 715 276 L 20 276 Z
+serif40 threequartersemdash 735 M 20 224 L 715 224 L 715 276 L 20 276 Z
+serif90 threequartersemdash 735 M 20 224 L 715 224 L 715 276 L 20 276 Z
+stem70-counter230 threequartersemdash 735 M 20 224 L 715 224 L 715 276 L 20 276 Z
+stem95-counter150 threequartersemdash 735 M 20 224 L 715 224 L 715 276 L 20 276 Z
+xheight430-serif90 threequartersemdash 735 M 20 224 L 715 224 L 715 276 L 20 276 Z
+xheight480-serif40 threequartersemdash 735 M 20 224 L 715 224 L 715 276 L 20 276 Z
+curve100 threequartersemdash 735 M 20 224 L 715 224 L 715 276 L 20 276 Z
+thin26 threequartersemdash 735 M 20 224 L 715 224 L 715 276 L 20 276 Z
+e-a-s-up threequartersemdash 735 M 20 224 L 715 224 L 715 276 L 20 276 Z
+e-a-s-down threequartersemdash 735 M 20 224 L 715 224 L 715 276 L 20 276 Z
+f-t-j-up threequartersemdash 735 M 20 224 L 715 224 L 715 276 L 20 276 Z
+f-t-j-down threequartersemdash 735 M 20 224 L 715 224 L 715 276 L 20 276 Z
+g-up threequartersemdash 735 M 20 224 L 715 224 L 715 276 L 20 276 Z
+g-down threequartersemdash 735 M 20 224 L 715 224 L 715 276 L 20 276 Z
+v-w-y-up threequartersemdash 735 M 20 224 L 715 224 L 715 276 L 20 276 Z
+v-w-y-down threequartersemdash 735 M 20 224 L 715 224 L 715 276 L 20 276 Z
+x-z-k-up threequartersemdash 735 M 20 224 L 715 224 L 715 276 L 20 276 Z
+x-z-k-down threequartersemdash 735 M 20 224 L 715 224 L 715 276 L 20 276 Z
+caps-up threequartersemdash 735 M 20 224 L 715 224 L 715 276 L 20 276 Z
+caps-down threequartersemdash 735 M 20 224 L 715 224 L 715 276 L 20 276 Z
+punct-up threequartersemdash 735 M 20 223 L 715 223 L 715 277 L 20 277 Z
+punct-down threequartersemdash 735 M 20 230 L 715 230 L 715 270 L 20 270 Z
+bold threequartersemdash 735 M 20 215 L 715 215 L 715 285 L 20 285 Z

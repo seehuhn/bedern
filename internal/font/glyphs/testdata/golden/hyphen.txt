@@ -1,30 +1,30 @@
-regular hyphen 323 f8abee234ccf
-stem70 hyphen 323 f8abee234ccf
-stem95 hyphen 323 f8abee234ccf
-xheight430 hyphen 323 f8abee234ccf
-xheight480 hyphen 323 f8abee234ccf
-counter150 hyphen 323 f8abee234ccf
-counter230 hyphen 323 f8abee234ccf
-serif40 hyphen 323 f8abee234ccf
-serif90 hyphen 323 f8abee234ccf
-stem70-counter230 hyphen 323 f8abee234ccf
-stem95-counter150 hyphen 323 f8abee234ccf
-xheight430-serif90 hyphen 323 f8abee234ccf
-xheight480-serif40 hyphen 323 f8abee234ccf
-curve100 hyphen 323 f8abee234ccf
-thin26 hyphen 323 f8abee234ccf
-e-a-s-up hyphen 323 f8abee234ccf
-e-a-s-down hyphen 323 f8abee234ccf
-f-t-j-up hyphen 323 f8abee234ccf
-f-t-j-down hyphen 323 f8abee234ccf
-g-up hyphen 323 f8abee234ccf
-g-down hyphen 323 f8abee234ccf
-v-w-y-up hyphen 323 f8abee234ccf
-v-w-y-down hyphen 323 f8abee234ccf
-x-z-k-up hyphen 323 f8abee234ccf
-x-z-k-down hyphen 323 f8abee234ccf
-caps-up hyphen 323 f8abee234ccf
-caps-down hyphen 323 f8abee234ccf
-punct-up hyphen 341 c6a7fc78c9dd
-punct-down hyphen 301 a81e7c1f1383
-bold hyphen 323 eeac5139f558
+regular hyphen 323 M 30 199 L 292 199 L 292 257 L 30 257 Z
+stem70 hyphen 323 M 30 199 L 292 199 L 292 257 L 30 257 Z
+stem95 hyphen 323 M 30 199 L 292 199 L 292 257 L 30 257 Z
+xheight430 hyphen 323 M 30 199 L 292 199 L 292 257 L 30 257 Z
+xheight480 hyphen 323 M 30 199 L 292 199 L 292 257 L 30 257 Z
+counter150 hyphen 323 M 30 199 L 292 199 L 292 257 L 30 257 Z
+counter230 hyphen 323 M 30 199 L 292 199 L 292 257 L 30 257 Z
+serif40 hyphen 323 M 30 199 L 292 199 L 292 257 L 30 257 Z
+serif90 hyphen 323 M 30 199 L 292 199 L 292 257 L 30 257 Z
+stem70-counter230 hyphen 323 M 30 199 L 292 199 L 292 257 L 30 257 Z
+stem95-counter150 hyphen 323 M 30 199 L 292 199 L 292 257 L 30 257 Z
+xheight430-serif90 hyphen 323 M 30 199 L 292 199 L 292 257 L 30 257 Z
+xheight480-serif40 hyphen 323 M 30 199 L 292 199 L 292 257 L 30 257 Z
+curve100 hyphen 323 M 30 199 L 292 199 L 292 257 L 30 257 Z
+thin26 hyphen 323 M 30 199 L 292 199 L 292 257 L 30 257 Z
+e-a-s-up hyphen 323 M 30 199 L 292 199 L 292 257 L 30 257 Z
+e-a-s-down hyphen 323 M 30 199 L 292 199 L 292 257 L 30 257 Z
+f-t-j-up hyphen 323 M 30 199 L 292 199 L 292 257 L 30 257 Z
+f-t-j-down hyphen 323 M 30 199 L 292 199 L 292 257 L 30 257 Z
+g-up hyphen 323 M 30 199 L 292 199 L 292 257 L 30 257 Z
+g-down hyphen 323 M 30 199 L 292 199 L 292 257 L 30 257 Z
+v-w-y-up hyphen 323 M 30 199 L 292 199 L 292 257 L 30 257 Z
+v-w-y-down hyphen 323 M 30 199 L 292 199 L 292 257 L 30 257 Z
+x-z-k-up hyphen 323 M 30 199 L 292 199 L 292 257 L 30 257 Z
+x-z-k-down hyphen 323 M 30 199 L 292 199 L 292 257 L 30 257 Z
+caps-up hyphen 323 M 30 199 L 292 199 L 292 257 L 30 257 Z
+caps-down hyphen 323 M 30 199 L 292 199 L 292 257 L 30 257 Z
+punct-up hyphen 341 M 30 192 L 310 192 L 310 264 L 30 264 Z
+punct-down hyphen 301 M 30 200 L 270 200 L 270 256 L 30 256 Z
+bold hyphen 323 M 30 189 L 292 189 L 292 267 L 30 267 Z

@@ -1,30 +1,30 @@
-regular asciicircum 580 f964d6dc3d8a
-stem70 asciicircum 580 f964d6dc3d8a
-stem95 asciicircum 580 f964d6dc3d8a
-xheight430 asciicircum 580 f964d6dc3d8a
-xheight480 asciicircum 580 f964d6dc3d8a
-counter150 asciicircum 580 f964d6dc3d8a
-counter230 asciicircum 580 f964d6dc3d8a
-serif40 asciicircum 580 f964d6dc3d8a
-serif90 asciicircum 580 f964d6dc3d8a
-stem70-counter230 asciicircum 580 f964d6dc3d8a
-stem95-counter150 asciicircum 580 f964d6dc3d8a
-xheight430-serif90 asciicircum 580 f964d6dc3d8a
-xheight480-serif40 asciicircum 580 f964d6dc3d8a
-curve100 asciicircum 580 f964d6dc3d8a
-thin26 asciicircum 580 f964d6dc3d8a
-e-a-s-up asciicircum 580 f964d6dc3d8a
-e-a-s-down asciicircum 580 f964d6dc3d8a
-f-t-j-up asciicircum 580 f964d6dc3d8a
-f-t-j-down asciicircum 580 f964d6dc3d8a
-g-up asciicircum 580 f964d6dc3d8a
-g-down asciicircum 580 f964d6dc3d8a
-v-w-y-up asciicircum 580 f964d6dc3d8a
-v-w-y-down asciicircum 580 f964d6dc3d8a
-x-z-k-up asciicircum 580 f964d6dc3d8a
-x-z-k-down asciicircum 580 f964d6dc3d8a
-caps-up asciicircum 580 061bfd775570
-caps-down asciicircum 580 6a4cb4e769cb
-punct-up asciicircum 580 f964d6dc3d8a
-punct-down asciicircum 580 f964d6dc3d8a
-bold asciicircum 580 02f2ef412355
+regular asciicircum 580 M 550 506 L 290 726 L 30 506 L 114 506 L 290 655 L 466 506 Z
+stem70 asciicircum 580 M 550 506 L 290 726 L 30 506 L 114 506 L 290 655 L 466 506 Z
+stem95 asciicircum 580 M 550 506 L 290 726 L 30 506 L 114 506 L 290 655 L 466 506 Z
+xheight430 asciicircum 580 M 550 506 L 290 726 L 30 506 L 114 506 L 290 655 L 466 506 Z
+xheight480 asciicircum 580 M 550 506 L 290 726 L 30 506 L 114 506 L 290 655 L 466 506 Z
+counter150 asciicircum 580 M 550 506 L 290 726 L 30 506 L 114 506 L 290 655 L 466 506 Z
+counter230 asciicircum 580 M 550 506 L 290 726 L 30 506 L 114 506 L 290 655 L 466 506 Z
+serif40 asciicircum 580 M 550 506 L 290 726 L 30 506 L 114 506 L 290 655 L 466 506 Z
+serif90 asciicircum 580 M 550 506 L 290 726 L 30 506 L 114 506 L 290 655 L 466 506 Z
+stem70-counter230 asciicircum 580 M 550 506 L 290 726 L 30 506 L 114 506 L 290 655 L 466 506 Z
+stem95-counter150 asciicircum 580 M 550 506 L 290 726 L 30 506 L 114 506 L 290 655 L 466 506 Z
+xheight430-serif90 asciicircum 580 M 550 506 L 290 726 L 30 506 L 114 506 L 290 655 L 466 506 Z
+xheight480-serif40 asciicircum 580 M 550 506 L 290 726 L 30 506 L 114 506 L 290 655 L 466 506 Z
+curve100 asciicircum 580 M 550 506 L 290 726 L 30 506 L 114 506 L 290 655 L 466 506 Z
+thin26 asciicircum 580 M 550 506 L 290 726 L 30 506 L 114 506 L 290 655 L 466 506 Z
+e-a-s-up asciicircum 580 M 550 506 L 290 726 L 30 506 L 114 506 L 290 655 L 466 506 Z
+e-a-s-down asciicircum 580 M 550 506 L 290 726 L 30 506 L 114 506 L 290 655 L 466 506 Z
+f-t-j-up asciicircum 580 M 550 506 L 290 726 L 30 506 L 114 506 L 290 655 L 466 506 Z
+f-t-j-down asciicircum 580 M 550 506 L 290 726 L 30 506 L 114 506 L 290 655 L 466 506 Z
+g-up asciicircum 580 M 550 506 L 290 726 L 30 506 L 114 506 L 290 655 L 466 506 Z
+g-down asciicircum 580 M 550 506 L 290 726 L 30 506 L 114 506 L 290 655 L 466 506 Z
+v-w-y-up asciicircum 580 M 550 506 L 290 726 L 30 506 L 114 506 L 290 655 L 466 506 Z
+v-w-y-down asciicircum 580 M 550 506 L 290 726 L 30 506 L 114 506 L 290 655 L 466 506 Z
+x-z-k-up asciicircum 580 M 550 506 L 290 726 L 30 506 L 114 506 L 290 655 L 466 506 Z
+x-z-k-down asciicircum 580 M 550 506 L 290 726 L 30 506 L 114 506 L 290 655 L 466 506 Z
+caps-up asciicircum 580 M 550 506 L 290 726 L 30 506 L 111 506 L 290 658 L 469 506 Z
+caps-down asciicircum 580 M 550 506 L 290 726 L 30 506 L 92 506 L 290 674 L 488 506 Z
+punct-up asciicircum 580 M 550 506 L 290 726 L 30 506 L 114 506 L 290 655 L 466 506 Z
+punct-down asciicircum 580 M 550 506 L 290 726 L 30 506 L 114 506 L 290 655 L 466 506 Z
+bold asciicircum 580 M 550 506 L 290 726 L 30 506 L 148 506 L 290 626 L 432 506 Z

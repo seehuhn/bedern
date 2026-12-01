@@ -1,30 +1,30 @@
-regular uni0304 0 4fefd48d0d57
-stem70 uni0304 0 b24ce9c22713
-stem95 uni0304 0 36e9ace3c48c
-xheight430 uni0304 0 b81552ca3390
-xheight480 uni0304 0 7ff27075dfaa
-counter150 uni0304 0 8df4120b27fa
-counter230 uni0304 0 79f58a84d860
-serif40 uni0304 0 4fefd48d0d57
-serif90 uni0304 0 4fefd48d0d57
-stem70-counter230 uni0304 0 e2761dc6564b
-stem95-counter150 uni0304 0 d857b009d48f
-xheight430-serif90 uni0304 0 b81552ca3390
-xheight480-serif40 uni0304 0 7ff27075dfaa
-curve100 uni0304 0 4fefd48d0d57
-thin26 uni0304 0 4fefd48d0d57
-e-a-s-up uni0304 0 4fefd48d0d57
-e-a-s-down uni0304 0 4fefd48d0d57
-f-t-j-up uni0304 0 4fefd48d0d57
-f-t-j-down uni0304 0 4fefd48d0d57
-g-up uni0304 0 4fefd48d0d57
-g-down uni0304 0 4fefd48d0d57
-v-w-y-up uni0304 0 4fefd48d0d57
-v-w-y-down uni0304 0 4fefd48d0d57
-x-z-k-up uni0304 0 4fefd48d0d57
-x-z-k-down uni0304 0 4fefd48d0d57
-caps-up uni0304 0 4fefd48d0d57
-caps-down uni0304 0 4fefd48d0d57
-punct-up uni0304 0 4fefd48d0d57
-punct-down uni0304 0 4fefd48d0d57
-bold uni0304 0 972def4edd74
+regular uni0304 0 M -405 548 L -135 548 L -135 592 L -405 592 L -405 548 Z
+stem70 uni0304 0 M -394 548 L -124 548 L -124 592 L -394 592 L -394 548 Z
+stem95 uni0304 0 M -419 548 L -149 548 L -149 592 L -419 592 L -419 548 Z
+xheight430 uni0304 0 M -405 530 L -135 530 L -135 574 L -405 574 L -405 530 Z
+xheight480 uni0304 0 M -405 580 L -135 580 L -135 624 L -405 624 L -405 580 Z
+counter150 uni0304 0 M -386 548 L -116 548 L -116 592 L -386 592 L -386 548 Z
+counter230 uni0304 0 M -426 548 L -156 548 L -156 592 L -426 592 L -426 548 Z
+serif40 uni0304 0 M -405 548 L -135 548 L -135 592 L -405 592 L -405 548 Z
+serif90 uni0304 0 M -405 548 L -135 548 L -135 592 L -405 592 L -405 548 Z
+stem70-counter230 uni0304 0 M -415 548 L -145 548 L -145 592 L -415 592 L -415 548 Z
+stem95-counter150 uni0304 0 M -400 548 L -130 548 L -130 592 L -400 592 L -400 548 Z
+xheight430-serif90 uni0304 0 M -405 530 L -135 530 L -135 574 L -405 574 L -405 530 Z
+xheight480-serif40 uni0304 0 M -405 580 L -135 580 L -135 624 L -405 624 L -405 580 Z
+curve100 uni0304 0 M -405 548 L -135 548 L -135 592 L -405 592 L -405 548 Z
+thin26 uni0304 0 M -405 548 L -135 548 L -135 592 L -405 592 L -405 548 Z
+e-a-s-up uni0304 0 M -405 548 L -135 548 L -135 592 L -405 592 L -405 548 Z
+e-a-s-down uni0304 0 M -405 548 L -135 548 L -135 592 L -405 592 L -405 548 Z
+f-t-j-up uni0304 0 M -405 548 L -135 548 L -135 592 L -405 592 L -405 548 Z
+f-t-j-down uni0304 0 M -405 548 L -135 548 L -135 592 L -405 592 L -405 548 Z
+g-up uni0304 0 M -405 548 L -135 548 L -135 592 L -405 592 L -405 548 Z
+g-down uni0304 0 M -405 548 L -135 548 L -135 592 L -405 592 L -405 548 Z
+v-w-y-up uni0304 0 M -405 548 L -135 548 L -135 592 L -405 592 L -405 548 Z
+v-w-y-down uni0304 0 M -405 548 L -135 548 L -135 592 L -405 592 L -405 548 Z
+x-z-k-up uni0304 0 M -405 548 L -135 548 L -135 592 L -405 592 L -405 548 Z
+x-z-k-down uni0304 0 M -405 548 L -135 548 L -135 592 L -405 592 L -405 548 Z
+caps-up uni0304 0 M -405 548 L -135 548 L -135 592 L -405 592 L -405 548 Z
+caps-down uni0304 0 M -405 548 L -135 548 L -135 592 L -405 592 L -405 548 Z
+punct-up uni0304 0 M -405 548 L -135 548 L -135 592 L -405 592 L -405 548 Z
+punct-down uni0304 0 M -405 548 L -135 548 L -135 592 L -405 592 L -405 548 Z
+bold uni0304 0 M -446 548 L -154 548 L -154 610 L -446 610 L -446 548 Z

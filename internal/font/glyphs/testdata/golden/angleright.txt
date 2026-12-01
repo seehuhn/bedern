@@ -1,30 +1,30 @@
-regular angleright 362 08b1b69ce1b2
-stem70 angleright 362 08b1b69ce1b2
-stem95 angleright 362 08b1b69ce1b2
-xheight430 angleright 362 08b1b69ce1b2
-xheight480 angleright 362 08b1b69ce1b2
-counter150 angleright 362 08b1b69ce1b2
-counter230 angleright 362 08b1b69ce1b2
-serif40 angleright 362 08b1b69ce1b2
-serif90 angleright 362 08b1b69ce1b2
-stem70-counter230 angleright 362 08b1b69ce1b2
-stem95-counter150 angleright 362 08b1b69ce1b2
-xheight430-serif90 angleright 362 08b1b69ce1b2
-xheight480-serif40 angleright 362 08b1b69ce1b2
-curve100 angleright 362 08b1b69ce1b2
-thin26 angleright 362 08b1b69ce1b2
-e-a-s-up angleright 362 08b1b69ce1b2
-e-a-s-down angleright 362 08b1b69ce1b2
-f-t-j-up angleright 362 08b1b69ce1b2
-f-t-j-down angleright 362 08b1b69ce1b2
-g-up angleright 362 08b1b69ce1b2
-g-down angleright 362 08b1b69ce1b2
-v-w-y-up angleright 362 08b1b69ce1b2
-v-w-y-down angleright 362 08b1b69ce1b2
-x-z-k-up angleright 362 08b1b69ce1b2
-x-z-k-down angleright 362 08b1b69ce1b2
-caps-up angleright 369 4d573070d3b1
-caps-down angleright 355 ef710ee9677b
-punct-up angleright 373 a8ddd1c927ad
-punct-down angleright 351 d2b2e7f1c82b
-bold angleright 382 dec90e99ebfc
+regular angleright 362 M 302 263 L 99 740 L 41 740 L 243 263 L 41 -215 L 99 -215 L 302 263 Z
+stem70 angleright 362 M 302 263 L 99 740 L 41 740 L 243 263 L 41 -215 L 99 -215 L 302 263 Z
+stem95 angleright 362 M 302 263 L 99 740 L 41 740 L 243 263 L 41 -215 L 99 -215 L 302 263 Z
+xheight430 angleright 362 M 302 263 L 99 740 L 41 740 L 243 263 L 41 -215 L 99 -215 L 302 263 Z
+xheight480 angleright 362 M 302 263 L 99 740 L 41 740 L 243 263 L 41 -215 L 99 -215 L 302 263 Z
+counter150 angleright 362 M 302 263 L 99 740 L 41 740 L 243 263 L 41 -215 L 99 -215 L 302 263 Z
+counter230 angleright 362 M 302 263 L 99 740 L 41 740 L 243 263 L 41 -215 L 99 -215 L 302 263 Z
+serif40 angleright 362 M 302 263 L 99 740 L 41 740 L 243 263 L 41 -215 L 99 -215 L 302 263 Z
+serif90 angleright 362 M 302 263 L 99 740 L 41 740 L 243 263 L 41 -215 L 99 -215 L 302 263 Z
+stem70-counter230 angleright 362 M 302 263 L 99 740 L 41 740 L 243 263 L 41 -215 L 99 -215 L 302 263 Z
+stem95-counter150 angleright 362 M 302 263 L 99 740 L 41 740 L 243 263 L 41 -215 L 99 -215 L 302 263 Z
+xheight430-serif90 angleright 362 M 302 263 L 99 740 L 41 740 L 243 263 L 41 -215 L 99 -215 L 302 263 Z
+xheight480-serif40 angleright 362 M 302 263 L 99 740 L 41 740 L 243 263 L 41 -215 L 99 -215 L 302 263 Z
+curve100 angleright 362 M 302 263 L 99 740 L 41 740 L 243 263 L 41 -215 L 99 -215 L 302 263 Z
+thin26 angleright 362 M 302 263 L 99 740 L 41 740 L 243 263 L 41 -215 L 99 -215 L 302 263 Z
+e-a-s-up angleright 362 M 302 263 L 99 740 L 41 740 L 243 263 L 41 -215 L 99 -215 L 302 263 Z
+e-a-s-down angleright 362 M 302 263 L 99 740 L 41 740 L 243 263 L 41 -215 L 99 -215 L 302 263 Z
+f-t-j-up angleright 362 M 302 263 L 99 740 L 41 740 L 243 263 L 41 -215 L 99 -215 L 302 263 Z
+f-t-j-down angleright 362 M 302 263 L 99 740 L 41 740 L 243 263 L 41 -215 L 99 -215 L 302 263 Z
+g-up angleright 362 M 302 263 L 99 740 L 41 740 L 243 263 L 41 -215 L 99 -215 L 302 263 Z
+g-down angleright 362 M 302 263 L 99 740 L 41 740 L 243 263 L 41 -215 L 99 -215 L 302 263 Z
+v-w-y-up angleright 362 M 302 263 L 99 740 L 41 740 L 243 263 L 41 -215 L 99 -215 L 302 263 Z
+v-w-y-down angleright 362 M 302 263 L 99 740 L 41 740 L 243 263 L 41 -215 L 99 -215 L 302 263 Z
+x-z-k-up angleright 362 M 302 263 L 99 740 L 41 740 L 243 263 L 41 -215 L 99 -215 L 302 263 Z
+x-z-k-down angleright 362 M 302 263 L 99 740 L 41 740 L 243 263 L 41 -215 L 99 -215 L 302 263 Z
+caps-up angleright 369 M 309 280 L 99 774 L 40 774 L 250 280 L 40 -215 L 99 -215 L 309 280 Z
+caps-down angleright 355 M 295 246 L 99 707 L 41 707 L 236 246 L 41 -215 L 99 -215 L 295 246 Z
+punct-up angleright 373 M 313 265 L 106 753 L 40 753 L 248 265 L 40 -224 L 106 -224 L 313 265 Z
+punct-down angleright 351 M 291 261 L 93 727 L 41 727 L 239 261 L 41 -206 L 93 -206 L 291 261 Z
+bold angleright 382 M 322 263 L 119 740 L 40 740 L 243 263 L 40 -215 L 119 -215 L 322 263 Z

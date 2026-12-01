@@ -1,30 +1,30 @@
-regular hyphendbl.alt 162 d261b3a93408
-stem70 hyphendbl.alt 162 d261b3a93408
-stem95 hyphendbl.alt 162 d261b3a93408
-xheight430 hyphendbl.alt 162 d261b3a93408
-xheight480 hyphendbl.alt 162 d261b3a93408
-counter150 hyphendbl.alt 162 d261b3a93408
-counter230 hyphendbl.alt 162 d261b3a93408
-serif40 hyphendbl.alt 162 d261b3a93408
-serif90 hyphendbl.alt 162 d261b3a93408
-stem70-counter230 hyphendbl.alt 162 d261b3a93408
-stem95-counter150 hyphendbl.alt 162 d261b3a93408
-xheight430-serif90 hyphendbl.alt 162 d261b3a93408
-xheight480-serif40 hyphendbl.alt 162 d261b3a93408
-curve100 hyphendbl.alt 162 d261b3a93408
-thin26 hyphendbl.alt 162 d261b3a93408
-e-a-s-up hyphendbl.alt 162 d261b3a93408
-e-a-s-down hyphendbl.alt 162 d261b3a93408
-f-t-j-up hyphendbl.alt 162 d261b3a93408
-f-t-j-down hyphendbl.alt 162 d261b3a93408
-g-up hyphendbl.alt 162 d261b3a93408
-g-down hyphendbl.alt 162 d261b3a93408
-v-w-y-up hyphendbl.alt 162 d261b3a93408
-v-w-y-down hyphendbl.alt 162 d261b3a93408
-x-z-k-up hyphendbl.alt 162 d261b3a93408
-x-z-k-down hyphendbl.alt 162 d261b3a93408
-caps-up hyphendbl.alt 162 d261b3a93408
-caps-down hyphendbl.alt 162 d261b3a93408
-punct-up hyphendbl.alt 171 2f3e31bee678
-punct-down hyphendbl.alt 151 b0e03524defa
-bold hyphendbl.alt 162 e96e37fb98b5
+regular hyphendbl.alt 162 M 30 125 L 292 125 L 292 183 L 30 183 Z M 30 273 L 292 273 L 292 331 L 30 331 Z
+stem70 hyphendbl.alt 162 M 30 125 L 292 125 L 292 183 L 30 183 Z M 30 273 L 292 273 L 292 331 L 30 331 Z
+stem95 hyphendbl.alt 162 M 30 125 L 292 125 L 292 183 L 30 183 Z M 30 273 L 292 273 L 292 331 L 30 331 Z
+xheight430 hyphendbl.alt 162 M 30 125 L 292 125 L 292 183 L 30 183 Z M 30 273 L 292 273 L 292 331 L 30 331 Z
+xheight480 hyphendbl.alt 162 M 30 125 L 292 125 L 292 183 L 30 183 Z M 30 273 L 292 273 L 292 331 L 30 331 Z
+counter150 hyphendbl.alt 162 M 30 125 L 292 125 L 292 183 L 30 183 Z M 30 273 L 292 273 L 292 331 L 30 331 Z
+counter230 hyphendbl.alt 162 M 30 125 L 292 125 L 292 183 L 30 183 Z M 30 273 L 292 273 L 292 331 L 30 331 Z
+serif40 hyphendbl.alt 162 M 30 125 L 292 125 L 292 183 L 30 183 Z M 30 273 L 292 273 L 292 331 L 30 331 Z
+serif90 hyphendbl.alt 162 M 30 125 L 292 125 L 292 183 L 30 183 Z M 30 273 L 292 273 L 292 331 L 30 331 Z
+stem70-counter230 hyphendbl.alt 162 M 30 125 L 292 125 L 292 183 L 30 183 Z M 30 273 L 292 273 L 292 331 L 30 331 Z
+stem95-counter150 hyphendbl.alt 162 M 30 125 L 292 125 L 292 183 L 30 183 Z M 30 273 L 292 273 L 292 331 L 30 331 Z
+xheight430-serif90 hyphendbl.alt 162 M 30 125 L 292 125 L 292 183 L 30 183 Z M 30 273 L 292 273 L 292 331 L 30 331 Z
+xheight480-serif40 hyphendbl.alt 162 M 30 125 L 292 125 L 292 183 L 30 183 Z M 30 273 L 292 273 L 292 331 L 30 331 Z
+curve100 hyphendbl.alt 162 M 30 125 L 292 125 L 292 183 L 30 183 Z M 30 273 L 292 273 L 292 331 L 30 331 Z
+thin26 hyphendbl.alt 162 M 30 125 L 292 125 L 292 183 L 30 183 Z M 30 273 L 292 273 L 292 331 L 30 331 Z
+e-a-s-up hyphendbl.alt 162 M 30 125 L 292 125 L 292 183 L 30 183 Z M 30 273 L 292 273 L 292 331 L 30 331 Z
+e-a-s-down hyphendbl.alt 162 M 30 125 L 292 125 L 292 183 L 30 183 Z M 30 273 L 292 273 L 292 331 L 30 331 Z
+f-t-j-up hyphendbl.alt 162 M 30 125 L 292 125 L 292 183 L 30 183 Z M 30 273 L 292 273 L 292 331 L 30 331 Z
+f-t-j-down hyphendbl.alt 162 M 30 125 L 292 125 L 292 183 L 30 183 Z M 30 273 L 292 273 L 292 331 L 30 331 Z
+g-up hyphendbl.alt 162 M 30 125 L 292 125 L 292 183 L 30 183 Z M 30 273 L 292 273 L 292 331 L 30 331 Z
+g-down hyphendbl.alt 162 M 30 125 L 292 125 L 292 183 L 30 183 Z M 30 273 L 292 273 L 292 331 L 30 331 Z
+v-w-y-up hyphendbl.alt 162 M 30 125 L 292 125 L 292 183 L 30 183 Z M 30 273 L 292 273 L 292 331 L 30 331 Z
+v-w-y-down hyphendbl.alt 162 M 30 125 L 292 125 L 292 183 L 30 183 Z M 30 273 L 292 273 L 292 331 L 30 331 Z
+x-z-k-up hyphendbl.alt 162 M 30 125 L 292 125 L 292 183 L 30 183 Z M 30 273 L 292 273 L 292 331 L 30 331 Z
+x-z-k-down hyphendbl.alt 162 M 30 125 L 292 125 L 292 183 L 30 183 Z M 30 273 L 292 273 L 292 331 L 30 331 Z
+caps-up hyphendbl.alt 162 M 30 125 L 292 125 L 292 183 L 30 183 Z M 30 273 L 292 273 L 292 331 L 30 331 Z
+caps-down hyphendbl.alt 162 M 30 125 L 292 125 L 292 183 L 30 183 Z M 30 273 L 292 273 L 292 331 L 30 331 Z
+punct-up hyphendbl.alt 171 M 30 100 L 310 100 L 310 172 L 30 172 Z M 30 284 L 310 284 L 310 356 L 30 356 Z
+punct-down hyphendbl.alt 151 M 30 129 L 270 129 L 270 185 L 30 185 Z M 30 271 L 270 271 L 270 327 L 30 327 Z
+bold hyphendbl.alt 162 M 30 90 L 292 90 L 292 168 L 30 168 Z M 30 288 L 292 288 L 292 366 L 30 366 Z

@@ -582,12 +582,9 @@ func TestCapSFollowsTheRulesOfS(t *testing.T) {
 					kap = append(kap, sCurvature(c, float64(i)/40))
 				}
 			}
-			changes, flat, flatFrom, jump := 0, 0.0, -1.0, 0.0
+			flat, flatFrom, jump := 0.0, -1.0, 0.0
 			for i, v := range kap {
 				if i > 0 {
-					if v*kap[i-1] < 0 {
-						changes++
-					}
 					jump = math.Max(jump, math.Abs(v-kap[i-1]))
 				}
 				if math.Abs(v) < 0.0013 { // 0.002 of s scaled to the height of S
@@ -599,7 +596,7 @@ func TestCapSFollowsTheRulesOfS(t *testing.T) {
 					flatFrom = -1
 				}
 			}
-			if changes != 1 {
+			if changes := signChangesAbove(kap, roundingFloor); changes != 1 {
 				t.Errorf("edge %d: the curvature changes sign %d times, want once", k, changes)
 			}
 			if flat > 120 {

@@ -1,30 +1,30 @@
-regular uni2003 1000 e3b0c44298fc
-stem70 uni2003 1000 e3b0c44298fc
-stem95 uni2003 1000 e3b0c44298fc
-xheight430 uni2003 1000 e3b0c44298fc
-xheight480 uni2003 1000 e3b0c44298fc
-counter150 uni2003 1000 e3b0c44298fc
-counter230 uni2003 1000 e3b0c44298fc
-serif40 uni2003 1000 e3b0c44298fc
-serif90 uni2003 1000 e3b0c44298fc
-stem70-counter230 uni2003 1000 e3b0c44298fc
-stem95-counter150 uni2003 1000 e3b0c44298fc
-xheight430-serif90 uni2003 1000 e3b0c44298fc
-xheight480-serif40 uni2003 1000 e3b0c44298fc
-curve100 uni2003 1000 e3b0c44298fc
-thin26 uni2003 1000 e3b0c44298fc
-e-a-s-up uni2003 1000 e3b0c44298fc
-e-a-s-down uni2003 1000 e3b0c44298fc
-f-t-j-up uni2003 1000 e3b0c44298fc
-f-t-j-down uni2003 1000 e3b0c44298fc
-g-up uni2003 1000 e3b0c44298fc
-g-down uni2003 1000 e3b0c44298fc
-v-w-y-up uni2003 1000 e3b0c44298fc
-v-w-y-down uni2003 1000 e3b0c44298fc
-x-z-k-up uni2003 1000 e3b0c44298fc
-x-z-k-down uni2003 1000 e3b0c44298fc
-caps-up uni2003 1000 e3b0c44298fc
-caps-down uni2003 1000 e3b0c44298fc
-punct-up uni2003 1000 e3b0c44298fc
-punct-down uni2003 1000 e3b0c44298fc
-bold uni2003 1000 e3b0c44298fc
+regular uni2003 1000
+stem70 uni2003 1000
+stem95 uni2003 1000
+xheight430 uni2003 1000
+xheight480 uni2003 1000
+counter150 uni2003 1000
+counter230 uni2003 1000
+serif40 uni2003 1000
+serif90 uni2003 1000
+stem70-counter230 uni2003 1000
+stem95-counter150 uni2003 1000
+xheight430-serif90 uni2003 1000
+xheight480-serif40 uni2003 1000
+curve100 uni2003 1000
+thin26 uni2003 1000
+e-a-s-up uni2003 1000
+e-a-s-down uni2003 1000
+f-t-j-up uni2003 1000
+f-t-j-down uni2003 1000
+g-up uni2003 1000
+g-down uni2003 1000
+v-w-y-up uni2003 1000
+v-w-y-down uni2003 1000
+x-z-k-up uni2003 1000
+x-z-k-down uni2003 1000
+caps-up uni2003 1000
+caps-down uni2003 1000
+punct-up uni2003 1000
+punct-down uni2003 1000
+bold uni2003 1000

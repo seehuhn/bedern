@@ -4,12 +4,13 @@
 package glyphs
 
 import (
-	"crypto/sha256"
 	"flag"
 	"fmt"
+	"math"
 	"os"
 	"path/filepath"
 	"sort"
+	"strconv"
 	"strings"
 	"testing"
 
@@ -49,12 +50,21 @@ func goldenFileName(glyph string) string {
 	return sb.String()
 }
 
-// fingerprint returns a short hash of the rounded outline, written as text.
-func fingerprint(path outline.Path) string {
+// goldenTolerance is the largest difference, in units, between a coordinate
+// or an advance and its value in the files of goldenDir which the test
+// accepts: the arithmetic of different machines differs in the last bits,
+// which can move a rounded point by a unit or, where the construction rounds,
+// by two.
+const goldenTolerance = 2
+
+// outlineText returns the rounded outline as text: for each contour "M" and
+// its start, then "C" and three points for a curve or "L" and one point for a
+// line, and "Z".
+func outlineText(path outline.Path) string {
 	var sb strings.Builder
 	pt := func(q outline.Point) { fmt.Fprintf(&sb, " %d %d", int(q.X), int(q.Y)) }
 	for _, c := range path {
-		sb.WriteString("M")
+		sb.WriteString(" M")
 		pt(c.Start)
 		for _, s := range c.Segs {
 			if s.IsCurve {
@@ -66,13 +76,33 @@ func fingerprint(path outline.Path) string {
 			}
 			pt(s.P3)
 		}
-		sb.WriteString(" Z\n")
+		sb.WriteString(" Z")
 	}
-	return fmt.Sprintf("%x", sha256.Sum256([]byte(sb.String())))[:12]
+	return sb.String()
+}
+
+// goldenMatch reports whether two lines of the golden files agree: the same
+// words, and numbers which differ by at most goldenTolerance.
+func goldenMatch(a, b string) bool {
+	fa, fb := strings.Fields(a), strings.Fields(b)
+	if len(fa) != len(fb) {
+		return false
+	}
+	for i := range fa {
+		if fa[i] == fb[i] {
+			continue
+		}
+		x, errx := strconv.ParseFloat(fa[i], 64)
+		y, erry := strconv.ParseFloat(fb[i], 64)
+		if errx != nil || erry != nil || math.Abs(x-y) > goldenTolerance {
+			return false
+		}
+	}
+	return true
 }
 
 // goldenLines returns one line per parameter set and glyph: the set, the
-// glyph, the advance and the fingerprint of the rounded outline.  The glyphs
+// glyph, the advance and the rounded outline (outlineText).  The glyphs
 // are built in parallel and shared with the other tests.
 func goldenLines(t *testing.T) []string {
 	sets := goldenParams()
@@ -91,7 +121,7 @@ func goldenLines(t *testing.T) []string {
 	forEachParallel(len(jobs), func(k int) {
 		i, j := jobs[k].i, jobs[k].j
 		g := cachedRounded(sets[i], table[j].name)
-		parts[i][j] = fmt.Sprintf("%s %s %g %s", sets[i].name, g.Name, g.Advance, fingerprint(g.Path))
+		parts[i][j] = fmt.Sprintf("%s %s %g%s", sets[i].name, g.Name, g.Advance, outlineText(g.Path))
 	})
 	var all []string
 	for _, l := range parts {
@@ -127,11 +157,11 @@ func goldenFiles(lines []string) map[string]string {
 
 // TestGolden compares the advance and the rounded outline of every glyph in
 // every variant and parameter set, and in the full tier on the bold
-// parameters, with the files of testdata/golden.  The routine tier leaves out
+// parameters, with the files of testdata/golden, within goldenTolerance.  The routine tier leaves out
 // the lines of the bold.
 // An intended change is accepted with `go test ./internal/glyphs -run
-// TestGolden -update`, which rewrites the files whose content changes and
-// removes the files of glyphs which are gone.  The test fails on a file which belongs to no glyph.
+// TestGolden -update`, which rewrites the lines which no longer match, keeps
+// those which do, and removes the files of glyphs which are gone.  The test fails on a file which belongs to no glyph.
 func TestGolden(t *testing.T) {
 	t.Parallel()
 	if *update && testing.Short() {
@@ -153,8 +183,12 @@ func TestGolden(t *testing.T) {
 		}
 		for name, content := range files {
 			path := filepath.Join(goldenDir, name)
-			if old, err := os.ReadFile(path); err == nil && string(old) == content {
-				continue
+			old, err := os.ReadFile(path)
+			if err == nil {
+				content = keepMatching(string(old), content)
+				if string(old) == content {
+					continue
+				}
 			}
 			if err := os.WriteFile(path, []byte(content), 0o666); err != nil {
 				t.Fatal(err)
@@ -190,6 +224,30 @@ func TestGolden(t *testing.T) {
 	}
 }
 
+// keepMatching returns the lines of the new content of a golden file, each
+// replaced by the line of the old content for the same parameter set and glyph
+// where the two match (goldenMatch), so that -update on another machine does
+// not rewrite lines which agree within goldenTolerance.
+func keepMatching(old, content string) string {
+	prev := map[string]string{}
+	for _, l := range strings.Split(strings.TrimSuffix(old, "\n"), "\n") {
+		f := strings.SplitN(l, " ", 3)
+		if len(f) == 3 {
+			prev[f[0]+" "+f[1]] = l
+		}
+	}
+	var sb strings.Builder
+	for _, l := range strings.Split(strings.TrimSuffix(content, "\n"), "\n") {
+		f := strings.SplitN(l, " ", 3)
+		if o, ok := prev[f[0]+" "+f[1]]; ok && goldenMatch(o, l) {
+			l = o
+		}
+		sb.WriteString(l)
+		sb.WriteByte('\n')
+	}
+	return sb.String()
+}
+
 // goldenReport lists the glyphs which changed, each with the number of
 // parameter sets in which it did, and the sets which came or went.
 func goldenReport(want, got []string) string {
@@ -207,7 +265,7 @@ func goldenReport(want, got []string) string {
 	for k, v := range g {
 		set, glyph, _ := strings.Cut(k, " ")
 		sets[set] = true
-		if old, ok := w[k]; !ok || old != v {
+		if old, ok := w[k]; !ok || !goldenMatch(old, v) {
 			changed[glyph] = append(changed[glyph], set)
 		}
 	}

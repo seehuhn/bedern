@@ -39,6 +39,27 @@ func sLongEdges(f sFrame) [2][]cubic {
 	}
 }
 
+// roundingFloor is the curvature (1/units) below which a sample counts as
+// zero: the arithmetic of different machines gives it either sign.
+const roundingFloor = 1e-9
+
+// signChangesAbove returns the number of changes of sign along the values,
+// counting only values of more than floor either way.
+func signChangesAbove(vals []float64, floor float64) int {
+	count, sign := 0, 0.0
+	for _, v := range vals {
+		if math.Abs(v) <= floor {
+			continue
+		}
+		sg := math.Copysign(1, v)
+		if sign != 0 && sg != sign {
+			count++
+		}
+		sign = sg
+	}
+	return count
+}
+
 // Each long edge is one smooth curve from beak to beak: its curvature
 // changes sign once, no stretch of it is straight, and it has no elbow, where
 // the curvature changes abruptly.  A straight stretch is one with a
@@ -65,12 +86,9 @@ func TestSSpineEdgesAreOneFlowingCurve(t *testing.T) {
 						kap = append(kap, sCurvature(c, float64(i)/40))
 					}
 				}
-				changes, flat, flatFrom, jump := 0, 0.0, -1.0, 0.0
+				flat, flatFrom, jump := 0.0, -1.0, 0.0
 				for i, v := range kap {
 					if i > 0 {
-						if v*kap[i-1] < 0 {
-							changes++
-						}
 						jump = math.Max(jump, math.Abs(v-kap[i-1]))
 					}
 					if math.Abs(v) < flatCurvature {
@@ -82,7 +100,7 @@ func TestSSpineEdgesAreOneFlowingCurve(t *testing.T) {
 						flatFrom = -1
 					}
 				}
-				if changes != 1 {
+				if changes := signChangesAbove(kap, roundingFloor); changes != 1 {
 					t.Errorf("edge %d: the curvature changes sign %d times, want once", k, changes)
 				}
 				if flat > maxFlat {
