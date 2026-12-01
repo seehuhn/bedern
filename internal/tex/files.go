@@ -399,7 +399,7 @@ func privateUseCommands(gs []glyphs.Glyph) []puCommand {
 //
 // Under pdfTeX the symbol fonts operators, letters, symbols and largesymbols
 // are the fonts of mathematics, unless the option nomath is given; if there
-// is a bold font, the first three are the bold fonts of mathematics in the
+// is a bold font, the four are the bold fonts of mathematics in the
 // version bold and \mathbf is the bold font of OT1, and \mathit is the
 // shape it of OT1, from the italic and, in the version bold, the bold
 // italic.  The symbol fonts which the package bm, if it is loaded before,
@@ -503,7 +503,7 @@ func Package(fonts []*Font, now time.Time) []byte {
 		{"symbols", "OMS", "n"}, {"largesymbols", "OMX", "n"},
 	} {
 		fmt.Fprintf(&b, "    \\DeclareSymbolFont{%s}{%s}{%s}{m}{%s}\n", f[0], f[1], Family, f[2])
-		if hasBold && f[0] != "largesymbols" {
+		if hasBold {
 			fmt.Fprintf(&b, "    \\SetSymbolFont{%s}{bold}{%s}{%s}{b}{%s}\n", f[0], f[1], Family, f[2])
 			// bm, loaded before, has made a symbol font of the bold font
 			// for its \bm
@@ -512,6 +512,10 @@ func Package(fonts []*Font, now time.Time) []byte {
 		}
 	}
 	if hasBold {
+		// bm, loaded before, has found no bold font of the large symbols
+		// and sets them twice with a shift; its table is made again.  The
+		// setup of bm uses the name of its main command for a note.
+		b.WriteString("    \\@ifundefined{bm@setup}{}{\\let\\bedern@bmgeneral\\bm@general\\bm@setup{bold}\\bmmax\\let\\bm@general\\bedern@bmgeneral}\n")
 		fmt.Fprintf(&b, "    \\DeclareMathAlphabet{\\mathbf}{OT1}{%s}{b}{n}\n", Family)
 	}
 	if hasItalic {
@@ -523,7 +527,11 @@ func Package(fonts []*Font, now time.Time) []byte {
 	// The symbols font has no calligraphic capitals yet.
 	b.WriteString("    \\DeclareMathAlphabet{\\mathcal}{OMS}{cmsy}{m}{n}\n")
 	b.WriteString("    \\SetMathAlphabet{\\mathcal}{bold}{OMS}{cmsy}{b}{n}\n")
-	fmt.Fprintf(&b, "    \\AddToHook{package/exscale/after}{\\DeclareSymbolFont{largesymbols}{OMX}{%s}{m}{n}}\n", Family)
+	boldLarge := ""
+	if hasBold {
+		boldLarge = fmt.Sprintf("\\SetSymbolFont{largesymbols}{bold}{OMX}{%s}{b}{n}", Family)
+	}
+	fmt.Fprintf(&b, "    \\AddToHook{package/exscale/after}{\\DeclareSymbolFont{largesymbols}{OMX}{%s}{m}{n}%s}\n", Family, boldLarge)
 	b.WriteString(mathCommands("    "))
 	b.WriteString("  \\fi\n")
 	b.WriteString("\\fi\n")

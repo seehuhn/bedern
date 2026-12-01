@@ -377,7 +377,7 @@ func syntheticFiles(t *testing.T) map[string][]byte {
 // encoding file and a font definition file for each encoding, with the skew
 // characters of OML and OMS and one size range, the lines of the map file
 // over the one font program, and the mappings of the glyphs to Unicode,
-// before the end of that file; and the bold fonts of OT1, OML and OMS over
+// before the end of that file; and the bold fonts of OT1, OML, OMS and OMX over
 // the bold font program in the series b, with bx as a substitute, and the
 // italic metric file of OT1Italic as the shape it of OT1.
 func TestMathFiles(t *testing.T) {
@@ -392,9 +392,6 @@ func TestMathFiles(t *testing.T) {
 			t.Errorf("the map file lacks the line %q", line)
 		}
 	}
-	if _, ok := files[DirTFM+"/"+BoldMathTFM(OMX)+".tfm"]; ok {
-		t.Error("there is a bold font of OMX")
-	}
 	for name, want := range map[string]string{
 		"ot1bedern.fd": `\DeclareFontShape{OT1}{bedern}{b}{n}{<-> bedern-mathbold-ot1}{}` + "\n" +
 			`\DeclareFontShape{OT1}{bedern}{m}{it}{<-> bedern-italic-ot1-it}{}` + "\n" +
@@ -403,13 +400,12 @@ func TestMathFiles(t *testing.T) {
 			`\DeclareFontShape{OML}{bedern}{bx}{it}{<->ssub * bedern/b/it}{}`,
 		"omsbedern.fd": `\DeclareFontShape{OMS}{bedern}{b}{n}{<-> bedern-mathbold-oms}{}` + "\n" +
 			`\DeclareFontShape{OMS}{bedern}{bx}{n}{<->ssub * bedern/b/n}{}`,
+		"omxbedern.fd": `\DeclareFontShape{OMX}{bedern}{b}{n}{<-> bedern-mathbold-omx}{}` + "\n" +
+			`\DeclareFontShape{OMX}{bedern}{bx}{n}{<->ssub * bedern/b/n}{}`,
 	} {
 		if !strings.Contains(string(files[DirLaTeX+"/"+name]), want+"\n") {
 			t.Errorf("%s lacks the lines\n%s", name, want)
 		}
-	}
-	if strings.Contains(string(files[DirLaTeX+"/omxbedern.fd"]), "{b}") {
-		t.Error("omxbedern.fd declares a bold shape")
 	}
 	for _, e := range MathEncodings {
 		for _, name := range []string{
@@ -448,6 +444,7 @@ func TestMathFiles(t *testing.T) {
 		`\pdfglyphtounicode{tfm:bedern-math-oms/u221A}{221A}`,
 		`\pdfglyphtounicode{tfm:bedern-regular-t1/u00E9}{00E9}`,
 		`\pdfglyphtounicode{tfm:bedern-mathbold-oml/u1D44E}{1D44E}`,
+		`\pdfglyphtounicode{tfm:bedern-mathbold-omx/uni2211.d}{2211}`,
 	} {
 		if !strings.Contains(uni, want+"\n") {
 			t.Errorf("the mappings to Unicode lack the line %s", want)

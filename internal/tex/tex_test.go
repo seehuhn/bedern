@@ -760,6 +760,10 @@ func TestItalicFiles(t *testing.T) {
 		`\SetSymbolFont{operators}{bold}{OT1}{bedern}{b}{n}`,
 		`\SetSymbolFont{letters}{bold}{OML}{bedern}{b}{it}`,
 		`\SetSymbolFont{symbols}{bold}{OMS}{bedern}{b}{n}`,
+		`\SetSymbolFont{largesymbols}{bold}{OMX}{bedern}{b}{n}`,
+		`\ifcsname symboldlargesymbols\endcsname\DeclareSymbolFont{boldlargesymbols}{OMX}{bedern}{b}{n}\fi`,
+		`\@ifundefined{bm@setup}{}{\let\bedern@bmgeneral\bm@general\bm@setup{bold}\bmmax\let\bm@general\bedern@bmgeneral}`,
+		`\AddToHook{package/exscale/after}{\DeclareSymbolFont{largesymbols}{OMX}{bedern}{m}{n}\SetSymbolFont{largesymbols}{bold}{OMX}{bedern}{b}{n}}`,
 		`\ifcsname symboldletters\endcsname\DeclareSymbolFont{boldletters}{OML}{bedern}{b}{it}\fi`,
 		`\DeclareMathAlphabet{\mathbf}{OT1}{bedern}{b}{n}`,
 		`\DeclareMathAlphabet{\mathit}{OT1}{bedern}{m}{it}`,
@@ -768,8 +772,8 @@ func TestItalicFiles(t *testing.T) {
 			t.Errorf("the package lacks %s", want)
 		}
 	}
-	if strings.Contains(pkg, `{largesymbols}{bold}`) || strings.Contains(pkg, `\SetMathAlphabet{\mathit}`) {
-		t.Error("the package declares a bold largesymbols or a bold \\mathit without a bold italic")
+	if strings.Contains(pkg, `\SetMathAlphabet{\mathit}`) {
+		t.Error("the package declares a bold \\mathit without a bold italic")
 	}
 	data := files[DirTFM+"/bedern-italic-t1.tfm"]
 	file, err := tfm.Read(bytes.NewReader(data))

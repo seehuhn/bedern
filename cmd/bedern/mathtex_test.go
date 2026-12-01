@@ -342,12 +342,12 @@ $\mathbf{x}+\mathit{diff}$ {\boldmath $a+b=\sum_{i=1}^n \alpha_i+\mathbf{x}+\mat
 }
 
 // TestBoldMathPDFLaTeX sets formulas in the version bold under pdfLaTeX,
-// with \bm, \boldsymbol, \mathbf and \mathit, with the package alone and
+// with \bm, \boldsymbol, \mathbf and \mathit and large symbols, with the package alone and
 // with amsmath, amssymb, bm and mathtools loaded before or after it.  The log
 // reports no missing character and no font warning, every font of the PDF
 // file is a font of Bedern, among them the bold font of mathematics and the
-// italics, and the text which copies out has the characters of the
-// formulas.
+// italics, a bold large symbol in the version normal is that of the bold
+// font, and the text which copies out has the characters of the formulas.
 func TestBoldMathPDFLaTeX(t *testing.T) {
 	t.Parallel()
 	if testing.Short() {
@@ -392,6 +392,12 @@ func TestBoldMathPDFLaTeX(t *testing.T) {
 				}
 				seen[f[0][7:]] = true
 			}
+			if !bytes.Contains(log, []byte("[bedern-mathbold-omx")) {
+				t.Error("the large symbols in the version bold are not the bold font")
+			}
+			if !bytes.Contains(log, []byte("[sum bold]")) {
+				t.Error("the bold sum in the version normal is not the sum of the bold font")
+			}
 			for _, want := range []string{"BedernMath-Bold", "Bedern-Italic", "Bedern-BoldItalic"} {
 				if !seen[want] {
 					t.Errorf("the PDF file lacks the font %s", want)
@@ -417,6 +423,9 @@ const boldMathBody = `\begin{document}\tracinglostchars=1
 $\B{x}\B{\alpha}\B{\Gamma}\B{+}\B{\sum}\B{(}\B{\nabla}$
 $\hat{\B{x}}\,\B{\hat{x}}\,\B{\tilde{\alpha}}\,\B{x}^{\B{2}}_{\B{i}}$
 $\mathbf{x}_{\mathbf{y}}$, $\mathit{diff}$, $\mathit{\Gamma}$, $\mathsterling$
+\setbox0\hbox{$\B{\sum}$}\setbox2\hbox{\boldmath$\sum$}\message{[sum \ifdim\wd0=\wd2 bold\else faked\fi]}
 {\boldmath $\neq\not\in\longrightarrow\upalpha\dots$ $\hat{x}^{2}_{ij}\mathit{diff}\mathit{\Gamma}\mathbf{x}$}
+{\boldmath $\message{[\fontname\textfont3]}\sum\int\prod\bigcup\B{\sum}\B{\int}\B{\Big(}$
+\[\sum_i\int_0^1\left(\frac{\frac ab}{\frac cd}\right)\sqrt{\frac{\frac ab}c}\Bigg[\bigg\{\widehat{abc}\widetilde{abcde}\iint\oint\]}
 \end{document}
 `

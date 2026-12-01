@@ -39,7 +39,7 @@ var (
 // written, and BoldMathEncodings those of the bold fonts of mathematics.
 var (
 	MathEncodings     = []*Encoding{OT1, OML, OMS, OMX}
-	BoldMathEncodings = []*Encoding{OT1, OML, OMS}
+	BoldMathEncodings = []*Encoding{OT1, OML, OMS, OMX}
 )
 
 // OT1Italic is OT1 as the italic text fonts hold it for \mathit: the
