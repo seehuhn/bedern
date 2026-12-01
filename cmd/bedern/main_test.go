@@ -89,7 +89,10 @@ func ran(t *testing.T) runResult {
 				return
 			}
 		}
-		if runFailed = write(dir, tree, runOut.fonts, runOut.math, now); runFailed != nil {
+		if runFailed = writeTeX(tree, runOut.fonts, runOut.math, now); runFailed != nil {
+			return
+		}
+		if runFailed = writeOTF(dir, runOut.fonts, runOut.math); runFailed != nil {
 			return
 		}
 		entries, err := os.ReadDir(dir)
@@ -220,6 +223,97 @@ func TestReproducible(t *testing.T) {
 		if same := bytes.Equal(out[i], files[j.f.file]); same != j.same {
 			t.Errorf("%s at %d: identical bytes %t, want %t", j.f.file, j.sec, same, j.same)
 		}
+	}
+}
+
+// TestCommandLine checks the exit status and the output of command lines
+// which build no fonts.
+func TestCommandLine(t *testing.T) {
+	t.Parallel()
+	for _, c := range []struct {
+		args       []string
+		status     int
+		out, noOut string // in the output on stdout or on stderr
+	}{
+		{nil, 2, "bedern tex DIR", ""},
+		{[]string{"help"}, 0, "bedern otf [-font NAME] [-nokern] DIR", ""},
+		{[]string{"-h"}, 0, "bedern private-use", ""},
+		{[]string{"help", "otf"}, 0, "-nokern", ""},
+		{[]string{"help", "tex"}, 0, "usage: bedern tex DIR", "-font"},
+		{[]string{"help", "nosuch"}, 2, "The commands are", ""},
+		{[]string{"nosuch"}, 2, `unknown command "nosuch"`, ""},
+		{[]string{"otf"}, 2, "usage: bedern otf", ""},
+		{[]string{"otf", "-nokern"}, 2, "usage: bedern otf", ""},
+		{[]string{"otf", "-font", "nosuch", "dir"}, 2, `unknown font "nosuch"`, ""},
+		{[]string{"otf", "dir", "-nokern"}, 2, "usage: bedern otf", ""},
+		{[]string{"tex"}, 2, "usage: bedern tex", ""},
+		{[]string{"tex", "a", "b"}, 2, "usage: bedern tex", ""},
+		{[]string{"tex", "-nokern", "a"}, 2, "not defined: -nokern", ""},
+		{[]string{"private-use", "x"}, 2, "usage: bedern private-use", ""},
+	} {
+		var stdout, stderr bytes.Buffer
+		status := dispatch(c.args, &stdout, &stderr)
+		out := stdout.String() + stderr.String()
+		if status != c.status {
+			t.Errorf("bedern %s: exit status %d, want %d", strings.Join(c.args, " "), status, c.status)
+		}
+		if !strings.Contains(out, c.out) {
+			t.Errorf("bedern %s: output %q lacks %q", strings.Join(c.args, " "), out, c.out)
+		}
+		if c.noOut != "" && strings.Contains(out, c.noOut) {
+			t.Errorf("bedern %s: output %q has %q", strings.Join(c.args, " "), out, c.noOut)
+		}
+	}
+}
+
+// TestTeXCommand runs bedern tex in an empty working directory and checks
+// that it writes the tree of ran, byte for byte, below its argument and
+// nothing else.  It runs in the full tier only, since it builds the fonts
+// again.
+func TestTeXCommand(t *testing.T) {
+	if testing.Short() {
+		t.Skip("the full tier builds the fonts again")
+	}
+	want := ran(t).tree
+	work := t.TempDir()
+	t.Chdir(work)
+	t.Setenv("SOURCE_DATE_EPOCH", fmt.Sprint(runTime))
+	var stdout, stderr bytes.Buffer
+	if status := dispatch([]string{"tex", "texmf"}, &stdout, &stderr); status != 0 {
+		t.Fatalf("exit status %d: %s", status, stderr.String())
+	}
+	got := map[string][]byte{}
+	err := filepath.WalkDir(work, func(path string, d fs.DirEntry, err error) error {
+		if err != nil || d.IsDir() {
+			return err
+		}
+		rel, err := filepath.Rel(work, path)
+		if err != nil {
+			return err
+		}
+		got[filepath.ToSlash(rel)], err = os.ReadFile(path)
+		return err
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	for name, data := range got {
+		rel, ok := strings.CutPrefix(name, "texmf/")
+		if !ok {
+			t.Errorf("bedern tex texmf wrote %s", name)
+		} else if w, ok := want[rel]; !ok {
+			t.Errorf("bedern tex wrote %s, which is not in the tree", rel)
+		} else if !bytes.Equal(data, w) {
+			t.Errorf("%s differs from the tree", rel)
+		}
+	}
+	for name := range want {
+		if _, ok := got["texmf/"+name]; !ok {
+			t.Errorf("bedern tex did not write %s", name)
+		}
+	}
+	if stdout.Len() > 0 {
+		t.Errorf("bedern tex printed %q", stdout.String())
 	}
 }
 

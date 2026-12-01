@@ -5,59 +5,58 @@
 //
 // Usage:
 //
-//	bedern [-o DIR] [-tex TREE] [-font NAME] [-nokern]
-//	bedern -private-use
+//	bedern otf [-font NAME] [-nokern] DIR
+//	bedern tex DIR
+//	bedern private-use
+//	bedern help [COMMAND]
 //
-// The command writes the font files Bedern-Regular.otf, Bedern-Bold.otf,
+// The command otf writes the font files Bedern-Regular.otf, Bedern-Bold.otf,
 // Bedern-BoldItalic.otf, Bedern-Italic.otf and BedernMath-Regular.otf, the file
-// bedern-math-ranges.tex and the licence OFL.txt into the directory DIR, which
-// is the current directory by default.
+// bedern-math-ranges.tex and the licence OFL.txt into the directory DIR.
 // BedernMath-Regular.otf is the mathematics font for unicode-math, and
 // bedern-math-ranges.tex defines the list of its code points for the option
 // range of \setmathfont and the command \setBedernMath, which loads the font
-// with that list.  If the environment variable SOURCE_DATE_EPOCH holds a time in
-// seconds since 1970, the fonts carry that time instead of the time of the
-// run, and the unique identifier of each font ends in the date of that time;
-// otherwise the unique identifier is the full name and the version.
+// with that list.  With -font the command builds only the font NAME, which is
+// regular, bold, italic, bolditalic or math, and writes only its file (with
+// math, also bedern-math-ranges.tex); the default is all, which builds
+// everything.  With -nokern the text fonts are built without the feature kern.
 //
-// With -font the command builds only the font NAME, which is regular, bold,
-// italic, bolditalic or math, and writes only its file (with math, also
-// bedern-math-ranges.tex); the default is all, which builds everything.
-// With -nokern the text fonts are built without the feature kern.  -font and
-// -nokern do not go with -tex.
-//
-// With -tex the command also writes the files with which pdfTeX uses the
-// fonts, below the directory TREE in the layout of the TeX Directory
-// Structure: the fonts in the PFB format and as OpenType fonts, the metric
+// The command tex writes the files with which TeX uses the fonts below the
+// directory DIR, in the layout of the TeX Directory Structure, and nothing
+// outside it: the fonts in the PFB format and as OpenType fonts, the metric
 // files of the encodings T1 and TS1, the encoding files, the map file, the
 // font definition files, which declare the shapes n, sl and it (in the series
-// m and b), and the
-// package bedern for LaTeX, the macro file
-// bedern.tex for plain TeX, the mappings of the glyphs to Unicode and the
-// licence; and for mathematics BedernMath-Regular.otf, bedern-math-ranges.tex,
-// the fonts of the encodings OT1, OML, OMS and OMX over the font program
-// BedernMath-Regular.pfb and the fonts of OT1, OML and OMS over
-// BedernMath-Bold.pfb, with their metric, encoding and font definition
-// files, and the metric files of Bedern Italic and Bedern Bold Italic in
-// the variant of OT1 for \mathit, whose PFB files then hold the italic Greek
-// capitals of Bedern Math.
+// m and b), and the package bedern for LaTeX, the macro file bedern.tex for
+// plain TeX, the mappings of the glyphs to Unicode and the licence; and for
+// mathematics BedernMath-Regular.otf, bedern-math-ranges.tex, the fonts of the
+// encodings OT1, OML, OMS and OMX over the font program BedernMath-Regular.pfb
+// and the fonts of OT1, OML and OMS over BedernMath-Bold.pfb, with their
+// metric, encoding and font definition files, and the metric files of Bedern
+// Italic and Bedern Bold Italic in the variant of OT1 for \mathit, whose PFB
+// files then hold the italic Greek capitals of Bedern Math.
 //
-// With -private-use the command writes no files and prints the table of the
-// glyphs in the Private Use Area: one line for each glyph with the code
-// point, the glyph name, the TeX command which selects the glyph and a
-// description, separated by tabs.
+// If the environment variable SOURCE_DATE_EPOCH holds a time in seconds since
+// 1970, the fonts carry that time instead of the time of the run, and the
+// unique identifier of each font ends in the date of that time; otherwise the
+// unique identifier is the full name and the version.
+//
+// The command private-use writes no files and prints the table of the glyphs
+// in the Private Use Area: one line for each glyph with the code point, the
+// glyph name, the TeX command which selects the glyph and a description,
+// separated by tabs.
 package main
 
 import (
 	"bytes"
+	"errors"
 	"flag"
 	"fmt"
 	"io"
-	"log"
 	"maps"
 	"os"
 	"path/filepath"
 	"slices"
+	"strings"
 	"sync"
 	"time"
 
@@ -96,54 +95,170 @@ var fonts = []fontSpec{
 	{"bolditalic", assembly.BoldFile, assembly.BoldKerning, assembly.BoldStyle, "b", assembly.Bold},
 }
 
-func usage() {
-	fmt.Fprintf(flag.CommandLine.Output(), "usage: bedern [-o DIR] [-tex TREE] [-font NAME] [-nokern]\n       bedern -private-use\n")
-	flag.PrintDefaults()
+// A command is one of the commands of bedern.
+type command struct {
+	name  string
+	args  string // the arguments, as the help shows them
+	short string // what the command does, for the list of commands
+
+	// nargs is the number of the arguments which follow the options.
+	nargs int
+
+	// setup declares the options of the command on fs and returns the
+	// function which carries out the command with the arguments.
+	setup func(fs *flag.FlagSet) func(args []string) error
+}
+
+var commands = []*command{
+	{
+		name:  "otf",
+		args:  "[-font NAME] [-nokern] DIR",
+		short: "write the OpenType fonts, the ranges of Bedern Math and the licence into DIR",
+		nargs: 1,
+		setup: setupOTF,
+	},
+	{
+		name:  "tex",
+		args:  "DIR",
+		short: "write the files with which TeX uses the fonts below DIR",
+		nargs: 1,
+		setup: func(*flag.FlagSet) func([]string) error {
+			return func(args []string) error {
+				now, dated, err := sourceDate()
+				if err != nil {
+					return err
+				}
+				return runTeX(args[0], now, dated)
+			}
+		},
+	},
+	{
+		name:  "private-use",
+		short: "print the table of the glyphs in the Private Use Area",
+		setup: func(*flag.FlagSet) func([]string) error {
+			return func([]string) error { return glyphs.WritePrivateUse(os.Stdout) }
+		},
+	},
+}
+
+// errUsage reports a command line which bedern does not understand, after
+// the help has been printed.
+var errUsage = errors.New("usage")
+
+// setupOTF declares the options of the command otf.
+func setupOTF(fs *flag.FlagSet) func([]string) error {
+	only := fs.String("font", "all", "build only the font `NAME`: regular, bold, italic, bolditalic or math; all builds every font")
+	nokern := fs.Bool("nokern", false, "build the text fonts without the feature kern")
+	return func(args []string) error {
+		if *only != "all" && *only != "math" && !slices.ContainsFunc(fonts, func(f fontSpec) bool { return f.name == *only }) {
+			fmt.Fprintf(fs.Output(), "bedern: unknown font %q\n", *only)
+			return errUsage
+		}
+		now, dated, err := sourceDate()
+		if err != nil {
+			return err
+		}
+		return runOTF(args[0], *only, *nokern, now, dated)
+	}
+}
+
+// sourceDate returns the time which the fonts carry, from SOURCE_DATE_EPOCH or
+// the time of the run, and whether it comes from SOURCE_DATE_EPOCH.
+func sourceDate() (time.Time, bool, error) {
+	epoch := os.Getenv("SOURCE_DATE_EPOCH")
+	now, err := build.SourceDate(epoch, time.Now())
+	return now, epoch != "", err
+}
+
+// usage prints the list of the commands to w.
+func usage(w io.Writer) {
+	fmt.Fprint(w, "usage: bedern COMMAND [ARGUMENTS]\n\nThe commands are:\n\n")
+	for _, c := range commands {
+		fmt.Fprintf(w, "\t%s\n\t\t%s\n", strings.TrimSpace("bedern "+c.name+" "+c.args), c.short)
+	}
+	fmt.Fprint(w, "\tbedern help [COMMAND]\n\t\tprint this help, or the help of COMMAND\n")
+}
+
+// flagSet returns the options of the command c, which print their help to w,
+// and the function which carries out c.
+func (c *command) flagSet(w io.Writer) (*flag.FlagSet, func([]string) error) {
+	fs := flag.NewFlagSet("bedern "+c.name, flag.ContinueOnError)
+	fs.SetOutput(w)
+	do := c.setup(fs)
+	fs.Usage = func() {
+		fmt.Fprintf(w, "usage: %s\n\n%s\n", strings.TrimSpace("bedern "+c.name+" "+c.args), c.short)
+		hasFlags := false
+		fs.VisitAll(func(*flag.Flag) { hasFlags = true })
+		if hasFlags {
+			fmt.Fprintln(w)
+			fs.PrintDefaults()
+		}
+	}
+	return fs, do
+}
+
+// dispatch carries out the command line args, without the name of the
+// program, and returns the exit status: 0 on success, 1 if the command
+// failed and 2 if the command line is wrong.
+func dispatch(args []string, stdout, stderr io.Writer) int {
+	if len(args) == 0 {
+		usage(stderr)
+		return 2
+	}
+	name, args := args[0], args[1:]
+	switch name {
+	case "help", "-h", "-help", "--help":
+		if len(args) == 0 {
+			usage(stdout)
+			return 0
+		}
+		for _, c := range commands {
+			if len(args) == 1 && c.name == args[0] {
+				fs, _ := c.flagSet(stdout)
+				fs.Usage()
+				return 0
+			}
+		}
+		usage(stderr)
+		return 2
+	}
+	for _, c := range commands {
+		if c.name != name {
+			continue
+		}
+		fs, do := c.flagSet(stderr)
+		if err := fs.Parse(args); err != nil {
+			if errors.Is(err, flag.ErrHelp) {
+				return 0
+			}
+			return 2
+		}
+		if fs.NArg() != c.nargs {
+			fs.Usage()
+			return 2
+		}
+		if err := do(fs.Args()); errors.Is(err, errUsage) {
+			return 2
+		} else if err != nil {
+			fmt.Fprintf(stderr, "bedern: %v\n", err)
+			return 1
+		}
+		return 0
+	}
+	fmt.Fprintf(stderr, "bedern: unknown command %q\n\n", name)
+	usage(stderr)
+	return 2
 }
 
 func main() {
-	dir := flag.String("o", ".", "write the font files into `DIR`")
-	tree := flag.String("tex", "", "write the files for TeX below `TREE`")
-	only := flag.String("font", "all", "build only the font `NAME`: regular, bold, italic, bolditalic or math; all builds every font")
-	nokern := flag.Bool("nokern", false, "build the text fonts without the feature kern")
-	table := flag.Bool("private-use", false, "print the table of the glyphs in the Private Use Area and write no files")
-	flag.Usage = usage
-	flag.Parse()
-	log.SetFlags(0)
-	log.SetPrefix("bedern: ")
-	if flag.NArg() > 0 {
-		usage()
-		os.Exit(2)
-	}
-	if *table {
-		if err := glyphs.WritePrivateUse(os.Stdout); err != nil {
-			log.Fatal(err)
-		}
-		return
-	}
-	epoch := os.Getenv("SOURCE_DATE_EPOCH")
-	now, err := build.SourceDate(epoch, time.Now())
-	if err != nil {
-		log.Print(err)
-		os.Exit(2)
-	}
-	if *only != "all" && *only != "math" && !slices.ContainsFunc(fonts, func(f fontSpec) bool { return f.name == *only }) {
-		log.Printf("unknown font %q", *only)
-		os.Exit(2)
-	}
-	if *tree != "" && (*only != "all" || *nokern) {
-		log.Print("-tex does not go with -font or -nokern")
-		os.Exit(2)
-	}
-	if err := run(*dir, *tree, *only, *nokern, now, epoch != ""); err != nil {
-		log.Fatal(err)
-	}
+	os.Exit(dispatch(os.Args[1:], os.Stdout, os.Stderr))
 }
 
-// run writes the font files and the licence into dir and, if tree is not
-// empty, the files for TeX below tree.  If dated is false, the unique
-// identifiers carry no date.
-func run(dir, tree, only string, noKern bool, now time.Time, dated bool) error {
+// runOTF writes the font files and the licence into dir, or with only other
+// than all the file of that font alone.  If dated is false, the unique
+// identifiers carry no date.  If noKern is set, the text fonts have no
+// kerning.
+func runOTF(dir, only string, noKern bool, now time.Time, dated bool) error {
 	if only != "all" {
 		return runOne(dir, only, noKern, now, dated)
 	}
@@ -159,6 +274,26 @@ func run(dir, tree, only string, noKern bool, now time.Time, dated bool) error {
 		}
 		return writeFiles(dir, map[string][]byte{bedern.LicenseFile: []byte(bedern.OFL)})
 	}
+	out, math, err := renderFamily(now, dated, false)
+	if err != nil {
+		return err
+	}
+	return writeOTF(dir, out, math)
+}
+
+// runTeX writes the files for TeX below tree, and nothing outside it.  If
+// dated is false, the unique identifiers carry no date.
+func runTeX(tree string, now time.Time, dated bool) error {
+	out, math, err := renderFamily(now, dated, true)
+	if err != nil {
+		return err
+	}
+	return writeTeX(tree, out, math, now)
+}
+
+// renderFamily builds the text fonts and Bedern Math side by side; forTeX
+// adds the PFB files and the glyphs of the bold of Bedern Math.
+func renderFamily(now time.Time, dated, forTeX bool) ([]*rendered, *renderedMath, error) {
 	var (
 		math    *renderedMath
 		mathErr error
@@ -167,17 +302,17 @@ func run(dir, tree, only string, noKern bool, now time.Time, dated bool) error {
 	wg.Add(1)
 	go func() {
 		defer wg.Done()
-		math, mathErr = renderMath(now, dated, tree != "")
+		math, mathErr = renderMath(now, dated, forTeX)
 	}()
-	out, err := renderAll(now, dated, tree != "")
+	out, err := renderAll(now, dated, forTeX)
 	wg.Wait()
 	if err != nil {
-		return err
+		return nil, nil, err
 	}
 	if mathErr != nil {
-		return mathErr
+		return nil, nil, mathErr
 	}
-	return write(dir, tree, out, math, now)
+	return out, math, nil
 }
 
 // runOne writes the file of the single font named only, and for math also
@@ -225,10 +360,9 @@ func renderAll(now time.Time, dated, withPFB bool) ([]*rendered, error) {
 	return out, nil
 }
 
-// write writes the font files, the files of the mathematics font, if math is
-// not nil, and the licence into dir and, if tree is not empty, the files for
-// TeX below tree.
-func write(dir, tree string, out []*rendered, math *renderedMath, now time.Time) error {
+// writeOTF writes the font files, the files of the mathematics font, if math
+// is not nil, and the licence into dir.
+func writeOTF(dir string, out []*rendered, math *renderedMath) error {
 	files := map[string][]byte{bedern.LicenseFile: []byte(bedern.OFL)}
 	if math != nil {
 		maps.Copy(files, math.files)
@@ -236,12 +370,12 @@ func write(dir, tree string, out []*rendered, math *renderedMath, now time.Time)
 	for i, f := range fonts {
 		files[f.file] = out[i].otf
 	}
-	if err := writeFiles(dir, files); err != nil {
-		return err
-	}
-	if tree == "" {
-		return nil
-	}
+	return writeFiles(dir, files)
+}
+
+// writeTeX writes the files for TeX of the fonts and, if math is not nil, of
+// the fonts of mathematics below tree.
+func writeTeX(tree string, out []*rendered, math *renderedMath, now time.Time) error {
 	files, _, err := texFiles(out, math, now)
 	if err != nil {
 		return err
