@@ -12,7 +12,7 @@ import (
 )
 
 // greekLowerOnce builds the italic Greek lowercase once for the tests.
-var greekLowerOnce = sync.OnceValues(greekLower)
+var greekLowerOnce = sync.OnceValues(func() ([]Glyph, error) { return greekLower(italicSets[0]()) })
 
 func greekLowerGlyphs(t *testing.T) []Glyph {
 	t.Helper()

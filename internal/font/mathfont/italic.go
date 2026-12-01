@@ -111,9 +111,54 @@ type italicForm struct {
 	Findings []string // the findings of the italic profile of the smoothness check
 }
 
-// italicForms returns every form of the maths italic in the order of
-// italicLetters, and ℏ last.
-var italicForms = sync.OnceValues(func() ([]italicForm, error) {
+// An italicSet is the italic of one weight from which the maths italic of
+// that weight is built: the regular italic (assembly.Default) or the bold
+// italic (assembly.Bold).
+type italicSet struct {
+	bold bool
+	asm  assembly.Params
+}
+
+// italicSets are the two sets, the regular first, each made once.
+var italicSets = [2]func() italicSet{
+	sync.OnceValue(func() italicSet { return italicSet{asm: assembly.Default()} }),
+	sync.OnceValue(func() italicSet { return italicSet{bold: true, asm: assembly.Bold()} }),
+}
+
+// italicSetOf returns the italic from which the maths italic for the
+// parameters p is built: the bold italic for a font whose lowercase stem is
+// heavier than that of the regular, and the regular italic otherwise.
+func italicSetOf(p design.Params) italicSet {
+	if p.Stem > design.Regular().Stem {
+		return italicSets[1]()
+	}
+	return italicSets[0]()
+}
+
+// index returns 0 for the regular set and 1 for the bold.
+func (s italicSet) index() int {
+	if s.bold {
+		return 1
+	}
+	return 0
+}
+
+// italicFormsBy holds the forms of the maths italic of each set, made once.
+var italicFormsBy = [2]func() ([]italicForm, error){
+	sync.OnceValues(func() ([]italicForm, error) { return buildItalicForms(italicSets[0]()) }),
+	sync.OnceValues(func() ([]italicForm, error) { return buildItalicForms(italicSets[1]()) }),
+}
+
+// italicForms returns every form of the maths italic of the regular in the
+// order of italicLetters, and ℏ last.
+func italicForms() ([]italicForm, error) { return italicFormsBy[0]() }
+
+// italicFormsOf returns every form of the maths italic of the set s.
+func italicFormsOf(s italicSet) ([]italicForm, error) { return italicFormsBy[s.index()]() }
+
+// buildItalicForms builds the forms of the maths italic of the set s in the
+// order of italicLetters, and ℏ last.
+func buildItalicForms(s italicSet) ([]italicForm, error) {
 	ls := italicLetters()
 	out := make([]italicForm, len(ls))
 	errs := make([]error, len(out))
@@ -125,7 +170,7 @@ var italicForms = sync.OnceValues(func() ([]italicForm, error) {
 			defer wg.Done()
 			gate <- struct{}{}
 			defer func() { <-gate }()
-			out[i], errs[i] = buildForm(l)
+			out[i], errs[i] = buildForm(s, l)
 		}()
 	}
 	wg.Wait()
@@ -137,15 +182,16 @@ var italicForms = sync.OnceValues(func() ([]italicForm, error) {
 	for i := range out {
 		finish(&out[i])
 	}
-	hbar, err := planck(out[26+'h'-'a'])
+	hbar, err := planck(s, out[26+'h'-'a'])
 	if err != nil {
 		return nil, err
 	}
 	return append(out, hbar), nil
-})
+}
 
-// buildForm builds a letter with the side spaces of the maths italic.
-func buildForm(l italicLetter) (italicForm, error) {
+// buildForm builds a letter of the italic s with the side spaces of the
+// maths italic.
+func buildForm(set italicSet, l italicLetter) (italicForm, error) {
 	f := italicForm{From: l.from}
 	f.Name, f.Rune, f.Class = l.name, l.r, Ord
 	src := l.from
@@ -158,13 +204,13 @@ func buildForm(l italicLetter) (italicForm, error) {
 	var g glyphs.Glyph
 	switch {
 	case l.cap:
-		u, err := upper.Build(assembly.Default().Caps, src)
+		u, err := upper.Build(set.asm.Caps, src)
 		if err != nil {
 			return f, err
 		}
 		g = glyphs.Glyph{Name: l.from, Rune: rune(l.from[0]), Advance: u.Advance, Path: u.Path}
 	default:
-		ig, err := italic.Build(italic.Default(), src)
+		ig, err := italic.Build(set.asm.Lower, src)
 		if err != nil {
 			return f, err
 		}
@@ -178,7 +224,7 @@ func buildForm(l italicLetter) (italicForm, error) {
 			g.Rune = 'ı'
 		}
 	}
-	s, ok := assembly.FitSides(l.from)
+	s, ok := set.asm.Fits[l.from]
 	if !ok {
 		return f, fmt.Errorf("mathfont: the italic has no side spaces for %s", l.from)
 	}
@@ -399,8 +445,8 @@ func mathKerns(from string, path outline.Path, adv float64) *mathtable.KernInfo 
 // planck returns ℏ: the maths italic h with a bar of the hairline of the
 // italic at 0.75 of the ascender, horizontal, reaching as far beyond the
 // edges of the stem as the crossbar of t.
-func planck(h italicForm) (italicForm, error) {
-	p := italic.Default()
+func planck(s italicSet, h italicForm) (italicForm, error) {
+	p := s.asm.Lower
 	y := 0.75 * p.Ascender
 	lo, hi := math.Inf(1), math.Inf(-1)
 	xs := h.Path.CrossingsX(y)
@@ -440,10 +486,10 @@ func inkSpan(path outline.Path, y0, y1 float64) (lo, hi float64) {
 	return lo, hi
 }
 
-// italicGlyphs returns the glyphs of the maths italic in the order of the
-// font.
-func italicGlyphs() ([]Glyph, error) {
-	fs, err := italicForms()
+// italicGlyphs returns the glyphs of the maths italic of the set s in the
+// order of the font.
+func italicGlyphs(s italicSet) ([]Glyph, error) {
+	fs, err := italicFormsOf(s)
 	if err != nil {
 		return nil, err
 	}

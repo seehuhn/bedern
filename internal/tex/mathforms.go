@@ -14,8 +14,15 @@ import (
 	"seehuhn.de/go/bedern/internal/outline"
 )
 
-// MathPFB is the name of the font program of the fonts of mathematics.
-const MathPFB = mathfont.PostScript + ".pfb"
+// MathPFB is the name of the font program of the fonts of mathematics, and
+// BoldMathPFB that of the bold fonts of mathematics.
+const (
+	MathPFB     = mathfont.PostScript + ".pfb"
+	BoldMathPFB = boldMathPostScript + ".pfb"
+)
+
+// boldMathPostScript is the PostScript name of the bold font program.
+const boldMathPostScript = "BedernMath-Bold"
 
 // MathStyle returns the style of the font program of the fonts of
 // mathematics.
@@ -28,9 +35,42 @@ func MathStyle() design.Style {
 	}
 }
 
+// BoldMathStyle returns the style of the font program of the bold fonts of
+// mathematics.
+func BoldMathStyle() design.Style {
+	return design.Style{
+		Family:     mathfont.Family,
+		Subfamily:  "Bold",
+		PostScript: boldMathPostScript,
+		Weight:     700,
+		Bold:       true,
+	}
+}
+
 // MathTFM returns the name of the metric file of the font of mathematics in
 // the encoding e, without the ending.
 func MathTFM(e *Encoding) string { return Family + "-math-" + e.Tag() }
+
+// BoldMathTFM returns the name of the metric file of the bold font of
+// mathematics in the encoding e, without the ending.
+func BoldMathTFM(e *Encoding) string { return Family + "-mathbold-" + e.Tag() }
+
+// MathItalicCapitals returns the glyphs of Bedern Math at the positions of
+// the Greek capitals of OT1Italic, the italic capitals which the font
+// programs of the italic text fonts carry for \mathit.
+func MathItalicCapitals(math []mathfont.Glyph) []glyphs.Glyph {
+	var out []glyphs.Glyph
+	for c := range ot1ItalicGreek {
+		r := OT1Italic.Slots[c].Rune
+		for _, g := range math {
+			if g.Rune == r {
+				out = append(out, glyphs.Glyph{Name: g.Name, Rune: g.Rune, Advance: g.Advance, Path: g.Path.Round()})
+				break
+			}
+		}
+	}
+	return out
+}
 
 // accentBaseHeight returns the height of a base up to which the accents of
 // Bedern Math are not raised, the constant AccentBaseHeight of the MATH
@@ -42,9 +82,10 @@ func accentBaseHeight(p design.Params) float64 {
 	return float64(mathfont.Constants(p).AccentBaseHeight.V)
 }
 
-// MathFonts holds the fonts of mathematics for pdfTeX: one font program, the
-// TeX forms of the glyphs of Bedern Math and of the glyphs of the regular
-// which OT1 needs, and the metrics of each encoding of MathEncodings.
+// MathFonts holds the fonts of mathematics for pdfTeX in one weight: one
+// font program, the TeX forms of the glyphs of Bedern Math and of the glyphs
+// of the text font of the weight which OT1 needs, and the metrics of each
+// encoding of MathEncodings, or of BoldMathEncodings for the bold.
 //
 // The TeX form of a glyph is the glyph placed and spaced as TeX needs it.
 // The advance of every form is the width of its character in the metric
@@ -95,9 +136,10 @@ type MathFonts struct {
 	Glyphs []glyphs.Glyph
 
 	// Reports holds a report for each metric file, in the order of
-	// MathEncodings.
+	// Encodings.
 	Reports []Report
 
+	bold    bool
 	p       design.Params
 	space   float64
 	layouts map[*Encoding]*mathLayout
@@ -134,6 +176,58 @@ type connectors struct {
 // Bedern Math, the glyphs reg of the regular, whose first is .notdef, and
 // the kerns of the regular, for the parameters p of the regular.
 func NewMathFonts(p design.Params, math []mathfont.Glyph, reg []glyphs.Glyph, kern KernFunc) (*MathFonts, error) {
+	return newMathFonts(p, math, reg, kern, false)
+}
+
+// NewBoldMathFonts returns the bold fonts of mathematics, in the encodings
+// BoldMathEncodings, made from the glyphs of Bedern Math built for the
+// parameters p of the bold and from the glyphs reg and the kerns of the bold.
+func NewBoldMathFonts(p design.Params, math []mathfont.Glyph, reg []glyphs.Glyph, kern KernFunc) (*MathFonts, error) {
+	return newMathFonts(p, math, reg, kern, true)
+}
+
+// Encodings returns the encodings of the metric files of m.
+func (m *MathFonts) Encodings() []*Encoding {
+	if m.bold {
+		return BoldMathEncodings
+	}
+	return MathEncodings
+}
+
+// TFMName returns the name of the metric file of m in the encoding e,
+// without the ending.
+func (m *MathFonts) TFMName(e *Encoding) string {
+	if m.bold {
+		return BoldMathTFM(e)
+	}
+	return MathTFM(e)
+}
+
+// PFB returns the name of the font program of m.
+func (m *MathFonts) PFB() string {
+	if m.bold {
+		return BoldMathPFB
+	}
+	return MathPFB
+}
+
+// Style returns the style of the font program of m.
+func (m *MathFonts) Style() design.Style {
+	if m.bold {
+		return BoldMathStyle()
+	}
+	return MathStyle()
+}
+
+// Series returns the series of m in LaTeX: m, or b for the bold.
+func (m *MathFonts) Series() string {
+	if m.bold {
+		return "b"
+	}
+	return "m"
+}
+
+func newMathFonts(p design.Params, math []mathfont.Glyph, reg []glyphs.Glyph, kern KernFunc, bold bool) (*MathFonts, error) {
 	if len(math) == 0 || math[0].Name != ".notdef" {
 		return nil, fmt.Errorf("the first glyph of Bedern Math must be .notdef")
 	}
@@ -145,6 +239,7 @@ func NewMathFonts(p design.Params, math []mathfont.Glyph, reg []glyphs.Glyph, ke
 		conns:   make(map[string]connectors),
 		strokes: make(map[string][2]float64),
 		mf: &MathFonts{
+			bold:    bold,
 			p:       p,
 			layouts: make(map[*Encoding]*mathLayout),
 		},
@@ -165,7 +260,7 @@ func NewMathFonts(p design.Params, math []mathfont.Glyph, reg []glyphs.Glyph, ke
 	regByName, regByRune := indexGlyphs(reg)
 	b.regByName = regByName
 	b.integralDepths(mathByName, mathByRune)
-	for _, e := range MathEncodings {
+	for _, e := range b.mf.Encodings() {
 		l := &mathLayout{Metrics: &Metrics{Encoding: e}}
 		for c := range l.regular {
 			l.regular[c] = -1
@@ -194,7 +289,7 @@ func NewMathFonts(p design.Params, math []mathfont.Glyph, reg []glyphs.Glyph, ke
 			missing = append(missing, c)
 		}
 		b.mf.layouts[e] = l
-		b.mf.Reports = append(b.mf.Reports, Report{TFM: MathTFM(e), Missing: missing})
+		b.mf.Reports = append(b.mf.Reports, Report{TFM: b.mf.TFMName(e), Missing: missing})
 	}
 	b.mf.Glyphs = b.out
 	if err := b.mf.metrics(kern); err != nil {

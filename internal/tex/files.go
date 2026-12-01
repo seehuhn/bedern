@@ -98,6 +98,20 @@ func (f *Font) TFM(e *Encoding) string {
 	return name + "-" + e.fileTag()
 }
 
+// mathItalic says whether the font has a metric file of OT1Italic, for
+// \mathit: whether it is an italic.
+func (f *Font) mathItalic() bool { return f.Style.Italic && f.Slant == 0 }
+
+// encodings returns the encodings of the metric files of the font:
+// TextEncodings, and OT1Italic for an italic.
+func (f *Font) encodings() []*Encoding {
+	es := TextEncodings()
+	if f.mathItalic() {
+		es = append(es, OT1Italic)
+	}
+	return es
+}
+
 // PFB returns the name of the file of the outlines.
 func (f *Font) PFB() string { return f.Style.PostScript + ".pfb" }
 
@@ -161,7 +175,7 @@ func workFiles() []string {
 	for _, e := range FigureEncodings {
 		files = append(files, e.EncFile())
 	}
-	return append(files, MapFile)
+	return append(files, OT1Italic.EncFile(), MapFile)
 }
 
 // EncFile returns the encoding file of e for the glyphs gs: the vector of
@@ -199,7 +213,7 @@ func Map(fonts []*Font) []byte {
 	var b strings.Builder
 	b.WriteString(Header("%", MapFile, "the fonts of the Bedern family for TeX"))
 	for _, f := range fonts {
-		for _, e := range TextEncodings() {
+		for _, e := range f.encodings() {
 			slant := ""
 			if f.Slant != 0 {
 				slant = fmt.Sprintf("%.4f SlantFont ", f.Slant)
@@ -382,6 +396,15 @@ func privateUseCommands(gs []glyphs.Glyph) []puCommand {
 // package does not know gives a warning.  Under LuaTeX and XeTeX the italic
 // shape is the italic font if there is one, else the slanted regular, which
 // fontspec makes by slanting the outlines; the bold italic is the bold italic font if there is one, else the slanted bold.
+//
+// Under pdfTeX the symbol fonts operators, letters, symbols and largesymbols
+// are the fonts of mathematics, unless the option nomath is given; if there
+// is a bold font, the first three are the bold fonts of mathematics in the
+// version bold and \mathbf is the bold font of OT1, and \mathit is the
+// shape it of OT1, from the italic and, in the version bold, the bold
+// italic.  The symbol fonts which the package bm, if it is loaded before,
+// has made of the bold fonts of mathematics become the bold fonts of
+// Bedern.
 func Package(fonts []*Font, now time.Time) []byte {
 	var b strings.Builder
 	b.WriteString(Header("%%", Family+".sty", "the Bedern fonts for LaTeX"))
@@ -469,11 +492,33 @@ func Package(fonts []*Font, now time.Time) []byte {
 		b.WriteString("  \\fi\n")
 	}
 	b.WriteString("  \\ifbedern@math\n")
+	hasBold, hasItalic, hasBoldItalic := false, false, false
+	for _, f := range fonts {
+		hasBold = hasBold || f.Series == "b"
+		hasItalic = hasItalic || f.mathItalic() && f.Series == "m"
+		hasBoldItalic = hasBoldItalic || f.mathItalic() && f.Series == "b"
+	}
 	for _, f := range [][3]string{
-		{"operators", "OT1", "m}{n"}, {"letters", "OML", "m}{it"},
-		{"symbols", "OMS", "m}{n"}, {"largesymbols", "OMX", "m}{n"},
+		{"operators", "OT1", "n"}, {"letters", "OML", "it"},
+		{"symbols", "OMS", "n"}, {"largesymbols", "OMX", "n"},
 	} {
-		fmt.Fprintf(&b, "    \\DeclareSymbolFont{%s}{%s}{%s}{%s}\n", f[0], f[1], Family, f[2])
+		fmt.Fprintf(&b, "    \\DeclareSymbolFont{%s}{%s}{%s}{m}{%s}\n", f[0], f[1], Family, f[2])
+		if hasBold && f[0] != "largesymbols" {
+			fmt.Fprintf(&b, "    \\SetSymbolFont{%s}{bold}{%s}{%s}{b}{%s}\n", f[0], f[1], Family, f[2])
+			// bm, loaded before, has made a symbol font of the bold font
+			// for its \bm
+			fmt.Fprintf(&b, "    \\ifcsname symbold%s\\endcsname\\DeclareSymbolFont{bold%s}{%s}{%s}{b}{%s}\\fi\n",
+				f[0], f[0], f[1], Family, f[2])
+		}
+	}
+	if hasBold {
+		fmt.Fprintf(&b, "    \\DeclareMathAlphabet{\\mathbf}{OT1}{%s}{b}{n}\n", Family)
+	}
+	if hasItalic {
+		fmt.Fprintf(&b, "    \\DeclareMathAlphabet{\\mathit}{OT1}{%s}{m}{it}\n", Family)
+		if hasBoldItalic {
+			fmt.Fprintf(&b, "    \\SetMathAlphabet{\\mathit}{bold}{OT1}{%s}{b}{it}\n", Family)
+		}
 	}
 	// The symbols font has no calligraphic capitals yet.
 	b.WriteString("    \\DeclareMathAlphabet{\\mathcal}{OMS}{cmsy}{m}{n}\n")
@@ -566,7 +611,11 @@ func GlyphToUnicode(fonts []*Font) []byte {
 	var b strings.Builder
 	b.WriteString(Header("%", UnicodeFile, "the code points of the glyphs of the Bedern fonts"))
 	for _, f := range fonts {
-		for _, e := range Encodings {
+		es := Encodings
+		if f.mathItalic() {
+			es = append(slices.Clone(es), OT1Italic)
+		}
+		for _, e := range es {
 			index, _ := e.Resolve(f.Glyphs)
 			writeUnicode(&b, f.TFM(e), f.Glyphs, index)
 		}

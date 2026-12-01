@@ -37,9 +37,9 @@ func mathItalicGreek(r rune) rune {
 }
 
 // greekLower returns the italic Greek lowercase, built with the parameters
-// of the italic.
-func greekLower() ([]Glyph, error) {
-	gs, err := italic.GreekGlyphs(italic.Default())
+// of the lowercase of the italic s.
+func greekLower(s italicSet) ([]Glyph, error) {
+	gs, err := italic.GreekGlyphs(s.asm.Lower)
 	if err != nil {
 		return nil, err
 	}

@@ -51,7 +51,9 @@ type Report struct {
 // given in the order of the fonts.  Each upright font gets a slanted instance
 // (Slanted) with a metric file of its own, which uses the outline file of the
 // upright font.  An italic font has the metric files of its own and its
-// outline file, as an upright font does, and no slanted instance.
+// outline file, as an upright font does, and no slanted instance; it also
+// has a metric file of OT1Italic, which shares one encoding file among the
+// italic fonts.
 func Files(fonts []*Font, params []design.Params, kerns []KernFunc, now time.Time) (map[string][]byte, []Report, error) {
 	var slanted []*Font
 	for i, f := range fonts {
@@ -64,6 +66,40 @@ func Files(fonts []*Font, params []design.Params, kerns []KernFunc, now time.Tim
 	fonts = append(slices.Clone(fonts), slanted...)
 	files := make(map[string][]byte)
 	var reports []Report
+	metricFile := func(e *Encoding, f *Font, p design.Params, kern KernFunc) error {
+		m := NewMetrics(e, p, f.Glyphs, kern)
+		m.Bold, m.Italic = f.Style.Bold, f.Style.Italic
+		if f.Slant != 0 {
+			m.Slant, m.Italic = f.Slant, true
+			m.SlantItalics(f.Glyphs)
+		}
+		if f.Angle != 0 {
+			m.Slant = f.Angle
+		}
+		if f.Correction != nil {
+			for _, ch := range m.Chars {
+				if ch != nil {
+					ch.Italic = f.Correction(f.Glyphs[ch.Glyph])
+				}
+			}
+		}
+		r := Report{TFM: f.TFM(e), Reductions: m.Reduce(p)}
+		_, r.Missing = e.Resolve(f.Glyphs)
+		for _, ch := range m.Chars {
+			if ch != nil {
+				r.Chars++
+				r.Ligs += len(ch.Ligs)
+				r.Kerns += len(ch.Kerns)
+			}
+		}
+		data, err := m.TFM()
+		if err != nil {
+			return fmt.Errorf("%s: %w", r.TFM, err)
+		}
+		files[DirTFM+"/"+r.TFM+".tfm"] = data
+		reports = append(reports, r)
+		return nil
+	}
 	for _, e := range TextEncodings() {
 		enc := EncFile(e, fonts[0].Glyphs)
 		for _, f := range fonts[1:] {
@@ -76,37 +112,24 @@ func Files(fonts []*Font, params []design.Params, kerns []KernFunc, now time.Tim
 			files[DirLaTeX+"/"+FDFile(e)] = FD(e, fonts, now)
 		}
 		for i, f := range fonts {
-			m := NewMetrics(e, params[i], f.Glyphs, kerns[i])
-			m.Bold, m.Italic = f.Style.Bold, f.Style.Italic
-			if f.Slant != 0 {
-				m.Slant, m.Italic = f.Slant, true
-				m.SlantItalics(f.Glyphs)
+			if err := metricFile(e, f, params[i], kerns[i]); err != nil {
+				return nil, nil, err
 			}
-			if f.Angle != 0 {
-				m.Slant = f.Angle
-			}
-			if f.Correction != nil {
-				for _, ch := range m.Chars {
-					if ch != nil {
-						ch.Italic = f.Correction(f.Glyphs[ch.Glyph])
-					}
-				}
-			}
-			r := Report{TFM: f.TFM(e), Reductions: m.Reduce(params[i])}
-			_, r.Missing = e.Resolve(f.Glyphs)
-			for _, ch := range m.Chars {
-				if ch != nil {
-					r.Chars++
-					r.Ligs += len(ch.Ligs)
-					r.Kerns += len(ch.Kerns)
-				}
-			}
-			data, err := m.TFM()
-			if err != nil {
-				return nil, nil, fmt.Errorf("%s: %w", r.TFM, err)
-			}
-			files[DirTFM+"/"+r.TFM+".tfm"] = data
-			reports = append(reports, r)
+		}
+	}
+	var italicEnc []byte
+	for i, f := range fonts {
+		if !f.mathItalic() {
+			continue
+		}
+		enc := EncFile(OT1Italic, f.Glyphs)
+		if italicEnc != nil && !bytes.Equal(enc, italicEnc) {
+			return nil, nil, fmt.Errorf("the italic fonts differ in their glyphs of the encoding %s", OT1Italic.Name)
+		}
+		italicEnc = enc
+		files[DirEnc+"/"+OT1Italic.EncFile()] = enc
+		if err := metricFile(OT1Italic, f, params[i], kerns[i]); err != nil {
+			return nil, nil, err
 		}
 	}
 	for _, s := range FigureStyles {

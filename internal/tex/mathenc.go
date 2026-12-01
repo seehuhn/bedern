@@ -36,8 +36,35 @@ var (
 )
 
 // MathEncodings lists the encodings for which the fonts of mathematics are
-// written.
-var MathEncodings = []*Encoding{OT1, OML, OMS, OMX}
+// written, and BoldMathEncodings those of the bold fonts of mathematics.
+var (
+	MathEncodings     = []*Encoding{OT1, OML, OMS, OMX}
+	BoldMathEncodings = []*Encoding{OT1, OML, OMS}
+)
+
+// OT1Italic is OT1 as the italic text fonts hold it for \mathit: the
+// positions 0 to 127 of OT1 with the italic Greek capitals of OML at 0 to
+// 10, £ at 0x24, where the kernel's \mathsterling looks for it, and the
+// spacing accents of the text font.
+var OT1Italic = &Encoding{Name: "OT1", Scheme: "TEX TEXT", Variant: "it", Slots: ot1ItalicSlots()}
+
+// ot1ItalicGreek is the number of the Greek capitals at the beginning of
+// OT1 and of OT1Italic.
+const ot1ItalicGreek = 11
+
+func ot1ItalicSlots() [256]Slot {
+	s := ot1Slots()
+	oml := omlSlots()
+	for c := range 128 {
+		s[0x80+c] = Slot{}
+		s[c].Name = ""
+	}
+	for c := range ot1ItalicGreek {
+		s[c] = oml[c]
+	}
+	s[0x24].Rune = 0x00A3
+	return s
+}
 
 func ot1Slots() [256]Slot {
 	var s [256]Slot

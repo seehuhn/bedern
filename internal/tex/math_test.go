@@ -342,8 +342,9 @@ func syntheticMath() []mathfont.Glyph {
 	return append(gs, mathfont.Glyph{Name: "brace", Advance: 600, Horizontal: true, Parts: parts})
 }
 
-// syntheticFiles returns the files of Files for two fonts of rectangles,
-// with the files of AddMath for the fonts of mathematics of syntheticMath.
+// syntheticFiles returns the files of Files for three fonts of rectangles,
+// a regular, a bold and an italic, with the files of AddMath for the regular
+// and the bold fonts of mathematics of syntheticMath.
 func syntheticFiles(t *testing.T) map[string][]byte {
 	t.Helper()
 	p := design.Regular()
@@ -351,9 +352,10 @@ func syntheticFiles(t *testing.T) map[string][]byte {
 	fonts := []*Font{
 		{Style: design.RegularStyle(), Series: "m", Glyphs: gs},
 		{Style: design.BoldStyle(), Series: "b", Glyphs: gs},
+		{Style: design.ItalicStyle(), Series: "m", Glyphs: gs, Angle: 0.25},
 	}
 	none := func(a, b int) int { return 0 }
-	files, _, err := Files(fonts, []design.Params{p, p}, []KernFunc{none, none}, testNow)
+	files, _, err := Files(fonts, []design.Params{p, p, p}, []KernFunc{none, none, none}, testNow)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -361,7 +363,11 @@ func syntheticFiles(t *testing.T) map[string][]byte {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if err := AddMath(files, m, testNow); err != nil {
+	bold, err := NewBoldMathFonts(p, syntheticMath(), gs, none)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := AddMath(files, fonts, []*MathFonts{m, bold}, testNow); err != nil {
 		t.Fatal(err)
 	}
 	return files
@@ -371,9 +377,40 @@ func syntheticFiles(t *testing.T) map[string][]byte {
 // encoding file and a font definition file for each encoding, with the skew
 // characters of OML and OMS and one size range, the lines of the map file
 // over the one font program, and the mappings of the glyphs to Unicode,
-// before the end of that file.
+// before the end of that file; and the bold fonts of OT1, OML and OMS over
+// the bold font program in the series b, with bx as a substitute, and the
+// italic metric file of OT1Italic as the shape it of OT1.
 func TestMathFiles(t *testing.T) {
 	files := syntheticFiles(t)
+	for _, e := range BoldMathEncodings {
+		if len(files[DirTFM+"/"+BoldMathTFM(e)+".tfm"]) == 0 {
+			t.Errorf("the metric file %s is missing", BoldMathTFM(e))
+		}
+		line := fmt.Sprintf("%s BedernMath-Bold \"Bedern%sEncoding ReEncodeFont\" <bedern-%s.enc <%s\n",
+			BoldMathTFM(e), e.Name, e.Tag(), BoldMathPFB)
+		if !strings.Contains(string(files[DirMap+"/"+MapFile]), line) {
+			t.Errorf("the map file lacks the line %q", line)
+		}
+	}
+	if _, ok := files[DirTFM+"/"+BoldMathTFM(OMX)+".tfm"]; ok {
+		t.Error("there is a bold font of OMX")
+	}
+	for name, want := range map[string]string{
+		"ot1bedern.fd": `\DeclareFontShape{OT1}{bedern}{b}{n}{<-> bedern-mathbold-ot1}{}` + "\n" +
+			`\DeclareFontShape{OT1}{bedern}{m}{it}{<-> bedern-italic-ot1-it}{}` + "\n" +
+			`\DeclareFontShape{OT1}{bedern}{bx}{n}{<->ssub * bedern/b/n}{}`,
+		"omlbedern.fd": `\DeclareFontShape{OML}{bedern}{b}{it}{<-> bedern-mathbold-oml}{}` + "\n" +
+			`\DeclareFontShape{OML}{bedern}{bx}{it}{<->ssub * bedern/b/it}{}`,
+		"omsbedern.fd": `\DeclareFontShape{OMS}{bedern}{b}{n}{<-> bedern-mathbold-oms}{}` + "\n" +
+			`\DeclareFontShape{OMS}{bedern}{bx}{n}{<->ssub * bedern/b/n}{}`,
+	} {
+		if !strings.Contains(string(files[DirLaTeX+"/"+name]), want+"\n") {
+			t.Errorf("%s lacks the lines\n%s", name, want)
+		}
+	}
+	if strings.Contains(string(files[DirLaTeX+"/omxbedern.fd"]), "{b}") {
+		t.Error("omxbedern.fd declares a bold shape")
+	}
 	for _, e := range MathEncodings {
 		for _, name := range []string{
 			DirTFM + "/" + MathTFM(e) + ".tfm",
@@ -410,6 +447,7 @@ func TestMathFiles(t *testing.T) {
 		`\pdfglyphtounicode{tfm:bedern-math-omx/uni2211.d}{2211}`,
 		`\pdfglyphtounicode{tfm:bedern-math-oms/u221A}{221A}`,
 		`\pdfglyphtounicode{tfm:bedern-regular-t1/u00E9}{00E9}`,
+		`\pdfglyphtounicode{tfm:bedern-mathbold-oml/u1D44E}{1D44E}`,
 	} {
 		if !strings.Contains(uni, want+"\n") {
 			t.Errorf("the mappings to Unicode lack the line %s", want)
@@ -562,5 +600,74 @@ func TestPackageMathCommands(t *testing.T) {
 	opened := strings.Count(part, `\if`) + strings.Count(part, `\unless`)
 	if closed := strings.Count(part, `\fi`); opened != closed {
 		t.Errorf("the part for the fonts of mathematics opens %d conditionals and closes %d", opened, closed)
+	}
+}
+
+// TestOT1Italic checks the encoding of \mathit: the italic Greek capitals of
+// OML at the positions 0 to 10, £ at 0x24, the other positions below 128 as
+// in OT1 but with the spacing accents, and nothing from 128.
+func TestOT1Italic(t *testing.T) {
+	for c := range 256 {
+		got, want := OT1Italic.Slots[c], OT1.Slots[c]
+		want.Name = ""
+		switch {
+		case c < ot1ItalicGreek:
+			want = OML.Slots[c]
+		case c == 0x24:
+			want = Slot{Rune: 0x00A3}
+		case c >= 0x80:
+			want = Slot{}
+		}
+		if got != want {
+			t.Errorf("position %#02x holds %v, want %v", c, got, want)
+		}
+	}
+	if OT1Italic.EncFile() == OT1.EncFile() || OT1Italic.VectorName() == OT1.VectorName() {
+		t.Error("OT1Italic shares the encoding file of OT1")
+	}
+}
+
+// TestOT1ItalicLigatures checks that the metric file of OT1Italic has the
+// ligatures of the glyphs with parts and those of ot1Ligs.
+func TestOT1ItalicLigatures(t *testing.T) {
+	m := NewMetrics(OT1Italic, design.Regular(), allGlyphs(), func(a, b int) int { return 0 })
+	has := func(a, b, res int) bool {
+		return m.Chars[a] != nil && slices.Contains(m.Chars[a].Ligs, Lig{Next: b, Result: res})
+	}
+	for _, l := range append([][3]int{{'f', 'f', 0x0B}, {'f', 'i', 0x0C}, {0x0B, 'i', 0x0E}}, ot1Ligs...) {
+		if !has(l[0], l[1], l[2]) {
+			t.Errorf("no ligature of %#02x and %#02x to %#02x", l[0], l[1], l[2])
+		}
+	}
+}
+
+// TestBoldMathFonts builds the bold fonts of mathematics from Bedern Math for
+// the parameters of the bold: each of BoldMathEncodings has a glyph at every
+// position at which the regular has one, and the reductions of the tables of
+// the metric files are logged.
+func TestBoldMathFonts(t *testing.T) {
+	m, _ := realMath(t)
+	p := design.Bold()
+	gs, err := mathfont.Glyphs(p)
+	if err != nil {
+		t.Fatal(err)
+	}
+	bold, err := NewBoldMathFonts(p, gs, ForTeX(p, glyphs.Set(p)), nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !slices.Equal(bold.Encodings(), BoldMathEncodings) || bold.PFB() != BoldMathPFB {
+		t.Errorf("the bold fonts have the encodings %v and the font program %s", bold.Encodings(), bold.PFB())
+	}
+	for i, e := range BoldMathEncodings {
+		if !slices.Equal(bold.Reports[i].Missing, m.Reports[i].Missing) {
+			t.Errorf("%s: the bold lacks the positions %v, the regular %v", e.Name, bold.Reports[i].Missing, m.Reports[i].Missing)
+		}
+		if _, err := bold.TFM(e); err != nil {
+			t.Error(err)
+		}
+		for _, r := range bold.Reports[i].Reductions {
+			t.Logf("%s: %s %d to %d values, change %.2f", bold.TFMName(e), r.Table, r.Before, r.After, r.Change)
+		}
 	}
 }

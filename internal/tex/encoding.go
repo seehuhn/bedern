@@ -40,6 +40,10 @@ type Encoding struct {
 	// which the positions 0 to 9 of the encoding hold, and Style the suffix
 	// of the family in LaTeX; see FigureStyles.
 	Figures, Style string
+
+	// Variant, if it is not empty, tells the files of a second encoding of
+	// the same name from those of the first (OT1Italic).
+	Variant string
 }
 
 // A FigureStyle is a style of figures other than the default one, which is
@@ -91,10 +95,14 @@ var FigureEncodings = func() []*Encoding {
 func TextEncodings() []*Encoding { return append(slices.Clone(Encodings), FigureEncodings...) }
 
 // fileTag returns the name of the encoding as the names of the files use
-// it: Tag, and for a variant with other figures, the figures.
+// it: Tag, and for a variant with other figures, the figures, or for
+// another variant, its name.
 func (e *Encoding) fileTag() string {
-	if e.Figures != "" {
+	switch {
+	case e.Figures != "":
 		return e.Tag() + "-" + e.Figures
+	case e.Variant != "":
+		return e.Tag() + "-" + e.Variant
 	}
 	return e.Tag()
 }
@@ -104,7 +112,9 @@ func (e *Encoding) fileTag() string {
 func (e *Encoding) Tag() string { return strings.ToLower(e.Name) }
 
 // VectorName returns the name of the encoding vector in the encoding file.
-func (e *Encoding) VectorName() string { return "Bedern" + e.Name + e.Style + "Encoding" }
+func (e *Encoding) VectorName() string {
+	return "Bedern" + e.Name + e.Style + e.Variant + "Encoding"
+}
 
 // EncFile returns the name of the encoding file.
 func (e *Encoding) EncFile() string { return "bedern-" + e.fileTag() + ".enc" }

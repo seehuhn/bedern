@@ -34,10 +34,13 @@
 // m and b), and the
 // package bedern for LaTeX, the macro file
 // bedern.tex for plain TeX, the mappings of the glyphs to Unicode and the
-// licence; and for mathematics BedernMath-Regular.otf, bedern-math-ranges.tex
-// and the fonts of the encodings OT1, OML, OMS and OMX over the font program
-// BedernMath-Regular.pfb, with their metric, encoding and font definition
-// files.
+// licence; and for mathematics BedernMath-Regular.otf, bedern-math-ranges.tex,
+// the fonts of the encodings OT1, OML, OMS and OMX over the font program
+// BedernMath-Regular.pfb and the fonts of OT1, OML and OMS over
+// BedernMath-Bold.pfb, with their metric, encoding and font definition
+// files, and the metric files of Bedern Italic and Bedern Bold Italic in
+// the variant of OT1 for \mathit, whose PFB files then hold the italic Greek
+// capitals of Bedern Math.
 //
 // With -private-use the command writes no files and prints the table of the
 // glyphs in the Private Use Area: one line for each glyph with the code
@@ -164,7 +167,7 @@ func run(dir, tree, only string, noKern bool, now time.Time, dated bool) error {
 	wg.Add(1)
 	go func() {
 		defer wg.Done()
-		math, mathErr = renderMath(now, dated)
+		math, mathErr = renderMath(now, dated, tree != "")
 	}()
 	out, err := renderAll(now, dated, tree != "")
 	wg.Wait()
@@ -181,7 +184,7 @@ func run(dir, tree, only string, noKern bool, now time.Time, dated bool) error {
 // the file of its ranges, into dir.
 func runOne(dir, only string, noKern bool, now time.Time, dated bool) error {
 	if only == "math" {
-		math, err := renderMath(now, dated)
+		math, err := renderMath(now, dated, false)
 		if err != nil {
 			return err
 		}
@@ -263,7 +266,9 @@ func writeFiles(dir string, files map[string][]byte) error {
 // texFiles returns the files for TeX of the rendered fonts and, if math is
 // not nil, of the fonts of mathematics, as a map from the path of each file
 // in the tree to its content, and the reports on the metric files of the
-// text fonts.
+// text fonts.  With the fonts of mathematics, the font program of each
+// italic also carries the italic Greek capitals of Bedern Math of its weight
+// (tex.MathItalicCapitals), which its metric file of tex.OT1Italic encodes.
 func texFiles(out []*rendered, math *renderedMath, now time.Time) (map[string][]byte, []tex.Report, error) {
 	var (
 		tf     []*tex.Font
@@ -272,12 +277,27 @@ func texFiles(out []*rendered, math *renderedMath, now time.Time) (map[string][]
 	)
 	for i, f := range fonts {
 		t := &tex.Font{Style: f.style(), Series: f.series, Glyphs: out[i].tex}
+		kern := out[i].kern.Kern
 		if f.italic() {
 			t.Angle, t.Correction = f.asm().Slant(), assembly.TeXItalicCorrection
+			if math != nil {
+				gs := math.glyphs
+				if f.series == "b" {
+					gs = math.bold
+				}
+				t.Glyphs = append(slices.Clone(t.Glyphs), tex.MathItalicCapitals(gs)...)
+				n := len(out[i].tex)
+				kern = func(a, b int) int {
+					if a >= n || b >= n {
+						return 0
+					}
+					return out[i].kern.Kern(a, b)
+				}
+			}
 		}
 		tf = append(tf, t)
 		params = append(params, out[i].params)
-		kerns = append(kerns, out[i].kern.Kern)
+		kerns = append(kerns, kern)
 	}
 	files, reports, err := tex.Files(tf, params, kerns, now)
 	if err != nil {
@@ -285,11 +305,17 @@ func texFiles(out []*rendered, math *renderedMath, now time.Time) (map[string][]
 	}
 	for i, f := range fonts {
 		files[tex.DirOpenType+"/"+f.file] = out[i].otf
-		files[tex.DirPFB+"/"+tf[i].PFB()] = out[i].pfb
+		pfb := out[i].pfb
+		if len(tf[i].Glyphs) != len(out[i].tex) {
+			if pfb, err = build.PFB(out[i].params, f.style(), tf[i].Glyphs, now); err != nil {
+				return nil, nil, fmt.Errorf("%s: %w", tf[i].PFB(), err)
+			}
+		}
+		files[tex.DirPFB+"/"+tf[i].PFB()] = pfb
 	}
 	files[tex.DirDoc+"/"+bedern.LicenseFile] = []byte(bedern.OFL)
 	if math != nil {
-		if err := mathTeXFiles(files, out, math, now); err != nil {
+		if err := mathTeXFiles(files, tf, out, math, now); err != nil {
 			return nil, nil, err
 		}
 	}
@@ -297,27 +323,47 @@ func texFiles(out []*rendered, math *renderedMath, now time.Time) (map[string][]
 }
 
 // mathTeXFiles adds the files of the fonts of mathematics for TeX to files:
-// those of tex.AddMath, the font program, the OpenType font and the file of
-// its ranges.  The fonts of mathematics take the glyphs and the kerns of the
-// regular, out[0], where Bedern Math lacks a glyph of OT1.
-func mathTeXFiles(files map[string][]byte, out []*rendered, math *renderedMath, now time.Time) error {
-	reg := out[0]
-	var kern tex.KernFunc
-	if reg.kern != nil {
-		kern = reg.kern.Kern
+// those of tex.AddMath, the font programs of the regular and of the bold,
+// the OpenType font and the file of its ranges.  The fonts of mathematics
+// take the glyphs and the kerns of the regular, or of the bold, where Bedern
+// Math lacks a glyph of OT1.  tf are the text fonts for TeX.
+func mathTeXFiles(files map[string][]byte, tf []*tex.Font, out []*rendered, math *renderedMath, now time.Time) error {
+	var ms []*tex.MathFonts
+	for i, f := range fonts {
+		if f.italic() {
+			continue
+		}
+		reg := out[i]
+		var kern tex.KernFunc
+		if reg.kern != nil {
+			kern = reg.kern.Kern
+		}
+		var (
+			mf  *tex.MathFonts
+			err error
+		)
+		switch f.series {
+		case "m":
+			mf, err = tex.NewMathFonts(reg.params, math.glyphs, reg.tex, kern)
+		case "b":
+			if math.bold == nil {
+				continue
+			}
+			mf, err = tex.NewBoldMathFonts(reg.params, math.bold, reg.tex, kern)
+		}
+		if err != nil {
+			return err
+		}
+		pfb, err := build.PFB(reg.params, mf.Style(), mf.Glyphs, now)
+		if err != nil {
+			return fmt.Errorf("%s: %w", mf.PFB(), err)
+		}
+		files[tex.DirPFB+"/"+mf.PFB()] = pfb
+		ms = append(ms, mf)
 	}
-	mf, err := tex.NewMathFonts(reg.params, math.glyphs, reg.tex, kern)
-	if err != nil {
+	if err := tex.AddMath(files, tf, ms, now); err != nil {
 		return err
 	}
-	if err := tex.AddMath(files, mf, now); err != nil {
-		return err
-	}
-	pfb, err := build.PFB(reg.params, tex.MathStyle(), mf.Glyphs, now)
-	if err != nil {
-		return fmt.Errorf("%s: %w", tex.MathPFB, err)
-	}
-	files[tex.DirPFB+"/"+tex.MathPFB] = pfb
 	files[tex.DirOpenType+"/"+mathfont.File] = math.files[mathfont.File]
 	files[tex.DirLaTeX+"/"+mathfont.RangesFile] = math.files[mathfont.RangesFile]
 	return nil
@@ -328,19 +374,37 @@ func mathTeXFiles(files map[string][]byte, out []*rendered, math *renderedMath, 
 var mathGlyphs = mathfont.Glyphs
 
 // renderedMath holds what is built for Bedern Math: the font file and the file
-// of the ranges of its code points, by name, and the glyphs.
+// of the ranges of its code points, by name, the glyphs and, if they are
+// built, the glyphs of the bold.
 type renderedMath struct {
 	files  map[string][]byte
 	glyphs []mathfont.Glyph
+	bold   []mathfont.Glyph
 }
 
-// renderMath builds Bedern Math.  If dated is false, the unique identifier
-// carries no date.
-func renderMath(now time.Time, dated bool) (*renderedMath, error) {
+// renderMath builds Bedern Math, and its glyphs for the bold if bold is set.
+// If dated is false, the unique identifier carries no date.
+func renderMath(now time.Time, dated, bold bool) (*renderedMath, error) {
+	var (
+		boldGlyphs []mathfont.Glyph
+		boldErr    error
+		wg         sync.WaitGroup
+	)
+	if bold {
+		wg.Add(1)
+		go func() {
+			defer wg.Done()
+			boldGlyphs, boldErr = mathGlyphs(design.Bold())
+		}()
+	}
 	p := design.Regular()
 	gs, err := mathGlyphs(p)
+	wg.Wait()
 	if err != nil {
 		return nil, fmt.Errorf("%s: %w", mathfont.File, err)
+	}
+	if boldErr != nil {
+		return nil, fmt.Errorf("the bold of %s: %w", mathfont.File, boldErr)
 	}
 	font, err := mathfont.Font(p, gs, now)
 	if err != nil {
@@ -362,7 +426,7 @@ func renderMath(now time.Time, dated bool) (*renderedMath, error) {
 		return nil, fmt.Errorf("%s: %w", mathfont.RangesFile, err)
 	}
 	files := map[string][]byte{mathfont.File: otf, mathfont.RangesFile: ranges.Bytes()}
-	return &renderedMath{files: files, glyphs: gs}, nil
+	return &renderedMath{files: files, glyphs: gs, bold: boldGlyphs}, nil
 }
 
 // glyphSet returns the glyphs of a parameter set.  Tests replace it by a

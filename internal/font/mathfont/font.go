@@ -84,17 +84,18 @@ func Glyphs(p design.Params) ([]Glyph, error) {
 	}
 	out = append(out, derived(r)...)
 	out = append(out, greekCaps(r)...)
-	it, err := italicGlyphs()
+	set := italicSetOf(p)
+	it, err := italicGlyphs(set)
 	if err != nil {
 		return nil, err
 	}
 	out = append(out, it...)
-	gi, err := greekItalicGlyphs()
+	gi, err := greekItalicGlyphs(set)
 	if err != nil {
 		return nil, err
 	}
 	out = append(out, gi...)
-	lower, err := greekLower()
+	lower, err := greekLower(set)
 	if err != nil {
 		return nil, err
 	}
@@ -127,7 +128,7 @@ func Glyphs(p design.Params) ([]Glyph, error) {
 	}
 	out = append(out, sg...)
 	out = append(out, dsGlyphs(p)...)
-	out = append(out, partialItalic())
+	out = append(out, partialItalic(set))
 	hg, hc, err := horizontalGlyphs(p)
 	if err != nil {
 		return nil, err

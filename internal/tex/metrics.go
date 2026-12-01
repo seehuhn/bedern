@@ -88,7 +88,8 @@ type KernFunc func(a, b int) int
 //
 // In T1 the ligatures are those of the glyphs which have parts, each as the
 // pair of the ligature of all parts but the last, or of the first part, and
-// the last part, and the ligatures of inputLigs.  The kerns are those which
+// the last part, and the ligatures of inputLigs; in OT1Italic likewise, with
+// the ligatures of ot1Ligs.  The kerns are those which
 // kern gives for the pairs of characters; a pair with a ligature has no kern.
 //
 // The interword space is the advance of the space, its stretch is half of it
@@ -118,7 +119,7 @@ func NewMetrics(e *Encoding, p design.Params, gs []glyphs.Glyph, kern KernFunc) 
 		m.Chars[c] = ch
 	}
 
-	if e.Name == "T1" {
+	if e.Name == "T1" || e == OT1Italic {
 		slotOf := make(map[int]int) // glyph index to the first position
 		for c := 255; c >= 0; c-- {
 			if index[c] >= 0 {
@@ -156,7 +157,11 @@ func NewMetrics(e *Encoding, p design.Params, gs []glyphs.Glyph, kern KernFunc) 
 				add(a, b, res)
 			}
 		}
-		for _, l := range inputLigs {
+		input := inputLigs
+		if e == OT1Italic {
+			input = ot1Ligs
+		}
+		for _, l := range input {
 			add(l[0], l[1], l[2])
 		}
 	}

@@ -69,10 +69,21 @@ func greekItalicRounds(name string, path outline.Path, p design.Params) []upper.
 	return nil
 }
 
-// greekItalicForms returns the italic Greek capitals in the order of their
-// code points.
-var greekItalicForms = sync.OnceValues(func() ([]italicForm, error) {
-	latin, err := italicForms()
+// greekItalicFormsBy holds the italic Greek capitals of each set of the
+// italic, made once.
+var greekItalicFormsBy = [2]func() ([]italicForm, error){
+	sync.OnceValues(func() ([]italicForm, error) { return buildGreekItalicForms(italicSets[0]()) }),
+	sync.OnceValues(func() ([]italicForm, error) { return buildGreekItalicForms(italicSets[1]()) }),
+}
+
+// greekItalicForms returns the italic Greek capitals of the regular in the
+// order of their code points.
+func greekItalicForms() ([]italicForm, error) { return greekItalicFormsBy[0]() }
+
+// buildGreekItalicForms builds the italic Greek capitals of the set s in
+// the order of their code points.
+func buildGreekItalicForms(set italicSet) ([]italicForm, error) {
+	latin, err := italicFormsOf(set)
 	if err != nil {
 		return nil, err
 	}
@@ -80,7 +91,7 @@ var greekItalicForms = sync.OnceValues(func() ([]italicForm, error) {
 	for _, f := range latin[:26] {
 		latinOf[f.From] = f
 	}
-	up := assembly.Default().Caps
+	up := set.asm.Caps
 	rp := up.Roman()
 	r := newRoman(rp)
 	sp := rp
@@ -101,7 +112,7 @@ var greekItalicForms = sync.OnceValues(func() ([]italicForm, error) {
 			return assembly.Sides{}, err
 		}
 		drawn, _ := assembly.SidesOf(glyphs.Glyph{Name: like, Rune: rune(like[0]), Advance: u.Advance, Path: u.Path})
-		fit, ok := assembly.FitSides(like)
+		fit, ok := set.asm.Fits[like]
 		if !ok {
 			return assembly.Sides{}, fmt.Errorf("mathfont: the italic has no side spaces for %s", like)
 		}
@@ -157,12 +168,12 @@ var greekItalicForms = sync.OnceValues(func() ([]italicForm, error) {
 	out = append(out, theta)
 	slices.SortFunc(out, func(a, b italicForm) int { return cmp.Compare(a.Rune, b.Rune) })
 	return out, nil
-})
+}
 
-// greekItalicGlyphs returns the glyphs of the italic Greek capitals in the
-// order of their code points.
-func greekItalicGlyphs() ([]Glyph, error) {
-	fs, err := greekItalicForms()
+// greekItalicGlyphs returns the glyphs of the italic Greek capitals of the
+// set s in the order of their code points.
+func greekItalicGlyphs(s italicSet) ([]Glyph, error) {
+	fs, err := greekItalicFormsBy[s.index()]()
 	if err != nil {
 		return nil, err
 	}

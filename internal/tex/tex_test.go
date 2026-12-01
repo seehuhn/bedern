@@ -610,8 +610,8 @@ func TestLicence(t *testing.T) {
 			t.Errorf("%s names the licence of the fonts as its own", name)
 		}
 	}
-	if count != 25 {
-		t.Errorf("%d text files, want 25", count)
+	if count != 26 {
+		t.Errorf("%d text files, want 26", count)
 	}
 	for _, f := range strings.Split(listed, ", ") {
 		if f == MathRangesFile {
@@ -746,6 +746,30 @@ func TestItalicFiles(t *testing.T) {
 	pkg := string(Package(append(fonts, Slanted(fonts)...), testNow))
 	if !strings.Contains(pkg, "ItalicFont=Bedern-Italic,BoldFont=Bedern-Bold,BoldItalicFont=Bedern-Bold,") {
 		t.Errorf("the package does not take the italic font:\n%s", pkg)
+	}
+	if !strings.Contains(m, "bedern-italic-ot1-it Bedern-Italic \"BedernOT1itEncoding ReEncodeFont\" <bedern-ot1-it.enc <Bedern-Italic.pfb\n") {
+		t.Errorf("the map file has no line for the italic in OT1:\n%s", m)
+	}
+	if len(files[DirTFM+"/bedern-italic-ot1-it.tfm"]) == 0 || len(files[DirEnc+"/bedern-ot1-it.enc"]) == 0 {
+		t.Error("the italic has no metric file or no encoding file of OT1Italic")
+	}
+	if _, ok := files[DirTFM+"/bedern-regular-ot1-it.tfm"]; ok {
+		t.Error("the regular has a metric file of OT1Italic")
+	}
+	for _, want := range []string{
+		`\SetSymbolFont{operators}{bold}{OT1}{bedern}{b}{n}`,
+		`\SetSymbolFont{letters}{bold}{OML}{bedern}{b}{it}`,
+		`\SetSymbolFont{symbols}{bold}{OMS}{bedern}{b}{n}`,
+		`\ifcsname symboldletters\endcsname\DeclareSymbolFont{boldletters}{OML}{bedern}{b}{it}\fi`,
+		`\DeclareMathAlphabet{\mathbf}{OT1}{bedern}{b}{n}`,
+		`\DeclareMathAlphabet{\mathit}{OT1}{bedern}{m}{it}`,
+	} {
+		if !strings.Contains(pkg, want+"\n") {
+			t.Errorf("the package lacks %s", want)
+		}
+	}
+	if strings.Contains(pkg, `{largesymbols}{bold}`) || strings.Contains(pkg, `\SetMathAlphabet{\mathit}`) {
+		t.Error("the package declares a bold largesymbols or a bold \\mathit without a bold italic")
 	}
 	data := files[DirTFM+"/bedern-italic-t1.tfm"]
 	file, err := tfm.Read(bytes.NewReader(data))

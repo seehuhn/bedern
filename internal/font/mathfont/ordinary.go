@@ -68,19 +68,23 @@ var (
 	partialSides = [2]float64{45, 48}
 )
 
-// italicSymbol returns ℓ or ∂, drawn with the pen of the italic
-// (bedern/internal/font/italic, mathsigns.go), with the side spaces given.
+// italicSymbol returns ℓ or ∂, drawn with the pen of the italic of the
+// weight of the roman (italicSetOf; bedern/internal/font/italic,
+// mathsigns.go), with the side spaces given.
 func italicSymbol(name string, sides [2]float64) func(r *roman) (outline.Path, float64) {
-	build := sync.OnceValue(func() *italic.Glyph {
-		g, err := italic.BuildSymbol(italic.Default(), name)
-		if err != nil {
-			panic(err)
-		}
-		return g
-	})
+	var build [2]func() *italic.Glyph
+	for i := range build {
+		build[i] = sync.OnceValue(func() *italic.Glyph {
+			g, err := italic.BuildSymbol(italicSets[i]().asm.Lower, name)
+			if err != nil {
+				panic(err)
+			}
+			return g
+		})
+	}
 	return func(r *roman) (outline.Path, float64) {
-		// The symbol is built once.
-		return withSides(build().Path, sides[0], sides[1])
+		// The symbol is built once for each weight.
+		return withSides(build[italicSetOf(r.p).index()]().Path, sides[0], sides[1])
 	}
 }
 
@@ -208,13 +212,13 @@ func nabla(r *roman) (outline.Path, float64) {
 	return withSides(path, p.Punct.MathSide, p.Punct.MathSide)
 }
 
-// partialItalic returns the maths italic ∂ U+1D715: the construction of the
+// partialItalic returns the maths italic ∂ U+1D715 of the italic s: the construction of the
 // upright ∂ drawn at the slant of the italic with the pen held level
 // (bedern/internal/font/italic, mathsigns.go), with the side spaces of the upright, and
 // the italics correction and the top accent attachment of the maths italic
 // (italic.go), with d as its letter.
-func partialItalic() Glyph {
-	g, err := italic.BuildSymbol(italic.Default(), "u1D715")
+func partialItalic(s italicSet) Glyph {
+	g, err := italic.BuildSymbol(s.asm.Lower, "u1D715")
 	if err != nil {
 		panic(err)
 	}

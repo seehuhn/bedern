@@ -135,7 +135,7 @@ const (
 func (m *MathFonts) metrics(kern KernFunc) error {
 	m.ot1Programs(kern)
 	p := m.p
-	for i, e := range MathEncodings {
+	for i, e := range m.Encodings() {
 		l := m.layouts[e]
 		hKeep := []float64{p.XHeight, p.Figures.Height, p.CapHeight, p.Ascender}
 		dKeep := []float64{p.Descender}
@@ -156,7 +156,7 @@ func (m *MathFonts) metrics(kern KernFunc) error {
 				limit = 63
 			}
 			if r.After > limit {
-				return fmt.Errorf("%s: %d values of the %s, more than the format holds", MathTFM(e), r.After, r.Table)
+				return fmt.Errorf("%s: %d values of the %s, more than the format holds", m.TFMName(e), r.After, r.Table)
 			}
 		}
 		r := &m.Reports[i]
@@ -337,7 +337,7 @@ func (m *MathFonts) params(e *Encoding) []float64 {
 }
 
 // TFM returns the metric file of the font of mathematics in the encoding e,
-// which is one of MathEncodings.  The design size is 10 pt, and one em is
+// which is one of m.Encodings().  The design size is 10 pt, and one em is
 // one design size.  The parameters are those of params.  The characters of
 // OMX have the lists of larger characters of omxDelimiters, omxOperators and
 // omxAccents and the recipes of omxRecipes, wherever the characters which
@@ -389,7 +389,7 @@ func (m *MathFonts) TFM(e *Encoding) ([]byte, error) {
 				continue
 			}
 			if f.Chars[c].Tag != tfm.NoTag {
-				return nil, fmt.Errorf("%s: the position %#02x has a list and a recipe", MathTFM(e), c)
+				return nil, fmt.Errorf("%s: the position %#02x has a list and a recipe", m.TFMName(e), c)
 			}
 			f.Chars[c].Tag = tfm.ExtTag
 			f.Chars[c].Recipe = r
@@ -419,11 +419,11 @@ func (m *MathFonts) TFM(e *Encoding) ([]byte, error) {
 	var buf bytes.Buffer
 	report, err := f.Write(&buf)
 	if err != nil {
-		return nil, fmt.Errorf("%s: %w", MathTFM(e), err)
+		return nil, fmt.Errorf("%s: %w", m.TFMName(e), err)
 	}
 	if len(report.Reductions) > 0 {
 		r := report.Reductions[0]
-		return nil, fmt.Errorf("%s: the table of the %ss has %d values, more than the format holds", MathTFM(e), r.Table, r.From)
+		return nil, fmt.Errorf("%s: the table of the %ss has %d values, more than the format holds", m.TFMName(e), r.Table, r.From)
 	}
 	return buf.Bytes(), nil
 }

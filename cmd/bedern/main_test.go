@@ -84,7 +84,7 @@ func ran(t *testing.T) runResult {
 		// seconds of processor time, and the italic (see TestMain).
 		if !testing.Short() {
 			var err error
-			if runOut.math, err = renderMath(now, true); err != nil {
+			if runOut.math, err = renderMath(now, true, true); err != nil {
 				runFailed = err
 				return
 			}
@@ -466,7 +466,9 @@ func readTables(t *testing.T, file string, data []byte) map[string][]byte {
 // TestTree checks the files for TeX which run writes: the fonts in both
 // formats, the licence, the metric files of both fonts in both encodings and
 // the text files, at their places in the tree, and in the full tier the
-// files of the fonts of mathematics, Bedern Math and the file of its ranges.
+// files of the fonts of mathematics and of the bold fonts of mathematics,
+// the metric files of the italics for \mathit, Bedern Math and the file of
+// its ranges.
 func TestTree(t *testing.T) {
 	t.Parallel()
 	r := ran(t)
@@ -498,6 +500,8 @@ func TestTree(t *testing.T) {
 			"fonts/opentype/public/bedern/Bedern-Italic.otf",
 			"fonts/tfm/public/bedern/bedern-italic-t1.tfm",
 			"fonts/tfm/public/bedern/bedern-italic-ts1.tfm",
+			"fonts/tfm/public/bedern/bedern-italic-ot1-it.tfm",
+			"fonts/enc/dvips/bedern/bedern-ot1-it.enc",
 			"fonts/type1/public/bedern/Bedern-Italic.pfb")
 		slices.Sort(want)
 	}
@@ -505,7 +509,11 @@ func TestTree(t *testing.T) {
 		want = append(want,
 			"fonts/opentype/public/bedern/BedernMath-Regular.otf",
 			"fonts/type1/public/bedern/BedernMath-Regular.pfb",
+			"fonts/type1/public/bedern/"+tex.BoldMathPFB,
 			"tex/latex/bedern/bedern-math-ranges.tex")
+		for _, e := range tex.BoldMathEncodings {
+			want = append(want, tex.DirTFM+"/"+tex.BoldMathTFM(e)+".tfm")
+		}
 		for _, e := range tex.MathEncodings {
 			want = append(want,
 				tex.DirTFM+"/"+tex.MathTFM(e)+".tfm",
@@ -519,6 +527,7 @@ func TestTree(t *testing.T) {
 			"fonts/opentype/public/bedern/Bedern-BoldItalic.otf",
 			"fonts/tfm/public/bedern/bedern-bolditalic-t1.tfm",
 			"fonts/tfm/public/bedern/bedern-bolditalic-ts1.tfm",
+			"fonts/tfm/public/bedern/bedern-bolditalic-ot1-it.tfm",
 			"fonts/type1/public/bedern/Bedern-BoldItalic.pfb")
 		slices.Sort(want)
 	}

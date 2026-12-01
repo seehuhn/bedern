@@ -268,8 +268,9 @@ Operators $\sum_{i=1}^n a_i$ and $\int_0^1 f(x)\,dx$ and $\oint g$.
 // TestMathPackage requires that the package sets mathematics in Bedern Math
 // unless the option nomath is given: under pdfLaTeX alone, with amssymb
 // loaded before or after it and with exscale, and under LuaLaTeX.  The fonts
-// of the letters, the operators and the large symbols are then those of
-// Bedern, and with nomath no font of the PDF file is Bedern Math.
+// of the letters, the operators, the large symbols, \mathbf and \mathit, in
+// both versions, are then those of Bedern, and with nomath no font of the
+// PDF file is Bedern Math.
 func TestMathPackage(t *testing.T) {
 	t.Parallel()
 	if testing.Short() {
@@ -280,6 +281,7 @@ func TestMathPackage(t *testing.T) {
 	const body = `\begin{document}\tracinglostchars=1
 $a+b=\sum_{i=1}^n \alpha_i$, $\oldstylenums{123}$, $\left(\frac ab\right)\leq\sqrt{x}$, $\mathbb{R}$
 \[\int_0^1 f\,\mathrm{d}x\]
+$\mathbf{x}+\mathit{diff}$ {\boldmath $a+b=\sum_{i=1}^n \alpha_i+\mathbf{x}+\mathit{diff}$}
 \end{document}
 `
 	for _, c := range []struct {
@@ -300,6 +302,8 @@ $a+b=\sum_{i=1}^n \alpha_i$, $\oldstylenums{123}$, $\left(\frac ab\right)\leq\sq
 			if c.engine == "lualatex" {
 				// \oldstylenums gives a font warning in a formula there.
 				src = strings.Replace(src, `$\oldstylenums{123}$, `, "", 1)
+				// The version bold is that of pdfLaTeX only.
+				src = strings.Replace(src, ` {\boldmath $a+b=\sum_{i=1}^n \alpha_i+\mathbf{x}+\mathit{diff}$}`, "", 1)
 			}
 			if err := os.WriteFile(filepath.Join(dir, "doc.tex"), []byte(src), 0o666); err != nil {
 				t.Fatal(err)
@@ -327,7 +331,7 @@ $a+b=\sum_{i=1}^n \alpha_i$, $\oldstylenums{123}$, $\left(\frac ab\right)\leq\sq
 				t.Errorf("the PDF file has Bedern Math: %v, want %v\n%s", got, c.math, out)
 			}
 			if c.math {
-				for _, other := range []string{"CMMI", "CMR", "CMEX", "LatinModernMath"} {
+				for _, other := range []string{"CMMI", "CMR", "CMEX", "CMBX", "CMTI", "CMBSY", "LatinModernMath"} {
 					if bytes.Contains(out, []byte("+"+other)) {
 						t.Errorf("the PDF file has a font %s\n%s", other, out)
 					}
@@ -336,3 +340,83 @@ $a+b=\sum_{i=1}^n \alpha_i$, $\oldstylenums{123}$, $\left(\frac ab\right)\leq\sq
 		})
 	}
 }
+
+// TestBoldMathPDFLaTeX sets formulas in the version bold under pdfLaTeX,
+// with \bm, \boldsymbol, \mathbf and \mathit, with the package alone and
+// with amsmath, amssymb, bm and mathtools loaded before or after it.  The log
+// reports no missing character and no font warning, every font of the PDF
+// file is a font of Bedern, among them the bold font of mathematics and the
+// italics, and the text which copies out has the characters of the
+// formulas.
+func TestBoldMathPDFLaTeX(t *testing.T) {
+	t.Parallel()
+	if testing.Short() {
+		t.Skip("Bedern Math is not built")
+	}
+	pdflatex := needTool(t, "pdflatex")
+	pdffonts := needTool(t, "pdffonts")
+	pdftotext := needTool(t, "pdftotext")
+	tree := sharedTree(t)
+	for _, c := range []struct{ name, preamble, bold string }{
+		{"alone", `\usepackage{bedern}`, `\def\B#1{\mbox{\boldmath$#1$}}`},
+		{"before", `\usepackage{amsmath,amssymb,bm,mathtools}\usepackage{bedern}`, `\let\B\bm`},
+		{"after", `\usepackage{bedern}\usepackage{amsmath,amssymb,bm,mathtools}`, `\let\B\bm`},
+		{"amsmath", `\usepackage{bedern}\usepackage{amsmath}`, `\let\B\boldsymbol`},
+	} {
+		t.Run(c.name, func(t *testing.T) {
+			t.Parallel()
+			dir := t.TempDir()
+			src := `\documentclass{article}` + c.preamble + c.bold + "\n" + boldMathBody
+			_, log, ok := compile(t, dir, tree, pdflatex, "bold", src)
+			if !ok {
+				return
+			}
+			for _, bad := range []string{"Missing character", "Font Warning", "not loadable"} {
+				if bytes.Contains(log, []byte(bad)) {
+					t.Errorf("the log says %q", bad)
+				}
+			}
+			out, err := exec.Command(pdffonts, filepath.Join(dir, "bold.pdf")).Output()
+			if err != nil {
+				t.Fatal(err)
+			}
+			subset := regexp.MustCompile(`^[A-Z]{6}\+(Bedern-(Regular|Italic|BoldItalic)|BedernMath-(Regular|Bold))$`)
+			seen := map[string]bool{}
+			for _, line := range strings.Split(string(out), "\n")[2:] {
+				f := strings.Fields(line)
+				if len(f) < 7 {
+					continue
+				}
+				if !subset.MatchString(f[0]) {
+					t.Errorf("the PDF file has the font %s", f[0])
+				}
+				seen[f[0][7:]] = true
+			}
+			for _, want := range []string{"BedernMath-Bold", "Bedern-Italic", "Bedern-BoldItalic"} {
+				if !seen[want] {
+					t.Errorf("the PDF file lacks the font %s", want)
+				}
+			}
+			text, err := exec.Command(pdftotext, "-enc", "UTF-8", filepath.Join(dir, "bold.pdf"), "-").Output()
+			if err != nil {
+				t.Fatal(err)
+			}
+			flat := strings.Join(strings.Fields(string(text)), "")
+			for _, want := range []string{"𝑥𝛼Γ+∑(∇", "≠∉⟶", "£", "diff", "𝛤", "xy"} {
+				if !strings.Contains(flat, want) {
+					t.Errorf("the text of the PDF file lacks %q:\n%s", want, text)
+				}
+			}
+		})
+	}
+}
+
+// boldMathBody is the body of the documents of TestBoldMathPDFLaTeX, whose
+// preamble defines \B as a command for bold symbols.
+const boldMathBody = `\begin{document}\tracinglostchars=1
+$\B{x}\B{\alpha}\B{\Gamma}\B{+}\B{\sum}\B{(}\B{\nabla}$
+$\hat{\B{x}}\,\B{\hat{x}}\,\B{\tilde{\alpha}}\,\B{x}^{\B{2}}_{\B{i}}$
+$\mathbf{x}_{\mathbf{y}}$, $\mathit{diff}$, $\mathit{\Gamma}$, $\mathsterling$
+{\boldmath $\neq\not\in\longrightarrow\upalpha\dots$ $\hat{x}^{2}_{ij}\mathit{diff}\mathit{\Gamma}\mathbf{x}$}
+\end{document}
+`

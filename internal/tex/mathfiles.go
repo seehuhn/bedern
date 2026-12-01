@@ -7,14 +7,19 @@ import (
 	"fmt"
 	"strings"
 	"time"
+
+	"seehuhn.de/go/bedern/internal/font/glyphs"
 )
 
-// AddMath adds the files of the fonts of mathematics m to files, the files
-// which Files returned: the metric file, the encoding file and the font
-// definition file of each encoding of MathEncodings, a line for each metric
-// file in the map file and the mappings of their glyphs to Unicode.  The
-// font program, MathPFB, is not among them.
-func AddMath(files map[string][]byte, m *MathFonts, now time.Time) error {
+// AddMath adds the files of the fonts of mathematics to files, the files
+// which Files returned for the text fonts fonts.  math holds the fonts of
+// mathematics, the regular first and then the bold, if there is one.  The
+// files are the metric file of each font in each of its encodings, an
+// encoding file and a font definition file for each encoding of
+// MathEncodings, a line for each metric file in the map file and the
+// mappings of their glyphs to Unicode.  The font programs are not among
+// them.
+func AddMath(files map[string][]byte, fonts []*Font, math []*MathFonts, now time.Time) error {
 	mapPath := DirMap + "/" + MapFile
 	uniPath := DirGeneric + "/" + UnicodeFile
 	mapFile, uniFile := string(files[mapPath]), string(files[uniPath])
@@ -22,23 +27,62 @@ func AddMath(files map[string][]byte, m *MathFonts, now time.Time) error {
 	if mapFile == "" || !strings.HasSuffix(uniFile, end) {
 		return fmt.Errorf("the files lack the map file or the mappings to Unicode")
 	}
+	if len(math) == 0 || math[0].bold {
+		return fmt.Errorf("the fonts of mathematics lack the regular")
+	}
 	var lines, uni strings.Builder
+	for _, m := range math {
+		for _, e := range m.Encodings() {
+			data, err := m.TFM(e)
+			if err != nil {
+				return err
+			}
+			files[DirTFM+"/"+m.TFMName(e)+".tfm"] = data
+			fmt.Fprintf(&lines, "%s %s \"%s ReEncodeFont\" <%s <%s\n",
+				m.TFMName(e), m.Style().PostScript, e.VectorName(), e.EncFile(), m.PFB())
+			writeUnicode(&uni, m.TFMName(e), m.Glyphs, m.index(e))
+		}
+	}
 	for _, e := range MathEncodings {
-		data, err := m.TFM(e)
+		enc, err := mathEncFile(e, math)
 		if err != nil {
 			return err
 		}
-		files[DirTFM+"/"+MathTFM(e)+".tfm"] = data
-		index := m.index(e)
-		files[DirEnc+"/"+e.EncFile()] = encFile(e, m.Glyphs, index)
-		files[DirLaTeX+"/"+FDFile(e)] = mathFD(e, now)
-		fmt.Fprintf(&lines, "%s %s \"%s ReEncodeFont\" <%s <%s\n",
-			MathTFM(e), MathStyle().PostScript, e.VectorName(), e.EncFile(), MathPFB)
-		writeUnicode(&uni, MathTFM(e), m.Glyphs, index)
+		files[DirEnc+"/"+e.EncFile()] = enc
+		files[DirLaTeX+"/"+FDFile(e)] = mathFD(e, fonts, math, now)
 	}
 	files[mapPath] = []byte(mapFile + lines.String())
 	files[uniPath] = []byte(strings.TrimSuffix(uniFile, end) + uni.String() + end)
 	return nil
+}
+
+// mathEncFile returns the encoding file of e which the fonts of mathematics
+// share: the names of the glyphs of the regular, and of the bold where the
+// regular has no glyph.  It fails if two fonts name the glyph of a position
+// differently.
+func mathEncFile(e *Encoding, math []*MathFonts) ([]byte, error) {
+	var gs []glyphs.Glyph
+	var index [256]int
+	for c := range index {
+		index[c] = -1
+	}
+	for _, m := range math {
+		if _, ok := m.layouts[e]; !ok {
+			continue
+		}
+		for c, i := range m.index(e) {
+			switch {
+			case i < 0:
+			case index[c] < 0:
+				index[c] = len(gs)
+				gs = append(gs, m.Glyphs[i])
+			case gs[index[c]].Name != m.Glyphs[i].Name:
+				return nil, fmt.Errorf("%s, position %#02x: the fonts of mathematics name the glyph %s and %s",
+					e.Name, c, gs[index[c]].Name, m.Glyphs[i].Name)
+			}
+		}
+	}
+	return encFile(e, gs, index), nil
 }
 
 // index returns, for each position of e, the index of its glyph in m.Glyphs,
@@ -54,13 +98,16 @@ func (m *MathFonts) index(e *Encoding) [256]int {
 	return index
 }
 
-// mathFD returns the font definition file of the font of mathematics in the
-// encoding e: one shape, it for OML and n for the others, at every size,
-// with the skew character of OML and OMS.
-func mathFD(e *Encoding, now time.Time) []byte {
+// mathFD returns the font definition file of the fonts of mathematics in the
+// encoding e: a shape of each font of math which has e, it for OML and n for
+// the others, in the series of the font, at every size, with the skew
+// character of OML and OMS, and the series bx as a substitute for b.  The
+// file of OT1 also declares the shape it of each italic text font of fonts,
+// with the metric file of OT1Italic, for \mathit.
+func mathFD(e *Encoding, fonts []*Font, math []*MathFonts, now time.Time) []byte {
 	var b strings.Builder
 	name := FDFile(e)
-	b.WriteString(Header("%%", name, "the Bedern font of mathematics in the encoding "+e.Name))
+	b.WriteString(Header("%%", name, "the Bedern fonts of mathematics in the encoding "+e.Name))
 	fmt.Fprintf(&b, "\\ProvidesFile{%s}[%s v%s Font definitions for %s/%s]\n",
 		name, now.Format("2006/01/02"), Version, e.Name, Family)
 	skew := ""
@@ -72,7 +119,29 @@ func mathFD(e *Encoding, now time.Time) []byte {
 	if e == OML {
 		shape = "it"
 	}
-	fmt.Fprintf(&b, "\\DeclareFontShape{%s}{%s}{m}{%s}{<-> %s}{}\n", e.Name, Family, shape, MathTFM(e))
+	var bold []string
+	declare := func(series, shape, tfm string) {
+		fmt.Fprintf(&b, "\\DeclareFontShape{%s}{%s}{%s}{%s}{<-> %s}{}\n", e.Name, Family, series, shape, tfm)
+		if series == "b" {
+			bold = append(bold, shape)
+		}
+	}
+	for _, m := range math {
+		if _, ok := m.layouts[e]; ok {
+			declare(m.Series(), shape, m.TFMName(e))
+		}
+	}
+	if e == OT1 {
+		for _, f := range fonts {
+			if f.Style.Italic && f.Slant == 0 {
+				declare(f.Series, "it", f.TFM(OT1Italic))
+			}
+		}
+	}
+	for _, shape := range bold {
+		fmt.Fprintf(&b, "\\DeclareFontShape{%s}{%s}{bx}{%s}{<->ssub * %s/b/%s}{}\n",
+			e.Name, Family, shape, Family, shape)
+	}
 	b.WriteString("\\endinput\n")
 	return []byte(b.String())
 }

@@ -78,7 +78,7 @@ func TestSymbolsHaveGlyphs(t *testing.T) {
 	s := derivedSets(0)[0]
 	m := map[rune]Glyph{}
 	all := append(append(derivedSigns(s), dsGlyphs(s.Params)...), mapValues(bigSets(t, s))...)
-	all = append(all, partialItalic())
+	all = append(all, partialItalic(italicSets[0]()))
 	for _, g := range all {
 		if g.Rune != 0 {
 			m[g.Rune] = g
