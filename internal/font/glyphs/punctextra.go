@@ -38,10 +38,11 @@ const (
 	pilcrowTop    = 670.0 // the top of ¶
 	pilcrowBottom = -150.0
 	pilcrowBowl   = 0.45  // the height of the bowl of ¶, in its height
+	pilcrowReach  = 1.3   // the reach of the bowl of ¶ left of the left stem, in half its height
 	pilcrowStem   = 0.54  // the stems of ¶, in stems
 	pilcrowGap    = 76.0  // the white between the two stems of ¶
 	pilcrowBar    = 0.5   // the bar over the white between the stems, in stems
-	pilcrowWidth  = 0.592 // the ink width of ¶, in its height
+	pilcrowWidth  = 0.592 // the right of the right stem of ¶ from the origin of its drawing, in its height
 	pilcrowLeft   = 45.0  // the side spaces of ¶
 	pilcrowRight  = 40.0
 
@@ -163,7 +164,7 @@ func bullet(p design.Params) (outline.Path, float64) {
 // paragraph draws the pilcrow: two stems from the top to below the baseline
 // with a bar between them at the top, and on the left of the left stem a
 // solid bowl, half a super-ellipse, from the top down to pilcrowBowl of the
-// height.  It is one contour.
+// height, reaching pilcrowReach of its half height to the left.  It is one contour.
 func paragraph(p design.Params) (outline.Path, float64) {
 	h := pilcrowTop - pilcrowBottom
 	ws := pilcrowStem * p.Stem
@@ -172,7 +173,7 @@ func paragraph(p design.Params) (outline.Path, float64) {
 	x1 := x2 - pilcrowGap - ws
 	yb := pilcrowTop - pilcrowBowl*h
 	bar := pilcrowTop - pilcrowBar*p.Stem
-	x0 := 0.0 // the left extreme of the bowl
+	x0 := x1 - pilcrowReach*(pilcrowTop-yb)/2 // the left extreme of the bowl
 	q := newSuperShape(x0, yb, 2*x1-x0, pilcrowTop, p.SupernessOuter)
 	q1, q2 := q.cubic(1, true), q.cubic(2, true) // top to the left extreme, and on to the bottom
 	var path outline.Path

@@ -42,8 +42,7 @@ const (
 	refMarkDot  = 0.23 // the dots of the mark ※, in widths of the sign, at most
 	refMarkSide = 56.0 // the side spaces of the mark ※
 
-	pilcrowAltStem = 0.86  // the stem of the pilcrow with one stem, in stems
-	pilcrowAltBowl = 245.0 // the width of its bowl, to the left of the stem
+	pilcrowAltStem = 0.86 // the stem of the pilcrow with one stem, in stems
 
 	interroRise    = 0.045 // how far the stem of the interrobang stands above the hook, in heights of the hook
 	interroStem    = 0.8   // the stem of the interrobang at its top, in widths of the top of the exclamation mark, at most
@@ -120,12 +119,12 @@ func referenceMark(p design.Params) (outline.Path, float64) {
 
 // pilcrowAlt draws the pilcrow with one stem: a stem pilcrowAltStem stems
 // wide from the top of the pilcrow to its foot, with the foot serifs of the
-// lowercase, and on its left the solid bowl of the pilcrow, half a
-// super-ellipse pilcrowAltBowl wide.  It is one contour.
+// lowercase, and on its left the solid bowl of the pilcrow.  It is one
+// contour.
 func pilcrowAlt(p design.Params) (outline.Path, float64) {
 	h := pilcrowTop - pilcrowBottom
-	x1 := pilcrowAltBowl
 	yb := pilcrowTop - pilcrowBowl*h
+	x1 := pilcrowReach * (pilcrowTop - yb) / 2
 	q := newSuperShape(0, yb, 2*x1, pilcrowTop, p.SupernessOuter)
 	q1, q2 := q.cubic(1, true), q.cubic(2, true) // top to the left extreme, and on to the bottom
 	stem := stemSpec{
