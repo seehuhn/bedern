@@ -213,7 +213,7 @@ func boldShapes(p *Params) {
 	p.YRiseIn = 34
 	p.YTurnW = 70
 	p.YTurnDW = -0.2
-	p.YCounter = 124
+	p.YCounter = 139
 
 	// b and p
 	p.BBranch = 280
