@@ -69,7 +69,7 @@ func written(t *testing.T) (*sfnt.Font, []Glyph) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	f, err := Font(p, gs, time.Date(2026, 11, 23, 0, 0, 0, 0, time.UTC))
+	f, err := Font(p, Style(), gs, time.Date(2026, 11, 23, 0, 0, 0, 0, time.UTC))
 	if err != nil {
 		t.Fatal(err)
 	}

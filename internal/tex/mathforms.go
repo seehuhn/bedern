@@ -18,34 +18,16 @@ import (
 // BoldMathPFB that of the bold fonts of mathematics.
 const (
 	MathPFB     = mathfont.PostScript + ".pfb"
-	BoldMathPFB = boldMathPostScript + ".pfb"
+	BoldMathPFB = mathfont.BoldPostScript + ".pfb"
 )
 
-// boldMathPostScript is the PostScript name of the bold font program.
-const boldMathPostScript = "BedernMath-Bold"
-
 // MathStyle returns the style of the font program of the fonts of
-// mathematics.
-func MathStyle() design.Style {
-	return design.Style{
-		Family:     mathfont.Family,
-		Subfamily:  "Regular",
-		PostScript: mathfont.PostScript,
-		Weight:     400,
-	}
-}
+// mathematics, that of Bedern Math.
+func MathStyle() design.Style { return mathfont.Style() }
 
 // BoldMathStyle returns the style of the font program of the bold fonts of
-// mathematics.
-func BoldMathStyle() design.Style {
-	return design.Style{
-		Family:     mathfont.Family,
-		Subfamily:  "Bold",
-		PostScript: boldMathPostScript,
-		Weight:     700,
-		Bold:       true,
-	}
-}
+// mathematics, that of the bold of Bedern Math.
+func BoldMathStyle() design.Style { return mathfont.BoldStyle() }
 
 // MathTFM returns the name of the metric file of the font of mathematics in
 // the encoding e, without the ending.

@@ -11,13 +11,14 @@
 //	bedern help [COMMAND]
 //
 // The command otf writes the font files Bedern-Regular.otf, Bedern-Bold.otf,
-// Bedern-BoldItalic.otf, Bedern-Italic.otf and BedernMath-Regular.otf, the file
-// bedern-math-ranges.tex and the licence OFL.txt into the directory DIR.
-// BedernMath-Regular.otf is the mathematics font for unicode-math, and
-// bedern-math-ranges.tex defines the list of its code points for the option
-// range of \setmathfont and the command \setBedernMath, which loads the font
-// with that list.  With -font the command builds only the font NAME, which is
-// regular, bold, italic, bolditalic or math, and writes only its file (with
+// Bedern-BoldItalic.otf, Bedern-Italic.otf, BedernMath-Regular.otf and
+// BedernMath-Bold.otf, the file bedern-math-ranges.tex and the licence OFL.txt
+// into the directory DIR.  BedernMath-Regular.otf is the mathematics font for
+// unicode-math, BedernMath-Bold.otf its bold, and bedern-math-ranges.tex
+// defines the list of the code points of the regular for the option range of
+// \setmathfont and the command \setBedernMath, which loads the font with that
+// list.  With -font the command builds only the font NAME, which is regular,
+// bold, italic, bolditalic, math or mathbold, and writes only its file (with
 // math, also bedern-math-ranges.tex); the default is all, which builds
 // everything.  With -nokern the text fonts are built without the feature kern.
 //
@@ -28,9 +29,10 @@
 // font definition files, which declare the shapes n, sl and it (in the series
 // m and b), and the package bedern for LaTeX, the macro file bedern.tex for
 // plain TeX, the mappings of the glyphs to Unicode and the licence; and for
-// mathematics BedernMath-Regular.otf, bedern-math-ranges.tex, the fonts of the
-// encodings OT1, OML, OMS and OMX over the font program BedernMath-Regular.pfb
-// and the fonts of OT1, OML and OMS over BedernMath-Bold.pfb, with their
+// mathematics BedernMath-Regular.otf, BedernMath-Bold.otf,
+// bedern-math-ranges.tex, the fonts of the encodings OT1, OML, OMS and OMX
+// over the font program BedernMath-Regular.pfb and the fonts of OT1, OML and
+// OMS over BedernMath-Bold.pfb, with their
 // metric, encoding and font definition files, and the metric files of Bedern
 // Italic and Bedern Bold Italic in the variant of OT1 for \mathit, whose PFB
 // files then hold the italic Greek capitals of Bedern Math.
@@ -147,10 +149,10 @@ var errUsage = errors.New("usage")
 
 // setupOTF declares the options of the command otf.
 func setupOTF(fs *flag.FlagSet) func([]string) error {
-	only := fs.String("font", "all", "build only the font `NAME`: regular, bold, italic, bolditalic or math; all builds every font")
+	only := fs.String("font", "all", "build only the font `NAME`: regular, bold, italic, bolditalic, math or mathbold; all builds every font")
 	nokern := fs.Bool("nokern", false, "build the text fonts without the feature kern")
 	return func(args []string) error {
-		if *only != "all" && *only != "math" && !slices.ContainsFunc(fonts, func(f fontSpec) bool { return f.name == *only }) {
+		if *only != "all" && *only != "math" && *only != "mathbold" && !slices.ContainsFunc(fonts, func(f fontSpec) bool { return f.name == *only }) {
 			fmt.Fprintf(fs.Output(), "bedern: unknown font %q\n", *only)
 			return errUsage
 		}
@@ -263,7 +265,7 @@ func runOTF(dir, only string, noKern bool, now time.Time, dated bool) error {
 		return runOne(dir, only, noKern, now, dated)
 	}
 	if noKern {
-		names := []string{"math"}
+		names := []string{"math", "mathbold"}
 		for _, f := range fonts {
 			names = append(names, f.name)
 		}
@@ -291,8 +293,8 @@ func runTeX(tree string, now time.Time, dated bool) error {
 	return writeTeX(tree, out, math, now)
 }
 
-// renderFamily builds the text fonts and Bedern Math side by side; forTeX
-// adds the PFB files and the glyphs of the bold of Bedern Math.
+// renderFamily builds the text fonts and Bedern Math with its bold side by
+// side; forTeX adds the PFB files.
 func renderFamily(now time.Time, dated, forTeX bool) ([]*rendered, *renderedMath, error) {
 	var (
 		math    *renderedMath
@@ -302,7 +304,7 @@ func renderFamily(now time.Time, dated, forTeX bool) ([]*rendered, *renderedMath
 	wg.Add(1)
 	go func() {
 		defer wg.Done()
-		math, mathErr = renderMath(now, dated, forTeX)
+		math, mathErr = renderMath(now, dated, true, true)
 	}()
 	out, err := renderAll(now, dated, forTeX)
 	wg.Wait()
@@ -318,8 +320,8 @@ func renderFamily(now time.Time, dated, forTeX bool) ([]*rendered, *renderedMath
 // runOne writes the file of the single font named only, and for math also
 // the file of its ranges, into dir.
 func runOne(dir, only string, noKern bool, now time.Time, dated bool) error {
-	if only == "math" {
-		math, err := renderMath(now, dated, false)
+	if only == "math" || only == "mathbold" {
+		math, err := renderMath(now, dated, only == "math", only == "mathbold")
 		if err != nil {
 			return err
 		}
@@ -499,6 +501,7 @@ func mathTeXFiles(files map[string][]byte, tf []*tex.Font, out []*rendered, math
 		return err
 	}
 	files[tex.DirOpenType+"/"+mathfont.File] = math.files[mathfont.File]
+	files[tex.DirOpenType+"/"+mathfont.BoldFile] = math.files[mathfont.BoldFile]
 	files[tex.DirLaTeX+"/"+mathfont.RangesFile] = math.files[mathfont.RangesFile]
 	return nil
 }
@@ -507,20 +510,22 @@ func mathTeXFiles(files map[string][]byte, tf []*tex.Font, out []*rendered, math
 // function which shares the builds.
 var mathGlyphs = mathfont.Glyphs
 
-// renderedMath holds what is built for Bedern Math: the font file and the file
-// of the ranges of its code points, by name, the glyphs and, if they are
-// built, the glyphs of the bold.
+// renderedMath holds what is built for Bedern Math: the font files and the
+// file of the ranges of its code points, by name, and the glyphs of the
+// regular and of the bold, of those which are built.
 type renderedMath struct {
 	files  map[string][]byte
 	glyphs []mathfont.Glyph
 	bold   []mathfont.Glyph
 }
 
-// renderMath builds Bedern Math, and its glyphs for the bold if bold is set.
-// If dated is false, the unique identifier carries no date.
-func renderMath(now time.Time, dated, bold bool) (*renderedMath, error) {
+// renderMath builds Bedern Math with the file of its ranges if regular is
+// set, and its bold if bold is set.  If dated is false, the unique
+// identifiers carry no date.
+func renderMath(now time.Time, dated, regular, bold bool) (*renderedMath, error) {
 	var (
 		boldGlyphs []mathfont.Glyph
+		boldOTF    []byte
 		boldErr    error
 		wg         sync.WaitGroup
 	)
@@ -528,39 +533,69 @@ func renderMath(now time.Time, dated, bold bool) (*renderedMath, error) {
 		wg.Add(1)
 		go func() {
 			defer wg.Done()
-			boldGlyphs, boldErr = mathGlyphs(design.Bold())
+			p := design.Bold()
+			if boldGlyphs, boldErr = mathGlyphs(p); boldErr == nil {
+				boldOTF, boldErr = mathOTF(p, mathfont.BoldStyle(), boldGlyphs, now, dated)
+			}
 		}()
 	}
-	p := design.Regular()
-	gs, err := mathGlyphs(p)
+	out := &renderedMath{files: map[string][]byte{}}
+	var err error
+	if regular {
+		err = renderRegularMath(out, now, dated)
+	}
 	wg.Wait()
 	if err != nil {
-		return nil, fmt.Errorf("%s: %w", mathfont.File, err)
+		return nil, err
 	}
 	if boldErr != nil {
-		return nil, fmt.Errorf("the bold of %s: %w", mathfont.File, boldErr)
+		return nil, fmt.Errorf("%s: %w", mathfont.BoldFile, boldErr)
 	}
-	font, err := mathfont.Font(p, gs, now)
+	if bold {
+		out.bold = boldGlyphs
+		out.files[mathfont.BoldFile] = boldOTF
+	}
+	return out, nil
+}
+
+// renderRegularMath adds Bedern Math, its glyphs and the file of its ranges
+// to out.
+func renderRegularMath(out *renderedMath, now time.Time, dated bool) error {
+	p := design.Regular()
+	gs, err := mathGlyphs(p)
 	if err != nil {
-		return nil, fmt.Errorf("%s: %w", mathfont.File, err)
+		return fmt.Errorf("%s: %w", mathfont.File, err)
 	}
-	var buf bytes.Buffer
-	if _, err := build.Write(&buf, font); err != nil {
-		return nil, fmt.Errorf("%s: %w", mathfont.File, err)
-	}
-	otf := buf.Bytes()
-	if !dated {
-		if otf, err = build.Undated(otf); err != nil {
-			return nil, fmt.Errorf("%s: %w", mathfont.File, err)
-		}
+	otf, err := mathOTF(p, mathfont.Style(), gs, now, dated)
+	if err != nil {
+		return fmt.Errorf("%s: %w", mathfont.File, err)
 	}
 	var ranges bytes.Buffer
 	ranges.WriteString(tex.Header("%", mathfont.RangesFile, "the code points of Bedern Math for unicode-math"))
 	if err := mathfont.WriteRanges(&ranges, gs); err != nil {
-		return nil, fmt.Errorf("%s: %w", mathfont.RangesFile, err)
+		return fmt.Errorf("%s: %w", mathfont.RangesFile, err)
 	}
-	files := map[string][]byte{mathfont.File: otf, mathfont.RangesFile: ranges.Bytes()}
-	return &renderedMath{files: files, glyphs: gs, bold: boldGlyphs}, nil
+	out.glyphs = gs
+	out.files[mathfont.File] = otf
+	out.files[mathfont.RangesFile] = ranges.Bytes()
+	return nil
+}
+
+// mathOTF returns the OpenType file of a maths font of the given style.  If
+// dated is false, the unique identifier carries no date.
+func mathOTF(p design.Params, style design.Style, gs []mathfont.Glyph, now time.Time, dated bool) ([]byte, error) {
+	font, err := mathfont.Font(p, style, gs, now)
+	if err != nil {
+		return nil, err
+	}
+	var buf bytes.Buffer
+	if _, err := build.Write(&buf, font); err != nil {
+		return nil, err
+	}
+	if !dated {
+		return build.Undated(buf.Bytes())
+	}
+	return buf.Bytes(), nil
 }
 
 // glyphSet returns the glyphs of a parameter set.  Tests replace it by a

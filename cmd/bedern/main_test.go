@@ -84,7 +84,7 @@ func ran(t *testing.T) runResult {
 		// seconds of processor time, and the italic (see TestMain).
 		if !testing.Short() {
 			var err error
-			if runOut.math, err = renderMath(now, true, true); err != nil {
+			if runOut.math, err = renderMath(now, true, true, true); err != nil {
 				runFailed = err
 				return
 			}
@@ -325,8 +325,8 @@ func TestRun(t *testing.T) {
 	want := []string{bedern.LicenseFile}
 	files := fontFiles()
 	if !testing.Short() {
-		want = append(want, mathfont.File, mathfont.RangesFile)
-		files = append(files, mathfont.File)
+		want = append(want, mathfont.File, mathfont.BoldFile, mathfont.RangesFile)
+		files = append(files, mathfont.File, mathfont.BoldFile)
 	}
 	want = append(want, fontFiles()...)
 	slices.Sort(want)
@@ -368,24 +368,32 @@ func fontFiles() []string {
 	return out
 }
 
-// TestMathFont checks the names and the tables of the file of the
-// mathematics font.
+// TestMathFont checks the names, the weight and the tables of the files of
+// the mathematics font and of its bold.
 func TestMathFont(t *testing.T) {
 	t.Parallel()
 	if testing.Short() {
 		t.Skip("the full tier builds Bedern Math")
 	}
-	data := ran(t).files[mathfont.File]
-	tables := readTables(t, mathfont.File, data)
-	for _, tag := range []string{"MATH", "GSUB", "CFF ", "cmap"} {
-		if len(tables[tag]) == 0 {
-			t.Errorf("%s has no table %s", mathfont.File, tag)
+	for _, c := range []struct {
+		file, subfamily string
+		weight          uint16
+	}{{mathfont.File, "Regular", 400}, {mathfont.BoldFile, "Bold", 700}} {
+		data := ran(t).files[c.file]
+		tables := readTables(t, c.file, data)
+		for _, tag := range []string{"MATH", "GSUB", "CFF ", "cmap"} {
+			if len(tables[tag]) == 0 {
+				t.Errorf("%s has no table %s", c.file, tag)
+			}
 		}
-	}
-	got := readFamilyFields(t, mathfont.File, data)
-	for key, tab := range got.names {
-		if tab.Family != mathfont.Family || tab.Subfamily != "Regular" {
-			t.Errorf("%s, %s: family %q %q, want %q Regular", mathfont.File, key, tab.Family, tab.Subfamily, mathfont.Family)
+		got := readFamilyFields(t, c.file, data)
+		for key, tab := range got.names {
+			if tab.Family != mathfont.Family || tab.Subfamily != c.subfamily {
+				t.Errorf("%s, %s: family %q %q, want %q %s", c.file, key, tab.Family, tab.Subfamily, mathfont.Family, c.subfamily)
+			}
+		}
+		if got.weight != c.weight {
+			t.Errorf("%s: weight %d, want %d", c.file, got.weight, c.weight)
 		}
 	}
 }
@@ -602,6 +610,7 @@ func TestTree(t *testing.T) {
 	if !testing.Short() {
 		want = append(want,
 			"fonts/opentype/public/bedern/BedernMath-Regular.otf",
+			"fonts/opentype/public/bedern/BedernMath-Bold.otf",
 			"fonts/type1/public/bedern/BedernMath-Regular.pfb",
 			"fonts/type1/public/bedern/"+tex.BoldMathPFB,
 			"tex/latex/bedern/bedern-math-ranges.tex")
@@ -660,8 +669,9 @@ func TestTree(t *testing.T) {
 	}
 	if !testing.Short() {
 		for path, file := range map[string]string{
-			tex.DirOpenType + "/" + mathfont.File:    mathfont.File,
-			tex.DirLaTeX + "/" + mathfont.RangesFile: mathfont.RangesFile,
+			tex.DirOpenType + "/" + mathfont.File:     mathfont.File,
+			tex.DirOpenType + "/" + mathfont.BoldFile: mathfont.BoldFile,
+			tex.DirLaTeX + "/" + mathfont.RangesFile:  mathfont.RangesFile,
 		} {
 			if !bytes.Equal(r.tree[path], r.files[file]) {
 				t.Errorf("%s in the tree differs from the file of the command", file)

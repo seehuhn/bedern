@@ -38,18 +38,31 @@ import (
 	"seehuhn.de/go/bedern/internal/outline"
 )
 
-// File is the name of the font file, and RangesFile the name of the file of
-// the ranges of its code points for unicode-math.
+// File is the name of the font file, BoldFile that of the bold, and
+// RangesFile the name of the file of the ranges of the code points of the
+// font for unicode-math.
 const (
 	File       = "BedernMath-Regular.otf"
+	BoldFile   = "BedernMath-Bold.otf"
 	RangesFile = "bedern-math-ranges.tex"
 )
 
-// The names of the font.
+// The names of the font and of the bold.
 const (
-	Family     = "Bedern Math"
-	PostScript = "BedernMath-Regular"
+	Family         = "Bedern Math"
+	PostScript     = "BedernMath-Regular"
+	BoldPostScript = "BedernMath-Bold"
 )
+
+// Style returns the style of the font.
+func Style() design.Style {
+	return design.Style{Family: Family, Subfamily: "Regular", PostScript: PostScript, Weight: 400}
+}
+
+// BoldStyle returns the style of the bold.
+func BoldStyle() design.Style {
+	return design.Style{Family: Family, Subfamily: "Bold", PostScript: BoldPostScript, Weight: 700, Bold: true}
+}
 
 // Glyphs returns the glyphs of the maths font, in the order of the font:
 // .notdef, the space, the roman glyphs, the derived signs and the sizes and
@@ -157,11 +170,19 @@ var glyphTable = sync.OnceValue(func() []nameRune {
 	return out
 })
 
-// Font assembles the maths font from the glyphs.  The time is used for the
-// creation and modification dates.
-func Font(p design.Params, gs []Glyph, now time.Time) (*sfnt.Font, error) {
+// Font assembles the maths font of the given style (Style or BoldStyle)
+// from the glyphs.  The time is used for the creation and modification
+// dates.
+func Font(p design.Params, style design.Style, gs []Glyph, now time.Time) (*sfnt.Font, error) {
 	if err := p.Validate(); err != nil {
 		return nil, err
+	}
+	if err := style.Validate(); err != nil {
+		return nil, err
+	}
+	full := style.Family
+	if style.Bold {
+		full += " " + style.Subfamily
 	}
 	if len(gs) == 0 || gs[0].Name != ".notdef" {
 		return nil, fmt.Errorf("mathfont: the first glyph must be .notdef")
@@ -268,13 +289,14 @@ func Font(p design.Params, gs []Glyph, now time.Time) (*sfnt.Font, error) {
 
 	scale := 1 / p.UnitsPerEm
 	font := &sfnt.Font{
-		FontName:   PostScript,
-		FamilyName: Family,
-		Subfamily:  "Regular",
-		FullName:   Family,
-		Weight:     os2.WeightNormal,
+		FontName:   style.PostScript,
+		FamilyName: style.Family,
+		Subfamily:  style.Subfamily,
+		FullName:   full,
+		Weight:     os2.Weight(style.Weight),
 		Width:      os2.WidthNormal,
-		IsRegular:  true,
+		IsRegular:  !style.Bold,
+		IsBold:     style.Bold,
 		IsSerif:    true,
 
 		Version:          head.Version(0x42),
