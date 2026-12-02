@@ -11,7 +11,7 @@ import (
 // TestSpecialLetters asks of the letters made of the strokes of the basic
 // ones, upright: ſ has the tail of f and no crossbar, a single run of ink
 // just below the x-height; ĸ stands no higher than the entry of n; þ rises
-// to the crest of an ascender and stands on the descender line; ŋ has the
+// to the ascender and stands on the descender line; ŋ has the
 // tail of j under its right stem; the i and the j of ĳ keep at least the
 // floor of the kerning (20) apart at the x-height; and the dot of ŀ is clear
 // of the stem by at least 40.
@@ -26,8 +26,8 @@ func TestSpecialLetters(t *testing.T) {
 		t.Errorf("ĸ rises to %.0f, want at most %v", y1, p.EntryTop)
 	}
 	_, y0, _, y1 := bbox(unsheared(p, glyph(t, "thorn").Path))
-	if top := p.XHeight + p.AscenderEntryRise + p.Overshoot - 1; y1 < top-1 || math.Abs(y0+p.Descender) > 1 {
-		t.Errorf("þ runs from %.0f to %.0f, want %v to %v", y0, y1, -p.Descender, top)
+	if math.Abs(y1-p.Ascender) > 1 || math.Abs(y0+p.Descender) > 1 {
+		t.Errorf("þ runs from %.0f to %.0f, want %v to %v", y0, y1, -p.Descender, p.Ascender)
 	}
 	checkTail(t, p, "eng", p.SideStemLeft+p.Stem+p.NCounter)
 	rs := runs(unsheared(p, glyph(t, "ij").Path), p.XHeight-60)

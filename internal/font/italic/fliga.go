@@ -59,11 +59,14 @@ func init() {
 }
 
 // fRise returns the nodes of f from the ball of its tail up the stem whose
-// left edge stands at e, to the crest at the middle between its centre line
-// and that of the stem LigPitch to the right, and the start of the stroke.
+// left edge stands at e, with the stem of f (fStem), to the crest
+// LigPitch*LigCrestAt right of its centre line, and the start of the
+// stroke.  The stem turns towards the crest where it turns into the hook of
+// f.
 func (p Params) fRise(e float64) ([]stroke.Node, stroke.End) {
 	c := e + p.Stem/2
-	tail, ball := p.tail(e)
+	q, qe := p.fStem(e)
+	tail, ball := q.tail(qe)
 	var out []stroke.Node
 	for k := len(tail) - 1; k >= 0; k-- {
 		nd := tail[k]
@@ -71,10 +74,21 @@ func (p Params) fRise(e float64) ([]stroke.Node, stroke.End) {
 		out = append(out, nd)
 	}
 	top := p.XHeight + p.AscenderEntryRise
-	up := p.stemNode(c, top+p.TopLift-p.EntryJoin)
+	up := q.stemNode(c, 2*p.FHookAxis+p.TailTurn)
 	up.Dir = 90
 	crest := stroke.Node{P: pt(c+p.LigPitch*p.LigCrestAt, top+p.Overshoot-p.nibWidth(0)/2), Dir: 0, K: auto, W: auto, DW: 0}
 	return append(out, up, crest), ball
+}
+
+// fStem returns the parameters of the stem of f, FStem of the stem thick,
+// and the left edge of that stem when the full stem's left edge stands at
+// e: both stand on the same centre line.
+func (p Params) fStem(e float64) (Params, float64) {
+	if p.FStem == 0 {
+		return p, e
+	}
+	w := p.Stem * p.FStem
+	return p.WithStem(w), e + (p.Stem-w)/2
 }
 
 // fBar returns the crossbar of the f whose stem's left edge stands at e,
@@ -107,15 +121,20 @@ func fLigature(p Params, parts []string) letter {
 		rise, ball := q.fRise(e)
 		if part == "f" {
 			// The first f runs into the stem of the second below its crest
-			// and ends inside it.
+			// and ends inside it, drawn with a pen as much thinner than that
+			// of the italic as the stem of f is than the full stem.
 			cn := next + p.Stem/2
+			fq, _ := p.fStem(next)
+			nib := p.nib()
+			nib.Major *= fq.Stem / p.Stem
+			nib.Minor *= fq.Stem / p.Stem
 			join, drop := p.LigFJoin, p.LigFDrop
 			if i < len(parts)-1 {
 				// The second f runs on into an ascender, and its top turns sooner.
 				join, drop = p.LigFLJoin, p.LigFLDrop
 			}
 			end := stroke.Node{P: pt(cn+join, p.XHeight+p.AscenderEntryRise+p.Overshoot-p.BallStalk/2-drop), Dir: p.LigFDir, K: auto, W: auto, DW: auto}
-			out.strokes = append(out.strokes, stroke.Stroke{Nib: p.nib(), Nodes: append(rise, end), Start: ball, End: hidden})
+			out.strokes = append(out.strokes, stroke.Stroke{Nib: nib, Nodes: append(rise, end), Start: ball, End: hidden})
 			if i == len(parts)-1 {
 				lf := f(p)
 				out.strokes = append(out.strokes, moved(lf.strokes[0], next-p.FSideLeft), p.fBar(e, p.LigPitch+p.FBarRight))
@@ -124,8 +143,8 @@ func fLigature(p Params, parts []string) letter {
 			e = next
 			continue
 		}
-		// An ascender: its first stroke from the node where the entry joins
-		// the stem.
+		// An ascender: its first stroke from the node where the entry of a
+		// stem would join it, without the wedge.
 		d := letters[part].draw(p)
 		edge := ascenderEdge(p, part)
 		dx := next - edge
@@ -134,7 +153,7 @@ func fLigature(p Params, parts []string) letter {
 		// italic, as the arch of n does at its shoulder.
 		join := p.XHeight + p.AscenderEntryRise + p.TopLift - p.EntryJoin
 		vert := p.vertNode(next+p.Stem/2, join, join+p.LigVert, p.ShoulderW)
-		s := stroke.Stroke{Nib: p.nib(), Nodes: append(append(rise, vert), first.Nodes[3:]...), Start: ball, End: first.End}
+		s := stroke.Stroke{Nib: p.nib(), Nodes: append(append(rise, vert), first.Nodes[1:]...), Start: ball, End: first.End}
 		bar := p.fBar(e, p.FBarRight)
 		if i > 0 {
 			// The bar of the first f runs on through the stem of the second.

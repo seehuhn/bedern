@@ -6,6 +6,7 @@ package italic
 import (
 	"fmt"
 	"math"
+	"slices"
 	"sort"
 
 	"seehuhn.de/go/bedern/internal/fair"
@@ -20,6 +21,10 @@ type letter struct {
 	strokes []stroke.Stroke
 	dots    []dot
 	advance float64
+
+	// top is the top of an ascender (ascTop), which a ligature replaces by
+	// its bridge.
+	top *ascTop
 }
 
 // A dot is a circle of the diameter D about C, upright.
@@ -135,7 +140,11 @@ func buildLetter(p Params, name string, r rune, l letter) (*Glyph, error) {
 	dx := -p.shift()
 	var sl stroke.Letter
 	g := &Glyph{Name: name, Rune: r, Advance: l.advance}
-	for _, s := range l.strokes {
+	strokes := slices.Clone(l.strokes)
+	if l.top != nil {
+		strokes = append(strokes, l.top.wedge)
+	}
+	for _, s := range strokes {
 		s = moved(s, dx).ShearedRatio(p.SlantNum, p.SlantDen)
 		sl.Strokes = append(sl.Strokes, s)
 		g.Nodes += len(s.Nodes)
@@ -148,7 +157,18 @@ func buildLetter(p Params, name string, r rune, l letter) (*Glyph, error) {
 		return nil, fmt.Errorf("italic %s: %w", name, err)
 	}
 	g.Strokes, g.Result = sl.Strokes, res
-	g.Path = res.Path().Round()
+	path := res.Path()
+	if l.top != nil {
+		italic := func(q Point) Point { return pt(q.X+dx+k*q.Y, q.Y) }
+		path, err = straighten(path, italic(l.top.tip), italic(l.top.right))
+		if err == nil {
+			path, err = bracket(path, italic(l.top.inner), p.AscBracket, p.AscBracketDown)
+		}
+		if err != nil {
+			return nil, fmt.Errorf("italic %s: %w", name, err)
+		}
+	}
+	g.Path = path.Round()
 	g.Warnings = res.Warnings
 	hooks := p.entryHooks(l)
 	for _, f := range fair.Analyse(name, g.Path, fair.Italic).Findings {

@@ -36,15 +36,44 @@ func stemLetters(p Params) (entries map[string]entry, exits map[string]float64) 
 	e2 := e1 + p.Stem + p.NCounter
 	m3 := e1 + 2*(p.Stem+p.MCounter)
 	h1 := e1 - p.HLeftLess
-	asc := p.AscenderEntryRise
-	entries = map[string]entry{"n": {e1, 0}, "i": {e1, 0}, "u": {e1, 0}, "m": {e1, 0}, "h": {h1, asc}, "l": {e1, asc}}
+	entries = map[string]entry{"n": {e1, 0}, "i": {e1, 0}, "u": {e1, 0}, "m": {e1, 0}}
 	exits = map[string]float64{"n": e2, "i": e1, "u": e2, "m": m3, "h": h1 + p.Stem + p.NCounter, "l": e1, "t": p.TSideLeft}
 	exits["a"], exits["d"] = p.bowlStemEdge(), p.bowlStemEdge()
-	entries["d"] = entry{p.bowlStemEdge(), asc}
 	entries["j"], entries["y"] = entry{p.JSideLeft, 0}, entry{e1, 0}
-	entries["v"], entries["w"], entries["k"] = entry{e1, 0}, entry{e1, 0}, entry{h1, asc}
+	entries["v"], entries["w"] = entry{e1, 0}, entry{e1, 0}
 	exits["k"] = h1 + p.Stem + p.KLegCounter
 	return entries, exits
+}
+
+// TestAscenderTops asks of the ascenders of b, d, h, k and l, upright, in
+// the italic and the bold italic: the top of the wedge stands at the
+// ascender, and its tip reaches AscWedgeReach left of the stem.
+func TestAscenderTops(t *testing.T) {
+	for _, p := range []Params{Default(), Bold(BoldDefault())} {
+		h1 := p.SideStemLeft - p.HLeftLess
+		edges := map[string]float64{"b": p.SideStemLeft - p.BLeftLess, "d": p.bowlStemEdge(), "h": h1, "k": h1, "l": p.SideStemLeft}
+		for name, edge := range edges {
+			g, err := Build(p, name)
+			if err != nil {
+				t.Fatal(err)
+			}
+			up := unsheared(p, g.Path)
+			if _, _, _, y1 := bbox(up); math.Abs(y1-p.Ascender) > 1 {
+				t.Errorf("%s %s: the top stands at %.1f, want the ascender, %v", p.Set, name, y1, p.Ascender)
+			}
+			// The tip of the wedge is the leftmost point of the upper half of the
+			// ascender.
+			left := math.Inf(1)
+			for y := (p.XHeight + p.Ascender) / 2; y < p.Ascender; y++ {
+				if rs := runs(up, y); len(rs) > 0 {
+					left = min(left, rs[0][0])
+				}
+			}
+			if math.Abs(left-(edge-p.AscWedgeReach)) > 2 {
+				t.Errorf("%s %s: the wedge reaches to %.1f, want %.1f", p.Set, name, left, edge-p.AscWedgeReach)
+			}
+		}
+	}
 }
 
 // TestEntry asks of every entry: the opening between its start and the stem,

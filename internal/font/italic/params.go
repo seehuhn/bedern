@@ -96,7 +96,14 @@ type Params struct {
 	ExitAngle         float64 // the direction of the end of the exit, upright, in degrees
 	ExitLowShift      float64 // the lowest node of the exit right of the centre of the stem
 	ExitEndK          float64 // the curvature of the centre line of the exit at its end, turning left
-	AscenderEntryRise float64 // how far the entry of an ascender stands above that at the x-height, a multiple of SlantDen
+	AscenderEntryRise float64 // how far the top of an ascender stands above the entry at the x-height, a multiple of SlantDen
+	AscCutDir         float64 // the top of an ascender (ascStem): the direction, upright, of the top edge of the wedge, rising to the right, in degrees
+	AscCornerRise     float64 // the right-hand corner of the cut across the stem, above the top of the ascender
+	AscWedgeReach     float64 // the tip of the wedge, left of the stem's left edge
+	AscWedgeTipW      float64 // the thickness of the wedge at its tip, which is cut at right angles
+	AscWedgeW         float64 // the thickness of the wedge at the left edge of the stem
+	AscBracket        float64 // how far the bracket between the underside of the wedge and the stem reaches along the underside from the corner between them (bracket)
+	AscBracketDown    float64 // how far it reaches down the stem
 	TopLift           float64 // how far the parts at the top of the x-height (the entry, the peak and the shoulder of the arch) stand above their place by the x-height, moving only by multiples of SlantDen (WithXHeight)
 
 	Ball                       float64 // the diameter of the ball terminal
@@ -195,6 +202,13 @@ func Default() Params {
 		ExitAngle:         75,
 		ExitLowShift:      78,
 		AscenderEntryRise: 244,
+		AscCutDir:         5,
+		AscCornerRise:     2,
+		AscWedgeReach:     70,
+		AscWedgeTipW:      30,
+		AscWedgeW:         36,
+		AscBracket:        40,
+		AscBracketDown:    60,
 
 		Ball:         80,
 		BallStalk:    r.Figures.CurlStalk,

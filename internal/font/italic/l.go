@@ -5,12 +5,14 @@ package italic
 
 import "seehuhn.de/go/bedern/internal/stroke"
 
-// l draws the l: one stroke from the entry at the ascender down the stem
-// into the exit.
+// l draws the l: the stem from the wedge at the ascender down into the
+// exit.
 func l(p Params) letter {
 	e := p.SideStemLeft
+	s, w := p.ascStem(e, p.XHeight+p.AscenderEntryRise, true)
 	return letter{
-		strokes: []stroke.Stroke{p.stem(e, p.XHeight+p.AscenderEntryRise, true)},
+		strokes: []stroke.Stroke{s},
 		advance: e + p.Stem + p.SideStemRight,
+		top:     w,
 	}
 }

@@ -74,12 +74,16 @@ func k(p Params) letter {
 	tip[0].P.X += p.KLegLowShift
 	tip[0].DW += p.KLegLowDW
 	leg.Nodes = append(leg.Nodes, tip...)
+	// The stem begins with the wedge at the ascender, or with the entry
+	// where it ends at the x-height (κ).
+	stem := p.stem(e, p.XHeight, false)
+	var wedge *ascTop
+	if p.AscenderEntryRise > 0 {
+		stem, wedge = p.ascStem(e, p.XHeight+p.AscenderEntryRise, false)
+	}
 	return letter{
-		strokes: []stroke.Stroke{
-			p.stem(e, p.XHeight+p.AscenderEntryRise, false),
-			arm,
-			leg,
-		},
+		strokes: []stroke.Stroke{stem, arm, leg},
 		advance: e2 + p.Stem + p.SideStemRight,
+		top:     wedge,
 	}
 }

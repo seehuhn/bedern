@@ -136,6 +136,135 @@ func (p Params) stem(edge, top float64, exit bool) stroke.Stroke {
 	return s
 }
 
+// ascStem returns the stroke of a stem whose left edge stands at edge from
+// the top of an ascender, at top, down to the exit if exit is set and to a
+// plain foot otherwise, and its top (ascTop).
+func (p Params) ascStem(edge, top float64, exit bool) (stroke.Stroke, *ascTop) {
+	s := stroke.Stroke{Nodes: p.ascNodes(edge, top), Start: p.ascCut()}
+	if exit {
+		s.Nodes = append(s.Nodes, p.exit(edge)...)
+		s.End = round
+	} else {
+		s.Nodes = append(s.Nodes, p.stemNode(edge+p.Stem/2, 0))
+		s.End = foot
+	}
+	return s, p.ascTop(edge, top)
+}
+
+// An ascTop is the top of an ascender beside its stem: the wedge, and three
+// points, upright, at which the outline is finished after the union: the
+// top runs straight from the upper corner of the tip of the wedge to the
+// right-hand corner of the top (straighten), and the corner between the
+// underside of the wedge and the left edge of the stem is rounded by the
+// bracket (bracket).
+type ascTop struct {
+	wedge             stroke.Stroke
+	tip, right, inner Point
+}
+
+// The strokes at the top of an ascender cross clearly, which the union
+// joins safely, where edges which run together or cross at a slight angle
+// it cannot: the top edge of the wedge runs ascDrop below the right-hand
+// corner of the top, and the cut across the stem rises ascCutTurn degrees
+// steeper than it to that corner, so that the two cross inside the stem.
+// The top is then made straight (ascTop).
+const (
+	ascDrop    = 3.0
+	ascCutTurn = 4.0
+)
+
+// ascRight returns the right-hand corner of the top of an ascender whose
+// stem's left edge stands at edge: on the right edge of the stem,
+// AscCornerRise above top.
+func (p Params) ascRight(edge, top float64) Point {
+	return pt(edge+p.Stem, top+p.TopLift+p.AscCornerRise)
+}
+
+// ascCentre returns the top of the centre line of the stem of an ascender
+// whose stem's left edge stands at edge, on the cut across it.
+func (p Params) ascCentre(edge, top float64) Point {
+	r := p.ascRight(edge, top)
+	return pt(r.X-p.Stem/2, r.Y-p.Stem/2*math.Tan((p.AscCutDir+ascCutTurn)*math.Pi/180))
+}
+
+// ascNodes returns the first nodes of the stem of an ascender whose left
+// edge stands at edge: the top (ascCentre) and the node where the entry of a
+// stem joins it, from which the bridge of a ligature runs on (fLigature).
+func (p Params) ascNodes(edge, top float64) []stroke.Node {
+	q := p.ascCentre(edge, top)
+	return []stroke.Node{p.stemNode(q.X, q.Y), p.stemNode(q.X, top+p.TopLift-p.EntryJoin)}
+}
+
+// ascCut returns the start of the stem of an ascender: the cut through its
+// top node, rising ascCutTurn steeper than the top edge of the wedge.
+func (p Params) ascCut() stroke.End {
+	return stroke.End{Kind: stroke.Cut, Line: true, Angle: p.AscCutDir + ascCutTurn}
+}
+
+// ascTop returns the top of an ascender whose stem's left edge stands at
+// edge.  The wedge is a straight stroke whose upper edge runs in the
+// direction AscCutDir, ascDrop below the right-hand corner of the top
+// (ascRight), from its blunt tip AscWedgeReach left of the stem,
+// AscWedgeTipW thick, past the left edge of the stem, AscWedgeW thick, to
+// where it ends inside the stem, under the cut, its lower corner, which the
+// lean of the stem brings nearer the right edge, ascDrop clear of it.  The thicknesses are measured at right angles to the
+// upper edge in the italic, and grow evenly, so that both edges are
+// straight.
+func (p Params) ascTop(edge, top float64) *ascTop {
+	k := p.slant()
+	italic := func(q Point) Point { return pt(q.X+k*q.Y, q.Y) }
+	upright := func(q Point) Point { return pt(q.X-k*q.Y, q.Y) }
+	r := p.ascRight(edge, top)
+	line := func(x float64) Point {
+		return pt(x, r.Y-ascDrop+(x-r.X)*math.Tan(p.AscCutDir*math.Pi/180))
+	}
+	x1 := edge - p.AscWedgeReach
+	w1, w2 := p.AscWedgeTipW, p.AscWedgeW
+	grow := (w2 - w1) / (edge - x1)
+	// The direction of the upper edge in the italic, and its normal,
+	// pointing down.
+	d := italic(sub(line(x1+100), line(x1)))
+	l := math.Hypot(d.X, d.Y)
+	ux, uy := d.X/l, d.Y/l
+	// The lower corner of the end lies w (uy + k ux) right of the upper
+	// one, counted against the stem: x3 + w3 (uy + k ux) = r.X - ascDrop,
+	// with w3 = w2 + grow (x3 - edge).
+	s := uy + k*ux
+	x3 := (r.X - ascDrop - s*(w2-grow*edge)) / (1 + s*grow)
+	w3 := w2 + grow*(x3-edge)
+	t1, t3 := italic(line(x1)), italic(line(x3))
+	below := func(q Point, d float64) Point { return pt(q.X+d*uy, q.Y-d*ux) }
+	// The centre line runs halfway between the edges.  The thickness at
+	// right angles to it is that at right angles to the upper edge over the
+	// cosine of the angle between the two.
+	m1, m3 := below(t1, w1/2), below(t3, w3/2)
+	ml := math.Hypot(m3.X-m1.X, m3.Y-m1.Y)
+	mx, my := (m3.X-m1.X)/ml, (m3.Y-m1.Y)/ml
+	cos := mx*ux + my*uy
+	c1, c3 := upright(m1), upright(m3)
+	dir := degrees(math.Atan2(c3.Y-c1.Y, c3.X-c1.X))
+	// DW is given along the upright centre line; the shear divides it by
+	// the stretch of the line.
+	dw := (w3 - w1) / cos / math.Hypot(c3.X-c1.X, c3.Y-c1.Y)
+	wedge := stroke.Stroke{
+		Nodes: []stroke.Node{
+			{P: c1, Dir: dir, K: 0, W: w1 / cos, DW: dw},
+			{P: c3, Dir: dir, K: 0, W: w3 / cos, DW: dw},
+		},
+		Start: round,
+		End:   hidden,
+	}
+	// The tip is cut at right angles to the centre line: its upper corner
+	// lies half the thickness to the left of the start of the centre line.
+	h := w1 / cos / 2
+	tip := upright(pt(m1.X-h*my, m1.Y+h*mx))
+	// The inner corner: the underside meets the left edge of the stem,
+	// upright the vertical through edge.
+	b1, b3 := upright(below(t1, w1)), upright(below(t3, w3))
+	y := b1.Y + (edge-b1.X)*(b3.Y-b1.Y)/(b3.X-b1.X)
+	return &ascTop{wedge: wedge, tip: tip, right: r, inner: pt(edge, y)}
+}
+
 // leanStem returns the stroke s, a stem with a plain foot (stem), leaning
 // further than the slant: over its length the stem runs d further to the
 // right than a stem on the slant, through its place on the slant at the

@@ -30,17 +30,19 @@ func kgreenlandic(p Params) letter {
 	l := k(p)
 	e := p.SideStemLeft - p.HLeftLess
 	l.strokes[0] = p.stem(e, p.XHeight, false)
+	l.top = nil
 	return l
 }
 
 // thorn draws the thorn: the p with its stem carried up to the ascender,
-// where it begins with the entry of l.
+// where it begins with the wedge of l.
 func thorn(q Params) letter {
 	l := p(q)
 	e := q.SideStemLeft
-	s := stroke.Stroke{Nodes: q.entry(e, q.XHeight+q.AscenderEntryRise), Start: round, End: hidden}
+	top := q.XHeight + q.AscenderEntryRise
+	s := stroke.Stroke{Nodes: q.ascNodes(e, top), Start: q.ascCut(), End: hidden}
 	s.Nodes = append(s.Nodes, q.footNodes(e+q.Stem/2)...)
-	l.strokes[0] = s
+	l.strokes[0], l.top = s, q.ascTop(e, top)
 	return l
 }
 

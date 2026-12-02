@@ -104,6 +104,23 @@ func boldShapes(p *Params) {
 	p.EntryReach = 108
 	p.EntryVert = 116
 	p.EntryJoin = 192
+	p.AscWedgeReach = 72
+	p.AscWedgeTipW = 44
+	p.AscWedgeW = 50
+	p.AscBracket = 42
+	p.AscBracketDown = 63
+
+	// The drawn ligatures of f: the stems stand as far apart as those of n,
+	// and the bridge, with its heavier pen, crests sooner and turns down into
+	// the next stem from higher up.
+	p.LigPitch = 260
+	p.LigBowlPitch = 285
+	p.LigCrestAt = 0.5
+	p.LigVert = 100
+	p.LigFCrestAt = 0.4
+	p.LigFJoin = 0
+	p.LigFLJoin = -4
+	p.LigFLDrop = 90
 
 	p.ExitLowShift = 110
 	p.ExitReach = 124

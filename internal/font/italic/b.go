@@ -5,7 +5,7 @@ package italic
 
 import "seehuhn.de/go/bedern/internal/stroke"
 
-// b draws the b: one stroke from the entry at the ascender down the stem,
+// b draws the b: one stroke from the wedge at the ascender down the stem,
 // which turns at the bottom as the turn of u does into the bowl, runs round
 // the free side and over the top and back into the stem where the arch of n
 // leaves it, so that the bowl closes at the top as an arch.  Its left side is
@@ -13,7 +13,8 @@ import "seehuhn.de/go/bedern/internal/stroke"
 func b(p Params) letter {
 	e := p.SideStemLeft - p.BLeftLess
 	free := p.BWidth - p.SideRoundRight
-	s := stroke.Stroke{Nib: p.nib(), Nodes: p.entry(e, p.XHeight+p.AscenderEntryRise), Start: round, End: hidden}
+	top := p.XHeight + p.AscenderEntryRise
+	s := stroke.Stroke{Nib: p.nib(), Nodes: p.ascNodes(e, top), Start: p.ascCut(), End: hidden}
 	s.Nodes = append(s.Nodes, p.bpBowlNodes(e, free)...)
 	if k := len(s.Nodes); p.BTopK != 0 || p.BTopW != 0 {
 		top := &s.Nodes[k-1]
@@ -34,7 +35,7 @@ func b(p Params) letter {
 	back := q.archNodes(e, e+p.Stem+p.NCounter)[0]
 	back.Dir += 180
 	s.Nodes = append(s.Nodes, back)
-	return letter{strokes: []stroke.Stroke{s}, advance: p.BWidth}
+	return letter{strokes: []stroke.Stroke{s}, advance: p.BWidth, top: p.ascTop(e, top)}
 }
 
 // bpBowlNodes returns the nodes of the bowl of b and p right of the stem whose

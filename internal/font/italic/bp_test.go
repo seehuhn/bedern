@@ -39,11 +39,10 @@ func checkEntryOf(t *testing.T, p Params, name string, edge, up float64) {
 	}
 }
 
-// TestBPEntries asks the entries of b, at the ascender, and of p, at the
-// x-height, for the opening and the height of every entry.
-func TestBPEntries(t *testing.T) {
+// TestPEntry asks the entry of p for the opening and the height of every
+// entry.
+func TestPEntry(t *testing.T) {
 	p := Default()
-	checkEntryOf(t, p, "b", p.SideStemLeft-p.BLeftLess, p.AscenderEntryRise)
 	checkEntryOf(t, p, "p", p.SideStemLeft, 0)
 }
 
