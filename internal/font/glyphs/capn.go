@@ -21,7 +21,7 @@ func capNStems(p design.Params) (l, r thinStem) {
 // capN draws the capital N in the classical pattern: a thin left stem, a thick
 // diagonal (NThick) from the upper left to the lower right and a thin right stem.  The
 // diagonal starts at the top of the left stem, its upper edge flush with the cap height
-// and its lower edge leaving the stem NJoin below it, and its lower end makes a
+// and its lower edge leaving the stem at CapNTip, and its lower end makes a
 // pointed vertex with the right-hand edge of the right stem, cut flat NFlat wide
 // and NDepth below the baseline; it overshoots the baseline slightly like
 // the vertex of V.  The inner edge of the diagonal meets the
@@ -44,7 +44,7 @@ func capN(p design.Params) (outline.Path, float64) {
 	vl := outline.Point{X: xr1 - d.NFlat, Y: -d.NDepth}
 	vr := outline.Point{X: xr1, Y: -d.NDepth}
 
-	up1 := l.up(l.start(), p.CapHeight-d.NJoin)
+	up1 := l.up(l.start(), design.CapNTip(p))
 	up2 := r.top(vr, crotch.Y)
 	top1 := l.top(topRight, l.bracketHeight())
 	down1 := l.down(top1.end())
@@ -64,21 +64,21 @@ func capN(p design.Params) (outline.Path, float64) {
 // its right-hand edge meets the left-hand edge of the stem.
 func capNDiagonal(p design.Params) (diag diagonal, crotch outline.Point) {
 	d := p.CapDiag
-	l, r := capNStems(p)
-	diag = diagFromEdge(edgeLeft, l.rightEdge(), p.CapHeight-d.NJoin, -design.CapNLean(p), d.NThick)
+	_, r := capNStems(p)
+	diag = diagFromEdge(edgeLeft, design.CapNAnchor(p), p.CapHeight-d.NJoin, -design.CapNLean(p), d.NThick)
 	stemD := diagonal{X: r.Left + d.ThinStem/2, Lean: 0, Thick: d.ThinStem}
 	return diag, edgeMeet(diag, edgeRight, stemD, edgeLeft)
 }
 
 // capNCrotches returns the two sharp crotches of N: the point of the white wedge between
-// the left stem and the diagonal, NJoin below the cap height, and the inner corner
+// the left stem and the diagonal, at CapNTip, and the inner corner
 // between the diagonal and the right stem above the baseline.
 func capNCrotches(p design.Params) []sharpCrotch {
 	diag, crotch := capNDiagonal(p)
 	l, _ := capNStems(p)
 	down := diag.down()
 	return []sharpCrotch{
-		{Name: "upper wedge", Tip: outline.Point{X: l.rightEdge(), Y: p.CapHeight - p.CapDiag.NJoin}, Dirs: [2]outline.Point{{Y: -1}, down}},
+		{Name: "upper wedge", Tip: outline.Point{X: l.rightEdge(), Y: design.CapNTip(p)}, Dirs: [2]outline.Point{{Y: -1}, down}},
 		{Name: "lower wedge", Tip: crotch, Dirs: [2]outline.Point{{Y: 1}, {X: -down.X, Y: -down.Y}}},
 	}
 }

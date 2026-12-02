@@ -128,9 +128,13 @@ func won(p design.Params) (outline.Path, float64) {
 	return twoBars(p, "W", wonInset, crotch+d, notch-d)
 }
 
-// naira draws the naira: the N with two bars across the whole of its ink.
+// naira draws the naira: the N with two bars across the whole of its ink,
+// which keep wonClear from the crotches of N, the upper above them and the
+// lower below them.
 func naira(p design.Params) (outline.Path, float64) {
-	return twoBars(p, "N", 0, 0, p.CapHeight)
+	ks := capNCrotches(p)
+	d := wonClear + p.Caps.Bar/2
+	return twoBars(p, "N", 0, ks[1].Tip.Y+d, ks[0].Tip.Y-d)
 }
 
 // peso draws the peso: the P with two bars across its stem and its bowl,

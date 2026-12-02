@@ -54,12 +54,16 @@ type CapDiag struct {
 	// above the cap height.  WApexFlat and WApexHeight are the width and the height of
 	// the flat of the middle apex of W.  NFlat and NDepth are those of the vertex of
 	// N at the lower right, and NJoin is the distance below the cap height at which
-	// the lower edge of the diagonal of N leaves the left stem.  MFlat and MHeight are those of
+	// the lower edge of the diagonal of N, extended, meets the left stem; NShift
+	// moves that point to the left into the stem, in multiples of ThinStem, which
+	// moves the top of the diagonal to the left and the point of the white wedge
+	// below it down.  MFlat and MHeight are those of
 	// the vertex of M, which lies above the baseline.
 	VertexFlat, VertexDepth float64
 	ApexFlat, ApexRise      float64
 	WApexFlat, WApexHeight  float64
 	NFlat, NDepth, NJoin    float64
+	NShift                  float64
 	MFlat, MHeight          float64
 
 	// MCrotchDepth is the distance below the cap height of the point of each white
@@ -116,7 +120,7 @@ func regularCapDiag() CapDiag {
 		VertexFlat: 28, VertexDepth: 10,
 		ApexFlat: 28, ApexRise: 19,
 		WApexFlat: 30, WApexHeight: 679,
-		NFlat: 24, NDepth: 8, NJoin: 55,
+		NFlat: 24, NDepth: 8, NJoin: 55, NShift: 1.5,
 		MFlat: 24, MHeight: 36,
 
 		MCrotchDepth: 75,
@@ -419,11 +423,27 @@ func CapNStemRight(p Params) float64 {
 }
 
 // CapNLean returns the lean of the diagonal of N in absolute value: its left-hand
-// edge leaves the right-hand edge of the left stem NJoin below the cap height and ends
-// in the left end of the flat of the vertex, NFlat from the right-hand edge of the right
-// stem and NDepth below the baseline.
+// edge passes NJoin below the cap height through the point NShift stems left of
+// the right-hand edge of the left stem (CapNAnchor) and ends in the left end of
+// the flat of the vertex, NFlat from the right-hand edge of the right stem and
+// NDepth below the baseline.
 func CapNLean(p Params) float64 {
 	d := p.CapDiag
-	x1 := CapNStemLeft(p) + d.ThinStem
+	x1 := CapNAnchor(p)
 	return (CapNStemRight(p) - d.NFlat - x1) / (p.CapHeight - d.NJoin + d.NDepth)
+}
+
+// CapNAnchor returns the position of the point NJoin below the cap height through
+// which the left-hand edge of the diagonal of N passes.
+func CapNAnchor(p Params) float64 {
+	d := p.CapDiag
+	return CapNStemLeft(p) + (1-d.NShift)*d.ThinStem
+}
+
+// CapNTip returns the height of the point of the white wedge between the left stem
+// of N and its diagonal, where the left-hand edge of the diagonal meets the
+// right-hand edge of the stem.
+func CapNTip(p Params) float64 {
+	d := p.CapDiag
+	return p.CapHeight - d.NJoin - d.NShift*d.ThinStem/CapNLean(p)
 }

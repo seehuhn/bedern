@@ -65,7 +65,8 @@ type Params struct {
 	ObtuseSerif float64
 
 	// Base returns the parameters of the upright font from which the glyphs
-	// are made; nil stands for the regular.
+	// are made; nil stands for the regular.  The italic's (RegularBase) are
+	// those of the regular with the shift of the diagonal of N of the italic.
 	Base func() design.Params
 
 	// BallZone is the zone of the balls (see circle), by letter; a letter
@@ -78,6 +79,19 @@ type Params struct {
 
 	// Amp is the shape of the ampersand.
 	Amp Amp
+}
+
+// NShift is the shift of the diagonal of N (design.CapDiag.NShift) in the
+// italic, whose thinner diagonal leaves more white to its right than that of
+// the upright.
+const NShift = 1
+
+// RegularBase returns the parameters of the regular with the shift of the
+// diagonal of N of the italic.
+func RegularBase() design.Params {
+	r := design.Regular()
+	r.CapDiag.NShift = NShift
+	return r
 }
 
 // Default returns the parameters of the italic.
@@ -93,6 +107,8 @@ func Default() Params {
 
 		CapStem: 93,
 		FigStem: 80,
+
+		Base: RegularBase,
 
 		DiagThick: 0.94,
 		DiagThin:  1.16,
