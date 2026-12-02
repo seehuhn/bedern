@@ -54,6 +54,70 @@ func barCases() []barCase {
 	}
 }
 
+// TestDcroatBarStaysInTheCounter asks that the bar of Đ ends inside the
+// counter of D: the white between its end and the bowl is at least half the
+// part of the bar inside the counter.
+func TestDcroatBarStaysInTheCounter(t *testing.T) {
+	t.Parallel()
+	for _, np := range derivedParams() {
+		p := np.params
+		y := capDcroatCentre * p.CapHeight
+		barred, _ := cachedOutline(np, "Dcroat")
+		base, _ := cachedOutline(np, "D")
+		b, d := runs(barred, y), runs(base, y)
+		if len(b) != 2 || len(d) != 2 {
+			t.Errorf("%s: Đ has %d runs of ink at the bar and D %d, want 2 each", np.name, len(b), len(d))
+			continue
+		}
+		inside, white := b[0][1]-d[0][1], b[1][0]-b[0][1]
+		if white < inside/2 {
+			t.Errorf("%s: the bar of Đ reaches %.0f into the counter and ends %.0f from the bowl", np.name, inside, white)
+		}
+	}
+}
+
+// TestBarReachIsTheRegulars asks that the bars of đ, ħ and Đ reach no further
+// past their stems, over the bowl, the arch or into the counter, in the bold
+// than in the regular: a heavier stem does not lengthen them.
+func TestBarReachIsTheRegulars(t *testing.T) {
+	if testing.Short() {
+		t.Skip("builds the bold")
+	}
+	t.Parallel()
+	reach := func(np namedParams, glyph, base string, y float64, left bool) float64 {
+		barred, _ := cachedOutline(np, glyph)
+		plain, _ := cachedOutline(np, base)
+		b, d := runs(barred, y), runs(plain, y)
+		if left {
+			// the stem is the last run of the base; the bar ends at the left of
+			// the run which holds it
+			st := d[len(d)-1]
+			for _, r := range b {
+				if r[1] >= st[1]-1 {
+					return st[0] - r[0]
+				}
+			}
+		}
+		return b[0][1] - d[0][1]
+	}
+	reg, bold := paramSets(nil)[0], boldParams()
+	for _, c := range []struct {
+		glyph, base string
+		y           func(p design.Params) float64
+		left        bool
+	}{
+		{"dcroat", "d", dcroatY, true},
+		{"hbar", "h", func(p design.Params) float64 { return hbarCentre * p.Ascender }, false},
+		{"Dcroat", "D", func(p design.Params) float64 { return capDcroatCentre * p.CapHeight }, false},
+	} {
+		r := reach(reg, c.glyph, c.base, c.y(reg.params), c.left)
+		b := reach(bold, c.glyph, c.base, c.y(bold.params), c.left)
+		if b > r+1 {
+			t.Errorf("the bar of %s reaches %.0f past the stem in the bold and %.0f in the regular", c.glyph, b, r)
+		}
+	}
+}
+
 // TestBarsKeepClear asks that the bar of đ, ħ, ŧ, Đ and Ħ, where it lies
 // outside the stem, keeps the clearance floor from the ink above and below it:
 // the bowl of d, the arch of h, the crossbar of t and of H.

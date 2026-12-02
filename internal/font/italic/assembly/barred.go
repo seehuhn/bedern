@@ -19,7 +19,8 @@ import (
 //
 // A barred letter is its base with the bar of the roman (barred.go of the
 // roman: the same heights in ascenders, cap heights and x-heights, the same
-// angles above the horizontal and lengths in stems) set in the upright
+// angles above the horizontal and lengths in stems, and for đ, ħ, Đ and Ð
+// the same reach past the stem in ascenders and cap heights) set in the upright
 // description of the italic letter, about the middle of the italic stem at
 // the height of the bar, at the weight of the italic (the thin of the pen for
 // the lowercase, the bar of the capitals for the capitals), and then sheared
@@ -92,17 +93,20 @@ func (p Params) bars(name string, u outline.Path) []barSpec {
 		return []barSpec{{cx: left(0, 20) + w/2, cy: y, w: w, angle: 35, thick: cbar}}
 	case "dcroat":
 		y := 0.787 * rp.Ascender
-		w := 3.82 * st
-		return []barSpec{{cx: right(y) + 0.4*st - w/2, cy: y, w: w, thick: thin}}
+		lo, _ := leftStroke(u, y)
+		x0, x1 := lo-0.23*rp.Ascender, right(y)+0.4*st
+		return []barSpec{{cx: (x0 + x1) / 2, cy: y, w: x1 - x0, thick: thin}}
 	case "Dcroat", "Eth":
 		y := 0.511 * rp.CapHeight
-		w := 3.76 * cs
-		return []barSpec{{cx: left(0, 20) + w/2, cy: y, w: w, thick: cbar}}
+		x0 := left(0, 20)
+		_, x1 := leftStroke(u, y)
+		x1 += 0.22 * rp.CapHeight
+		return []barSpec{{cx: (x0 + x1) / 2, cy: y, w: x1 - x0, thick: cbar}}
 	case "hbar":
 		y := 0.768 * rp.Ascender
-		w := 3.7 * st
-		lo, _ := leftStroke(u, y)
-		return []barSpec{{cx: lo - 0.4*st + w/2, cy: y, w: w, thick: thin}}
+		lo, hi := leftStroke(u, y)
+		x0, x1 := lo-0.4*st, hi+0.216*rp.Ascender
+		return []barSpec{{cx: (x0 + x1) / 2, cy: y, w: x1 - x0, thick: thin}}
 	case "Hbar":
 		y := 0.75 * rp.CapHeight
 		lo, hi := inkSpan(u, y-150, y+150)

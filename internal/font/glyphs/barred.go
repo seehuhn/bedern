@@ -27,9 +27,9 @@ const (
 	lslashCentre = 0.525 // height of the middle of the bar of ł, in ascenders
 	lslashBeyond = 10.0  // how far the bar of ł reaches beyond the tips of the foot serifs, at most
 	dcroatLow    = 0.29  // the white between the bowl of đ and its bar, in the white between the bowl and the head serif less the bar
-	dcroatLength = 3.82  // length of the bar of đ, in stems
+	dcroatReach  = 0.23  // how far the bar of đ reaches left of the stem, over the bowl, in ascenders
 	hbarCentre   = 0.768 // height of the middle of the bar of ħ, in ascenders
-	hbarLength   = 3.7   // length of the bar of ħ, in stems
+	hbarReach    = 0.216 // how far the bar of ħ reaches right of the stem, over the arch, in ascenders
 	tbarCentre   = 0.6   // height of the middle of the second bar of ŧ, in x-heights
 	oslashAngle  = 58.0  // the stroke of ø, degrees above the horizontal
 	oslashBeyond = 34.0  // how far the stroke of ø reaches above and below the o
@@ -40,9 +40,7 @@ const (
 	capLslashAngle  = 35.0  // the bar of Ł, degrees above the horizontal
 	capLslashCentre = 0.54  // height of the middle of the bar of Ł, in cap heights
 	capDcroatCentre = 0.511 // height of the middle of the bar of Đ, in cap heights
-	capDcroatLength = 3.76  // length of the bar of Đ, in capital stems
-	capDcroatInto   = 4     // least depth of the bar of Đ in the bowl, in units
-	capDcroatNear   = 40    // distance from the bowl from which the bar of Đ reaches into it, in units
+	capDcroatReach  = 0.22  // how far the bar of Đ reaches past the stem into the counter, in cap heights
 	capHbarCentre   = 0.75  // height of the middle of the second bar of Ħ, in cap heights
 	capTbarCentre   = 0.526 // height of the middle of the bar of Ŧ, in cap heights
 	capTbarLength   = 4.06  // length of the bar of Ŧ, in capital stems
@@ -124,38 +122,34 @@ func dcroatY(p design.Params) float64 {
 	return bowl + dcroatLow*(serif-bowl-p.ThinLower) + p.ThinLower/2
 }
 
-// dcroat draws đ: the d with a horizontal bar across the ascender, which ends
-// on the right where the foot serif ends.
+// dcroat draws đ: the d with a horizontal bar across the ascender, from
+// dcroatReach left of the stem, in every weight, to where the foot serif
+// ends on the right.
 func dcroat(p design.Params) (outline.Path, float64) {
-	x1 := design.DStemLeft(p) + design.AscenderInset(p) + p.AscenderStem + p.SerifJut
+	stem := design.DStemLeft(p) + design.AscenderInset(p)
+	x0, x1 := stem-dcroatReach*p.Ascender, stem+p.AscenderStem+p.SerifJut
 	y := dcroatY(p)
-	return withBars(p, "d", rectChain(x1-dcroatLength*p.Stem, y-p.ThinLower/2, x1, y+p.ThinLower/2))
+	return withBars(p, "d", rectChain(x0, y-p.ThinLower/2, x1, y+p.ThinLower/2))
 }
 
 // capDcroat draws Đ and Ð: the D with a horizontal bar across the stem, from
-// the tip of the left foot serif into the counter.
+// the tip of the left foot serif to capDcroatReach past the stem, in every
+// weight, so that a heavier stem does not carry the bar into the bowl.
 func capDcroat(p design.Params) (outline.Path, float64) {
-	x0 := capBowlStem(p, false).Left - p.Caps.SerifJut
+	s := capBowlStem(p, false)
+	x0 := s.Left - p.Caps.SerifJut
 	y := capDcroatCentre * p.CapHeight
-	x1 := x0 + capDcroatLength*p.Caps.Stem
-	// A bar which comes within capDcroatNear of the bowl reaches into it, so
-	// that it divides the counter.
-	d, _, _ := Outline("D", p)
-	if xs := d.CrossingsX(y); len(xs) >= 2 {
-		inner, outer := xs[len(xs)-2], xs[len(xs)-1]
-		if x1 > inner-capDcroatNear {
-			x1 = math.Max(x1, inner+math.Min(capDcroatInto, (outer-inner)/2))
-		}
-	}
+	x1 := s.Left + p.Caps.Stem + capDcroatReach*p.CapHeight
 	return withBars(p, "D", rectChain(x0, y-p.Caps.Bar/2, x1, y+p.Caps.Bar/2))
 }
 
 // hbar draws ħ: the h with a horizontal bar across the ascender, from the tip
-// of the head serif.
+// of the head serif to hbarReach right of the stem, in every weight.
 func hbar(p design.Params) (outline.Path, float64) {
-	x0 := p.SideStemLeft + design.AscenderInset(p) - p.SerifJut
+	stem := p.SideStemLeft + design.AscenderInset(p)
+	x0, x1 := stem-p.SerifJut, stem+p.AscenderStem+hbarReach*p.Ascender
 	y := hbarCentre * p.Ascender
-	return withBars(p, "h", rectChain(x0, y-p.ThinLower/2, x0+hbarLength*p.Stem, y+p.ThinLower/2))
+	return withBars(p, "h", rectChain(x0, y-p.ThinLower/2, x1, y+p.ThinLower/2))
 }
 
 // capHbar draws Ħ: the H with a second bar above the crossbar, from the tip of
