@@ -15,8 +15,8 @@ func init() {
 	neck := "the inner edge of s turns from the stroke into the teardrop at its end"
 	swell := "the inner edge of s bends more where the stroke begins to swell into the teardrop, and less again at the neck"
 	intendedFindings["s"] = []intended{
-		{Kind: fair.Inflection, X: 174, Y: 208, Dir: -22, Reason: why},
-		{Kind: fair.Inflection, X: 194, Y: 250, Dir: 158, Reason: why},
+		{Kind: fair.Inflection, X: 165, Y: 191, Dir: -17.5, Reason: why},
+		{Kind: fair.Inflection, X: 199, Y: 264, Dir: 162.4, Reason: why},
 		{Kind: fair.Inflection, X: 52, Y: 91, Dir: 72.1, Reason: neck},
 		{Kind: fair.Inflection, X: 304, Y: 358, Dir: -106.4, Reason: neck},
 		{Kind: fair.Wiggle, X: 49, Y: 78, Dir: 90, Reason: neck},
@@ -65,7 +65,7 @@ func s(p Params) letter {
 		wh *= p.SArcW
 	}
 	spineW := auto
-	if p.SPlain {
+	if p.SSpineW != 0 {
 		spineW = p.nibWidth(-p.SSpineAngle) * p.SSpineW
 	}
 	return letter{

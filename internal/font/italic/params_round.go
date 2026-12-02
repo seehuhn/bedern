@@ -78,7 +78,7 @@ type RoundParams struct {
 	SPlain       bool    // the s is drawn without the pen, as the o is with OPlain
 	SSideW       float64 // the thickness of its sides, in the same measure
 	SArcW        float64 // and that of its top and bottom
-	SSpineW      float64 // the thickness of the spine of such an s over that which the pen gives it
+	SSpineW      float64 // the thickness of the spine of s over that which the pen gives it; 0 for that of the pen
 	OPlain       bool    // the o is drawn without the pen: its thickness is that of the pen at its four nodes and changes evenly between them
 	FSideLeft    float64 // the left edge of the stem of f, at ShearHeight
 	FLean        float64 // how far the hook of f stands to the right, and its tail to the left, of their places on a stem on the slant; negative for a stem more upright than the slant
@@ -149,6 +149,7 @@ func defaultRound() RoundParams {
 		JSideLeft:  100,
 		JWidth:     265,
 		YCounter:   170,
+		SSpineW:    1.9,
 		YRiseDir:   70,
 		YShoulder:  240,
 		YStem:      0.93,

@@ -251,7 +251,7 @@ func boldShapes(p *Params) {
 	// inner edges of its two counters.
 	p.SPlain = true
 	p.SSideW = 0.7
-	p.SSpineW = 1.25
+	p.SSpineW = 1.4
 	p.SArcW = 1.2
 	p.SSideAt = 0.58
 	p.SSpineAngle = 24
