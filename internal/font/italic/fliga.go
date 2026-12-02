@@ -4,6 +4,8 @@
 package italic
 
 import (
+	"fmt"
+
 	"seehuhn.de/go/bedern/internal/stroke"
 )
 
@@ -104,7 +106,11 @@ func (p Params) fBar(e, right float64) stroke.Stroke {
 
 // fLigature draws f followed by the letters of parts, each f but the last
 // bridged into the next letter.
-func fLigature(p Params, parts []string) letter {
+func fLigature(p Params, parts []string) letter { return fLigatureDotted(p, parts, nil) }
+
+// fLigatureDotted draws fLigature, and with dot set the last f as fDotted
+// draws it, its ball about dot.
+func fLigatureDotted(p Params, parts []string, dot *Point) letter {
 	e := p.FSideLeft
 	var out letter
 	for i, part := range parts {
@@ -136,7 +142,12 @@ func fLigature(p Params, parts []string) letter {
 			end := stroke.Node{P: pt(cn+join, p.XHeight+p.AscenderEntryRise+p.Overshoot-p.BallStalk/2-drop), Dir: p.LigFDir, K: auto, W: auto, DW: auto}
 			out.strokes = append(out.strokes, stroke.Stroke{Nib: nib, Nodes: append(rise, end), Start: ball, End: hidden})
 			if i == len(parts)-1 {
-				lf := f(p)
+				var ld *Point
+				if dot != nil {
+					d := pt(dot.X-(next-p.FSideLeft), dot.Y)
+					ld = &d
+				}
+				lf := fDotted(p, ld)
 				out.strokes = append(out.strokes, moved(lf.strokes[0], next-p.FSideLeft), p.fBar(e, p.LigPitch+p.FBarRight))
 				out.advance = next - p.FSideLeft + lf.advance
 			}
@@ -178,4 +189,27 @@ func ascenderEdge(p Params, name string) float64 {
 		return p.SideStemLeft - p.HLeftLess
 	}
 	return p.SideStemLeft
+}
+
+// DotHooked returns the glyph of f, or of the drawn ligature ff (name),
+// whose last f ends in a ball in place of the dot of the letter next (i or
+// j) set dx to the right of its own place, as in the ligatures fi, ffi and
+// f_j.
+func DotHooked(p Params, name, next string, dx float64) (*Glyph, error) {
+	d, ok := letters[next]
+	if !ok || len(d.draw(p).dots) == 0 {
+		return nil, fmt.Errorf("italic: no dot on %q", next)
+	}
+	c := d.draw(p).dots[0].C
+	c.X += dx
+	var l letter
+	switch name {
+	case "f":
+		l = fDotted(p, &c)
+	case "ff":
+		l = fLigatureDotted(p, ligatures["ff"].parts, &c)
+	default:
+		return nil, fmt.Errorf("italic: no hook of f into a dot in %q", name)
+	}
+	return buildLetter(p, name, letters[name].r, l)
 }

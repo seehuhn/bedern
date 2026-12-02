@@ -276,19 +276,12 @@ func withoutDot(path outline.Path, xh float64) (outline.Path, outline.Path) {
 // letters, with the anchors of the bases and the fields Base, Like and Marks
 // of the composed letters.
 func Table(p Params) ([]glyphs.Glyph, error) {
-	gs, err := bases(p)
+	gs, shift, err := p.fittedBases()
 	if err != nil {
 		return nil, err
 	}
-	if p.Fit {
-		for i := range gs {
-			if s, ok := p.Fits[gs[i].Name]; ok {
-				gs[i] = fitted(gs[i], s)
-			}
-		}
-	}
 	gs = derived(gs)
-	gs, err = addLigatures(gs)
+	gs, err = p.addLigatures(gs, shift)
 	if err != nil {
 		return nil, err
 	}
@@ -297,6 +290,25 @@ func Table(p Params) ([]glyphs.Glyph, error) {
 		return nil, err
 	}
 	return finish(gs), nil
+}
+
+// fittedBases returns the bases with the side spaces of the fit table, and
+// how far the fit moved each of them, by name.
+func (p Params) fittedBases() ([]glyphs.Glyph, map[string]float64, error) {
+	gs, err := bases(p)
+	if err != nil {
+		return nil, nil, err
+	}
+	shift := map[string]float64{}
+	if p.Fit {
+		for i := range gs {
+			if s, ok := p.Fits[gs[i].Name]; ok {
+				shift[gs[i].Name] = fitShift(gs[i], s)
+				gs[i] = fitted(gs[i], s)
+			}
+		}
+	}
+	return gs, shift, nil
 }
 
 // finish gives the glyphs which are made of others, and are not composed, the

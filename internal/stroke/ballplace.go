@@ -187,6 +187,10 @@ func fitBall(outer edgeData, sigma float64, centre Point, r, pmin, pmax float64)
 	return f, nil
 }
 
+// Placed returns the stroke with its balls placed as Build places them: the
+// centres of its ends of the kind Ball are those of the outline.
+func (s Stroke) Placed() (Stroke, error) { return s.placeBalls() }
+
 // placeBalls returns the stroke with its ends of the kind Ball placed by the
 // rule of the spiral where they ask for it (Power).
 func (s Stroke) placeBalls() (Stroke, error) {

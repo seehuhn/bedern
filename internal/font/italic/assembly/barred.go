@@ -184,8 +184,9 @@ func (p Params) addSigns(gs []glyphs.Glyph) []glyphs.Glyph {
 
 // The ligatures fi and ffi are the union of f and the dotless i, and of f, f
 // and the dotless i, each set at the advance of the letters before it: the
-// bar of f runs into the entry of i, and the hook of f stands where the dot
-// of i would.  The union of f and l is not clean, the ball of the hook
+// bar of f runs into the entry of i, and the hook of the last f ends in a
+// ball in place of the dot of i (italic.DotHooked); f_j is that of f and
+// the dotless j.  The union of f and l is not clean, the ball of the hook
 // lying on the entry of the ascender, so that fl, ffl and the pairs of f
 // with b, h, k and l are kerned instead.
 var ligatures = []struct {
@@ -198,12 +199,25 @@ var ligatures = []struct {
 	{"f_j", 0, []string{"f", "j"}},
 }
 
-// addLigatures adds the ligatures, made from the fitted letters.  The drawn
-// ligatures of italic (fl, ff, ffl, f_b, f_h and f_k) are among the
-// letters; they get the letters they stand for, so that the feature liga
-// sets them.  ffi is the drawn ff and the dotless i, and f_j the f and the
-// dotless j, whose dot the ball of the hook replaces.
-func addLigatures(gs []glyphs.Glyph) ([]glyphs.Glyph, error) {
+// dotless names the dotless forms of the letters with a dot.
+var dotless = map[string]string{"i": "dotlessi", "j": "uni0237"}
+
+// dotHooked returns f, or the drawn ff (name), with its last ball on the dot
+// of next as the ligature sets them, from the fitted letters by, which the
+// fit moved by shift: the outline is that of name before the fit.
+func (p Params) dotHooked(by map[string]glyphs.Glyph, shift map[string]float64, name, next string) (*italic.Glyph, error) {
+	// The drawing of next stands dx right of that of name.
+	dx := by[name].Advance + shift[dotless[next]] - shift[name]
+	return italic.DotHooked(p.Lower, name, next, dx)
+}
+
+// addLigatures adds the ligatures, made from the fitted letters, which the
+// fit moved by shift.  The drawn ligatures of italic (fl, ff, ffl, f_b, f_h
+// and f_k) are among the letters; they get the letters they stand for, so
+// that the feature liga sets them.  ffi is the drawn ff and the dotless i,
+// and f_j the f and the dotless j.  The f before i or j is drawn again, its
+// ball on the dot of the fitted i or j, and moved as the fit moved the f.
+func (p Params) addLigatures(gs []glyphs.Glyph, shift map[string]float64) ([]glyphs.Glyph, error) {
 	by := map[string]glyphs.Glyph{}
 	for i, g := range gs {
 		if parts, ok := italic.LigatureParts(g.Name); ok {
@@ -215,13 +229,17 @@ func addLigatures(gs []glyphs.Glyph) ([]glyphs.Glyph, error) {
 		var path outline.Path
 		x := 0.0
 		var parts []string
-		for _, part := range l.parts {
+		for k, part := range l.parts {
 			g := by[part]
-			switch part {
-			case "i":
-				g = by["dotlessi"]
-			case "j":
-				g = by["uni0237"]
+			if d, ok := dotless[part]; ok {
+				g = by[d]
+			}
+			if k == len(l.parts)-2 {
+				h, err := p.dotHooked(by, shift, part, l.parts[k+1])
+				if err != nil {
+					return nil, fmt.Errorf("assembly: %s: %w", l.name, err)
+				}
+				g.Path = moved(h.Path, shift[part], 0)
 			}
 			if p, ok := italic.LigatureParts(part); ok {
 				parts = append(parts, p...)

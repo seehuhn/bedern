@@ -60,10 +60,19 @@ func fitted(g glyphs.Glyph, s Sides) glyphs.Glyph {
 	if !ok {
 		return g
 	}
-	dx := math.Round(s.Left - now.Left)
+	dx := fitShift(g, s)
 	g.Path = moved(g.Path, dx, 0)
 	g.Advance = math.Round(g.Advance + dx + s.Right - now.Right)
 	return g
+}
+
+// fitShift returns how far fitted moves the glyph to give it the sides s.
+func fitShift(g glyphs.Glyph, s Sides) float64 {
+	now, ok := sidesOf(g)
+	if !ok {
+		return 0
+	}
+	return math.Round(s.Left - now.Left)
 }
 
 // Sidings returns the sides of the bases as the table would have them for

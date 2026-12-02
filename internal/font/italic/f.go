@@ -15,7 +15,12 @@ import (
 // x-height, reaching FBarLeft and FBarRight beyond the edges of the stem.
 // The hook is the tail turned through half a turn about the centre line of
 // the stem at the height FHookAxis.
-func f(p Params) letter {
+func f(p Params) letter { return fDotted(p, nil) }
+
+// fDotted draws f, and with dot set the f of fi, ffi and f_j, whose ball
+// stands on the dot of the letter which follows, its centre at dot
+// (upright), with the hook stretched to it (dotHook).
+func fDotted(p Params, dot *Point) letter {
 	bar := p
 	if p.FStem != 0 {
 		// The thinner stem stands on the centre line of the full one.
@@ -55,6 +60,9 @@ func f(p Params) letter {
 		top.W, foot.W = p.acrossAt(p.Stem, dir), p.acrossAt(p.Stem, dir)
 		bar.FSideLeft += d * (y - p.FHookAxis) / (top.P.Y - p.FHookAxis)
 	}
+	if dot != nil {
+		s = p.dotHook(s, e+p.FLean, *dot)
+	}
 	cross := stroke.Stroke{
 		Nodes: []stroke.Node{
 			{P: pt(bar.FSideLeft-p.FBarLeft, y), Dir: 0, W: bar.Hair},
@@ -62,4 +70,33 @@ func f(p Params) letter {
 		},
 	}
 	return letter{strokes: []stroke.Stroke{s, cross}, advance: p.FWidth}
+}
+
+// dotHookGap is the least height of the underside of the crest of a hook
+// into a dot (dotHook) above the top of its ball.
+const dotHookGap = 8.0
+
+// dotHook returns the stroke of f, which starts in the ball of the hook, with
+// the ball moved onto the dot: about dot, and as wide as halfway between the
+// ball of f and the dot.  The crest of the hook is stretched about the
+// abscissa left by the factor by which dot lies further right of it than the
+// ball of f, and raised where the underside of the crest would lie less than
+// dotHookGap above the top of the ball.
+func (p Params) dotHook(s stroke.Stroke, left float64, dot Point) stroke.Stroke {
+	k, dx := p.slant(), -p.shift()
+	placed, err := moved(s, dx).ShearedRatio(p.SlantNum, p.SlantDen).Placed()
+	if err != nil {
+		panic("italic: the hook of f: " + err.Error())
+	}
+	c := placed.Start.Ball.Centre
+	b := c.X - dx - k*c.Y // the centre of the ball of f, upright
+	s.Nodes = append([]stroke.Node(nil), s.Nodes...)
+	crest := &s.Nodes[0]
+	crest.P.X = left + (dot.X-left)/(b-left)*(crest.P.X-left)
+	s.Start = p.ballEnd(dot, 0, 0)
+	s.Start.Ball.R = (p.Dot + p.Ball) / 4
+	if lift := dot.Y + s.Start.Ball.R + dotHookGap - (crest.P.Y - p.BallStalk/2); lift > 0 {
+		crest.P.Y += lift
+	}
+	return s
 }
