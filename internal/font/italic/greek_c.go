@@ -223,12 +223,16 @@ func alphaC(f greekFrame) []stroke.Stroke {
 	return []stroke.Stroke{f.stroke(nodes, gcut, gcut)}
 }
 
-// epsilonC draws ε: two strokes.  The upper runs from the top right over the
-// top and down the left into the waist, along which it passes to the right
-// and ends in a small upturn.  The lower begins inside that bar, falls to
-// the left, rounds the bottom and ends at the lower right.
+// epsilonC draws ε: one stroke from the top right over the top and down the
+// left of the upper round into a narrow loop at the waist, made as the loops
+// of ζ and ξ: the stroke passes the crossing to the right along the lower
+// strand, turns up and comes back to the left along the upper strand over
+// the crossing, then falls to the left, rounds the bottom and ends at the
+// lower right.  The crossing is EpsLoopX right of the centre line of the left
+// side at the height EpsLoopY, after the shear; the loop reaches EpsLoop to
+// the right.  A second stroke fills the eye of the loop.
 func epsilonC(f greekFrame) []stroke.Stroke {
-	g := f.p.Gk
+	p, g := f.p, f.p.Gk
 	x, o := f.x, f.o
 	yt := x + o - f.wh/2
 	yb := -o + f.wh/2
@@ -241,46 +245,75 @@ func epsilonC(f greekFrame) []stroke.Stroke {
 	lcx := lx + la
 	lb := g.EpsLowerB
 	lcy := yb + lb
-	tip := gn(lx+g.EpsTipX, ucy-g.EpsTipDown, g.EpsTipDir, auto)
-	tip.W = f.thin(g.EpsTipW)
-	up := []stroke.Node{
+	var nodes []stroke.Node
+	for _, nd := range []stroke.Node{
 		stroke.EllipseAt(ucx, ucy, ua, ub, g.EpsUp0, true),
 		stroke.EllipseNode(ucx, ucy, ua, ub, 180, true),
 		stroke.EllipseNode(ucx, ucy, ua, ub, -90, true),
-		stroke.EllipseNode(ucx, ucy, ua, ub, g.EpsUp3, true),
-		stroke.EllipseNode(ucx, ucy, ua, ub, g.EpsUp4, true),
-		tip,
+	} {
+		nodes = append(nodes, f.node(nd))
 	}
-	low := []stroke.Node{
-		stroke.EllipseAt(lcx, lcy, la, lb, g.EpsLo0, true),
-		stroke.EllipseNode(lcx, lcy, la, lb, -90, true),
-		stroke.EllipseNode(lcx, lcy, la, lb, g.EpsLo2, true),
+	cross := pt(lx*f.sx+f.k*g.EpsLoopY+g.EpsLoopX, g.EpsLoopY)
+	lp := p.loopNodes(cross, 0, g.EpsLoop, g.ZetaEye, g.ZetaTurnIn, f.wh,
+		g.ZetaLoopW, g.ZetaLoopTaper, g.ZetaTurnDir, g.ZetaCrossIn, g.EpsCrossOut, g.EpsLoopIn, g.EpsLoopOut)
+	nodes = append(nodes, lp...)
+	// At its leftmost node, where the round turns most tightly, the lower
+	// round has the curvatures of its edges set.
+	left := stroke.EllipseNode(lcx, lcy, la, lb, -90, true)
+	left.Edge = &stroke.EdgeK{Right: g.EpsLowOutK, Left: g.EpsLowInK}
+	for _, nd := range []stroke.Node{
+		left,
 		stroke.EllipseNode(lcx, lcy, la, lb, 0, true),
 		stroke.EllipseAt(lcx, lcy, la, lb, g.EpsLo4, true),
+	} {
+		nodes = append(nodes, f.node(nd))
+	}
+	// The stroke which fills the eye runs midway between the centre lines of
+	// the strands and is as wide as they are apart, so that its edges lie
+	// inside the ink; it starts EpsFillFrom of the way from the crossing to
+	// the turn and ends round at the centre of the turn.
+	lower := stroke.CentreLine(lp[0], lp[1])
+	upper := stroke.CentreLine(lp[3], lp[4])
+	mid := func(t float64) Point {
+		a, b := lower.At(t), upper.At(1-t)
+		return pt((a.X+b.X)/2, (a.Y+b.Y)/2)
+	}
+	var fill []stroke.Node
+	for _, t := range []float64{g.EpsFillFrom, 1} {
+		a, b := lower.At(t), upper.At(1-t)
+		q, r := mid(t-0.01), mid(min(t+0.01, 1))
+		ux, uy := r.X-q.X, r.Y-q.Y
+		l := math.Hypot(ux, uy)
+		w := math.Abs((b.X-a.X)*uy-(b.Y-a.Y)*ux) / l
+		fill = append(fill, stroke.Node{P: mid(t), Dir: math.Atan2(uy, ux) * 180 / math.Pi, K: auto, W: w, DW: auto})
 	}
 	return []stroke.Stroke{
-		f.stroke(up, gcut, gcut),
-		f.stroke(low, ghidden, gcut),
+		{Nib: p.nib(), Nodes: nodes, Start: f.end(gcut), End: f.end(gcut)},
+		{Nodes: fill, Start: ghidden, End: stroke.End{Kind: stroke.Round}},
 	}
 }
 
-// etaC draws η: a stem with a beak at the top left, an arch from the stem to
-// the right leg, which descends below the baseline in a slight S into a soft
-// taper whose end points a little to the right.
+// etaC draws η: a stem which begins in the entry of the italic n, an arch
+// from the stem to the right leg, which descends below the baseline in a
+// slight S into a soft taper whose end points a little to the right.
 func etaC(f greekFrame) []stroke.Stroke {
 	g := f.p.Gk
+	p := f.p
 	x, o := f.x, f.o
-	sx := g.EtaStem
 	yt := x + o - f.wh/2
-	a, b := g.EtaBowlA, g.EtaBowlB
-	cx1, cy1 := sx-a, yt-g.EtaDrop-b
-	ent := []stroke.Node{
-		stroke.EllipseNode(cx1, cy1, a, b, g.EtaBeak, false),
-		stroke.EllipseNode(cx1, cy1, a, b, 0, false),
-		stroke.EllipseNode(cx1, cy1, a, b, -90, false),
-		ge(sx+g.EtaStemX, 0, g.EtaStemDir, auto),
+	// The stem is drawn in the upright description of the italic; ent is
+	// its centre line in the upright Greek frame, where the arch finds it.
+	edge := g.EtaStem*f.sx - p.Stem/2
+	stem := stroke.Stroke{
+		Nodes: append(p.entry(edge, p.XHeight), p.stemNode(edge+p.Stem/2, 0)),
+		Start: round,
+		End:   stroke.End{Kind: stroke.Cut},
 	}
-	stem := f.stroke(ent, gcut, gcut)
+	ent := make([]stroke.Node, len(stem.Nodes))
+	for i, nd := range stem.Nodes {
+		nd.P.X /= f.sx
+		ent[i] = nd
+	}
 	rx := g.EtaRight
 	x0 := stroke.CentreX(ent, 200/448.0*x)
 	cy := g.EtaArchY * x

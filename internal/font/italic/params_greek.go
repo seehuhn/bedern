@@ -211,9 +211,6 @@ type GreekParams struct {
 	ThetaVarEndY     float64 // its height
 	ThetaVarEndDir   float64 // its direction
 	ThetaVarEndW     float64 // its thickness over that of the end of the exit
-	EtaBeak          float64 // the start of the beak, as the direction of its ellipse
-	EtaStemX         float64 // the foot of the stem right of its centre
-	EtaStemDir       float64 // its direction
 	EtaStartDir      float64 // the direction of the arch where it leaves the stem
 	EtaLowIn         float64 // the node of the right leg left of the right of the arch
 	EtaLowDir        float64 // its direction
@@ -281,20 +278,18 @@ type GreekParams struct {
 	EpsLowerA        float64 // the half width of the lower round
 	EpsLowerB        float64 // its half height
 	EpsUp0           float64 // the start of the upper stroke, as the angle of the parameter of its ellipse
-	EpsUp3           float64 // the direction of its fourth node
-	EpsUp4           float64 // and of its fifth
-	EpsLo0           float64 // the start of the lower stroke, as the angle of the parameter of its ellipse
-	EpsLo2           float64 // the direction of its third node
+	EpsLoopX         float64 // the crossing of the loop of ε right of the centre line of the left side, after the shear
+	EpsLoopY         float64 // the height of that crossing
+	EpsLoop          float64 // the length of the loop from the crossing to the turn
+	EpsCrossOut      float64 // the direction of the upper strand of the loop at the crossing, down from the horizontal to the left
+	EpsLoopIn        float64 // the node of the lower strand along it from the crossing
+	EpsLoopOut       float64 // the node of the upper strand back along it from the crossing
+	EpsFillFrom      float64 // the start of the stroke which fills the eye of the loop, as a share of the strands from the crossing
+	EpsLowOutK       float64 // the curvature of the outer edge of the lower stroke at its leftmost node
+	EpsLowInK        float64 // and of the inner edge
 	EpsLo4           float64 // its end, as the angle of the parameter
-	EpsTipX          float64 // the end of the upper stroke right of the left of the ink
-	EpsTipDown       float64 // its height below the centre of the upper round
-	EpsTipDir        float64 // its direction
-	EpsTipW          float64 // its thickness, in thins
-	EtaDrop          float64 // the top of the beak of η below the top of the round letters
 	EtaArchDrop      float64 // the top of the arch of η below the top of the round letters
-	EtaStem          float64 // the stem of η
-	EtaBowlA         float64 // the half width of its beak
-	EtaBowlB         float64 // its half height
+	EtaStem          float64 // the centre line of the stem of η, in the upright Greek frame
 	EtaRight         float64 // the right leg
 	EtaArchY         float64 // the centre of the arch, in x-heights
 	EtaJoinY         float64 // where the arch leaves the stem, in x-heights
@@ -328,10 +323,7 @@ type GreekParams struct {
 // defaultGreek returns the starting values of the Greek letters.
 func defaultGreek() GreekParams {
 	return GreekParams{
-		EtaBeak:          30,
-		EtaStemX:         3,
-		EtaStemDir:       -91,
-		EtaStartDir:      62,
+		EtaStartDir:      50,
 		EtaLowIn:         10,
 		EtaLowDir:        -94,
 		EtaEndIn:         3,
@@ -398,23 +390,21 @@ func defaultGreek() GreekParams {
 		EpsLowerA:        178.3,
 		EpsLowerB:        110.2,
 		EpsUp0:           24.43,
-		EpsUp3:           -33.02,
-		EpsUp4:           -8.778,
-		EpsLo0:           124.4,
-		EpsLo2:           -46.27,
+		EpsLoopX:         90,
+		EpsLoopY:         215,
+		EpsLoop:          140,
+		EpsCrossOut:      27,
+		EpsLoopIn:        0,
+		EpsLoopOut:       -14,
+		EpsFillFrom:      0.15,
+		EpsLowOutK:       0.009,
+		EpsLowInK:        0.012,
 		EpsLo4:           334.7,
-		EpsTipX:          248,
-		EpsTipDown:       84.21,
-		EpsTipDir:        36.22,
-		EpsTipW:          1.803,
-		EtaDrop:          2,
 		EtaArchDrop:      1,
 		EtaStem:          110,
-		EtaBowlA:         80,
-		EtaBowlB:         130,
 		EtaRight:         390,
 		EtaArchY:         0.4799,
-		EtaJoinY:         0.3013,
+		EtaJoinY:         0.65,
 		EtaLowY:          0.0893,
 		EtaFoot:          22,
 		EtaStartW:        1.05,

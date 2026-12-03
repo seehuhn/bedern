@@ -23,6 +23,11 @@ func init() {
 		{Kind: fair.Wiggle, X: 338, Y: 442, Dir: -135, Reason: kappaEnd},
 		{Kind: fair.Inflection, X: 338, Y: 442, Dir: -135, Reason: kappaEnd},
 	}
+	leg := "the right leg of η descends below the baseline in a slight S: each of its edges changes the sense of its turn once"
+	intendedFindings["eta"] = []intended{
+		{Kind: fair.Inflection, X: 293, Y: 108, Dir: -107.6, Reason: leg},
+		{Kind: fair.Inflection, X: 245, Y: -137, Dir: -95.2, Reason: leg},
+	}
 	intendedFindings["nu"] = []intended{
 		{Kind: fair.Inflection, X: 243, Y: 132, Dir: 27.1, Reason: "the light rise of ν leaves the point of the stem straight and turns into the free side: the sense of its turn changes once"},
 	}
