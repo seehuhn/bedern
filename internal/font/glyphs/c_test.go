@@ -56,12 +56,12 @@ func TestCAdvanceAndSides(t *testing.T) {
 	p := design.Regular()
 	path, adv := cGlyph(t, p)
 	// The advance is the left side space of c, the ink and the open right side
-	// space: 32 + 388 + 9 = 429.
+	// space: 32 + 388 + 14 = 434.
 	if want := p.CSideLeft + p.CBowlWidth + p.CSideRight; adv != want || adv != design.CAdvance(p) {
 		t.Errorf("advance %v, want %v", adv, want)
 	}
-	if adv != 429 {
-		t.Errorf("advance %v, want 429", adv)
+	if adv != 434 {
+		t.Errorf("advance %v, want 434", adv)
 	}
 	ent, ok := lookup("c")
 	if !ok || ent.r != 'c' || ent.left != sideBowlC || ent.right != sideOpen {

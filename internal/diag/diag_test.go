@@ -299,8 +299,8 @@ func TestMetrics(t *testing.T) {
 				t.Errorf("%s: %s = %q, want %v", name, id, got[id], v)
 			}
 		}
-		if name == "o" && (got["lsb"] != "26" || got["rsb"] != "27") {
-			t.Errorf("o: sidebearings %s and %s, want 26 and 27", got["lsb"], got["rsb"])
+		if name == "o" && (got["lsb"] != "31" || got["rsb"] != "32") {
+			t.Errorf("o: sidebearings %s and %s, want 31 and 32", got["lsb"], got["rsb"])
 		}
 	}
 	// No outline, no numbers.

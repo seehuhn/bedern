@@ -52,7 +52,7 @@ func TestFAdvanceAndStem(t *testing.T) {
 	if len(xs) != 2 {
 		t.Fatalf("crossings at height 300: %v", xs)
 	}
-	near(t, "left edge of the stem", xs[0], 99)
+	near(t, "left edge of the stem", xs[0], 102)
 	near(t, "stem width", xs[1]-xs[0], p.AscenderStem)
 	// It is the stem of l: the same crossings below the bar.
 	l, _, _ := outlineOf("l", p)

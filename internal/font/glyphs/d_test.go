@@ -33,9 +33,9 @@ func TestDAdvance(t *testing.T) {
 	if want := p.DQSideLeft + p.DBowl.Width + p.Stem + p.DSideRight; adv != want || adv != design.DAdvance(p) {
 		t.Errorf("advance %v, want %v", adv, want)
 	}
-	// The advance is 542.
-	if math.Abs(adv-542) > 0.5 {
-		t.Errorf("advance %v, want 542", adv)
+	// The advance is 552.
+	if math.Abs(adv-552) > 0.5 {
+		t.Errorf("advance %v, want 552", adv)
 	}
 	e, ok := lookup("d")
 	if !ok || e.r != 'd' || e.left != sideBowlDQ || e.right != sideStemD {
@@ -132,7 +132,7 @@ func TestDBowlIsTheBowlOfO(t *testing.T) {
 	// The bowl of d is that of an o whose left side space is that of the bowl.
 	po := p
 	po.SideRoundLeft = p.DQSideLeft
-	o, _, _ := outlineOf("o", po)
+	o := bowlO(po)
 
 	// The thickest part, the thin parts and the overshoot of the o.
 	mid := p.XHeight / 2

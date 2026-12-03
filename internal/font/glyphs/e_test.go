@@ -343,7 +343,7 @@ func TestELeftSideAndTopLikeO(t *testing.T) {
 	t.Parallel()
 	p := design.Regular()
 	path, _ := eGlyph(t, p)
-	o, _, _ := outlineOf("o", p)
+	o := bowlO(p)
 	bottom, top := -p.OvershootLower, p.XHeight+p.OvershootLower
 
 	// The left extreme, an on-curve point, lies at EThickPos of the height, which

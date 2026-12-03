@@ -39,8 +39,8 @@ func TestO(t *testing.T) {
 	}
 	g := Glyph{Name: "o", Rune: 'o', Advance: advance, Path: path}
 
-	if g.Advance != 486 || g.Advance != design.OAdvance(p) {
-		t.Errorf("advance %v, want 486", g.Advance)
+	if g.Advance != 496 || g.Advance != design.OAdvance(p) {
+		t.Errorf("advance %v, want 496", g.Advance)
 	}
 	if len(g.Path) != 2 {
 		t.Fatalf("o has %d contours, want 2", len(g.Path))
@@ -63,8 +63,8 @@ func TestO(t *testing.T) {
 	if len(xs) != 4 {
 		t.Fatalf("crossings at mid height: %v", xs)
 	}
-	near(t, "left curve thickness", xs[1]-xs[0], p.CurveLower)
-	near(t, "right curve thickness", xs[3]-xs[2], p.CurveLower)
+	near(t, "left curve thickness", xs[1]-xs[0], p.CurveLower-p.OCurveCut)
+	near(t, "right curve thickness", xs[3]-xs[2], p.CurveLower-p.OCurveCut)
 
 	// The thinnest part, at the top and bottom, on the vertical centre line.
 	ys := g.Path.CrossingsY((x0 + x1) / 2)
@@ -313,8 +313,8 @@ func TestL(t *testing.T) {
 	}
 	g := Glyph{Name: "l", Rune: 'l', Advance: advance, Path: path}
 
-	if g.Advance != 270 || g.Advance != design.NarrowAdvance(p) {
-		t.Errorf("advance %v, want 270", g.Advance)
+	if g.Advance != 276 || g.Advance != design.NarrowAdvance(p) {
+		t.Errorf("advance %v, want 276", g.Advance)
 	}
 	if len(g.Path) != 1 {
 		t.Fatalf("l has %d contours, want 1", len(g.Path))
@@ -972,8 +972,8 @@ func TestI(t *testing.T) {
 	if !ok {
 		t.Fatal("glyph i not found")
 	}
-	if advance != 270 || advance != design.NarrowAdvance(p) {
-		t.Errorf("advance %v, want 270", advance)
+	if advance != 276 || advance != design.NarrowAdvance(p) {
+		t.Errorf("advance %v, want 276", advance)
 	}
 	dot, stem := dotOf(t, path)
 

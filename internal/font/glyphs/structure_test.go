@@ -314,7 +314,7 @@ func TestStructureChecksCatchBreakage(t *testing.T) {
 		advance float64
 		path    outline.Path
 	}{
-		{"f", 300, outline.Path{rect(24, 0, 360, 100, true)}},
+		{"f", 300, outline.Path{rect(27, 0, 360, 100, true)}},
 		{"j", 281, outline.Path{rect(-60, 0, 191, 100, true)}},
 		{"t", 350, outline.Path{rect(21, 0, 340, 100, true)}},
 		{"v", 508, outline.Path{rect(17, -12, 497, 448, true)}},

@@ -336,7 +336,7 @@ func TestHarfBuzz(t *testing.T) {
 	if err != nil {
 		t.Fatalf("%v\nstderr: %s", err, stderr.String())
 	}
-	want := []glyphAdvance{{"l", "270"}, {"o", "486"}, {"l", "270"}, {"space", "323"}, {"o", "486"}}
+	want := []glyphAdvance{{"l", "276"}, {"o", "496"}, {"l", "276"}, {"space", "323"}, {"o", "496"}}
 	if !slices.Equal(got, want) {
 		t.Errorf("hb-shape: got %v, want %v\nstderr: %s", got, want, stderr.String())
 	}
@@ -435,8 +435,8 @@ func TestTTXHmtx(t *testing.T) {
 	if m == nil {
 		t.Fatalf("no hmtx entry for o in\n%s", data)
 	}
-	if m[1] != "486" {
-		t.Errorf("advance of o is %s, want 486", m[1])
+	if m[1] != "496" {
+		t.Errorf("advance of o is %s, want 496", m[1])
 	}
 }
 

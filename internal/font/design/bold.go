@@ -149,7 +149,7 @@ func boldDerive(reg Params, r BoldFactors) Params {
 	// Lowercase weights.
 	mul(r.Stem, &p.Stem, &p.AscenderStem, &p.XThick, &p.ZDiag, &p.KLeg)
 	mul(r.Small, &p.ABowl.Thick, &p.GBowlThick)
-	mul(r.Round, &p.CurveLower, &p.SSpineThick, &p.SSideThick,
+	mul(r.Round, &p.CurveLower, &p.OCurveCut, &p.SSpineThick, &p.SSideThick,
 		&p.GLoopLeftThick, &p.GLoopRightThick)
 	mul(r.Thin, &p.ThinLower, &p.Hair,
 		&p.ETerminalTip, &p.ATailTipThick, &p.TTipThick, &p.SArcThick, &p.SUpperArcThick,

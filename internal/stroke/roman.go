@@ -50,7 +50,7 @@ func RomanParts(p design.Params) []Part {
 }
 
 // romanO is the bowl of o: one closed stroke with nodes at the four extremes,
-// CurveLower thick at the sides and ThinLower at the top and bottom, whose
+// CurveLower less OCurveCut thick at the sides and ThinLower at the top and bottom, whose
 // edges have at the extremes the curvatures of the super-ellipses of the
 // squareness of the outer contour and of the counter.
 func romanO(p design.Params) Part {
@@ -58,18 +58,19 @@ func romanO(p design.Params) Part {
 	bot, top := -p.OvershootLower, p.XHeight+p.OvershootLower
 	cx, cy := (l+r)/2, (bot+top)/2
 	ao, bo := (r-l)/2, (top-bot)/2
-	ai, bi := ao-p.CurveLower, bo-p.ThinLower
+	w := p.CurveLower - p.OCurveCut
+	ai, bi := ao-w, bo-p.ThinLower
 	oTop, oSide := SuperK(ao, bo, p.SupernessOuter)
 	iTop, iSide := SuperK(ai, bi, p.SupernessInner)
 	side := &EdgeK{Right: oSide, Left: iSide}
 	cap := &EdgeK{Right: oTop, Left: iTop}
-	xs, ys := ao-p.CurveLower/2, bo-p.ThinLower/2
+	xs, ys := ao-w/2, bo-p.ThinLower/2
 	return Part{Name: "bowl of o", Glyph: "o", Strokes: []Stroke{{
 		Closed: true,
 		Nodes: []Node{
-			{P: Point{X: cx + xs, Y: cy}, Dir: 90, W: p.CurveLower, Edge: side},
+			{P: Point{X: cx + xs, Y: cy}, Dir: 90, W: w, Edge: side},
 			{P: Point{X: cx, Y: cy + ys}, Dir: 180, W: p.ThinLower, Edge: cap},
-			{P: Point{X: cx - xs, Y: cy}, Dir: 270, W: p.CurveLower, Edge: side},
+			{P: Point{X: cx - xs, Y: cy}, Dir: 270, W: w, Edge: side},
 			{P: Point{X: cx, Y: cy - ys}, Dir: 0, W: p.ThinLower, Edge: cap},
 		},
 	}}}

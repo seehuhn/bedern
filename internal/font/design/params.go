@@ -92,6 +92,7 @@ type Params struct {
 	Stem         float64 // lowercase stem
 	AscenderStem float64 // stem of l, d and the left stem of h, at most Stem
 	CurveLower   float64 // thickest part of round lowercase strokes
+	OCurveCut    float64 // how much thinner the sides of o are than CurveLower
 	ThinLower    float64 // thinnest part of round lowercase strokes
 	Hair         float64 // thin strokes which are not parts of a round letter: the crossbar of f and t, and the thin diagonals of v, w, x, y and k
 
@@ -584,6 +585,7 @@ func Regular() Params {
 		Stem:         81,
 		AscenderStem: 81,
 		CurveLower:   94,
+		OCurveCut:    5,
 		ThinLower:    32,
 		Hair:         36,
 
@@ -676,7 +678,7 @@ func Regular() Params {
 		SBeakRun:       60,
 		SBeakArc:       40,
 		SSerifThick:    52,
-		SSideLeft:      37,
+		SSideLeft:      42,
 		SSideRight:     29,
 
 		MCounter: 189,
@@ -775,7 +777,7 @@ func Regular() Params {
 		ZInk:             396,
 		ZInkTop:          374,
 		ZSideLeft:        12,
-		ZSideRight:       18,
+		ZSideRight:       23,
 		ZUpperBeakHeight: 118,
 		ZUpperBeakThick:  36,
 		ZLowerBeakHeight: 115,
@@ -792,22 +794,22 @@ func Regular() Params {
 
 		SideStemLeft:   99,
 		SideStemRight:  90,
-		SideRoundLeft:  26,
-		SideRoundRight: 27,
-		DSideRight:     90,
+		SideRoundLeft:  31,
+		SideRoundRight: 32,
+		DSideRight:     95,
 		BPSideLeft:     95,
 		BSideLeft:      85,
-		DQSideLeft:     33,
+		DQSideLeft:     38,
 		BPSideRight:    38,
 		CSideLeft:      32,
-		CSideRight:     9,
+		CSideRight:     14,
 		QSideRight:     71,
 		QStemTop:       448,
 		QSpur:          10,
 		SideOpenRight:  25,
 		NCounter:       189,
 		OBowlWidth:     433,
-		NarrowSideCut:  0,
+		NarrowSideCut:  -3,
 		SpaceAdvance:   323,
 
 		Caps: regularCaps(),

@@ -39,8 +39,8 @@ func TestJAdvanceAndStem(t *testing.T) {
 	t.Parallel()
 	p := design.Regular()
 	path, stem, _, advance := jGlyph(t, p)
-	if advance != 296 || advance != design.JAdvance(p) {
-		t.Errorf("advance %v, want 296", advance)
+	if advance != 299 || advance != design.JAdvance(p) {
+		t.Errorf("advance %v, want 299", advance)
 	}
 	if r := advance / design.NAdvance(p); r < 0.402 || r > 0.556 {
 		t.Errorf("j is %.3f of n wide, want 0.402 to 0.556", r)

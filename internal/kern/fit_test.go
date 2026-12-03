@@ -75,7 +75,7 @@ func TestLowercaseFitIsEven(t *testing.T) {
 	if a := design.NAdvance(p); a != 540 {
 		t.Errorf("advance of n %v, want 540", a)
 	}
-	if a := design.OAdvance(p); a != 486 {
-		t.Errorf("advance of o %v, want 486", a)
+	if a := design.OAdvance(p); a != 496 {
+		t.Errorf("advance of o %v, want 496", a)
 	}
 }

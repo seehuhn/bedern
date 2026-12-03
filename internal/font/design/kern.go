@@ -101,7 +101,28 @@ type KernException struct {
 
 // KernExceptions lists the pairs whose kern is set by hand instead of by the
 // model of internal/kern.  Each entry has a Reason.
-var KernExceptions = []KernException{}
+var KernExceptions = diagonalRoundKerns()
+
+// DiagonalRoundKern is the kern of v, w and y next to a round letter.
+const DiagonalRoundKern = -20
+
+// diagonalRoundKerns returns the kerns of v, w and y before o, e, c, d, q, a, g
+// and s and after o, e, c, b and p: the model leaves these pairs open.
+func diagonalRoundKerns() []KernException {
+	const reason = "v, w and y close up to a round side"
+	var ks []KernException
+	for _, d := range "vwy" {
+		for _, r := range "oecdqags" {
+			ks = append(ks, KernException{Left: string(d), Right: string(r), Value: DiagonalRoundKern, Reason: reason})
+		}
+	}
+	for _, r := range "oecbp" {
+		for _, d := range "vwy" {
+			ks = append(ks, KernException{Left: string(r), Right: string(d), Value: DiagonalRoundKern, Reason: reason})
+		}
+	}
+	return ks
+}
 
 // regularKern returns the kerning parameters of Bedern Regular.
 func regularKern() Kern {

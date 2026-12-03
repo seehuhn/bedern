@@ -119,7 +119,7 @@ func TestBPQAdvancesAndSides(t *testing.T) {
 		// 95 + 81 + 332 + 38.
 		{"p", 'p', sideStemBP, sideBowlBP, 546, p.BPSideLeft + p.Stem + p.PBowl.Width + p.BPSideRight},
 		// 33 + 338 + 81 + 71.
-		{"q", 'q', sideBowlDQ, sideStemQ, 523, p.DQSideLeft + p.QBowl.Width + p.Stem + p.QSideRight},
+		{"q", 'q', sideBowlDQ, sideStemQ, 528, p.DQSideLeft + p.QBowl.Width + p.Stem + p.QSideRight},
 	} {
 		_, adv := bpqGlyph(t, c.name, p)
 		if adv != c.want || adv != c.sum {
@@ -348,7 +348,7 @@ func TestPTopCornerKeepsClearOfTheUpperStroke(t *testing.T) {
 func TestBPQBowlIsTheBowlOfO(t *testing.T) {
 	t.Parallel()
 	p := design.Regular()
-	o, _, _ := outlineOf("o", p)
+	o := bowlO(p)
 	for _, c := range []struct {
 		name    string
 		right   bool // the free side is on the right
@@ -405,6 +405,14 @@ func TestBPQBowlIsTheBowlOfO(t *testing.T) {
 			}
 		}
 	}
+}
+
+// bowlO returns the outline of the o from which the bowls of b, d, e, p and q
+// are taken: the o without OCurveCut, whose sides are CurveLower thick.
+func bowlO(p design.Params) outline.Path {
+	p.OCurveCut = 0
+	o, _, _ := outlineOf("o", p)
+	return o
 }
 
 // oBowlExtreme returns the position of the right extreme of the o if right is
