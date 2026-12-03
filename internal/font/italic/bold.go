@@ -291,8 +291,10 @@ func boldShapes(p *Params) {
 	p.XMeetW = 81
 	p.XOverlap = 49
 	p.XTopIn = 176
-	p.XEndY = 25
-	p.XEndDir = 149
+	p.XBotIn = 115
+	p.XEndY = 75
+	p.XEndDir = 112
+	p.XDropW = 52
 	p.XThickAt = 46
 	p.XMeetDir = -11
 	p.XEntryDir = 4

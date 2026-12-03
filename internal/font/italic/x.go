@@ -16,7 +16,8 @@ import (
 // is a reversed c: it starts in the entry, has the stem weight on its way down
 // to the right, at the node XThickAt along the quarter of an ellipse from
 // its top to the meeting, is XMeetW thick at the meeting and tapers to the hairline round its
-// bottom, which ends at the lower left in a cut, as the ends of s.  The
+// bottom, from which it rises at the lower left to a teardrop XDropW wide
+// whose centre is XEndY high, its edges those of the teardrops of s.  The
 // right arc is the left one turned through half a turn about the middle of
 // the meeting, travelled the other way, so that the stroke from the upper
 // left to the lower right is thick and the other thin; its lower end is the
@@ -29,13 +30,15 @@ func x(p Params) letter {
 	bot := pt(xl-p.XBotIn, yb)
 	cot := 1 / math.Tan((180+p.XEndDir)/2*math.Pi/180)
 	end := pt(bot.X+(p.XEndY-yb)*cot, p.XEndY)
+	r := p.XDropW / 2
 	left := []stroke.Node{
 		{P: pt(top.X-p.EntryReach-p.XEntryReach-p.EntryTopShift, p.EntryLow), Dir: p.EntryStartDir + p.XEntryDir, K: auto, W: p.EndW, DW: auto},
 		{P: top, Dir: 0, K: auto, W: p.EntryTopW, DW: auto},
 		p.xThick(top, pt(xl, mid.Y)),
 		{P: pt(xl, mid.Y), Dir: p.vertical() + p.XMeetDir, K: auto, W: p.XMeetW, DW: 0},
 		{P: bot, Dir: 180, K: auto, W: p.Hair, DW: auto},
-		{P: end, Dir: p.XEndDir, K: auto, W: p.SEndW * p.Thin, DW: 0},
+		{P: end, Dir: p.XEndDir, K: auto, W: p.XDropW, DW: 0,
+			Edge: &stroke.EdgeK{Right: p.SDropInner / r, Left: -p.SDropOut / r}},
 	}
 	var right []stroke.Node
 	for k := len(left) - 1; k >= 0; k-- {
@@ -45,6 +48,11 @@ func x(p Params) letter {
 		// curvature changes its sign.
 		if !math.IsNaN(nd.K) {
 			nd.K = -nd.K
+		}
+		// The edges change sides and their curvatures their signs.
+		if nd.Edge != nil {
+			e := *nd.Edge
+			nd.Edge = &stroke.EdgeK{Right: -e.Left, Left: -e.Right}
 		}
 		right = append(right, nd)
 	}

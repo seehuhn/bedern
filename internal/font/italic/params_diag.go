@@ -37,10 +37,10 @@ type Diag struct {
 	STopShift   float64 // how far the top node of s lies right of the middle of its half, and the bottom node left
 	SSideAt     float64 // the height of the side nodes of s, as a share of the way from the spine to the top or bottom
 	SSpineAngle float64 // the direction of the spine of s below the horizontal, upright, in degrees
-	SEndW       float64 // the thickness of the ends of x and the eszett, as a share of the minor axis of the pen
+	SEndW       float64 // the thickness of the ends of the eszett, as a share of the minor axis of the pen
 	SDropW      float64 // the width of the teardrops at the ends of s
-	SDropOut    float64 // the curvature of the right edge of the teardrops of s at the end, in units of that of the cap
-	SDropInner  float64 // the curvature of the left edge of the teardrops of s at the end, in units of that of the cap
+	SDropOut    float64 // the curvature of the outer edge of the teardrops of s and x at the end, in units of that of the cap
+	SDropInner  float64 // the curvature of the inner edge of the teardrops of s and x at the end, in units of that of the cap
 	SEndDrop    float64 // how far the centres of the ends of s lie below the top and above the bottom
 	SEndDir     float64 // the direction, upright, in which the stroke of s leaves its upper end and arrives at its lower
 
@@ -74,6 +74,7 @@ type Diag struct {
 	XTopIn      float64 // the top node of the left arc of x left of its node at ShearHeight
 	XBotIn      float64 // the lowest node of the left arc of x left of its node at ShearHeight
 	XEndY       float64 // the height of the centre of the lower end of the left arc of x
+	XDropW      float64 // the width of the teardrops at the free ends of x
 	XEndDir     float64 // the direction of that end, upright, in degrees
 	XThickAt    float64 // the place of the node of the left arc of x where it has the stem weight, an angle along the quarter of an ellipse from the top, in degrees
 	XMeetDir    float64 // the direction of both arcs of x at their meeting, taken from the vertical of the italic, in degrees; the meeting then leans with the slant
@@ -180,17 +181,19 @@ func defaultDiag() Diag {
 		WBottom:  0.45,
 		WJoinDir: 45,
 
-		XWidth:   490,
-		XMeetW:   47,
-		XOverlap: 26,
-		XTopIn:   146,
-		XBotIn:   108,
-		XEndY:    28,
-		XEndDir:  140,
-		XThickAt: 45,
-		XMeetDir: -15,
-		XExitRun: 55,
-		XExitTip: 80,
+		XWidth:      490,
+		XMeetW:      60,
+		XOverlap:    24,
+		XTopIn:      146,
+		XBotIn:      63,
+		XEndY:       72,
+		XDropW:      44,
+		XEndDir:     116,
+		XThickAt:    45,
+		XMeetDir:    -14,
+		XExitRun:    55,
+		XExitTip:    95,
+		XEntryReach: 5,
 
 		ZWidth:    395,
 		ZTopLeft:  100,
