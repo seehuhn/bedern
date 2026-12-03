@@ -12,9 +12,6 @@ import (
 // stem, the entry, the exit, the arch and the turn of the italic.
 
 func init() {
-	intendedFindings["mu"] = []intended{
-		{Kind: fair.Inflection, X: 136, Y: 72, Dir: 91, Reason: "the turn of μ leaves its stem downwards and bends the other way into its bottom: its outer edge inflects once below the crotch"},
-	}
 	tips := "the tips of υ turn in at the x-height; each edge of both sides inflects once below them"
 	upsilonTips := []intended{
 		{Kind: fair.Inflection, X: 384, Y: 318, Dir: -110, Reason: tips},
@@ -25,22 +22,10 @@ func init() {
 	intendedFindings["upsilon"] = upsilonTips
 	intendedFindings["psi"] = upsilonTips
 	intendedFindings["kappa"] = kFindings(0)
-	addGreek("iota", 'ι', iota)
 	addGreek("tau", 'τ', tau)
 	addGreek("pi", 'π', pi)
-	addGreek("eta", 'η', eta)
-	addGreek("mu", 'μ', mu)
 	addGreek("kappa", 'κ', kappa)
 	addGreek("upsilon", 'υ', upsilon)
-}
-
-// iota draws ι: the stem from a flat cut at the x-height down into the
-// exit, without the entry and the dot of i.
-func iota(p Params) letter {
-	e := p.SideStemLeft - p.Gk.IotaLeftLess
-	s := stroke.Stroke{Nodes: []stroke.Node{p.stemNode(e+p.Stem/2, p.XHeight)}, Start: flatTop, End: round}
-	s.Nodes = append(s.Nodes, p.exit(e)...)
-	return letter{strokes: []stroke.Stroke{s}, advance: e + p.Stem + p.SideStemRight}
 }
 
 // greekBar returns the bar of τ and π from l to r at the x-height: a stroke
@@ -83,36 +68,6 @@ func pi(p Params) letter {
 	right.Nodes = append(right.Nodes, p.exit(e2)...)
 	r := e2 + p.Stem + p.Gk.PiOver
 	return letter{strokes: []stroke.Stroke{p.greekBar(l, r), left, right}, advance: r + p.SideRoundRight}
-}
-
-// eta draws η: the n whose right stem runs on below the baseline to the
-// depth of the tails and ends in a flat cut.
-func eta(p Params) letter {
-	e1 := p.SideStemLeft
-	e2 := e1 + p.Stem + p.NCounter
-	a := evenShoulder(p, thinRise(p, stroke.Stroke{Nib: p.nib(), Nodes: p.archNodes(e1, e2), Start: hidden, End: foot}))
-	a.Nodes = append(a.Nodes, p.stemNode(e2+p.Stem/2, -p.TailDepth))
-	return letter{
-		strokes: []stroke.Stroke{p.stem(e1, p.XHeight, false), a},
-		advance: e2 + p.Stem + p.SideStemRight,
-	}
-}
-
-// mu draws μ: the u whose left stem runs on straight below the baseline to
-// the depth of the tails and ends in a flat cut; the turn leaves it from
-// inside the stem at the node where it runs vertically in the italic.
-func mu(p Params) letter {
-	q := p
-	q.UShoulder, q.UBottomW, q.ULean = 0, 0, 0
-	l := u(q)
-	turn := l.strokes[0]
-	k := len(p.entry(0, p.XHeight))
-	c1 := p.SideStemLeft + p.Stem/2
-	stem := stroke.Stroke{Nodes: append([]stroke.Node(nil), turn.Nodes[:k]...), Start: turn.Start, End: foot}
-	stem.Nodes = append(stem.Nodes, p.stemNode(c1, -p.TailDepth))
-	turn.Nodes = append([]stroke.Node{{P: pt(c1, p.Gk.MuStart), Dir: p.Gk.MuDir, K: auto, W: p.across(p.Stem) - p.Gk.MuInside, DW: auto}}, turn.Nodes[k+1:]...)
-	turn.Start = hidden
-	return letter{strokes: []stroke.Stroke{stem, turn, l.strokes[1]}, advance: l.advance}
 }
 
 // kappa draws κ: the k with its entry at the x-height instead of the

@@ -34,11 +34,11 @@ func epsilonLunate(c *ctx) letter {
 	b := (yt - yb) / 2
 	cx, cy := lx+a, (yt+yb)/2
 	round := []stroke.Node{
-		ellipseAt(cx, cy, a, b, 38, true),
-		ellipseNode(cx, cy, a, b, 180, true),
-		ellipseNode(cx, cy, a, b, -90, true),
-		ellipseNode(cx, cy, a, b, -45, true),
-		ellipseAt(cx, cy, a, b, 322, true),
+		stroke.EllipseAt(cx, cy, a, b, 38, true),
+		stroke.EllipseNode(cx, cy, a, b, 180, true),
+		stroke.EllipseNode(cx, cy, a, b, -90, true),
+		stroke.EllipseNode(cx, cy, a, b, -45, true),
+		stroke.EllipseAt(cx, cy, a, b, 322, true),
 	}
 	bar := []stroke.Node{
 		e(lx, cy+4, 0, 56),
@@ -68,13 +68,13 @@ func thetaVar(c *ctx) letter {
 	by2 := yt - b2
 	nodes := []stroke.Node{
 		s(lx+6, c.x-10, -92, auto),
-		ellipseNode(cx1, cy1, a1, b1, -90, true),
-		ellipseNode(cx1, cy1, a1, b1, 0, true),
-		ellipseNode(cx1, cy1, a1, b1, 90, true),
-		ellipseNode(cx2, by2, a2, b2, 90, true),
-		ellipseNode(cx2, by2, a2, b2, 180, true),
-		ellipseNode(cx2, by2, a2, b2, -90, true),
-		ellipseNode(cx2, by2, a2, b2, -30, true),
+		stroke.EllipseNode(cx1, cy1, a1, b1, -90, true),
+		stroke.EllipseNode(cx1, cy1, a1, b1, 0, true),
+		stroke.EllipseNode(cx1, cy1, a1, b1, 90, true),
+		stroke.EllipseNode(cx2, by2, a2, b2, 90, true),
+		stroke.EllipseNode(cx2, by2, a2, b2, 180, true),
+		stroke.EllipseNode(cx2, by2, a2, b2, -90, true),
+		stroke.EllipseNode(cx2, by2, a2, b2, -30, true),
 		e(rx+50, by2-b2+30, 0, 56),
 	}
 	nodes[0].DW = 0
@@ -146,11 +146,11 @@ func rhoVar(c *ctx) letter {
 	bx, by := lx+a, (yt+yb)/2
 	hb := c.desc + penWidth(pen, 180)/2
 	nodes := []stroke.Node{
-		ellipseAt(bx, by, a, b, 195, true),
-		ellipseNode(bx, by, a, b, 0, true),
-		ellipseNode(bx, by, a, b, 90, true),
-		ellipseNode(bx, by, a, b, 180, true),
-		ellipseNode(bx, by, a, b, 270, true),
+		stroke.EllipseAt(bx, by, a, b, 195, true),
+		stroke.EllipseNode(bx, by, a, b, 0, true),
+		stroke.EllipseNode(bx, by, a, b, 90, true),
+		stroke.EllipseNode(bx, by, a, b, 180, true),
+		stroke.EllipseNode(bx, by, a, b, 270, true),
 		n(bx-40, hb, 0, auto),
 		n(bx+80, hb+55, 50, auto),
 	}

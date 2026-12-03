@@ -35,14 +35,14 @@ func omegaAt(c *ctx, left, top float64) letter {
 	fill := []stroke.Node{n(lx0, ly0+40, 90, 30), n(lx0, ly0+ll-20, 90, 30)}
 	nodes := []stroke.Node{
 		n(lx+reach+16, top, -dir, auto),
-		ellipseNode(lbx, by, a, b, -90, true),
-		ellipseNode(lbx, by, a, b, 0, true),
+		stroke.EllipseNode(lbx, by, a, b, -90, true),
+		stroke.EllipseNode(lbx, by, a, b, 0, true),
 	}
 	nodes[0].DW = 0
 	nodes = append(nodes, loop...)
 	nodes = append(nodes,
-		ellipseNode(rbx, by, a, b, 0, true),
-		ellipseNode(rbx, by, a, b, 90, true),
+		stroke.EllipseNode(rbx, by, a, b, 0, true),
+		stroke.EllipseNode(rbx, by, a, b, 90, true),
 		n(rbx+a-reach, top, dir, auto),
 	)
 	nodes[len(nodes)-1].DW = 0

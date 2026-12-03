@@ -118,7 +118,7 @@ func TestGreekCounters(t *testing.T) {
 	p := Default()
 	heights := map[string][]float64{
 		"omicron": {0.3, 0.5, 0.7}, "sigma": {0.3, 0.5, 0.7}, "theta": {0.25, 1.15},
-		"phi": {0.3, 0.7}, "rho": {0.3, 0.5, 0.7}, "alpha": {0.3, 0.7},
+		"phi": {0.3, 0.7}, "rho": {0.3, 0.5, 0.7}, "alpha": {0.15, 0.5, 0.7},
 		"pi": {0.3, 0.6}, "eta": {0.3, 0.6}, "mu": {0.4, 0.7}, "upsilon": {0.4, 0.7},
 		"nu": {0.5, 0.8}, "delta": {0.3, 0.5}, "psi": {0.4, 0.7}, "omega": {0.3},
 		"beta": {0.3, 1.2}, "phiLoop": {0.3, 0.7},

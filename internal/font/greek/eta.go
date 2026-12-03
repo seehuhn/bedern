@@ -15,22 +15,22 @@ func eta(c *ctx) letter {
 	yt := c.x + c.o - penWidth(c.pen, 0)/2
 	a, b := 80.0, 130.0
 	cx1, cy1 := sx-a, yt-b
-	first := ellipseNode(cx1, cy1, a, b, 30, false)
+	first := stroke.EllipseNode(cx1, cy1, a, b, 30, false)
 	ent := []stroke.Node{
 		first,
-		ellipseNode(cx1, cy1, a, b, 0, false),
-		ellipseNode(cx1, cy1, a, b, -90, false),
+		stroke.EllipseNode(cx1, cy1, a, b, 0, false),
+		stroke.EllipseNode(cx1, cy1, a, b, -90, false),
 		ne(sx+3, 0, -91, auto),
 	}
 	stem := stroke.Stroke{Nodes: ent, Start: cut, End: cut}
 	rx := 390.0
-	x0 := centreX(ent, 200)
+	x0 := stroke.CentreX(ent, 200)
 	cy := 215.0
 	aa, bb := (rx-x0)/2, yt-cy
 	arch := stroke.Stroke{Nodes: []stroke.Node{
-		n(centreX(ent, 135), 135, 62, 30),
-		ellipseNode(x0+aa, cy, aa, bb, 0, false),
-		ellipseNode(x0+aa, cy, aa, bb, -90, false),
+		n(stroke.CentreX(ent, 135), 135, 62, 30),
+		stroke.EllipseNode(x0+aa, cy, aa, bb, 0, false),
+		stroke.EllipseNode(x0+aa, cy, aa, bb, -90, false),
 		n(rx-10, 40, -94, auto),
 		n(rx-3, c.desc-22, -88, 36),
 	}, Start: hidden, End: stroke.End{Kind: stroke.Cut, Line: true, Angle: 8}}

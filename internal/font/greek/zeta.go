@@ -64,9 +64,9 @@ func zetaEar(endX, endY, endDir, endW float64) stroke.Stroke {
 	ex, ey, ea, eb := 140.0, 650.0, 62.0, 62.0
 	return stroke.Stroke{
 		Nodes: []stroke.Node{
-			turnTop(ellipseAt(ex, ey, ea, eb, 125, true)),
-			turnTop(ellipseAt(ex, ey, ea, eb, 200, true)),
-			turnTop(ellipseNode(ex, ey, ea, eb, 0, true)),
+			turnTop(stroke.EllipseAt(ex, ey, ea, eb, 125, true)),
+			turnTop(stroke.EllipseAt(ex, ey, ea, eb, 200, true)),
+			turnTop(stroke.EllipseNode(ex, ey, ea, eb, 0, true)),
 			turnTop(n(endX, endY, endDir, endW)),
 		},
 		Start: cut, End: hidden,

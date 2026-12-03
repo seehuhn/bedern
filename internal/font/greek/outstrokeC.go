@@ -21,12 +21,12 @@ func outstroke(c *ctx, lx, ly float64) []stroke.Node {
 	hcx, hcy := outRight-outHook, yb+ry
 	a, b := 150.0, ly-62
 	cx := lx + a
-	end := ellipseNode(hcx, hcy, outHook, ry, 120, false)
+	end := stroke.EllipseNode(hcx, hcy, outHook, ry, 120, false)
 	return []stroke.Node{
-		ellipseNode(cx, ly, a, b, -42, true),
-		ellipseNode(hcx, hcy, outHook, ry, -45, false),
-		ellipseNode(hcx, hcy, outHook, ry, -90, false),
-		ellipseNode(hcx, hcy, outHook, ry, 180, false),
+		stroke.EllipseNode(cx, ly, a, b, -42, true),
+		stroke.EllipseNode(hcx, hcy, outHook, ry, -45, false),
+		stroke.EllipseNode(hcx, hcy, outHook, ry, -90, false),
+		stroke.EllipseNode(hcx, hcy, outHook, ry, 180, false),
 		end,
 	}
 }

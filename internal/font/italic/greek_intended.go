@@ -41,4 +41,10 @@ func init() {
 		{Kind: fair.Inflection, X: 559, Y: 490, Dir: 69.3, Reason: "the right side of ϑ turns into the loop"},
 		{Kind: fair.Inflection, X: 137, Y: 155, Dir: 75.9, Reason: "the loop of ϑ crosses the bowl: the edge turns the other way"},
 	}
+	intendedFindings["iota"] = []intended{
+		{Kind: fair.Inflection, X: 63, Y: 189, Dir: -113.2, Reason: "the left edge of ι leaves the straight stem into the foot: the sense of its turn changes once"},
+	}
+	intendedFindings["mu"] = []intended{
+		{Kind: fair.Inflection, X: 75, Y: -35, Dir: -101, Reason: "the left edge of the tail of μ turns at the end of the sway of the stem, at a radius of nearly 400 on both sides"},
+	}
 }

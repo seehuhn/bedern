@@ -28,15 +28,15 @@ func chi(c *ctx) letter {
 	cy2 := yb + b2
 	cx2 := 0.0
 	for range 50 {
-		p := ellipseNode(cx2, cy2, a2, b2, dl, true).P
+		p := stroke.EllipseNode(cx2, cy2, a2, b2, dl, true).P
 		cx2 += dgLineX(p1.X, p1.Y, dl, p.Y) - p.X
 	}
-	qq := ellipseNode(cx2, cy2, a2, b2, dl, true).P
+	qq := stroke.EllipseNode(cx2, cy2, a2, b2, dl, true).P
 	qx, qy := qq.X, qq.Y
 	nodes = append(nodes,
 		s(qx, qy, dl, auto),
-		ellipseNode(cx2, cy2, a2, b2, -6, true),
-		ellipseNode(cx2, cy2, a2, b2, 38, true),
+		stroke.EllipseNode(cx2, cy2, a2, b2, -6, true),
+		stroke.EllipseNode(cx2, cy2, a2, b2, 38, true),
 	)
 	nodes[len(nodes)-1].DW = 0
 	ex := nodes[len(nodes)-1].P

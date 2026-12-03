@@ -33,7 +33,7 @@ func omicronBowl(c *ctx) (cx, cy, a, b float64) {
 // with the half axes a and b, turned by th degrees, at the angle phi of its
 // parameter, travelling anticlockwise if ccw.
 func tiltAt(cx, cy, a, b, th, phi float64, ccw bool) stroke.Node {
-	nd := ellipseAt(0, 0, a, b, phi, ccw)
+	nd := stroke.EllipseAt(0, 0, a, b, phi, ccw)
 	s, c := math.Sin(th*math.Pi/180), math.Cos(th*math.Pi/180)
 	nd.P = pt(cx+nd.P.X*c-nd.P.Y*s, cy+nd.P.X*s+nd.P.Y*c)
 	nd.Dir += th

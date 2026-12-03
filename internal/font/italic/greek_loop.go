@@ -28,7 +28,6 @@ func init() {
 		{Kind: fair.Inflection, X: 559, Y: 265, Dir: -105, Reason: tips},
 	}
 	addGreek("delta", 'δ', delta)
-	addGreek("epsilon", 'ε', epsilon)
 	addGreek("phiLoop", 'φ', phiLoop)
 	addGreek("omega", 'ω', omega)
 	addGreek("beta", 'β', beta)
@@ -59,46 +58,6 @@ func delta(p Params) letter {
 		strokes: []stroke.Stroke{p.roundBowl(l, r, bottom, top, oTurn), neck},
 		advance: r + p.SideRoundRight,
 	}
-}
-
-// epsilon draws ε, the open form: the upper stroke, which starts in the ball
-// at the upper right as c does, runs over the top and down the left side
-// of the smaller upper round and ends at the waist in a cut, and the lower
-// stroke, which starts inside the end of the upper one, runs left round the
-// larger lower round and out into the end of the exit, as c does.
-func epsilon(p Params) letter {
-	l := p.SideRoundLeft
-	top, bottom := p.XHeight+p.Overshoot, -p.Overshoot
-	wv, wh := p.nibWidth(90), p.nibWidth(0)
-	node := func(x, y, dir float64) stroke.Node {
-		return stroke.Node{P: pt(x, y), Dir: dir, K: auto, W: auto, DW: 0}
-	}
-	waist := p.Gk.EpsWaist * p.XHeight
-	ux := l + p.Gk.EpsUpperIn + p.Gk.EpsUpper/2
-	lx := l + p.Gk.EpsLower/2
-	r := p.Ball / 2
-	upper := stroke.Stroke{
-		Nib: p.nib(),
-		Nodes: []stroke.Node{
-			{P: pt(ux+cCrest, top-p.BallStalk/2), Dir: 180, K: auto, W: p.BallStalk, DW: 0},
-			node(l+p.Gk.EpsUpperIn+wv/2, (top+waist)/2, 270),
-			{P: pt(lx+p.Gk.EpsSpur, waist), Dir: p.Gk.EpsWaistDir, K: auto, W: p.Gk.EpsWaistW * p.Thin, DW: 0},
-		},
-		Start: p.ballAtDepth(p.Gk.EpsBallLow - r),
-		End:   round,
-	}
-	lower := stroke.Stroke{
-		Nib: p.nib(),
-		Nodes: []stroke.Node{
-			{P: pt(lx+p.Gk.EpsSpur-p.Gk.EpsJoin, waist), Dir: 180 + p.Gk.EpsWaistDir, K: auto, W: p.Gk.HiddenStart * p.Gk.EpsWaistW * p.Thin, DW: auto},
-			node(l+wv/2+oSide[0], (waist+bottom)/2, 270),
-			node(lx-oTurn, bottom+wh/2, 0),
-			p.exitEnd(l + p.Gk.EpsTip),
-		},
-		Start: hidden,
-		End:   round,
-	}
-	return letter{strokes: []stroke.Stroke{upper, lower}, advance: l + p.Gk.EpsTip + p.SideRoundRight}
 }
 
 // phiLoop draws φ, the open form: one stroke of the pen which starts at the

@@ -35,17 +35,17 @@ func beta(c *ctx) letter {
 	up := []stroke.Node{
 		foot,
 		n(sx-1, 40, 90, auto),
-		ellipseNode(ucx, ucy, ua, ub, 90, false),
-		ellipseNode(ucx, ucy, ua, ub, 0, false),
-		ellipseNode(ucx, ucy, ua, ub, -90, false),
-		ellipseNode(ucx, ucy, ua, ub, -130, false),
+		stroke.EllipseNode(ucx, ucy, ua, ub, 90, false),
+		stroke.EllipseNode(ucx, ucy, ua, ub, 0, false),
+		stroke.EllipseNode(ucx, ucy, ua, ub, -90, false),
+		stroke.EllipseNode(ucx, ucy, ua, ub, -130, false),
 		tipw,
 	}
 	low := []stroke.Node{
-		ellipseAt(lcx, lcy, la, lb, 62, false),
-		ellipseNode(lcx, lcy, la, lb, -90, false),
-		ellipseNode(lcx, lcy, la, lb, 180, false),
-		ellipseAt(lcx, lcy, la, lb, 206, false),
+		stroke.EllipseAt(lcx, lcy, la, lb, 62, false),
+		stroke.EllipseNode(lcx, lcy, la, lb, -90, false),
+		stroke.EllipseNode(lcx, lcy, la, lb, 180, false),
+		stroke.EllipseAt(lcx, lcy, la, lb, 206, false),
 	}
 	return letter{adv: lcx + la + penWidth(pen, 90)/2 + 20, strokes: []stroke.Stroke{
 		{Nodes: up, Start: stroke.End{Kind: stroke.Cut, Line: true, Angle: 6}, End: cut},

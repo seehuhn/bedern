@@ -19,9 +19,9 @@ func footA(c *ctx, sx, ey0, d float64) []stroke.Node {
 	eb := ey0 - yb
 	ex0 := sx + d
 	nodes := []stroke.Node{
-		ellipseAt(ex0, ey0, d, eb, 200, true),
-		ellipseNode(ex0, ey0, d, eb, -40, true),
-		ellipseNode(ex0, ey0, d, eb, 55, true),
+		stroke.EllipseAt(ex0, ey0, d, eb, 200, true),
+		stroke.EllipseNode(ex0, ey0, d, eb, -40, true),
+		stroke.EllipseNode(ex0, ey0, d, eb, 55, true),
 	}
 	nodes[len(nodes)-1].DW = 0
 	return nodes
@@ -51,7 +51,7 @@ func barA(c *ctx, left, xr, yt float64) []stroke.Node {
 // ellipseCentreA returns the centre of the ellipse with the half axes a and
 // b on which the node at p travels in the direction dir.
 func ellipseCentreA(px, py, a, b, dir float64, ccw bool) (float64, float64) {
-	q := ellipseNode(0, 0, a, b, dir, ccw)
+	q := stroke.EllipseNode(0, 0, a, b, dir, ccw)
 	return px - q.P.X, py - q.P.Y
 }
 

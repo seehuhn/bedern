@@ -18,8 +18,8 @@ func finalsigma(c *ctx) letter {
 	cx := lx + a
 	nodes := []stroke.Node{
 		n(342, yt-8, 172, auto),
-		ellipseNode(cx, cy, a, b, 180, true),
-		ellipseNode(cx, cy, a, b, -90, true),
+		stroke.EllipseNode(cx, cy, a, b, 180, true),
+		stroke.EllipseNode(cx, cy, a, b, -90, true),
 	}
 	nodes = append(nodes, outstroke(c, lx, cy)...)
 	return letter{adv: outRight + penWidth(pen, -90)/2 + 20, strokes: []stroke.Stroke{

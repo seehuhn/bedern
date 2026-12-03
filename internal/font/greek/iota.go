@@ -36,9 +36,9 @@ func footI(c *ctx, sx, ey0, d float64) []stroke.Node {
 	eb := ey0 - yb
 	ex0 := sx + d
 	nodes := []stroke.Node{
-		ellipseAt(ex0, ey0, d, eb, 200, true),
-		ellipseNode(ex0, ey0, d, eb, -40, true),
-		ellipseNode(ex0, ey0, d, eb, 55, true),
+		stroke.EllipseAt(ex0, ey0, d, eb, 200, true),
+		stroke.EllipseNode(ex0, ey0, d, eb, -40, true),
+		stroke.EllipseNode(ex0, ey0, d, eb, 55, true),
 	}
 	nodes[len(nodes)-1].DW = 0
 	nodes[len(nodes)-1].K = 0.02

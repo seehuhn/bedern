@@ -45,12 +45,12 @@ func alpha(c *ctx) letter {
 	nodes := []stroke.Node{
 		top,
 		cross1,
-		ellipseNode(bx, by, a, b, 180, false),
-		ellipseNode(bx, by, a, b, 90, false),
-		ellipseNode(bx, by, a, b, 0, false),
+		stroke.EllipseNode(bx, by, a, b, 180, false),
+		stroke.EllipseNode(bx, by, a, b, 90, false),
+		stroke.EllipseNode(bx, by, a, b, 0, false),
 		cross2,
-		ellipseNode(ex0, ey0, d, eb, -45, true),
-		ellipseNode(ex0, ey0, d, eb, 55, true),
+		stroke.EllipseNode(ex0, ey0, d, eb, -45, true),
+		stroke.EllipseNode(ex0, ey0, d, eb, 55, true),
 	}
 	// The exit ends in the turn.
 	nodes[len(nodes)-1].DW = 0

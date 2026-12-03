@@ -19,8 +19,8 @@ func dgArc(vx, vy, dx, dy, d0, d1 float64, ccw bool) []stroke.Node {
 	best, ba, bb := math.Inf(1), 0.0, 0.0
 	for a := 50.0; a < 2500; a *= 1.02 {
 		for b := 50.0; b < 2500; b *= 1.02 {
-			o0 := ellipseNode(0, 0, a, b, d0, ccw).P
-			o1 := ellipseNode(0, 0, a, b, d1, ccw).P
+			o0 := stroke.EllipseNode(0, 0, a, b, d0, ccw).P
+			o1 := stroke.EllipseNode(0, 0, a, b, d1, ccw).P
 			err := math.Hypot(o1.X-o0.X-dx, o1.Y-o0.Y-dy)
 			if err < best {
 				best, ba, bb = err, a, b
@@ -28,13 +28,13 @@ func dgArc(vx, vy, dx, dy, d0, d1 float64, ccw bool) []stroke.Node {
 		}
 	}
 	cx, cy := dgCentre(ba, bb, d0, ccw, vx, vy)
-	e1 := ellipseNode(cx, cy, ba, bb, d1, ccw).P
+	e1 := stroke.EllipseNode(cx, cy, ba, bb, d1, ccw).P
 	cx += vx + dx - e1.X
 	cy += vy + dy - e1.Y
 	return []stroke.Node{
-		ellipseNode(cx, cy, ba, bb, d0, ccw),
-		ellipseNode(cx, cy, ba, bb, (d0+d1)/2, ccw),
-		ellipseNode(cx, cy, ba, bb, d1, ccw),
+		stroke.EllipseNode(cx, cy, ba, bb, d0, ccw),
+		stroke.EllipseNode(cx, cy, ba, bb, (d0+d1)/2, ccw),
+		stroke.EllipseNode(cx, cy, ba, bb, d1, ccw),
 	}
 }
 
@@ -100,7 +100,7 @@ func nu(c *ctx) letter {
 	top := c.x + c.o - penWidth(pen, 0)/2
 	stem := dgStem(c, 222, 22, 8)
 	vy := 110.0
-	vx := centreX(stem, vy)
+	vx := stroke.CentreX(stem, vy)
 	br := dgBranch(vx, vy, 425-vx, top+10-vy, 45, 78)
 	br[len(br)-1].DW = 0
 	end := br[len(br)-1].P

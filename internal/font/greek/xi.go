@@ -23,19 +23,19 @@ func xi(c *ctx) letter {
 	up := []stroke.Node{
 		turnTop(n(350, 664, -136, auto)),
 		n(205, 580, -164, auto),
-		ellipseAt(ucx, ucy, ua, ub, 145, true),
-		ellipseNode(ucx, ucy, ua, ub, -90, true),
-		ellipseNode(ucx, ucy, ua, ub, -35, true),
+		stroke.EllipseAt(ucx, ucy, ua, ub, 145, true),
+		stroke.EllipseNode(ucx, ucy, ua, ub, -90, true),
+		stroke.EllipseNode(ucx, ucy, ua, ub, -35, true),
 		n(185, 350, 0, auto),
 		tip,
 	}
 	la, lb := 150.0, 336-ly
 	lcx := lx + la
-	lowStart := ellipseAt(lcx, ly, la, lb, 96, true)
+	lowStart := stroke.EllipseAt(lcx, ly, la, lb, 96, true)
 	lowStart.W = 30
 	low := []stroke.Node{
 		lowStart,
-		ellipseNode(lcx, ly, la, lb, -90, true),
+		stroke.EllipseNode(lcx, ly, la, lb, -90, true),
 	}
 	low = append(low, outstroke(c, lx, ly)...)
 	return letter{adv: outRight + penWidth(pen, -90)/2 + 20, strokes: []stroke.Stroke{

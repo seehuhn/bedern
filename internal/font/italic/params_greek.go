@@ -15,21 +15,9 @@ type GreekParams struct {
 	PhiWidth         float64 // the bowl of ϕ
 	PhiLow           float64 // how far the stem of ϕ stays below the ascender
 	RhoWidth         float64 // the bowl of ρ
-	RhoLeft          float64 // the left of the bowl of ρ right of that of o, for the descender which leans out to the left
 	RhoStemIn        float64 // the centre line of the stem of ρ right of the middle of the left side
 	RhoClose         float64 // the height of the start of the stroke inside the stem
 	RhoCloseDir      float64 // its direction
-	RhoJoin          float64 // the height from which the stem runs straight
-	AlphaBowl        float64 // the crossing of α right of the left of the bowl, on the centre line
-	AlphaTurn        float64 // the top node of the bowl left of its middle, the lowest node right of it
-	AlphaTip         float64 // the tip right of the crossing
-	AlphaTipDir      float64 // the direction in which the stroke leaves the tip
-	AlphaCross       float64 // the height of the crossing
-	AlphaDown        float64 // the direction of the stroke from the top through the crossing
-	AlphaFoot        float64 // the lowest node of the foot right of the crossing
-	AlphaFlick       float64 // the ink of the end of the foot right of its lowest node
-	AlphaSide        float64 // the side space right of the tip or the foot
-	AlphaRun         float64 // the straight run of the stroke below the crossing
 	LambdaLeft       float64 // the left edge of the stem under the entry of λ right of that of n
 	LambdaDir        float64 // the direction of the long stroke of λ, against the slant
 	LambdaOut        float64 // the long stroke at greekLambdaHigh right of the centre line of the stem
@@ -74,16 +62,6 @@ type GreekParams struct {
 	DeltaNeckY       float64 // its height
 	DeltaCrest       float64 // the crest of the neck right of the middle of the bowl
 	DeltaBall        float64 // the centre of the ball below the tangent at the crest
-	EpsUpper         float64 // the width of the upper round of ε
-	EpsUpperIn       float64 // its left extreme right of that of the lower round
-	EpsLower         float64 // the width of the lower round
-	EpsWaist         float64 // the height of the waist, over the x-height
-	EpsWaistDir      float64 // the direction of the end of the upper stroke at the waist
-	EpsWaistW        float64 // the thickness there, in thins of the pen
-	EpsSpur          float64 // the end of the upper stroke right of the middle of the lower round
-	EpsJoin          float64 // how far inside the end of the upper stroke the lower one starts
-	EpsBallLow       float64 // the lowest ink of the ball below the top
-	EpsTip           float64 // the rightmost ink of the end of the lower stroke right of the left of the ink
 	PhiLoopWidth     float64 // the round of φ
 	PhiLoopStart     float64 // the start of φ right of the left of the round
 	PhiLoopStartDir  float64 // its direction
@@ -146,10 +124,6 @@ type GreekParams struct {
 	SigmaCloseDir    float64
 	SigmaFall        float64
 	SigmaFallDir     float64
-	IotaLeftLess     float64 // how much less the left side of ι is than that of n
-	MuDir            float64 // its direction there
-	MuStart          float64 // the height of the start of the turn of μ inside its stem
-	MuInside         float64 // how much thinner than the stem the turn of μ starts there
 	BarW             float64 // the bar of τ and π, in thins of the pen
 	BarDrop          float64 // how far below the bar its start lies
 	BarRise          float64 // how far right of its start the bar runs level
@@ -237,32 +211,244 @@ type GreekParams struct {
 	ThetaVarEndY     float64 // its height
 	ThetaVarEndDir   float64 // its direction
 	ThetaVarEndW     float64 // its thickness over that of the end of the exit
+	EtaBeak          float64 // the start of the beak, as the direction of its ellipse
+	EtaStemX         float64 // the foot of the stem right of its centre
+	EtaStemDir       float64 // its direction
+	EtaStartDir      float64 // the direction of the arch where it leaves the stem
+	EtaLowIn         float64 // the node of the right leg left of the right of the arch
+	EtaLowDir        float64 // its direction
+	EtaEndIn         float64 // the end of the right leg left of the right of the arch
+	EtaEndDir        float64 // its direction
+	MuTopX           float64 // the top of the left stem right of its foot, in lengths per degree of lean
+	MuSwayX          float64 // the node of the sway right of the stem
+	MuSwayDir        float64 // its direction
+	MuEndX           float64 // the end of the left stem left of the stem
+	MuEndDir         float64 // its direction
+	MuBowl0          float64 // the start of the bowl, as the angle of the parameter of its ellipse
+	MuBowl2          float64 // the end of the bowl, as the angle of the parameter
+	MuRightX         float64 // the top of the right stem right of the right of the bowl
+	MuRightDir       float64 // its direction
+	MuExit0          float64 // the start of the exit, as the angle of the parameter of its ellipse
+	MuExit1          float64 // the direction of the middle node of the exit
+	MuExit2          float64 // the direction of the end of the exit
+	Narrow           float64 // the narrowing of the centre lines of α, ε, η, ι, μ and ρ, drawn in the frame of the upright Greek
+	BearRound        float64 // the side bearing of a round side of these letters
+	BearStem         float64 // of a stem at the left
+	BearStemRight    float64 // of a stem at the right
+	BearOpen         float64 // of an open side at the left
+	BearOpenRight    float64 // of an open side at the right
+	BearTerminal     float64 // of a terminal at the right
+	StemW            float64 // the thickness of the vertical stems in the frame of the upright Greek, in thins of the pen
+	RhoBowl          float64 // the half width of the bowl of ρ
+	RhoTail          float64 // the start of the descender of ρ right of the left of the bowl
+	RhoTailUp        float64 // the start above the depth of the tails
+	RhoTailDir       float64 // its direction
+	RhoTailW         float64 // its thickness, in thins
+	RhoJoinDir       float64 // the direction of the centre line where the stem turns into the bowl
+	RhoEndAngle      float64 // the end of the bowl inside the stem, as the angle of the parameter of its ellipse
+	RhoMidT          float64 // the node of the stem between its start and the bowl, as a share of the way
+	RhoMidDir        float64 // its direction
+	RhoMidK          float64 // the curvature of the centre line there
+	RhoTailK         float64 // the curvature of the centre line at the start of the descender
+	RhoMidW          float64 // its thickness, in thins
+	RhoEndW          float64 // the thickness of the end of the bowl of ρ inside the stem, in thins
+	AlphaCrossX      float64 // the crossing of α right of the left of the ink, in heights of the bowl
+	AlphaCrossY      float64 // its height over the bottom, in heights of the bowl
+	AlphaLeanF       float64 // the lean of the falling line at the crossing, in degrees
+	AlphaLeanR       float64 // the lean of the rising line at the crossing, in degrees
+	AlphaBowl        float64 // the half width of the bowl of α, in the width from the left to the crossing
+	AlphaShoulder    float64 // the direction of the centre line on the shoulder of the bowl of α
+	AlphaExit        float64 // the half width of the exit of α
+	AlphaExitMid     float64 // the direction of the middle node of the exit
+	AlphaExitEnd     float64 // the direction of the end of the exit
+	AlphaStemAt      float64 // where the falling line is heaviest, from the shoulder (0) to the crossing (1)
+	AlphaStemIn      float64 // how far the falling line crosses left of the rising one
+	AlphaSideIn      float64 // the curvature of the inside of the left side of the bowl of α
+	AlphaSideOut     float64 // the curvature of its outside
+	AlphaCrossEdge   float64 // the curvature of the edges of the hairline of α at the crossing
+	AlphaTopW        float64 // the thickness of the top of the bowl of α, in thins
+	AlphaBottomW     float64 // the thickness of the bottom of the bowl, in thins
+	AlphaStemLen     float64 // the length of the straight piece of the falling line below the crossing
+	AlphaTipW        float64 // the thickness of the tip of α, in thins
+	AlphaStemW       float64 // the full thickness of the falling line of α, in thins
+	AlphaExitW       float64 // the thickness of the end of the exit of α, in thins
+	AlphaDrop        float64 // the top of the bowl of α below that of the other round letters
+	AlphaTop         float64 // the tip of α above the x-height
+	AlphaTipIn       float64 // the tip left of where the rising line meets the x-height
+	AlphaTipTurn     float64 // how much the tip points less steeply down than the rising line
+	EpsUpperA        float64 // the half width of the upper round of ε
+	EpsUpperY        float64 // the height of its centre, in x-heights
+	EpsLowerA        float64 // the half width of the lower round
+	EpsLowerB        float64 // its half height
+	EpsUp0           float64 // the start of the upper stroke, as the angle of the parameter of its ellipse
+	EpsUp3           float64 // the direction of its fourth node
+	EpsUp4           float64 // and of its fifth
+	EpsLo0           float64 // the start of the lower stroke, as the angle of the parameter of its ellipse
+	EpsLo2           float64 // the direction of its third node
+	EpsLo4           float64 // its end, as the angle of the parameter
+	EpsTipX          float64 // the end of the upper stroke right of the left of the ink
+	EpsTipDown       float64 // its height below the centre of the upper round
+	EpsTipDir        float64 // its direction
+	EpsTipW          float64 // its thickness, in thins
+	EtaDrop          float64 // the top of the beak of η below the top of the round letters
+	EtaArchDrop      float64 // the top of the arch of η below the top of the round letters
+	EtaStem          float64 // the stem of η
+	EtaBowlA         float64 // the half width of its beak
+	EtaBowlB         float64 // its half height
+	EtaRight         float64 // the right leg
+	EtaArchY         float64 // the centre of the arch, in x-heights
+	EtaJoinY         float64 // where the arch leaves the stem, in x-heights
+	EtaLowY          float64 // the node of the right leg above the baseline, in x-heights
+	EtaFoot          float64 // the end of the right leg below the depth of the tails
+	EtaStartW        float64 // the thickness of the arch at the stem, in thins
+	EtaEndW          float64 // the thickness of the end of the right leg, in thins
+	EtaEndAngle      float64 // the angle of its cut
+	IotaTopW         float64 // the thickness of ι at the top, in thins
+	IotaLowW         float64 // its thickness above the foot, in thins
+	IotaLowY         float64 // the height of that place, in x-heights
+	IotaFootY        float64 // where the foot begins, in x-heights
+	IotaFootA        float64 // the half width of the exit of ι
+	IotaFootStart    float64 // the start of the foot, as the angle of the parameter of its ellipse
+	IotaFootMid      float64 // the direction of the middle node of the foot
+	IotaFootEnd      float64 // the direction of the end of the foot
+	IotaJoinW        float64 // the thickness where the foot begins, in thins
+	IotaFootK        float64 // the curvature at the end of the exit
+	MuRight          float64 // the right stem of μ
+	MuLean           float64 // the lean of the left stem at the top, in degrees
+	MuSwayY          float64 // the node of the sway of the left stem, in x-heights
+	MuTailDrop       float64 // the end of the left stem below the depth of the tails
+	MuEndW           float64 // its thickness, in thins
+	MuBowlY          float64 // the centre of the bowl, in x-heights
+	MuBowlA          float64 // the width from the left stem to the right one in half widths of the bowl
+	MuStartW         float64 // the thickness of the bowl of μ inside the left stem, in thins
+	MuExitY          float64 // where the right stem bends into the exit, in x-heights
+	MuExitA          float64 // the half width of the exit, in thins
 }
 
 // defaultGreek returns the starting values of the Greek letters.
 func defaultGreek() GreekParams {
 	return GreekParams{
+		EtaBeak:          30,
+		EtaStemX:         3,
+		EtaStemDir:       -91,
+		EtaStartDir:      62,
+		EtaLowIn:         10,
+		EtaLowDir:        -94,
+		EtaEndIn:         3,
+		EtaEndDir:        -88,
+		MuTopX:           4.5,
+		MuSwayX:          3,
+		MuSwayDir:        -92,
+		MuEndX:           12,
+		MuEndDir:         -98,
+		MuBowl0:          188,
+		MuBowl2:          330,
+		MuRightX:         16,
+		MuRightDir:       -95,
+		MuExit0:          202,
+		MuExit1:          -30,
+		MuExit2:          55,
+		Narrow:           0.9,
+		BearRound:        26,
+		BearStem:         30,
+		BearStemRight:    21,
+		BearOpen:         17,
+		BearOpenRight:    11,
+		BearTerminal:     9,
+		StemW:            1.8,
+		RhoBowl:          155,
+		RhoTail:          30,
+		RhoTailUp:        16,
+		RhoTailDir:       98.52,
+		RhoTailW:         2.192,
+		RhoJoinDir:       91.97,
+		RhoEndAngle:      190,
+		RhoMidT:          0.3153,
+		RhoMidDir:        93.73,
+		RhoMidK:          -0.001382,
+		RhoTailK:         0,
+		RhoMidW:          2.817,
+		RhoEndW:          1.174,
+		AlphaCrossX:      0.747,
+		AlphaCrossY:      0.58,
+		AlphaLeanF:       -15.5,
+		AlphaLeanR:       22,
+		AlphaBowl:        0.475,
+		AlphaShoulder:    -55,
+		AlphaExit:        105,
+		AlphaExitMid:     0,
+		AlphaExitEnd:     75,
+		AlphaStemAt:      0.8,
+		AlphaStemIn:      12,
+		AlphaSideIn:      -0.001,
+		AlphaSideOut:     -0.002,
+		AlphaCrossEdge:   0.008,
+		AlphaTopW:        1.3,
+		AlphaBottomW:     1.2,
+		AlphaStemLen:     80,
+		AlphaTipW:        1.7,
+		AlphaStemW:       2.0,
+		AlphaExitW:       1.3,
+		AlphaDrop:        4,
+		AlphaTop:         -5,
+		AlphaTipIn:       0,
+		AlphaTipTurn:     21,
+		EpsUpperA:        151.4,
+		EpsUpperY:        0.718,
+		EpsLowerA:        178.3,
+		EpsLowerB:        110.2,
+		EpsUp0:           24.43,
+		EpsUp3:           -33.02,
+		EpsUp4:           -8.778,
+		EpsLo0:           124.4,
+		EpsLo2:           -46.27,
+		EpsLo4:           334.7,
+		EpsTipX:          248,
+		EpsTipDown:       84.21,
+		EpsTipDir:        36.22,
+		EpsTipW:          1.803,
+		EtaDrop:          2,
+		EtaArchDrop:      1,
+		EtaStem:          110,
+		EtaBowlA:         80,
+		EtaBowlB:         130,
+		EtaRight:         390,
+		EtaArchY:         0.4799,
+		EtaJoinY:         0.3013,
+		EtaLowY:          0.0893,
+		EtaFoot:          22,
+		EtaStartW:        1.05,
+		EtaEndW:          1.26,
+		EtaEndAngle:      8,
+		IotaTopW:         1.914,
+		IotaLowW:         2.009,
+		IotaLowY:         0.5564,
+		IotaFootY:        0.2332,
+		IotaFootA:        99.8,
+		IotaFootStart:    200,
+		IotaFootMid:      -37.7,
+		IotaFootEnd:      40.38,
+		IotaJoinW:        0,
+		IotaFootK:        0.02502,
+		MuRight:          335,
+		MuLean:           2.5,
+		MuSwayY:          0.2232,
+		MuTailDrop:       20,
+		MuEndW:           1.75,
+		MuBowlY:          0.4241,
+		MuBowlA:          1.966,
+		MuStartW:         2.0,
+		MuExitY:          0.3348,
+		MuExitA:          3.509,
 		ThetaWidth:       400.0,
 		ThetaBar:         0.78,
 		ThetaTurn:        4.0,
 		PhiWidth:         470.0,
 		PhiLow:           20.0,
 		RhoWidth:         377.0,
-		RhoLeft:          30.0,
 		RhoStemIn:        4.0,
 		RhoClose:         60.0,
 		RhoCloseDir:      -40.0,
-		RhoJoin:          240.0,
-		AlphaBowl:        330.0,
-		AlphaTurn:        10.0,
-		AlphaTip:         100.0,
-		AlphaTipDir:      200.0,
-		AlphaCross:       230.0,
-		AlphaDown:        -72.0,
-		AlphaFoot:        125.0,
-		AlphaFlick:       70.0,
-		AlphaSide:        20.0,
-		AlphaRun:         40.0,
 		LambdaLeft:       -80.0,
 		LambdaDir:        -56.0,
 		LambdaOut:        80.0,
@@ -307,16 +493,6 @@ func defaultGreek() GreekParams {
 		DeltaNeckY:       580.0,
 		DeltaCrest:       20.0,
 		DeltaBall:        90.0,
-		EpsUpper:         318.0,
-		EpsUpperIn:       19.0,
-		EpsLower:         325.0,
-		EpsWaist:         0.55,
-		EpsWaistDir:      -4.0,
-		EpsWaistW:        1.26,
-		EpsSpur:          -19.0,
-		EpsJoin:          25.0,
-		EpsBallLow:       138.0,
-		EpsTip:           330.0,
 		PhiLoopWidth:     500.0,
 		PhiLoopStart:     60.0,
 		PhiLoopStartDir:  240.0,
@@ -379,10 +555,6 @@ func defaultGreek() GreekParams {
 		SigmaCloseDir:    145.0,
 		SigmaFall:        6.0,
 		SigmaFallDir:     0.0,
-		IotaLeftLess:     40.0,
-		MuDir:            -65.0,
-		MuStart:          110.0,
-		MuInside:         20.0,
 		BarW:             1.3,
 		BarDrop:          40.0,
 		BarRise:          70.0,
@@ -503,12 +675,12 @@ func (g GreekParams) withXHeight(x0, x, asc, den float64) GreekParams {
 	above := func(v *float64) { *v = x + (*v-x0)*(asc-x)/(asc-x0) }
 	lat := func(v *float64) { *v = math.Round(*v/den) * den }
 	for _, v := range []*float64{
-		&g.AlphaCross, &g.LambdaLegY, &g.ChiCross, &g.KappaVarBowY,
-		&g.BetaWaist, &g.GammaCrossY, &g.ThetaVarLowSide, &g.ThetaVarSide, &g.ThetaVarEndY, &g.EpsBallLow,
+		&g.LambdaLegY, &g.ChiCross, &g.KappaVarBowY,
+		&g.BetaWaist, &g.GammaCrossY, &g.ThetaVarLowSide, &g.ThetaVarSide, &g.ThetaVarEndY,
 	} {
 		in(v)
 	}
-	for _, v := range []*float64{&g.RhoJoin, &g.ChiHigh, &g.PhiLoopJoin} {
+	for _, v := range []*float64{&g.ChiHigh, &g.PhiLoopJoin} {
 		in(v)
 		lat(v)
 	}

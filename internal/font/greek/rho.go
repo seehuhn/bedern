@@ -21,11 +21,11 @@ func rho(c *ctx) letter {
 	bx, by := lx+a, (yt+yb)/2
 	nodes := []stroke.Node{
 		n(lx+30, c.desc+16, 99, 62),
-		ellipseNode(bx, by, a, b, 90, false),
-		ellipseNode(bx, by, a, b, 0, false),
-		ellipseNode(bx, by, a, b, -90, false),
-		ellipseNode(bx, by, a, b, 180, false),
-		ellipseAt(bx, by, a, b, 200, false),
+		stroke.EllipseNode(bx, by, a, b, 90, false),
+		stroke.EllipseNode(bx, by, a, b, 0, false),
+		stroke.EllipseNode(bx, by, a, b, -90, false),
+		stroke.EllipseNode(bx, by, a, b, 180, false),
+		stroke.EllipseAt(bx, by, a, b, 200, false),
 	}
 	nodes[len(nodes)-1].W = 34
 	return letter{adv: bx + a + penWidth(pen, 90)/2 + 30, strokes: []stroke.Stroke{

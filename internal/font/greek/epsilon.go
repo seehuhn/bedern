@@ -28,19 +28,19 @@ func epsilon(c *ctx) letter {
 	tip := n(lx+150+96, ucy-84, 24, auto)
 	tip.W = 50
 	up := []stroke.Node{
-		ellipseAt(ucx, ucy, ua, ub, 26, true),
-		ellipseNode(ucx, ucy, ua, ub, 180, true),
-		ellipseNode(ucx, ucy, ua, ub, -90, true),
-		ellipseNode(ucx, ucy, ua, ub, -40, true),
-		ellipseNode(ucx, ucy, ua, ub, -10, true),
+		stroke.EllipseAt(ucx, ucy, ua, ub, 26, true),
+		stroke.EllipseNode(ucx, ucy, ua, ub, 180, true),
+		stroke.EllipseNode(ucx, ucy, ua, ub, -90, true),
+		stroke.EllipseNode(ucx, ucy, ua, ub, -40, true),
+		stroke.EllipseNode(ucx, ucy, ua, ub, -10, true),
 		tip,
 	}
 	low := []stroke.Node{
-		ellipseAt(lcx, lcy, la, lb, 124, true),
-		ellipseNode(lcx, lcy, la, lb, -90, true),
-		ellipseNode(lcx, lcy, la, lb, -45, true),
-		ellipseNode(lcx, lcy, la, lb, 0, true),
-		ellipseAt(lcx, lcy, la, lb, 337, true),
+		stroke.EllipseAt(lcx, lcy, la, lb, 124, true),
+		stroke.EllipseNode(lcx, lcy, la, lb, -90, true),
+		stroke.EllipseNode(lcx, lcy, la, lb, -45, true),
+		stroke.EllipseNode(lcx, lcy, la, lb, 0, true),
+		stroke.EllipseAt(lcx, lcy, la, lb, 337, true),
 	}
 	endV := cut
 	return letter{adv: lcx + la*0.92 + 20, strokes: []stroke.Stroke{

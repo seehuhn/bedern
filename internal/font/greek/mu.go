@@ -22,12 +22,12 @@ func mu(c *ctx) letter {
 	a := (rx + 6 - sx) / 1.966
 	b := cy - yb
 	// The bowl leaves the stem along its centre line.
-	bx := centreX(left.Nodes, cy)
-	p := ellipseAt(bx+a, cy, a, b, 188, true)
+	bx := stroke.CentreX(left.Nodes, cy)
+	p := stroke.EllipseAt(bx+a, cy, a, b, 188, true)
 	bowl := stroke.Stroke{Nodes: []stroke.Node{
 		seedA(p, 30), p,
-		ellipseNode(bx+a, cy, a, b, 0, true),
-		ellipseAt(bx+a, cy, a, b, 335, true),
+		stroke.EllipseNode(bx+a, cy, a, b, 0, true),
+		stroke.EllipseAt(bx+a, cy, a, b, 335, true),
 	}, Start: hidden, End: hidden}
 	// The right stem leans in towards the bowl and bends into the exit,
 	// a quarter ellipse reaching the baseline d to the right.
@@ -35,9 +35,9 @@ func mu(c *ctx) letter {
 	eb := ey0 - yb
 	nodes := []stroke.Node{
 		e(rx+16, c.x, -95, auto),
-		ellipseAt(rx+d, ey0, d, eb, 200, true),
-		ellipseNode(rx+d, ey0, d, eb, -30, true),
-		ellipseNode(rx+d, ey0, d, eb, 55, true),
+		stroke.EllipseAt(rx+d, ey0, d, eb, 200, true),
+		stroke.EllipseNode(rx+d, ey0, d, eb, -30, true),
+		stroke.EllipseNode(rx+d, ey0, d, eb, 55, true),
 	}
 	nodes[len(nodes)-1].DW = 0
 	return letter{adv: advA(c, nodes[len(nodes)-1]), strokes: []stroke.Stroke{

@@ -12,7 +12,7 @@ import (
 // dgCentre returns the centre of the ellipse with the half axes a and b whose
 // node travelling in the direction dir lies at (px, py).
 func dgCentre(a, b, dir float64, ccw bool, px, py float64) (float64, float64) {
-	o := ellipseNode(0, 0, a, b, dir, ccw).P
+	o := stroke.EllipseNode(0, 0, a, b, dir, ccw).P
 	return px - o.X, py - o.Y
 }
 
@@ -31,7 +31,7 @@ func dgHook(left, top, a, b, start, end float64) []stroke.Node {
 	cy := top - b
 	cx := left + a
 	return []stroke.Node{
-		ellipseNode(cx, cy, a, b, start, false),
-		ellipseNode(cx, cy, a, b, end, false),
+		stroke.EllipseNode(cx, cy, a, b, start, false),
+		stroke.EllipseNode(cx, cy, a, b, end, false),
 	}
 }
