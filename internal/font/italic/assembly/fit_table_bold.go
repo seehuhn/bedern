@@ -87,7 +87,7 @@ var fitTableBold = map[string]Sides{
 	"longs":             {57, -138},
 	"lslash":            {32, -38},
 	"m":                 {26, 14},
-	"mu":                {28, 11},
+	"mu":                {43, 33},
 	"n":                 {24, 13},
 	"nine.oldstyle":     {30, 33},
 	"nine.prop":         {60, 2},

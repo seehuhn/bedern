@@ -24,7 +24,9 @@ func composedNames() []string {
 // TestComposedKeepTheBase: a composed letter is its rounded base, unchanged,
 // with the mark, in the parameter sets of composedRoutine.  Where the mark is joined to the base, every node of the base
 // which lies more than joinReach from the box of the mark is a node of the
-// letter.
+// letter, or lies within one unit of one in both coordinates: the rounding
+// places a smooth node with its neighbouring curves, so a node may move by a
+// unit where the mark cuts the next curve.
 func TestComposedKeepTheBase(t *testing.T) {
 	t.Parallel()
 	const joinReach = 40
@@ -62,7 +64,7 @@ func TestComposedKeepTheBase(t *testing.T) {
 						if q.X > mx0-joinReach && q.X < mx1+joinReach && q.Y > my0-joinReach && q.Y < my1+joinReach {
 							continue
 						}
-						if !nodes[q] {
+						if !nearNode(nodes, q) {
 							t.Errorf("%s: the node %v of %s is missing", name, q, c.base)
 						}
 					}
@@ -76,6 +78,19 @@ func TestComposedKeepTheBase(t *testing.T) {
 func cachedOutline1(np namedParams, glyph string) outline.Path {
 	p, _ := cachedOutline(np, glyph)
 	return p
+}
+
+// nearNode reports whether nodes has a point within one unit of q in both
+// coordinates.
+func nearNode(nodes map[outline.Point]bool, q outline.Point) bool {
+	for dx := -1.0; dx <= 1; dx++ {
+		for dy := -1.0; dy <= 1; dy++ {
+			if nodes[outline.Point{X: q.X + dx, Y: q.Y + dy}] {
+				return true
+			}
+		}
+	}
+	return false
 }
 
 func pathsEqual(a, b outline.Path) bool {

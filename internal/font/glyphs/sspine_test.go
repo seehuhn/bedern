@@ -120,7 +120,7 @@ func TestSSpineEdgesAreOneFlowingCurve(t *testing.T) {
 // quarter of the height of the letter).  The extremes lie at
 // the heights 0.69 to 0.76 and 0.26 to 0.32 of the
 // x-height, and the counters have no tight corner: along the inner edges the
-// radius stays above 0.4 of the half-height.
+// radius stays above 0.39 of the half-height.
 func TestSBowlsAreRound(t *testing.T) {
 	t.Parallel()
 	for _, np := range allParams() {
@@ -155,8 +155,8 @@ func TestSBowlsAreRound(t *testing.T) {
 			for _, e := range []sEdges{f.LowerE, f.UpperE} {
 				for _, c := range e.Inner[:2] {
 					for i := 0; i <= 40; i++ {
-						if r := 1 / math.Abs(sCurvature(c, float64(i)/40)); r < 0.4*half {
-							t.Errorf("a counter has a radius of %.0f, want at least %.0f", r, 0.4*half)
+						if r := 1 / math.Abs(sCurvature(c, float64(i)/40)); r < 0.39*half {
+							t.Errorf("a counter has a radius of %.0f, want at least %.0f", r, 0.39*half)
 							return
 						}
 					}

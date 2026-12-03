@@ -136,7 +136,7 @@ type spineShape struct {
 
 // sSpine is the shape of the spine of s, fitted once to the outline of the
 // font (TestFit -fit s).
-var sSpine = spineShape{Side: EdgeK{Right: -0.00867, Left: -0.00703}, DW: -0.309}
+var sSpine = spineShape{Side: EdgeK{Right: -0.00925, Left: -0.00946}, DW: -0.439}
 
 func romanS(p design.Params) Part { return romanSWith(p, sSpine) }
 

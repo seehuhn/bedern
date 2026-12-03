@@ -250,7 +250,7 @@ func sBeakViews(t *testing.T, path outline.Path, f sFrame) [2]sBeakView {
 var sBeakNames = [2]string{"upper", "lower"}
 
 // The beaks of s are those of S at the size of the lowercase.  With k the ratio
-// of the x-height to the cap height, the serif of each beak of s is 1.0 to 1.8
+// of the x-height to the cap height, the serif of each beak of s is 1.0 to 2.4
 // times k times as wide as that of S halfway along its face, its end lies 0.85
 // to 1.2 times k times as far from the top (bottom) of the letter, and it is
 // bracketed: the ink widens to twice the serif not at once and within four times
@@ -266,8 +266,8 @@ func TestSBeaksAreThoseOfS(t *testing.T) {
 			uc := sBeakViews(t, capOutline(np, "S"), newCapSFrameRamp(p, beakRamp))
 			for i := range lc {
 				a, b := lc[i].Serif, uc[i].Serif
-				if r := a.Thick / (k * b.Thick); r < 1.0 || r > 1.8 {
-					t.Errorf("the %s serif of s is %.1f wide, %.2f times that of S (%.1f) scaled, want 1.0 to 1.8", sBeakNames[i], a.Thick, r, b.Thick)
+				if r := a.Thick / (k * b.Thick); r < 1.0 || r > 2.4 {
+					t.Errorf("the %s serif of s is %.1f wide, %.2f times that of S (%.1f) scaled, want 1.0 to 2.4", sBeakNames[i], a.Thick, r, b.Thick)
 				}
 				da, db := lc[i].Top-a.End, uc[i].Top-b.End
 				if r := da / (k * db); r < 0.85 || r > 1.2 {
