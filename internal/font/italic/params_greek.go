@@ -211,7 +211,6 @@ type GreekParams struct {
 	ThetaVarEndY     float64 // its height
 	ThetaVarEndDir   float64 // its direction
 	ThetaVarEndW     float64 // its thickness over that of the end of the exit
-	EtaStartDir      float64 // the direction of the arch where it leaves the stem
 	EtaLowIn         float64 // the node of the right leg left of the right of the arch
 	EtaLowDir        float64 // its direction
 	EtaEndIn         float64 // the end of the right leg left of the right of the arch
@@ -288,15 +287,10 @@ type GreekParams struct {
 	EpsLowOutK       float64 // the curvature of the outer edge of the lower stroke at its leftmost node
 	EpsLowInK        float64 // and of the inner edge
 	EpsLo4           float64 // its end, as the angle of the parameter
-	EtaArchDrop      float64 // the top of the arch of η below the top of the round letters
 	EtaStem          float64 // the centre line of the stem of η, in the upright Greek frame
-	EtaRight         float64 // the right leg
-	EtaArchY         float64 // the centre of the arch, in x-heights
-	EtaJoinY         float64 // where the arch leaves the stem, in x-heights
+	EtaRight         float64 // the centre line of the right stem of the arch, where the leg begins, in the upright Greek frame
 	EtaLowY          float64 // the node of the right leg above the baseline, in x-heights
 	EtaFoot          float64 // the end of the right leg below the depth of the tails
-	EtaStartW        float64 // the thickness of the arch at the stem, in thins
-	EtaEndW          float64 // the thickness of the end of the right leg, in thins
 	EtaEndAngle      float64 // the angle of its cut
 	IotaTopW         float64 // the thickness of ι at the top, in thins
 	IotaLowW         float64 // its thickness above the foot, in thins
@@ -323,11 +317,10 @@ type GreekParams struct {
 // defaultGreek returns the starting values of the Greek letters.
 func defaultGreek() GreekParams {
 	return GreekParams{
-		EtaStartDir:      50,
 		EtaLowIn:         10,
 		EtaLowDir:        -94,
 		EtaEndIn:         3,
-		EtaEndDir:        -88,
+		EtaEndDir:        -84,
 		MuTopX:           4.5,
 		MuSwayX:          3,
 		MuSwayDir:        -92,
@@ -400,15 +393,10 @@ func defaultGreek() GreekParams {
 		EpsLowOutK:       0.009,
 		EpsLowInK:        0.012,
 		EpsLo4:           334.7,
-		EtaArchDrop:      1,
 		EtaStem:          110,
 		EtaRight:         390,
-		EtaArchY:         0.4799,
-		EtaJoinY:         0.65,
 		EtaLowY:          0.0893,
 		EtaFoot:          22,
-		EtaStartW:        1.05,
-		EtaEndW:          1.26,
 		EtaEndAngle:      8,
 		IotaTopW:         1.914,
 		IotaLowW:         2.009,

@@ -293,40 +293,30 @@ func epsilonC(f greekFrame) []stroke.Stroke {
 	}
 }
 
-// etaC draws η: a stem which begins in the entry of the italic n, an arch
-// from the stem to the right leg, which descends below the baseline in a
-// slight S into a soft taper whose end points a little to the right.
+// etaC draws η: the stem of the italic n with its entry and plain foot, and
+// the arch of n down to its shoulder, from where the right leg descends below
+// the baseline in a slight S, as thick as the stem, to a cut.  The stem and
+// the arch are drawn in the upright description of the italic, the leg in
+// the upright Greek frame.
 func etaC(f greekFrame) []stroke.Stroke {
-	g := f.p.Gk
-	p := f.p
-	x, o := f.x, f.o
-	yt := x + o - f.wh/2
-	// The stem is drawn in the upright description of the italic; ent is
-	// its centre line in the upright Greek frame, where the arch finds it.
+	p, g := f.p, f.p.Gk
 	edge := g.EtaStem*f.sx - p.Stem/2
-	stem := stroke.Stroke{
-		Nodes: append(p.entry(edge, p.XHeight), p.stemNode(edge+p.Stem/2, 0)),
-		Start: round,
-		End:   stroke.End{Kind: stroke.Cut},
-	}
-	ent := make([]stroke.Node, len(stem.Nodes))
-	for i, nd := range stem.Nodes {
-		nd.P.X /= f.sx
-		ent[i] = nd
-	}
 	rx := g.EtaRight
-	x0 := stroke.CentreX(ent, 200/448.0*x)
-	cy := g.EtaArchY * x
-	aa, bb := (rx-x0)/2, yt-g.EtaArchDrop-cy
-	join := g.EtaJoinY * x
-	arch := f.stroke([]stroke.Node{
-		gn(stroke.CentreX(ent, join), join, g.EtaStartDir, f.thin(g.EtaStartW)),
-		stroke.EllipseNode(x0+aa, cy, aa, bb, 0, false),
-		stroke.EllipseNode(x0+aa, cy, aa, bb, -90, false),
-		gs(rx-g.EtaLowIn, g.EtaLowY*x, g.EtaLowDir, auto),
-		gn(rx-g.EtaEndIn, -f.p.TailDepth-g.EtaFoot, g.EtaEndDir, f.thin(g.EtaEndW)),
-	}, ghidden, stroke.End{Kind: stroke.Cut, Line: true, Angle: g.EtaEndAngle})
-	return []stroke.Stroke{stem, arch}
+	arch := thinRise(p, stroke.Stroke{Nodes: p.archNodes(edge, rx*f.sx-p.Stem/2)})
+	nodes := arch.Nodes[:3]
+	for _, nd := range []stroke.Node{
+		gs(rx-g.EtaLowIn, g.EtaLowY*f.x, g.EtaLowDir, auto),
+		gn(rx-g.EtaEndIn, -p.TailDepth-g.EtaFoot, g.EtaEndDir, auto),
+	} {
+		nodes = append(nodes, f.node(nd))
+	}
+	for i := 2; i < len(nodes); i++ {
+		nodes[i].W, nodes[i].DW = p.across(p.Stem), 0
+	}
+	return []stroke.Stroke{
+		p.stem(edge, p.XHeight, false),
+		{Nib: p.nib(), Nodes: nodes, Start: hidden, End: f.end(stroke.End{Kind: stroke.Cut, Line: true, Angle: g.EtaEndAngle})},
+	}
 }
 
 // iotaC draws ι: a stem which grows heavier towards the top and bends at the
