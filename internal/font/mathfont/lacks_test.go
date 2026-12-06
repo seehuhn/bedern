@@ -75,7 +75,7 @@ func TestLackingRanges(t *testing.T) {
 	if err := WriteLacking(&buf, gs, known); err != nil {
 		t.Fatal(err)
 	}
-	for _, want := range []string{`\def\BedernMathLackedAlphabets{cal,`, `"2200-"2201`, `\setBedernMathSecond`} {
+	for _, want := range []string{`\def\BedernMathLackedAlphabets{cal/latin,scr/latin,bfcal,`, `"2200-"2201`, `\setBedernMathSecond`} {
 		if !strings.Contains(buf.String(), want) {
 			t.Errorf("the file lacks %q:\n%s", want, buf.String())
 		}

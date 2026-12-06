@@ -74,7 +74,7 @@ func greekUpright(p design.Params) ([]Glyph, error) {
 	gs = append(gs, vs...)
 	out := make([]Glyph, len(gs))
 	for i, g := range gs {
-		out[i] = Glyph{Name: fmt.Sprintf("uni%04X", g.Rune), Rune: g.Rune, Advance: g.Advance, Path: g.Path, Class: Ord}
+		out[i] = greekGlyph(g)
 	}
 	return out, nil
 }

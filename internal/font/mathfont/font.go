@@ -71,30 +71,7 @@ func BoldStyle() design.Style {
 // their ink.
 func Glyphs(p design.Params) ([]Glyph, error) {
 	r := newRoman(p)
-	names := append([]string{".notdef", "space"}, romanNames()...)
-	out := make([]Glyph, len(names))
-	var wg sync.WaitGroup
-	for i, n := range names {
-		wg.Add(1)
-		go func() {
-			defer wg.Done()
-			path, adv := r.get(n)
-			g := Glyph{Name: n, Advance: math.Round(adv), Path: path, Class: Ord, Like: n}
-			if accentNames[n] {
-				g.Path, g.Advance = withSides(path.Round(), 0, 0)
-				g.Class = Accent
-			}
-			out[i] = g
-		}()
-	}
-	wg.Wait()
-	runes := map[string]rune{}
-	for _, e := range glyphTable() {
-		runes[e.name] = e.r
-	}
-	for i := range out {
-		out[i].Rune = runes[out[i].Name]
-	}
+	out := romanGlyphs(r)
 	out = append(out, derived(r)...)
 	out = append(out, greekCaps(r)...)
 	set := italicSetOf(p)
@@ -118,17 +95,10 @@ func Glyphs(p design.Params) ([]Glyph, error) {
 		return nil, err
 	}
 	out = append(out, up...)
-	sizes, variants, parts, err := delimGlyphs(p)
+	sizes, err := sizeDelimiters(out, p)
 	if err != nil {
 		return nil, err
 	}
-	variants["slash"] = []string{"slash.v1"}
-	variants["backslash"] = []string{"backslash.v1"}
-	for i := range out {
-		out[i].Variants = variants[out[i].Name]
-		out[i].Parts = parts[out[i].Name]
-	}
-	placeDelimiters(out, p.Punct.MathAxis)
 	out = append(out, sizes...)
 	ops, err := operatorGlyphs(p)
 	if err != nil {
@@ -142,6 +112,26 @@ func Glyphs(p design.Params) ([]Glyph, error) {
 	out = append(out, sg...)
 	out = append(out, dsGlyphs(p)...)
 	out = append(out, partialItalic(set))
+	scr, err := scriptGlyphs(set)
+	if err != nil {
+		return nil, err
+	}
+	out = append(out, scr...)
+	tt, err := tierTwoGlyphs(p)
+	if err != nil {
+		return nil, err
+	}
+	out = append(out, tt...)
+	dg, dparts, err := extraGlyphs(p, set)
+	if err != nil {
+		return nil, err
+	}
+	out = append(out, dg...)
+	for i := range out {
+		if ps, ok := dparts[out[i].Name]; ok {
+			out[i].Parts = ps
+		}
+	}
 	hg, hc, err := horizontalGlyphs(p)
 	if err != nil {
 		return nil, err

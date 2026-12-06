@@ -166,6 +166,7 @@ type arrowParts struct {
 	single chevron // the head of →
 	double chevron // the head of ⇒
 	gap    float64 // the white between the shafts of ⇒
+	cell   *Cell   // the sizes of the arrows of a cell, or nil
 }
 
 func newArrowParts(r *roman) arrowParts {
@@ -173,21 +174,39 @@ func newArrowParts(r *roman) arrowParts {
 	t := p.MathThick
 	w := math.Round(barbShare * t)
 	bend := barbBend * math.Pi / 180
-	single := chevronOfLength(headHeight/2, headLength, bend, p.MathVertexFlat, w)
+	hh, hl := headHeight, float64(headLength)
+	if r.cell != nil && r.cell.HeadHeight > 0 {
+		hh, hl = r.cell.HeadHeight, r.cell.HeadLength
+	}
+	single := chevronOfLength(hh/2, hl, bend, p.MathVertexFlat, w)
 	// The head of ⇒ is that of → grown by the white of the equals, with the
 	// same angles.
-	double := newChevron(headHeight/2+p.EqualsGap/2, single.a0, single.a1, p.MathVertexFlat, w)
-	return arrowParts{t: t, single: single, double: double, gap: p.EqualsGap}
+	double := newChevron(hh/2+p.EqualsGap/2, single.a0, single.a1, p.MathVertexFlat, w)
+	return arrowParts{t: t, single: single, double: double, gap: p.EqualsGap, cell: r.cell}
+}
+
+// length returns the ink width of the arrow which the maths font draws w
+// wide: w itself, or for a cell the width of its arrows or of its long
+// arrows, by which of the two w is nearer.
+func (a arrowParts) length(w float64) float64 {
+	switch {
+	case a.cell == nil || a.cell.Arrow == 0:
+		return w
+	case w > (arrowWidth+longArrowWidth)/2:
+		return w * a.cell.LongArrow / longArrowWidth
+	default:
+		return w * a.cell.Arrow / arrowWidth
+	}
 }
 
 // arrow returns the ink of an arrow of the given ink width on the axis at
 // y = 0, its tail at x = 0, with a head at the right end and, if both is
 // true, at the left end; double gives the double arrow.
 func (a arrowParts) arrow(width float64, double, both bool) outline.Path {
-	ch, shafts := a.single, [][2]float64{{-a.t / 2, a.t / 2}}
+	width = a.length(width)
+	ch, shafts := a.single, a.shafts(double)
 	if double {
 		ch = a.double
-		shafts = [][2]float64{{-a.gap/2 - a.t, -a.gap / 2}, {a.gap / 2, a.gap/2 + a.t}}
 	}
 	parts := []outline.Path{shifted(ch.path(), width, 0)}
 	x0, x1 := 0.0, width+ch.shaftEnd(a.shaftSpan(double))
@@ -283,10 +302,11 @@ func mapstochar(r *roman) (outline.Path, float64) {
 // the straight runs without a jump of curvature.
 func hookArrow(a arrowParts, r *roman) outline.Path {
 	t := a.t
-	rad := (hookTop - t/2) / 2 // half the height of the centre line of the hook
-	x := t/2 + hookStretch*rad // the abscissa of the ends of the bend
 	ch := a.single
-	end := arrowWidth + ch.shaftEnd(0, t/2)
+	top, width := hookTop*ch.h/(headHeight/2), a.length(arrowWidth)
+	rad := (top - t/2) / 2     // half the height of the centre line of the hook
+	x := t/2 + hookStretch*rad // the abscissa of the ends of the bend
+	end := width + ch.shaftEnd(0, t/2)
 	hook := glyphs.Stroke([]glyphs.Station{
 		{X: end, Y: 0, Dir: 180, W: t, Flat: true},
 		{X: x, Y: 0, Dir: 180, W: t},
@@ -294,7 +314,7 @@ func hookArrow(a arrowParts, r *roman) outline.Path {
 		{X: x, Y: 2 * rad, Dir: 0, W: t, Flat: true},
 		{X: x + hookEnd*rad, Y: 2 * rad, Dir: 0, W: t},
 	})
-	return glyphs.Union(shifted(ch.path(), arrowWidth, 0), hook)
+	return glyphs.Union(shifted(ch.path(), width, 0), hook)
 }
 
 // vectorAccent draws the vector accent U+20D7: the arrow → run with vecShare

@@ -24,6 +24,17 @@ func penNib(p design.Params) *stroke.Nib {
 	return &stroke.Nib{Major: penMajor, Minor: penMinor, Angle: penAngle}
 }
 
+// weightedNib returns the pen of the Greek grown with the weights of p over
+// those of the regular: its thickest line with the stem, its thinnest with
+// the cube root of the product of the stem and the thin stroke.  For the
+// regular it is penNib.
+func weightedNib(p design.Params) *stroke.Nib {
+	reg := design.Regular()
+	major := penMajor * p.Stem / reg.Stem
+	minor := penMinor * math.Cbrt(p.Stem*p.ThinLower/(reg.Stem*reg.ThinLower))
+	return &stroke.Nib{Major: major, Minor: math.Min(minor, major), Angle: penAngle}
+}
+
 // penWidth returns the thickness which the pen gives to a stroke travelling
 // in the direction dir (degrees).
 func penWidth(b *stroke.Nib, dir float64) float64 {

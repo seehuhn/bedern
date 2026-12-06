@@ -72,7 +72,21 @@ func Variants(p design.Params) ([]Letter, error) {
 // Build builds the letters of the string only, which are letters of the
 // alphabet.
 func Build(p design.Params, only string) ([]Letter, error) {
+	return build(newCtx(p), only)
+}
+
+// BuildFor is Build for the fonts whose letters are heavier or lighter than
+// the regular's and narrower: the pen grows with the weights of p over those
+// of the regular (weightedNib), and the centre lines of the strokes are
+// narrowed by the factor narrow, which keeps the thickness of the strokes.
+func BuildFor(p design.Params, only string, narrow float64) ([]Letter, error) {
 	c := newCtx(p)
+	c.pen = weightedNib(p)
+	c.narrow = narrow
+	return build(c, only)
+}
+
+func build(c *ctx, only string) ([]Letter, error) {
 	var rs []rune
 	for _, r := range alphabet + variants {
 		if draw[r] != nil && containsRune(only, r) {
@@ -87,6 +101,9 @@ func Build(p design.Params, only string) ([]Letter, error) {
 		go func() {
 			defer wg.Done()
 			l := draw[r](c)
+			if c.narrow != 0 && c.narrow != 1 {
+				l = narrowed(l, c.narrow)
+			}
 			for i := range l.strokes {
 				if l.strokes[i].Nib == nil {
 					l.strokes[i].Nib = c.pen
@@ -149,6 +166,12 @@ const alphabet = "αβγδεζηθικλμνξοπρσςτυφχψω"
 // variants are the variant letters, at their code points in the Greek block.
 const variants = "ϵϑϰϕϱϖ"
 
+// Alphabet and VariantLetters are the letters which Build draws.
+const (
+	Alphabet       = alphabet
+	VariantLetters = variants
+)
+
 // draw holds the function which draws each letter; every letter has its own
 // file, which registers it here in an init function.
 var draw = map[rune]func(c *ctx) letter{}
@@ -163,6 +186,9 @@ type ctx struct {
 	desc float64     // the depth of the descenders, negative
 	thin float64     // the thin of the roman
 	stem float64     // a stem of the roman
+	// narrow, if not zero, is the factor by which the centre lines are
+	// narrowed (BuildFor).
+	narrow float64
 }
 
 func newCtx(p design.Params) *ctx {
@@ -186,3 +212,32 @@ var (
 	cut    = stroke.End{Kind: stroke.Cut}
 	hidden = stroke.End{Kind: stroke.Cut, Hidden: true}
 )
+
+// narrowed returns the letter with the centre lines of its strokes narrowed
+// by the factor k in x.  The directions and the curvatures given are those
+// of the narrowed centre line (an affine map multiplies the curvature by its
+// determinant over the cube of the stretch of the tangent); the thicknesses
+// stay.
+func narrowed(l letter, k float64) letter {
+	out := letter{adv: l.adv * k}
+	for _, st := range l.strokes {
+		nodes := make([]stroke.Node, len(st.Nodes))
+		for i, nd := range st.Nodes {
+			t := nd.Dir * math.Pi / 180
+			c, s := math.Cos(t), math.Sin(t)
+			stretch := math.Pow(k*k*c*c+s*s, 1.5)
+			nd.P.X *= k
+			nd.Dir = math.Atan2(s, k*c) * 180 / math.Pi
+			if !math.IsNaN(nd.K) {
+				nd.K = k * nd.K / stretch
+			}
+			if nd.Edge != nil {
+				nd.Edge = &stroke.EdgeK{Right: k * nd.Edge.Right / stretch, Left: k * nd.Edge.Left / stretch}
+			}
+			nodes[i] = nd
+		}
+		st.Nodes = nodes
+		out.strokes = append(out.strokes, st)
+	}
+	return out
+}

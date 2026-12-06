@@ -173,23 +173,71 @@ func solidus(r *roman, x, y, h float64) outline.Path {
 func negated(draw func(r *roman) outline.Path) func(r *roman) outline.Path {
 	return func(r *roman) outline.Path {
 		path := draw(r)
-		neg := negationOver(r, path)
-		var first outline.Path
-		for i := 0; i <= 40; i++ {
-			dx := float64((i + 1) / 2)
-			if i%2 == 1 {
-				dx = -dx
-			}
-			u := glyphs.Union(path, shifted(neg, dx, 0))
-			if i == 0 {
-				first = u
-			}
-			if !hasShortSeg(u.Round()) {
-				return u
+		return crossedBy(path, negationOver(r, path))
+	}
+}
+
+// crossedBy returns the union of the path and the stroke neg, the stroke
+// moved sideways by the least number of units, at most 20, which leaves no
+// short segment.  A shift which leaves a node of the path on an edge of the
+// stroke, where the union cannot tell inside from outside, is not taken.
+func crossedBy(path, neg outline.Path) outline.Path {
+	var first outline.Path
+	for i := 0; i <= 40; i++ {
+		dx := float64((i + 1) / 2)
+		if i%2 == 1 {
+			dx = -dx
+		}
+		n := shifted(neg, dx, 0)
+		if !nodesClear(path, n) {
+			continue
+		}
+		u := glyphs.Union(path, n)
+		if first == nil {
+			first = u
+		}
+		if !hasShortSeg(u.Round()) {
+			return u
+		}
+	}
+	return first
+}
+
+// nodeClearance is the least distance of a node of a sign from an edge of
+// the stroke which crosses it.
+const nodeClearance = 0.5
+
+// nodesClear reports whether every node of the path lies at least
+// nodeClearance from every edge of the polygon neg.
+func nodesClear(path, neg outline.Path) bool {
+	for _, c := range path {
+		nodes := []outline.Point{c.Start}
+		for _, s := range c.Segs {
+			nodes = append(nodes, s.P3)
+		}
+		for _, e := range neg {
+			from := e.Start
+			for _, s := range closed(e).Segs {
+				for _, q := range nodes {
+					if pointSegDist(q, from, s.P3) < nodeClearance {
+						return false
+					}
+				}
+				from = s.P3
 			}
 		}
-		return first
 	}
+	return true
+}
+
+// pointSegDist returns the distance of q from the line segment from a to b.
+func pointSegDist(q, a, b outline.Point) float64 {
+	dx, dy := b.X-a.X, b.Y-a.Y
+	t := 0.0
+	if l := dx*dx + dy*dy; l > 0 {
+		t = math.Max(0, math.Min(1, ((q.X-a.X)*dx+(q.Y-a.Y)*dy)/l))
+	}
+	return math.Hypot(q.X-a.X-t*dx, q.Y-a.Y-t*dy)
 }
 
 // minSeg is the shortest segment which the fairness analysis accepts
@@ -426,11 +474,17 @@ func starSign(r *roman) (outline.Path, float64) {
 // the angle with which a stroke turns from level to the crossing and back to
 // level in the same distance.
 func propto(r *roman) outline.Path {
+	return proptoOf(r, proptoWidth, proptoHeight, proptoLoop)
+}
+
+// proptoOf draws ∝ with the ink wShare and hShare of the width of the plus
+// wide and high and the loop lShare of the ink width wide.
+func proptoOf(r *roman, wShare, hShare, lShare float64) outline.Path {
 	p := r.p.Punct
 	t := p.MathThick
-	w, h := math.Round(proptoWidth*p.MathWidth), math.Round(proptoHeight*p.MathWidth)
+	w, h := math.Round(wShare*p.MathWidth), math.Round(hShare*p.MathWidth)
 	a := h/2 - t/2
-	xl := proptoLoop * w
+	xl := lShare * w
 	d := (w - xl) / 2
 	xc := xl + d
 	phi := 2 * math.Atan(a/d) * 180 / math.Pi

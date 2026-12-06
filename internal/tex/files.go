@@ -524,9 +524,11 @@ func Package(fonts []*Font, now time.Time) []byte {
 			fmt.Fprintf(&b, "    \\SetMathAlphabet{\\mathit}{bold}{OT1}{%s}{b}{it}\n", Family)
 		}
 	}
-	// The symbols font has no calligraphic capitals yet.
-	b.WriteString("    \\DeclareMathAlphabet{\\mathcal}{OMS}{cmsy}{m}{n}\n")
-	b.WriteString("    \\SetMathAlphabet{\\mathcal}{bold}{OMS}{cmsy}{b}{n}\n")
+	// The symbols font holds the script capitals in the positions of A to Z.
+	fmt.Fprintf(&b, "    \\DeclareMathAlphabet{\\mathcal}{OMS}{%s}{m}{n}\n", Family)
+	if hasBold {
+		fmt.Fprintf(&b, "    \\SetMathAlphabet{\\mathcal}{bold}{OMS}{%s}{b}{n}\n", Family)
+	}
 	boldLarge := ""
 	if hasBold {
 		boldLarge = fmt.Sprintf("\\SetSymbolFont{largesymbols}{bold}{OMX}{%s}{b}{n}", Family)

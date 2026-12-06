@@ -413,7 +413,7 @@ func vecGlyphs(r *roman) ([]Glyph, map[string]construction) {
 // for each arrow its tail, the extender and its head, where the tail of →
 // and ⇒ is the end of the minus or the equals, that of ↔ and ⇔ the head
 // mirrored, the tail of ↦ its bar with the shaft hRun long and that of ↪
-// its hook with the shaft hRun long beyond it; for the minus and the equals
+// its hook with the shaft hRun long beyond it (that of ↩ the hook mirrored); for the minus and the equals
 // an end hRun long at either side of the extender.
 func arrowAssemblies(r *roman) ([]Glyph, map[string]construction) {
 	p := r.p
@@ -454,6 +454,7 @@ func arrowAssemblies(r *roman) ([]Glyph, map[string]construction) {
 		{X: x + hookEnd*rad, Y: 2 * rad, Dir: 0, W: t},
 	})
 	add("uni21AA.left", hook, hkw)
+	add("uni21A9.right", mirroredPart(hook, hkw), hkw)
 
 	ext := func(n string) Part {
 		return Part{Name: n, StartConn: hConn, EndConn: hConn, FullAdvance: hExt, Extender: true}
@@ -468,6 +469,7 @@ func arrowAssemblies(r *roman) ([]Glyph, map[string]construction) {
 	cons["uni21D4"] = construction{Parts: []Part{first("uni21D0.left", dw), ext("equal.ext"), last("uni21D2.right", dw)}}
 	cons["uni21A6"] = construction{Parts: []Part{first("uni21A6.left", bw), ext("minus.ext"), last("uni2192.right", sw)}}
 	cons["uni21AA"] = construction{Parts: []Part{first("uni21AA.left", hkw), ext("minus.ext"), last("uni2192.right", sw)}}
+	cons["uni21A9"] = construction{Parts: []Part{first("uni2190.left", sw), ext("minus.ext"), last("uni21A9.right", hkw)}}
 	for _, n := range []string{"minus", "equal"} {
 		cons[n] = construction{Parts: []Part{first(n+".end", hRun), ext(n + ".ext"), last(n+".end", hRun)}}
 	}

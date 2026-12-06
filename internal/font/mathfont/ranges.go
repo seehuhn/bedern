@@ -24,7 +24,7 @@ func inRange(g Glyph) bool {
 	switch {
 	case g.Rune <= ' ' || remapped[g.Rune]:
 		return false
-	case delimiterNames[g.Name] && len(g.Variants) == 0:
+	case delimiterNames[g.Name] && len(g.Variants) == 0, unsizedDelimiters[g.Name]:
 		return false
 	}
 	return true
@@ -67,6 +67,13 @@ var alphabets = []struct {
 	{runs(0x1D6E2, 0x1D6FA), "it/Greek"},
 	{runs(0x1D6FC, 0x1D714), "it/greek"},
 	{doubleStruckCapitals(), "bb/Latin"},
+	{scriptCapitals(), "scr/Latin"}, {scriptCapitals(), "cal/Latin"},
+	{runs(0x1D400, 0x1D419), "bfup/Latin"}, {runs(0x1D41A, 0x1D433), "bfup/latin"},
+	{runs(0x1D7CE, 0x1D7D7), "bfup/num"},
+	{append(runs(0x1D6A8, 0x1D6B8), runs(0x1D6BA, 0x1D6C0)...), "bfup/Greek"},
+	{runs(0x1D468, 0x1D481), "bfit/Latin"}, {runs(0x1D482, 0x1D49B), "bfit/latin"},
+	{append(runs(0x1D71C, 0x1D72C), runs(0x1D72E, 0x1D734)...), "bfit/Greek"},
+	{runs(0x1D736, 0x1D74E), "bfit/greek"},
 }
 
 // doubleStruckCapitals returns the code points of the double-struck capitals A
@@ -221,6 +228,21 @@ func WriteRanges(w io.Writer, gs []Glyph) error {
 	}
 	if has[0x221A] {
 		primes = append(primes, "  \\Umathcode\"221A=0 \\BedernMathFamily\\space\"221A \\relax\n")
+	}
+	// The delimiter codes of the slash, the backslash and the vertical arrows
+	// point at the font, so that \left, \big and the like reach their sizes
+	// and assemblies (the codes unicode-math sets belong to the font loaded
+	// first).
+	for _, c := range []rune{'/', '\\', 0x2191, 0x2193, 0x2195, 0x21D1, 0x21D3, 0x21D5} {
+		if has[c] {
+			primes = append(primes, fmt.Sprintf("  \\Udelcode\"%X=\\BedernMathFamily\\space\"%X \\relax\n", c, c))
+		}
+	}
+	// \mathbf is by default a font switch which leaves the Greek letters and
+	// the digits of a ranged font out; as \symbf it reaches the bold
+	// alphabets of the font.
+	if has[0x1D400] {
+		primes = append(primes, "  \\unimathsetup{mathbf=sym}\n")
 	}
 	_, err := fmt.Fprintf(w, `\def\BedernMathRanges{%s}
 \def\BedernMathFamily{\number\numexpr(\Umathcodenum"%X-8388608)/16777216\relax}

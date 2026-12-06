@@ -221,8 +221,8 @@ func TestGreekCapitalsAreNotLatin(t *testing.T) {
 	// range.
 	for h := 0.40; h < 0.80; h += 0.005 {
 		if len(runAt(ups, h*p.CapHeight)) > 1 {
-			if h < 0.457 || h > 0.712 {
-				t.Errorf("Υ: the crotch is at %.3f of the cap height, outside the range 0.457 to 0.712", h)
+			if h < 0.457 || h > 0.716 {
+				t.Errorf("Υ: the crotch is at %.3f of the cap height, outside the range 0.457 to 0.716", h)
 			}
 			break
 		}

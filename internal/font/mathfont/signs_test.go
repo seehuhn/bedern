@@ -22,7 +22,8 @@ import (
 var waves = map[string]int{"uni223C": 1, "uni2248": 2, "uni2243": 1, "uni2245": 1,
 	"uni2A85": 2, "uni2A86": 2, "uni2A89": 2, "uni2A8A": 2, "uni2AB9": 2, "uni2ABA": 2,
 	"uni227E": 1, "uni227F": 1, "uni22E6": 1, "uni22E7": 1, "uni22E8": 1, "uni22E9": 1,
-	"uni2242": 1, "uni224A": 2, "uni2247": 1, "uni223D": 1, "uni22CD": 1, "uni2240": 1}
+	"uni2242": 1, "uni224A": 2, "uni2247": 1, "uni223D": 1, "uni22CD": 1, "uni2240": 1,
+	"uni2272": 1, "uni2273": 1, "uni2AB7": 2, "uni2AB8": 2, "uni223C.thick": 1, "uni2248.thick": 2}
 
 // squiggles gives the number of inflections of each edge of the squiggle of
 // ↝ and ↭ (slotarrows.go), which lie anywhere along it.

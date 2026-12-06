@@ -117,6 +117,8 @@ type roman struct {
 	// takes, where it differs from the height it is drawn at (braceProportions
 	// in braces.go); zero means the height it is drawn at.
 	nominal float64
+	// cell, if not nil, gives the sizes of the arrows (Upright).
+	cell *Cell
 }
 
 type romanGlyph struct {

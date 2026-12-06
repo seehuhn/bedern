@@ -33,8 +33,11 @@ const (
 	deltaApex = 0.477
 	// deltaBase: the base of Δ over the bar of the arms.
 	deltaBase = 1.25
-	// greekBar: the bars of Ξ and of Θ over the bar of the arms of E.
-	greekBar = 1.55
+	// greekBar: the bars of Ξ and of Θ over the bar of the arms of E, and
+	// greekBarStem the most they are over the stem of the capitals, which
+	// bounds them where the arms are almost as heavy as the stems.
+	greekBar     = 1.55
+	greekBarStem = 0.85
 	// thetaBar: the bar of Θ over the width of the counter of O;
 	// thetaBarHeight its middle over the cap height.
 	thetaBar       = 0.657
@@ -367,7 +370,7 @@ func capTheta(r *roman) (outline.Path, float64) {
 	o, adv := r.get("O")
 	cx := c.SideRoundLeft + c.OWidth/2
 	half := math.Round(thetaBar*(c.OWidth-2*c.Round)) / 2
-	t := math.Round(greekBar * c.Bar)
+	t := greekBarOf(p)
 	y := math.Round(thetaBarHeight*p.CapHeight - t/2)
 	reach := math.Round(thetaReach * c.MiddleReach)
 	bar := barOutline(p, cx-half, cx+half, y, y+t, reach, reach)
@@ -385,7 +388,7 @@ func capXi(r *roman) (outline.Path, float64) {
 	c := p.Caps
 	cap := p.CapHeight
 	w := math.Round(xiInk * hInk(p))
-	t := math.Round(greekBar * c.Bar)
+	t := greekBarOf(p)
 	m := math.Round(xiMiddle*w) / 2
 	y := c.HBarHeight - t/2
 	path := outline.Path{
@@ -427,7 +430,7 @@ func capSigma(r *roman) (outline.Path, float64) {
 	d := p.CapDiag
 	cap := p.CapHeight
 	w := math.Round(sigmaInk * hInk(p))
-	tb, bb := c.Bar, math.Round(greekBar*c.Bar)
+	tb, bb := c.Bar, greekBarOf(p)
 	v := pt(math.Round(sigmaVertex*w), cap/2)
 	topEnd, botEnd := math.Round(sigmaTop/sigmaBottom*w), w
 	// The lines of the diagonals: the outer edge of the thick one through the
@@ -495,7 +498,7 @@ func capOmega(r *roman) (outline.Path, float64) {
 	cx := w / 2
 	round := omegaRound * w
 	foot := math.Round(omegaFoot * w)
-	t := math.Round(greekBar * c.Bar)
+	t := greekBarOf(p)
 	gap := omegaGap * w
 	thin := c.RoundThin
 	top := cap + p.OvershootUpper
@@ -585,39 +588,80 @@ func capUpsilon(r *roman) (outline.Path, float64) {
 	y1 := upsilonStem * cap
 	end := pt(tip/2, upsilonEnd*cap+tip/4)
 	crest := pt(upsilonCrestAt*w, cap-thin/2)
-	// The left arm and its mirror image, whose start lies one unit lower so
-	// that the cuts at the starts of the arms, which overlap, do not run
-	// along each other.
+	// The left arm.
 	stations := []glyphs.Station{
 		{X: cx, Y: y1, Dir: 90, W: s, K: upsilonBend / s},
 		{X: crest.X, Y: crest.Y, Dir: 180, W: thin},
 		{X: end.X, Y: end.Y, Dir: 228, W: tip, ArcEnd: true},
 	}
-	var mirror []glyphs.Station
-	for _, st := range stations {
-		st.X, st.Dir, st.K = w-st.X, 180-st.Dir, -st.K
-		mirror = append(mirror, st)
-	}
-	mirror[0].Y--
-	left := glyphs.Stroke(stations)
-	right := glyphs.Stroke(mirror)
-	arms := glyphs.Union(left, right)
-	// The arms stand on the top of the stem, whose cut they share: the
-	// contour of the stem runs up its right edge, round the arms and down its
-	// left edge.
-	l, rt := pt(cx-s/2, y1), pt(cx+s/2, y1-1)
-	a := startAt(arms[0], rt)
+	// The arms are mirror images, so that their union is the left arm cut
+	// where its inner edge reaches the axis, the crotch, and the mirror
+	// image of that: no union of the two strokes, whose cuts lie on one
+	// another at the top of the stem.  The contour of the left arm runs
+	// from the right corner of its cut up its inner edge, round its end
+	// and down its outer edge to the left corner.
+	l, rt := pt(cx-s/2, y1), pt(cx+s/2, y1)
+	arm := startAt(glyphs.Stroke(stations)[0], rt)
+	crotch, outer := cutAtX(arm, cx)
 	var top []outline.Segment
-	for _, sg := range a.Segs {
+	for _, sg := range outer.Segs {
 		top = append(top, sg)
 		if near(sg.P3, l) {
 			break
 		}
 	}
-	st := startAt(glyphs.CapStemOutline(p, cx-s/2, y1-1, j, j, 0, 0)[0], rt)
-	segs := append(top, st.Segs[1:]...)
-	path := append(outline.Path{merged(outline.Contour{Start: rt, Segs: segs})}, arms[1:]...)
+	// The right arm, from the right corner to the crotch, is the mirror
+	// image of the left arm from the crotch to the left corner, reversed.
+	// mirroredX reverses the piece, closed by a line from the crotch to
+	// the right corner, which is left out.
+	right := mirroredX(outline.Path{{Start: crotch, Segs: top}}, cx)[0]
+	right.Segs = right.Segs[1:]
+	// The arms stand on the top of the stem, whose cut they share: the
+	// contour of the stem runs up its right edge, round the arms and down its
+	// left edge.
+	st := startAt(glyphs.CapStemOutline(p, cx-s/2, y1, j, j, 0, 0)[0], rt)
+	segs := append(append(right.Segs, top...), st.Segs[1:]...)
+	path := outline.Path{merged(outline.Contour{Start: rt, Segs: segs})}
 	return withSides(path, p.CapDiag.SideY.Left, p.CapDiag.SideY.Right)
+}
+
+// greekBarOf returns the thickness of the bars of Θ, Ξ, Σ and Ω.
+func greekBarOf(p design.Params) float64 {
+	return math.Round(math.Min(greekBar*p.Caps.Bar, greekBarStem*p.Caps.Stem))
+}
+
+// cutAtX returns the point at which the contour c, which starts right of
+// the line x = x0, first crosses it, and the rest of the contour from that
+// point.
+func cutAtX(c outline.Contour, x0 float64) (outline.Point, outline.Contour) {
+	from := c.Start
+	for i, sg := range c.Segs {
+		if from.X > x0 && sg.P3.X <= x0 {
+			at := func(t float64) outline.Point { return segmentAt(from, sg, t) }
+			lo, hi := 0.0, 1.0
+			for range 60 {
+				if mid := (lo + hi) / 2; at(mid).X > x0 {
+					lo = mid
+				} else {
+					hi = mid
+				}
+			}
+			_, rest, q := splitSegment(from, sg, hi)
+			return q, outline.Contour{Start: q, Segs: append([]outline.Segment{rest}, c.Segs[i+1:]...)}
+		}
+		from = sg.P3
+	}
+	panic("mathfont: the contour does not cross the line")
+}
+
+// segmentAt returns the point at t of the segment sg which starts at p0.
+func segmentAt(p0 outline.Point, sg outline.Segment, t float64) outline.Point {
+	if !sg.IsCurve {
+		return pt(p0.X+t*(sg.P3.X-p0.X), p0.Y+t*(sg.P3.Y-p0.Y))
+	}
+	u := 1 - t
+	a, b, c, d := u*u*u, 3*u*u*t, 3*u*t*t, t*t*t
+	return pt(a*p0.X+b*sg.P1.X+c*sg.P2.X+d*sg.P3.X, a*p0.Y+b*sg.P1.Y+c*sg.P2.Y+d*sg.P3.Y)
 }
 
 // intendedCapFinding returns the reason if a finding of the fairness

@@ -162,7 +162,7 @@ func harpoonPath(ch chevron, t, w float64) outline.Path {
 // harpoon draws ⇀, the barb above the shaft, arrowWidth wide.
 func harpoon(r *roman) outline.Path {
 	a := newArrowParts(r)
-	return harpoonPath(a.single, a.t, arrowWidth)
+	return harpoonPath(a.single, a.t, a.length(arrowWidth))
 }
 
 // pairOf returns the construction of two arrows above each other, their
@@ -314,18 +314,67 @@ func multimap(r *roman) outline.Path {
 	return glyphs.Union(outline.Path{box(0, -t/2, w+t/2, t/2)}, ring(pt(w+rad, 0), rad, t))
 }
 
-// lonelyHead draws the head of → alone, pointing up (OMX slot 0x78) or
-// down.
+// lonelyHead draws the head of → pointing up (OMX slot 0x78) or down with the
+// stub of its shaft, which reaches from the ends of the barbs to the
+// crotch, so that the extender (arrowExt) set below it joins it; the ink
+// starts on the baseline.
 func lonelyHead(up bool) func(r *roman) (outline.Path, float64) {
+	return headPiece(false, up)
+}
+
+// doubleHead is lonelyHead for the head of ⇒ with the stubs of its two
+// shafts (OMX slots 0x7E and 0x7F).
+func doubleHead(up bool) func(r *roman) (outline.Path, float64) {
+	return headPiece(true, up)
+}
+
+func headPiece(double, up bool) func(r *roman) (outline.Path, float64) {
 	return func(r *roman) (outline.Path, float64) {
 		a := newArrowParts(r)
+		ch := a.single
+		if double {
+			ch = a.double
+		}
+		path := ch.path()
+		x0, _, _, _ := path.BBox()
+		for _, s := range a.shafts(double) {
+			path = glyphs.Union(path, outline.Path{box(x0, s[0], ch.shaftEnd(a.shaftSpan(double)), s[1])})
+		}
 		turn := math.Pi / 2
 		if !up {
 			turn = -turn
 		}
-		path := rotated(a.single.path(), pt(0, 0), turn)
-		return signSides(r, onAxisPath(r, path))
+		path = rotated(path, pt(0, 0), turn)
+		// The piece stands on the baseline, as the other parts of the
+		// assemblies do, so that the parts of the MATH table stack by their ink.
+		_, y0, _, _ := path.BBox()
+		return signSides(r, shifted(path, 0, -y0))
 	}
+}
+
+// arrowExt draws the extender of the vertical arrows: the shaft of ↑ (or the
+// two shafts of ⇑ if double is set) extender long, on the same line as the
+// shaft of the head piece.
+func arrowExt(double bool) func(r *roman) (outline.Path, float64) {
+	return func(r *roman) (outline.Path, float64) {
+		head, adv := headPiece(double, true)(r)
+		x0, _, x1, _ := head.BBox()
+		xm := (x0 + x1) / 2
+		a := newArrowParts(r)
+		var path outline.Path
+		for _, s := range a.shafts(double) {
+			path = append(path, box(xm+s[0], 0, xm+s[1], extender))
+		}
+		return path, adv
+	}
+}
+
+// shafts returns the edges across of the shafts of an arrow about its axis.
+func (a arrowParts) shafts(double bool) [][2]float64 {
+	if double {
+		return [][2]float64{{-a.gap/2 - a.t, -a.gap / 2}, {a.gap / 2, a.gap/2 + a.t}}
+	}
+	return [][2]float64{{-a.t / 2, a.t / 2}}
 }
 
 // slotArrowDerivations are the arrows of the slots, in the order of the
@@ -350,9 +399,9 @@ var slotArrowDerivations = []derivation{
 	{"uni21B6", 0x21B6, Rel, "minus", arrowLike(curved, true, 0)},
 	{"uni21BB", 0x21BB, Rel, "minus", arrowLike(circleArrow, false, 0)},
 	{"uni21BA", 0x21BA, Rel, "minus", arrowLike(circleArrow, true, 0)},
-	{"uni21C1", 0x21C1, Rel, "minus", arrowLike(upsideDown(harpoon), false, 0)},
-	{"uni21BC", 0x21BC, Rel, "minus", arrowLike(harpoon, true, 0)},
-	{"uni21BD", 0x21BD, Rel, "minus", arrowLike(upsideDown(harpoon), true, 0)},
+	{"uni21C1", 0x21C1, Rel, "minus", shaftOnAxis(upsideDown(harpoon), false)},
+	{"uni21BC", 0x21BC, Rel, "minus", shaftOnAxis(harpoon, true)},
+	{"uni21BD", 0x21BD, Rel, "minus", shaftOnAxis(upsideDown(harpoon), true)},
 	{"uni21BE", 0x21BE, Rel, "minus", arrowLike(upsideDown(harpoon), false, math.Pi/2)},
 	{"uni21BF", 0x21BF, Rel, "minus", arrowLike(harpoon, false, math.Pi/2)},
 	{"uni21C2", 0x21C2, Rel, "minus", arrowLike(harpoon, false, -math.Pi/2)},
@@ -371,4 +420,8 @@ var slotArrowDerivations = []derivation{
 	{"arrowaxisright", ArrowAxisRightRune, Ord, "minus", arrowLike(plain(halfArrowWidth, false, false), false, 0)},
 	{"uni2191.top", 0, Ord, "minus", lonelyHead(true)},
 	{"uni2193.bot", 0, Ord, "minus", lonelyHead(false)},
+	{"uni2191.ext", 0, Ord, "minus", arrowExt(false)},
+	{"uni21D1.ext", 0, Ord, "minus", arrowExt(true)},
+	{"uni21D1.top", 0, Ord, "minus", doubleHead(true)},
+	{"uni21D3.bot", 0, Ord, "minus", doubleHead(false)},
 }

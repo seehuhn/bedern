@@ -396,6 +396,11 @@ func circledInner(r *roman, kind string, rad, t float64) outline.Path {
 		return rotated(bar, pt(0, 0), math.Pi/4)
 	case "circ":
 		return circ(r)
+	case "minus":
+		return outline.Path{box(-reach, -t/2, reach, t/2)}
+	case "dash":
+		d := math.Round(dashShare * reach)
+		return outline.Path{box(-d, -t/2, d, t/2)}
 	case "ast":
 		path, _ := centredAsterisk(r)
 		x0, y0, x1, y1 := path.BBox()
@@ -644,15 +649,4 @@ func withWaveHalf(r *roman) outline.Path    { return withWave(1)(r) }
 
 // frown draws ⌢: an arc of the rule as wide as the plus, rising by a quarter
 // of its width.
-func frown(r *roman) outline.Path {
-	t, w := r.p.Punct.MathThick, r.p.Punct.MathWidth
-	s := w / 4
-	half := w/2 - t/2
-	rad := (half*half + s*s) / (2 * s)
-	a := math.Asin(half/rad) * 180 / math.Pi
-	return glyphs.Stroke([]glyphs.Station{
-		{X: -half, Y: 0, Dir: a, W: t, K: -1 / rad},
-		{X: 0, Y: s, Dir: 0, W: t, K: -1 / rad},
-		{X: half, Y: 0, Dir: -a, W: t, K: -1 / rad},
-	})
-}
+func frown(r *roman) outline.Path { return arcOf(r, r.p.Punct.MathWidth, 0.25) }

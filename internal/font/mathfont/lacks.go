@@ -47,11 +47,11 @@ func KnownCodePoints(table io.Reader) ([]rune, error) {
 // switches to the font of its alphabet, which the code points of the alphabet
 // in a range do not give it; the range names the alphabets as well as
 // the code points.  A lacked alphabet of a style which the font has in part
-// would be named by style and alphabet, but the only ones, the double-struck
-// lowercase and figures, cannot be named: with bb/latin or bb/num in the
+// is named by style and alphabet, as the script lowercase; the double-struck
+// lowercase and figures cannot be named: with bb/latin or bb/num in the
 // range \mathbb sets no double-struck letter at all.
 var lackedAlphabets = []string{
-	"cal", "scr", "bfcal", "bfscr", "frak", "bffrak", "tt", "sfup", "sfit",
+	"cal/latin", "scr/latin", "bfcal", "bfscr", "frak", "bffrak", "tt", "sfup", "sfit",
 	"bfup", "bfit", "bfsfup", "bfsfit", "bbit",
 }
 

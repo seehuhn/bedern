@@ -99,7 +99,7 @@ func TestDerivedSignsPassTheChecks(t *testing.T) {
 
 // turnedFrom names the glyphs of the regular which Ⅎ and ⅁ turn, whose
 // ring and letter Ⓡ and Ⓢ take; they have no more findings than these.
-var turnedFrom = map[string]string{"uni2132": "F", "uni2141": "G", "uni24C7": "registered", "uni24C8": "registered"}
+var turnedFrom = map[string]string{"uni2201": "C", "uni2132": "F", "uni2141": "G", "uni24C7": "registered", "uni24C8": "registered"}
 
 // onAxis are the derived signs whose ink is centred on the axis.
 var onAxis = []string{

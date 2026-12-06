@@ -157,20 +157,27 @@ func gimel(r *roman) outline.Path {
 // an arc of the rule about their meeting point inside the angle, its ends in
 // the middle of the two strokes.
 func measuredAngle(r *roman) outline.Path {
+	angle, w, a := angleStrokes(r)
 	t := r.p.Punct.MathThick
-	less, _ := r.get("less")
-	lx0, ly0, lx1, ly1 := less.BBox()
-	w, h := lx1-lx0, ly1-ly0
-	a := math.Atan2(h, w)
-	a = math.Atan2(h, w-t/math.Sin(a)) // the diagonal ends at the right edge
-	run := t / math.Sin(a)
-	xt := h / math.Tan(a)
-	angle := outline.Path{polygon(pt(0, 0), pt(w, 0), pt(w, t), pt(run+t/math.Tan(a), t),
-		pt(xt+run, h), pt(xt, h))}
 	rad := angleArc * w
 	e := math.Asin(t / 2 / rad)
 	arc := arcBand(pt(0, 0), rad-t, rad, e, a-e)
 	return glyphs.Union(angle, arc)
+}
+
+// angleStrokes returns the level bar and the diagonal of ∠ and ∡ with the
+// width of the ink and the angle of the diagonal.
+func angleStrokes(r *roman) (path outline.Path, w, a float64) {
+	t := r.p.Punct.MathThick
+	less, _ := r.get("less")
+	lx0, ly0, lx1, ly1 := less.BBox()
+	w, h := lx1-lx0, ly1-ly0
+	a = math.Atan2(h, w)
+	a = math.Atan2(h, w-t/math.Sin(a)) // the diagonal ends at the right edge
+	run := t / math.Sin(a)
+	xt := h / math.Tan(a)
+	return outline.Path{polygon(pt(0, 0), pt(w, 0), pt(w, t), pt(run+t/math.Tan(a), t),
+		pt(xt+run, h), pt(xt, h))}, w, a
 }
 
 // sphericalAngle draws ∢: the < of the regular with an arc of the rule
@@ -420,21 +427,27 @@ func circledCapital(name string) func(r *roman) (outline.Path, float64) {
 
 // bigSolidus draws the first larger size of the slash: the solidus of the slash, bigSlash high, centred on
 // the axis, with the side spaces of the slash.
-func bigSolidus(r *roman) (outline.Path, float64) {
-	p := r.p
-	a := p.Punct.SlashAngle * math.Pi / 180
-	w := p.Punct.SlashThick / math.Cos(a)
-	run := bigSlash * math.Tan(a)
-	y0 := p.Punct.MathAxis - bigSlash/2
-	path := outline.Path{polygon(pt(0, y0), pt(w, y0), pt(run+w, y0+bigSlash), pt(run, y0+bigSlash))}
-	return withSides(path, p.Punct.Slash.Left, p.Punct.Slash.Right)
-}
+func bigSolidus(r *roman) (outline.Path, float64) { return solidusSize(r, bigSlash, false) }
 
 // bigBackslash draws the first larger size of the backslash: bigSolidus
 // mirrored.
-func bigBackslash(r *roman) (outline.Path, float64) {
-	path, _ := bigSolidus(r)
-	return withSides(mirroredX(path, 0), r.p.Punct.Backslash.Left, r.p.Punct.Backslash.Right)
+func bigBackslash(r *roman) (outline.Path, float64) { return solidusSize(r, bigSlash, true) }
+
+// solidusSize draws the solidus of the slash h high, centred on the axis, its
+// stroke grown with the height by the law of the delimiters (weightPower)
+// from bigSlash, mirrored for the backslash, with the side spaces of the
+// slash or of the backslash.
+func solidusSize(r *roman, h float64, backslash bool) (outline.Path, float64) {
+	p := r.p
+	a := p.Punct.SlashAngle * math.Pi / 180
+	w := p.Punct.SlashThick * math.Pow(h/bigSlash, weightPower) / math.Cos(a)
+	run := h * math.Tan(a)
+	y0 := p.Punct.MathAxis - h/2
+	path := outline.Path{polygon(pt(0, y0), pt(w, y0), pt(run+w, y0+h), pt(run, y0+h))}
+	if backslash {
+		return withSides(mirroredX(path, 0), p.Punct.Backslash.Left, p.Punct.Backslash.Right)
+	}
+	return withSides(path, p.Punct.Slash.Left, p.Punct.Slash.Right)
 }
 
 // halfRing draws the hook of ↪ alone, open to the right, at the

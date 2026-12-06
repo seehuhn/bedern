@@ -786,3 +786,21 @@ func baseAnchors(p design.Params, name string, path outline.Path) []Anchor {
 		{Class: "ogonek", X: math.Round(ogonekX(p, name, path)), Y: 0},
 	}
 }
+
+// BaseAnchors returns the anchors of the letter name for the combining
+// marks, from its unrounded outline drawn with p, as Set gives them.
+func BaseAnchors(p design.Params, name string, path outline.Path) []Anchor {
+	return baseAnchors(p, name, path)
+}
+
+// MarkAnchor returns the anchor of the combining mark name, or of the
+// capital form of one, as Set gives it, and whether name is one of them.
+func MarkAnchor(p design.Params, name string) (Anchor, bool) {
+	if k, ok := combiningKind(name); ok {
+		return markAnchor(p, k), true
+	}
+	if _, ok := capitalCombiningKind(name); ok {
+		return capitalMarkAnchor(p), true
+	}
+	return Anchor{}, false
+}
