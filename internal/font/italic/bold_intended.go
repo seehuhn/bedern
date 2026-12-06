@@ -31,6 +31,18 @@ func init() {
 		{Kind: fair.Inflection, X: 52, Y: 86, Dir: 67.1, Reason: sNeck},
 		{Kind: fair.Inflection, X: 312, Y: 360, Dir: -110.1, Reason: sNeck},
 	}
+	lean := "the stem of the leaning i bends from the straight piece into the entry and into the exit: the edge changes its curvature at the nodes of the lean"
+	intendedFindings["bold i"] = []intended{
+		{Kind: fair.Jump, X: 180, Y: 100, Dir: 90, Reason: lean},
+		{Kind: fair.Wiggle, X: 184, Y: 135, Dir: 74.7, Reason: lean},
+		{Kind: fair.Jump, X: 184, Y: 135, Dir: 74.7, Reason: lean},
+		{Kind: fair.Inflection, X: 185, Y: 140, Dir: 74.6, Reason: lean},
+		{Kind: fair.Kink, X: 191, Y: 161, Dir: 76, Reason: lean},
+	}
+	intendedFindings["bold ff"] = []intended{{
+		Kind: fair.Inflection, X: 478, Y: 567, Dir: -102.9,
+		Reason: "the ball of the last f of ffi stands LigIIn nearer to the stem than in the f of fi, and the stalk into it is drawn from the stem to the ball at that place: its edge inflects once",
+	}}
 	intendedFindings["bold v"] = []intended{{Kind: fair.Inflection, X: 403, Y: 385, Dir: -81.6, Reason: neck}}
 	intendedFindings["bold w"] = []intended{{Kind: fair.Inflection, X: 655, Y: 383, Dir: -81.7, Reason: neck}}
 	intendedFindings["bold z"] = []intended{{Kind: fair.Inflection, X: 154, Y: -2, Dir: -6.9, Reason: bar}}

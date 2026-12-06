@@ -211,5 +211,10 @@ func DotHooked(p Params, name, next string, dx float64) (*Glyph, error) {
 	default:
 		return nil, fmt.Errorf("italic: no hook of f into a dot in %q", name)
 	}
+	if p.LigBarRun != 0 {
+		// The crossbar, the last stroke, is the entry of the letter next
+		// (LigDotless).
+		l.strokes = l.strokes[:len(l.strokes)-1]
+	}
 	return buildLetter(p, name, letters[name].r, l)
 }

@@ -42,6 +42,8 @@ type Special struct {
 
 	LigPitch             float64 // the distance between the centre lines of the stems of a drawn ligature of f
 	LigBowlPitch         float64 // LigPitch of the ligatures into b, h and k
+	LigIIn               float64 // how far the i or j of a ligature of f into a dot stands closer to the f than its own advance puts it
+	LigBarRun            float64 // where not 0: the crossbar of that f is the entry of the i or j, a straight level run which ends this far left of the stem edge, and f has no bar of its own
 	LigCrestAt           float64 // the crest of the bridge of a ligature, a share of the pitch right of the stem of f
 	LigFJoin             float64 // the end of the bridge into a second f right of the centre line of its stem
 	LigFDrop             float64 // how far that end lies below the crest

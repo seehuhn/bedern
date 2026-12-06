@@ -118,6 +118,8 @@ func boldShapes(p *Params) {
 	p.LigBowlPitch = 285
 	p.LigCrestAt = 0.5
 	p.LigVert = 100
+	p.LigIIn = 68
+	p.LigBarRun = 190
 	p.LigFCrestAt = 0.4
 	p.LigFJoin = 0
 	p.LigFLJoin = -4
@@ -127,6 +129,10 @@ func boldShapes(p *Params) {
 	p.ExitReach = 124
 	p.ExitVert = 100
 	p.ExitTurn = 176
+	p.ILean = 5
+	p.ILeanDir = -1.5
+	p.ILeanStraight = 0.9
+	p.ILeanDot = -9
 	p.ExitLowW = 70
 	p.ExitLowDW = -0.45
 	p.ExitTipHeight = 120

@@ -40,7 +40,7 @@ func TestBallOnTheDot(t *testing.T) {
 				t.Errorf("%s %s: warning: %s", set.name, l.name, w)
 			}
 			for _, f := range h.Findings {
-				t.Errorf("%s %s: %s at %.0f,%.0f: %s", set.name, l.name, f.Kind, f.X, f.Y, f.Detail)
+				t.Errorf("%s %s: %s at %.0f,%.0f (dir %.1f): %s", set.name, l.name, f.Kind, f.X, f.Y, f.Dir, f.Detail)
 			}
 			// The ball of the hook: the highest ball of the strokes.
 			var ball stroke.Point
@@ -62,7 +62,7 @@ func TestBallOnTheDot(t *testing.T) {
 			_, dot := withoutDot(by[next].Path, xh)
 			x0, y0, x1, y1 := dot.BBox()
 			want := stroke.Point{
-				X: (x0+x1)/2 - shift[next] + shift[dotless[next]] + by[name].Advance,
+				X: (x0+x1)/2 - shift[next] + shift[dotless[next]] + by[name].Advance - set.p.Lower.LigIIn,
 				Y: (y0 + y1) / 2,
 			}
 			if math.Hypot(ball.X-want.X, ball.Y-want.Y) > 1 {

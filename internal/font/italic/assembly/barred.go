@@ -207,7 +207,7 @@ var dotless = map[string]string{"i": "dotlessi", "j": "uni0237"}
 // fit moved by shift: the outline is that of name before the fit.
 func (p Params) dotHooked(by map[string]glyphs.Glyph, shift map[string]float64, name, next string) (*italic.Glyph, error) {
 	// The drawing of next stands dx right of that of name.
-	dx := by[name].Advance + shift[dotless[next]] - shift[name]
+	dx := by[name].Advance - p.Lower.LigIIn + shift[dotless[next]] - shift[name]
 	return italic.DotHooked(p.Lower, name, next, dx)
 }
 
@@ -234,6 +234,18 @@ func (p Params) addLigatures(gs []glyphs.Glyph, shift map[string]float64) ([]gly
 			if d, ok := dotless[part]; ok {
 				g = by[d]
 			}
+			if k == len(l.parts)-1 && p.Lower.LigBarRun != 0 {
+				// The crossbar of the f before it is the entry of the dotless
+				// letter: it starts at the left end of that bar, in the
+				// drawing of the letter.
+				prev := l.parts[k-1]
+				x0 := p.Lower.FSideLeft - p.Lower.FBarLeft + shift[prev] - x - shift[dotless[part]]
+				h, err := italic.LigDotless(p.Lower, part, x0)
+				if err != nil {
+					return nil, fmt.Errorf("assembly: %s: %w", l.name, err)
+				}
+				g.Path = moved(h.Path, shift[dotless[part]], 0)
+			}
 			if k == len(l.parts)-2 {
 				h, err := p.dotHooked(by, shift, part, l.parts[k+1])
 				if err != nil {
@@ -248,6 +260,9 @@ func (p Params) addLigatures(gs []glyphs.Glyph, shift map[string]float64) ([]gly
 			}
 			path = append(path, moved(g.Path, x, 0)...)
 			x += g.Advance
+			if k == len(l.parts)-2 {
+				x -= p.Lower.LigIIn
+			}
 		}
 		u, err := union(path)
 		if err != nil {
