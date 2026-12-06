@@ -4,9 +4,10 @@
 package mathfont
 
 import (
-	"fmt"
 	"math"
 
+	"seehuhn.de/go/bedern/internal/font/design"
+	"seehuhn.de/go/bedern/internal/font/glyphs"
 	"seehuhn.de/go/bedern/internal/outline"
 
 	"seehuhn.de/go/bedern/internal/fair"
@@ -51,9 +52,8 @@ var dsSShapes = func() []sShape {
 // dsS draws 𝕊: one stroke from the upper terminal over the top and down the
 // left of the upper bowl, along the spine and round the lower bowl to the
 // lower terminal, the lower half the upper turned through half a turn about
-// the middle of the spine.  The stroke is one line thick in the bowls and
-// grows to a doubled stroke in the middle of the spine, and its white is the
-// part of the spine more than a line from both edges, a lens.
+// the middle of the spine.  The stroke is one line thick throughout, with an
+// inner line inside each of the two curves.
 func dsS(d dsFrame) outline.Path {
 	return fairestWith("S", len(dsSShapes), func(i int) outline.Path { return d.settled(dsSOf(d, dsSShapes[i])) }, sSpineInflection)
 }
@@ -78,20 +78,9 @@ func sSpineInflection(path outline.Path, f fair.Finding) bool {
 // the middle as a curve whose curvature falls to nought there (sSpine); the
 // join and the direction in the middle are those for which the curve reaches
 // the middle, found by Newton's method from the best point of a grid.  The
-// stroke grows over this curve from a line at the join to a doubled stroke in
-// the middle as t + (d - t)(3x² - 2x³) of the share x of its length; it is
-// widest in the middle and its edges bend outwards there.  The lower
-// half is the upper turned through half a turn about the middle.  The edges
-// are those of the stroke tool, whose nodes carry the curvature of the centre
-// line and the first two derivatives of the thickness; the curvature of the
-// edges runs on without a jump: each edge of the spine bends from the
-// curve of the one bowl into that of the other through one inflection, the
-// outer edge after the middle and the inner edge before it.
-//
-// The white is the part of the spine more than a line from both edges: the
-// outer edge moved a line inwards from where it crosses the inner edge moved
-// a line inwards, at the points of the lens, and the same turned through half
-// a turn.
+// stroke is one line thick throughout; its lower half is the upper turned
+// through half a turn about the middle.  Inside the top left curve runs a
+// vertical line of one line's thickness, and, turned, inside the bottom right.
 func dsSOf(d dsFrame, sh sShape) outline.Path {
 	cap := d.p.CapHeight
 	x0, _, x1, y1 := d.roman.BBox()
@@ -101,7 +90,8 @@ func dsSOf(d dsFrame, sh sShape) outline.Path {
 	t := d.t
 	top := y1 - t/2
 	xb := x0 + t/2
-	a := (x1 - sh.ear - xb) / 2
+	ear := sh.ear * t / math.Round(dsLine*design.Regular().CapDiag.ThinStem)
+	a := (x1 - ear - xb) / 2
 	ux := xb + a
 	// The point of the ellipse about (ux, top - b) at the parameter phi, in
 	// degrees, the direction of travel there and the curvature.
@@ -191,16 +181,8 @@ func dsSOf(d dsFrame, sh sShape) outline.Path {
 	if fx, fy := missAt(phi, dir); math.Hypot(fx, fy) > 1e-3 || phi < 120 || phi > 240 || dir < 310 || dir > 355 || sp.len <= 0 {
 		panic("mathfont: the spine of S has no centre line")
 	}
-	dw, l := d.d-t, sp.len
 	spineNode := func(x float64) stroke.Node {
-		return stroke.Node{
-			P:   sp.at(x, 64),
-			Dir: sp.angle(x) * 180 / math.Pi,
-			K:   sp.k(x),
-			W:   t + dw*(3*x*x-2*x*x*x),
-			DW:  dw * (6*x - 6*x*x) / l,
-			DDW: dw * (6 - 12*x) / (l * l),
-		}
+		return stroke.Node{P: sp.at(x, 64), Dir: sp.angle(x) * 180 / math.Pi, K: sp.k(x), W: t}
 	}
 	var upper []stroke.Node
 	for _, deg := range []float64{sh.terminal, 90, 180} {
@@ -217,43 +199,27 @@ func dsSOf(d dsFrame, sh sShape) outline.Path {
 	turn := func(q outline.Point) outline.Point { return pt(2*cx-q.X, 2*cy-q.Y) }
 	for i := len(upper) - 1; i >= 0; i-- {
 		n := upper[i]
-		n.P, n.K, n.DW = turn(n.P), -n.K, -n.DW
+		n.P, n.K = turn(n.P), -n.K
 		nodes = append(nodes, n)
 	}
 	r, err := stroke.Stroke{Nodes: nodes, Start: stroke.End{Kind: stroke.Cut}, End: stroke.End{Kind: stroke.Cut}}.Build()
 	if err != nil {
 		panic(err)
 	}
-	// The inner edge is taken as the outer edge turned and run backwards, so
-	// that the lens is turned into itself.
-	outer := chainCubics(r.Right)
-	var inner []stroke.Cubic
-	for i := len(outer) - 1; i >= 0; i-- {
-		c := outer[i]
-		inner = append(inner, stroke.Cubic{turn(c[3]), turn(c[2]), turn(c[1]), turn(c[0])})
-	}
-	cs := offsetCrossings(outer, t, inner, -t)
-	if len(cs) != 2 {
-		panic(fmt.Sprintf("mathfont: the edges of the white of S cross %d times", len(cs)))
-	}
-	// The lens is the moved outer edge between its points and the same
-	// turned; the end of the first half is put on the turned start.
-	wa := offsetRun(outer, cs[0].a, cs[1].a, t, 40)
-	last := &wa[len(wa)-1]
-	end := turn(wa[0][0])
-	last[2] = pt(last[2].X+end.X-last[3].X, last[2].Y+end.Y-last[3].Y)
-	last[3] = end
-	white := outline.Contour{Start: wa[0][0]}
-	for _, half := range []bool{false, true} {
-		for _, c := range wa {
-			if half {
-				c = stroke.Cubic{turn(c[0]), turn(c[1]), turn(c[2]), turn(c[3])}
-			}
-			white.Segs = append(white.Segs, outline.Segment{IsCurve: true, P1: c[1], P2: c[2], P3: c[3]})
+	// The inner line inside the top left curve: a vertical line the doubled
+	// stroke less a line inside the left of the bowl, from the centre line of
+	// the bowl to that of the spine, and the same turned.
+	x := xb + d.d - t
+	yt := top - b + b*math.Sqrt(math.Max(0, 1-(x-ux)*(x-ux)/(a*a)))
+	yl := yt
+	for i := 0; i <= 400; i++ {
+		if q := sp.at(float64(i)/400, 64); q.X >= x || i == 400 {
+			yl = q.Y
+			break
 		}
 	}
-	white.Segs[len(white.Segs)-1].P3 = white.Start
-	return append(r.Path(), reversed(white))
+	inner := outline.Path{box(x-t/2, math.Min(yl, yt), x+t/2, math.Max(yl, yt))}
+	return glyphs.Union(r.Path(), inner, mirroredX(mirroredY(inner, cy), cx))
 }
 
 // An sSpine is the centre line of the spine of S from the bowl to the middle:
@@ -286,164 +252,6 @@ func (e sSpine) at(x float64, n int) outline.Point {
 		q.Y += e.len * h / 6 * (math.Sin(a) + 4*math.Sin(m) + math.Sin(b))
 	}
 	return q
-}
-
-// An edgePlace is a place on a chain of cubics: the index of the cubic and the
-// parameter on it.
-type edgePlace struct {
-	i int
-	s float64
-}
-
-// An edgeCrossing is where two moved edges cross, as the place on each.
-type edgeCrossing struct{ a, b edgePlace }
-
-// offsetCrossings returns where the edge a moved by ha to its left crosses
-// the edge b moved by hb, in the order of a.
-func offsetCrossings(a []stroke.Cubic, ha float64, b []stroke.Cubic, hb float64) []edgeCrossing {
-	const n = 24
-	type sample struct {
-		p edgePlace
-		q outline.Point
-	}
-	samples := func(c stroke.Cubic, i int, h float64) []sample {
-		out := make([]sample, n+1)
-		for j := range n + 1 {
-			s := float64(j) / n
-			out[j] = sample{edgePlace{i, s}, offsetAt(c, s, h).p}
-		}
-		return out
-	}
-	box := func(ss []sample) [4]float64 {
-		r := [4]float64{math.Inf(1), math.Inf(1), math.Inf(-1), math.Inf(-1)}
-		for _, s := range ss {
-			r[0], r[1] = math.Min(r[0], s.q.X), math.Min(r[1], s.q.Y)
-			r[2], r[3] = math.Max(r[2], s.q.X), math.Max(r[3], s.q.Y)
-		}
-		return r
-	}
-	var sb [][]sample
-	var bb [][4]float64
-	for j, c := range b {
-		s := samples(c, j, hb)
-		sb, bb = append(sb, s), append(bb, box(s))
-	}
-	var out []edgeCrossing
-	for i, c := range a {
-		sa := samples(c, i, ha)
-		ba := box(sa)
-		for j := range b {
-			if ba[2] < bb[j][0] || bb[j][2] < ba[0] || ba[3] < bb[j][1] || bb[j][3] < ba[1] {
-				continue
-			}
-			for k := range n {
-				a0, a1 := sa[k].q, sa[k+1].q
-				for m := range n {
-					b0, b1 := sb[j][m].q, sb[j][m+1].q
-					dx1, dy1 := a1.X-a0.X, a1.Y-a0.Y
-					dx2, dy2 := b1.X-b0.X, b1.Y-b0.Y
-					den := dx1*dy2 - dy1*dx2
-					if math.Abs(den) < 1e-12 {
-						continue
-					}
-					r := ((b0.X-a0.X)*dy2 - (b0.Y-a0.Y)*dx2) / den
-					q := ((b0.X-a0.X)*dy1 - (b0.Y-a0.Y)*dx1) / den
-					if r < 0 || r >= 1 || q < 0 || q >= 1 {
-						continue
-					}
-					out = append(out, edgeCrossing{
-						edgePlace{i, sa[k].p.s + r/n},
-						edgePlace{j, sb[j][m].p.s + q/n},
-					})
-				}
-			}
-		}
-	}
-	return out
-}
-
-// offsetRun returns the edge cs from the place p0 to the place p1 moved by h
-// to its left, as cubics which meet with the direction and the curvature of
-// the moved edge: one from each joint of the edge to the next, where a joint
-// closer than minRun to the one before along the edge is left out.
-func offsetRun(cs []stroke.Cubic, p0, p1 edgePlace, h, minRun float64) []stroke.Cubic {
-	places := []edgePlace{p0}
-	run := cs[p0.i].Sub(p0.s, 1).Length()
-	for i := p0.i + 1; i <= p1.i; i++ {
-		if run >= minRun {
-			places = append(places, edgePlace{i, 0})
-			run = 0
-		}
-		if i < p1.i {
-			run += cs[i].Length()
-		} else {
-			run += cs[i].Sub(0, p1.s).Length()
-		}
-	}
-	if run < minRun && len(places) > 1 {
-		places = places[:len(places)-1]
-	}
-	places = append(places, p1)
-	var out []stroke.Cubic
-	a := offsetAt(cs[p0.i], p0.s, h)
-	for _, q := range places[1:] {
-		b := offsetAt(cs[q.i], q.s, h)
-		out = append(out, hermite2(a.p, a.u, a.k, b.p, b.u, b.k))
-		a = b
-	}
-	return out
-}
-
-// An offsetPoint is a point of an edge moved at right angles to it, with the
-// direction and the curvature of the moved edge there.
-type offsetPoint struct {
-	p, u outline.Point
-	k    float64
-}
-
-// offsetAt returns the point of the cubic c at s moved by h to its left.
-func offsetAt(c stroke.Cubic, s, h float64) offsetPoint {
-	q, u, k := c.At(s), c.Tangent(s), c.Curvature(s)
-	return offsetPoint{pt(q.X-h*u.Y, q.Y+h*u.X), u, k / (1 - h*k)}
-}
-
-// hermite2 returns the cubic from p0 to p3 which leaves p0 in the unit
-// direction u0 with the curvature k0 and reaches p3 in the direction u3 with
-// the curvature k3, its handle lengths found by Newton's method from a third
-// of the chord; where there is no such cubic near that start, the handles
-// stay a third of the chord.
-func hermite2(p0, u0 outline.Point, k0 float64, p3, u3 outline.Point, k3 float64) stroke.Cubic {
-	dx, dy := p3.X-p0.X, p3.Y-p0.Y
-	chord := math.Hypot(dx, dy)
-	cr := u0.X*u3.Y - u0.Y*u3.X
-	c0 := u0.X*dy - u0.Y*dx
-	c3 := dx*u3.Y - dy*u3.X
-	al, be := chord/3, chord/3
-	for range 30 {
-		f1 := k0*al*al - 2.0/3*(c0-be*cr)
-		f2 := k3*be*be - 2.0/3*(c3-al*cr)
-		j11, j12 := 2*k0*al, 2.0/3*cr
-		j21, j22 := 2.0/3*cr, 2*k3*be
-		det := j11*j22 - j12*j21
-		if math.Abs(det) < 1e-12 {
-			break
-		}
-		al -= (f1*j22 - f2*j12) / det
-		be -= (j11*f2 - j21*f1) / det
-	}
-	if !(al > 0.05*chord && al < 0.9*chord && be > 0.05*chord && be < 0.9*chord) {
-		al, be = chord/3, chord/3
-	}
-	return stroke.Cubic{p0, pt(p0.X+al*u0.X, p0.Y+al*u0.Y), pt(p3.X-be*u3.X, p3.Y-be*u3.Y), p3}
-}
-
-// chainCubics returns the cubics of an edge of a stroke.
-func chainCubics(ch stroke.Chain) []stroke.Cubic {
-	var out []stroke.Cubic
-	for _, pc := range ch {
-		out = append(out, pc.C)
-	}
-	return out
 }
 
 // pointed returns the contour with every straight segment shorter than max

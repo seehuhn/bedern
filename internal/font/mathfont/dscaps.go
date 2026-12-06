@@ -160,8 +160,8 @@ func dsB(d dsFrame) outline.Path {
 	return outline.Path{c.close(), d.doubleStem(x, 0, cap), counterL, counterU}
 }
 
-// dsO draws O: the round of O as a closed line with its left side doubled by
-// the lens, as Q has it.
+// dsO draws O: the round of O as a closed line with both sides doubled, the
+// lens of the left side and its mirror image on the right.
 func dsO(d dsFrame) outline.Path {
 	c, a, b := d.round()
 	var nodes []stroke.Node
@@ -177,7 +177,7 @@ func dsO(d dsFrame) outline.Path {
 	if err != nil {
 		panic(err)
 	}
-	return glyphs.Union(r.Path(), ln)
+	return glyphs.Union(r.Path(), ln, mirroredX(ln, c.X))
 }
 
 // dsA draws 𝔸: the thin left diagonal of one line and the right diagonal

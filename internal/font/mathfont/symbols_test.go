@@ -418,7 +418,7 @@ type dsScanOf struct {
 // and X and of M beside a stem or a line, the leg of K clear of its arm and
 // the stem of Y below its crotch.
 var dsScan = map[string]dsScanOf{
-	"C": {0.5, 0}, "Q": {0.5, 0}, "G": {0.5, 0}, "O": {0.5, 0}, "S": {0.5, 0},
+	"C": {0.5, 0}, "Q": {0.5, 0}, "G": {0.5, 0}, "O": {0.5, 0}, "S": {0.75, 0},
 	"N": {0.5, 1}, "Z": {0.5, 0}, "A": {0.45, 1}, "X": {0.2, 1}, "M": {0.7, 1},
 	"K": {0.12, 0}, "Y": {0.25, 0}, "W": {0.75, 0},
 }

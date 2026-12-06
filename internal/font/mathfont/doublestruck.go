@@ -490,8 +490,8 @@ func dsC(d dsFrame) outline.Path {
 	return glyphs.Union(r.Path(), ln)
 }
 
-// dsQ draws ℚ: the round of O as a closed line with its left side doubled
-// by the lens, and the tail of one line, which starts inside the bottom of
+// dsQ draws ℚ: the round of O as a closed line with both sides doubled
+// by the lens and its mirror image, and the tail of one line, which starts inside the bottom of
 // the round and sweeps down to the right below the baseline.
 func dsQ(d dsFrame) outline.Path {
 	c, a, b := d.round()
@@ -531,7 +531,7 @@ func dsQ(d dsFrame) outline.Path {
 	if err != nil {
 		panic(err)
 	}
-	return glyphs.Union(r.Path(), ln, tr.Path())
+	return glyphs.Union(r.Path(), ln, mirroredX(ln, c.X), tr.Path())
 }
 
 // dsRegular holds the double-struck letters of the regular parameters, which
