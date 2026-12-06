@@ -548,8 +548,6 @@ func (a *Analysis) thickFindings(r Run) []Finding {
 		if v < 0 {
 			kind = Swell
 		}
-		k, _ := kAt(r.Samples, ts[i].S)
-		_ = k
 		var tan Point
 		for _, s := range r.Samples {
 			if s.S <= ts[i].S {

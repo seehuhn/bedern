@@ -25,7 +25,7 @@ func iota_(c *ctx) letter {
 	foot := footI(c, sx, 120, 72)
 	nodes := append([]stroke.Node{top, low}, foot...)
 	return letter{adv: advA(c, nodes[len(nodes)-1]), strokes: []stroke.Stroke{
-		{Nodes: nodes, Start: topA, End: cut},
+		{Nodes: nodes, Start: cut, End: cut},
 	}}
 }
 

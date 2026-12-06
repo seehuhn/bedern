@@ -430,14 +430,6 @@ func curvatureRisesWithin(c cubic, slack float64) bool {
 // tip of the wedge.
 func (b ballPart) attach() float64 { return b.BallW - b.Alpha }
 
-// wedge returns the opening of the wedge at its tip, in degrees: the angle
-// between the inner circle of the stalk and the circle of the ball there.
-func (b ballPart) wedge() float64 {
-	in := math.Atan2(b.W.Y-b.C.Y, b.W.X-b.C.X) // the direction of the inner circle's radius at W
-	ball := math.Atan2(b.W.Y, b.W.X)           // that of the ball's
-	return 180 - (math.Pi-math.Abs(in-ball))*180/math.Pi
-}
-
 // arcPieces returns the arc of the circle about c of the radius r from the
 // direction a0 to the direction a1 (radians; counter-clockwise if a1 > a0) as
 // cubic curves of at most a quarter turn each.

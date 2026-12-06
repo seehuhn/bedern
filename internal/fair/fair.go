@@ -334,12 +334,3 @@ func Analyse(name string, p outline.Path, th Thresholds) *Analysis {
 	}
 	return a
 }
-
-// Counts returns the number of findings of each kind.
-func (a *Analysis) Counts() map[Kind]int {
-	m := map[Kind]int{}
-	for _, f := range a.Findings {
-		m[f.Kind]++
-	}
-	return m
-}

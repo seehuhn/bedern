@@ -72,8 +72,9 @@ func SVG(w io.Writer, g glyphs.Glyph, p design.Params, variant string, opt Optio
 	// The vertical range, in font units.
 	hi := p.XHeight + p.OvershootLower
 	lo := -p.OvershootLower
-	x0, y0, x1, y1 := math.Inf(1), math.Inf(1), math.Inf(-1), math.Inf(-1)
+	x0, x1, y1 := math.Inf(1), math.Inf(-1), math.Inf(-1)
 	if len(g.Path) > 0 {
+		var y0 float64
 		x0, y0, x1, y1 = g.Path.BBox()
 		x0, y0, x1, y1 = rnd(x0), rnd(y0), rnd(x1), rnd(y1)
 		hi, lo = math.Max(hi, y1), math.Min(lo, y0)

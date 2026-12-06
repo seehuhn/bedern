@@ -37,11 +37,6 @@ func DiagJutOuter(p Params, over, lean float64) float64 {
 	return over - math.Abs(lean)*p.SerifThick
 }
 
-// DiagJutInner returns the same for the serif on the inner side.
-func DiagJutInner(p Params, over, lean float64) float64 {
-	return over + math.Abs(lean)*p.SerifThick
-}
-
 // WThick returns the thickness at right angles of the thick diagonals of w.
 func WThick(p Params) float64 { return p.Stem - p.WStemCut }
 

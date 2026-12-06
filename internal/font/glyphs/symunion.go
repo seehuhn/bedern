@@ -40,17 +40,14 @@ type cutPoint struct {
 func union(parts ...chain) []chain {
 	// Every piece is cut at its extremes.
 	var pcs []piece
-	var pieceContour []int
-	for k, c := range parts {
+	for _, c := range parts {
 		for _, p := range c {
 			if p.line {
 				pcs = append(pcs, p)
-				pieceContour = append(pieceContour, k)
 				continue
 			}
 			for _, q := range splitAtExtrema(p.cubic) {
 				pcs = append(pcs, q)
-				pieceContour = append(pieceContour, k)
 			}
 		}
 	}

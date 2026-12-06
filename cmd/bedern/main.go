@@ -31,8 +31,8 @@
 // plain TeX, the mappings of the glyphs to Unicode and the licence; and for
 // mathematics BedernMath-Regular.otf, BedernMath-Bold.otf,
 // bedern-math-ranges.tex, the fonts of the encodings OT1, OML, OMS and OMX
-// over the font program BedernMath-Regular.pfb and the fonts of OT1, OML and
-// OMS over BedernMath-Bold.pfb, with their
+// over each of the font programs BedernMath-Regular.pfb and
+// BedernMath-Bold.pfb, with their
 // metric, encoding and font definition files, and the metric files of Bedern
 // Italic and Bedern Bold Italic in the variant of OT1 for \mathit, whose PFB
 // files then hold the italic Greek capitals of Bedern Math.

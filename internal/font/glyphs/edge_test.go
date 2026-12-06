@@ -60,44 +60,6 @@ func segCubic(ct outline.Contour, i int) cubic {
 	return cubic{a, s.P1, s.P2, s.P3}
 }
 
-// headings returns the direction of the contour, in radians, at the samples of
-// the run from node a to node b (walking along the contour, round the end if
-// need be).
-func headings(ct outline.Contour, a, b int) []float64 {
-	var h []float64
-	n := len(ct.Segs)
-	for i := a; i%n != b%n || i == a; i++ {
-		c := segCubic(ct, i)
-		for k := 0; k <= edgeSamples; k++ {
-			tg := c.tangent(float64(k) / edgeSamples)
-			h = append(h, math.Atan2(tg.Y, tg.X))
-		}
-		if i-a > n {
-			break
-		}
-	}
-	return h
-}
-
-// wrongWayTurn returns the sum, in radians and as a positive number, of the
-// turns to the right which the contour makes on its way from the node nearest
-// to from to the node nearest to to.  An edge of a counter-clockwise outline
-// which is convex turns to the left only, and the sum is then zero.
-func wrongWayTurn(t *testing.T, ct outline.Contour, from, to outline.Point) float64 {
-	t.Helper()
-	h := headings(ct, nodeNear(t, ct, from), nodeNear(t, ct, to))
-	if len(h) < 2*edgeSamples {
-		t.Fatalf("only %d samples between (%.1f, %.1f) and (%.1f, %.1f)", len(h), from.X, from.Y, to.X, to.Y)
-	}
-	var wrong float64
-	for k := 1; k < len(h); k++ {
-		if d := turn(h[k-1], h[k]); d < 0 {
-			wrong -= d
-		}
-	}
-	return wrong
-}
-
 // curvaturesAround returns the curvature of the contour at the node q and at the
 // arc length dist before and after it: the one-sided curvatures at the node
 // itself (before, after) and the curvatures dist away (before2, after2).

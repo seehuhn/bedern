@@ -70,11 +70,6 @@ func capSBeak(p design.Params, e *sEdges, h sHalf, raise, ramp float64) {
 	}
 }
 
-// newCapSFrame returns the frame of S, as newSFrame does for s, with the beaks
-// of capSBeak and brackets which meet the face with the curvature of the inner
-// edge (the dollar).
-func newCapSFrame(p design.Params) sFrame { return newCapSFrameRamp(p, 0) }
-
 // newCapSFrameRamp is newCapSFrame with brackets which ease into the face over
 // the turn ramp (degrees), as on S.
 func newCapSFrameRamp(p design.Params, ramp float64) sFrame {

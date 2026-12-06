@@ -175,22 +175,3 @@ func eightCorner(s outline.Point, th float64, out cubic, join float64) (outline.
 	_, tc := near(c)
 	return c, tc
 }
-
-// figG2 returns the cubic curve from p0, leaving in the direction t0 with the
-// curvature k0, to p3, arriving in the direction t3 with the curvature k3
-// (g2Cubic), drawn from p3 if the curve ends without curvature.  It panics
-// with the name of the glyph if there is no such curve.
-func figG2(name string, p0, t0 outline.Point, k0 float64, p3, t3 outline.Point, k3 float64) cubic {
-	if k3 == 0 {
-		c, err := g2Cubic(p3, neg(t3), 0, p0, neg(t0), -k0)
-		if err != nil {
-			panic("glyphs: glyph " + name + ": " + err.Error() + "; glyphs.Check reports such parameters")
-		}
-		return c.reversed()
-	}
-	c, err := g2Cubic(p0, t0, k0, p3, t3, k3)
-	if err != nil {
-		panic("glyphs: glyph " + name + ": " + err.Error() + "; glyphs.Check reports such parameters")
-	}
-	return c
-}

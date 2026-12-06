@@ -79,13 +79,6 @@ type figureBall struct {
 	clear  float64 // the least white beyond the ball from figBallClearFrom degrees past the tip
 }
 
-// whiteRun returns the length of the white on the ray from c in the direction th
-// (radians) which starts at the circle of the radius r, or -1 where the ray
-// leaves the circle into ink (the stalk).
-func whiteRun(path outline.Path, c outline.Point, r, th float64) float64 {
-	return whiteRunIn(pathIndex(path), c, r, th)
-}
-
 // whiteRunIn is whiteRun on the index of the path.
 func whiteRunIn(ix *bandIndex, c outline.Point, r, th float64) float64 {
 	q := func(d float64) outline.Point { return outline.Point{X: c.X + d*math.Cos(th), Y: c.Y + d*math.Sin(th)} }

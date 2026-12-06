@@ -532,12 +532,6 @@ func (e gEdge) split(t float64) (int, float64) {
 	return i, t*n - float64(i)
 }
 
-// at returns the point of the edge at the parameter t.
-func (e gEdge) at(t float64) outline.Point {
-	i, u := e.split(t)
-	return e[i].at(u)
-}
-
 // start and end return the ends of the edge.
 func (e gEdge) start() outline.Point { return e[0].P0 }
 func (e gEdge) end() outline.Point   { return e[len(e)-1].P3 }

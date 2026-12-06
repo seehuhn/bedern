@@ -48,13 +48,6 @@ func barA(c *ctx, left, xr, yt float64) []stroke.Node {
 	}
 }
 
-// ellipseCentreA returns the centre of the ellipse with the half axes a and
-// b on which the node at p travels in the direction dir.
-func ellipseCentreA(px, py, a, b, dir float64, ccw bool) (float64, float64) {
-	q := stroke.EllipseNode(0, 0, a, b, dir, ccw)
-	return px - q.P.X, py - q.P.Y
-}
-
 // seedA returns the first node of a stroke which starts inside another: a
 // node at p travelling in the direction dir with a thin end, so that the
 // corners of its cut do not show.
@@ -64,13 +57,8 @@ func seedA(nd stroke.Node, t float64) stroke.Node {
 	return l
 }
 
-// topA is the end of a stem at the x-height: a soft dome.
-var topA = stroke.End{Kind: stroke.Cut}
-
 // stemTopA returns the top node of a stem whose foot is at sx, leaning
 // by lean degrees (the top to the right), with its dome at the x-height.
 func stemTopA(c *ctx, sx, lean float64) stroke.Node {
-	w := penWidth(c.pen, -90-lean)
-	_ = w
 	return e(sx+lean*4.5, c.x, -90-lean, auto)
 }

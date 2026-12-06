@@ -186,16 +186,6 @@ func CapNInk(p Params) float64 { return CapHInk(p) }
 // capDiagWidth is DiagWidth.
 func capDiagWidth(thick, lean float64) float64 { return DiagWidth(thick, lean) }
 
-// capCrotchHeight returns the height of the inner corner of a vertex whose outer
-// edges have the lean lean in absolute value and meet a flat of the width flat at
-// the height y0 (the diagonals having the thicknesses thickL and thickR): where the
-// right-hand edge of the left diagonal meets the left-hand edge of the right one.
-// The same formula gives, mirrored in a horizontal line, the depth of the inner
-// corner under the apex of A.
-func capCrotchHeight(flat, y0, thickL, thickR, lean float64) float64 {
-	return y0 + (capDiagWidth(thickL, lean)+capDiagWidth(thickR, lean)-flat)/(2*lean)
-}
-
 // CapALean returns the lean of the diagonals of A: the outer edges stand ApexFlat
 // apart at the top of the apex, ApexRise above the cap height, and AInk apart over the
 // tips of the foot serifs, whose faces lie SerifThick above the baseline.

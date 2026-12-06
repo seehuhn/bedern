@@ -17,7 +17,7 @@ func mu(c *ctx) letter {
 		stemTopA(c, sx, 2.5),
 		n(sx+3, 100, -95, auto),
 		e(sx-12, c.desc-20, -98, 50),
-	}, Start: topA, End: cut}
+	}, Start: cut, End: cut}
 	cy := 190.0
 	a := (rx + 6 - sx) / 1.966
 	b := cy - yb
@@ -41,6 +41,6 @@ func mu(c *ctx) letter {
 	}
 	nodes[len(nodes)-1].DW = 0
 	return letter{adv: advA(c, nodes[len(nodes)-1]), strokes: []stroke.Stroke{
-		left, bowl, {Nodes: nodes, Start: topA, End: cut},
+		left, bowl, {Nodes: nodes, Start: cut, End: cut},
 	}}
 }

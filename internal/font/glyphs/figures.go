@@ -62,10 +62,6 @@ func figBallPart(p design.Params) (ballPart, error) {
 // figures: the stalk of the lowercase scaled with the ball.
 func figStalk(p design.Params) float64 { return p.BallStalk * p.Figures.Ball / p.BallDiameter }
 
-// curlBall returns the ball terminal of the curled end of 6 and 9: the
-// part of the lowercase, Figures.Ball across on the stalk Figures.CurlStalk.
-func curlBall(p design.Params) ballPart { return must(curlBallPart(p)) }
-
 // curlBallPart is curlBall which returns an error where the stalk does not fit the
 // ball.
 func curlBallPart(p design.Params) (ballPart, error) {

@@ -151,49 +151,6 @@ func (c cubic) tAtX(x float64) float64 {
 	return (lo + hi) / 2
 }
 
-// offsetLeftGrowing returns a cubic curve which runs to the left of the curve c at
-// a distance dist(t) measured at right angles to c, where dist is a function of
-// the parameter, for the part of c from the parameter t0 to the end.  The exact curve,
-// c(t) plus the unit normal times dist(t), is not in general a cubic; the result has
-// the same ends and the other two control points which fit it best to 64 points of
-// the exact curve in the sense of least squares.
-func (c cubic) offsetLeftGrowing(dist func(t float64) float64, t0 float64) cubic {
-	exact := func(u float64) outline.Point {
-		t := t0 + u*(1-t0)
-		q, tg := c.at(t), c.tangent(t)
-		n := math.Hypot(tg.X, tg.Y)
-		d := dist(t)
-		return outline.Point{X: q.X - tg.Y/n*d, Y: q.Y + tg.X/n*d}
-	}
-	p0, p3 := exact(0), exact(1)
-	// The curve is p0 (b0 + ...) with the Bernstein polynomials b0 to b3; the
-	// unknown control points p1 and p2 solve the normal equations of the residual
-	// of the points of the exact curve, in x and in y alike.
-	var s11, s12, s22, r1x, r1y, r2x, r2y float64
-	for k := 1; k < 64; k++ {
-		t := float64(k) / 64
-		m := 1 - t
-		b0, b1, b2, b3 := m*m*m, 3*m*m*t, 3*m*t*t, t*t*t
-		q := exact(t)
-		rx := q.X - b0*p0.X - b3*p3.X
-		ry := q.Y - b0*p0.Y - b3*p3.Y
-		s11 += b1 * b1
-		s12 += b1 * b2
-		s22 += b2 * b2
-		r1x += b1 * rx
-		r1y += b1 * ry
-		r2x += b2 * rx
-		r2y += b2 * ry
-	}
-	den := s11*s22 - s12*s12
-	return cubic{
-		P0: p0,
-		P1: outline.Point{X: (r1x*s22 - r2x*s12) / den, Y: (r1y*s22 - r2y*s12) / den},
-		P2: outline.Point{X: (r2x*s11 - r1x*s12) / den, Y: (r2y*s11 - r1y*s12) / den},
-		P3: p3,
-	}
-}
-
 // crossing returns the parameters ta of a and tb of b at which the two curves
 // meet, and ok is false if they do not.  It finds the first crossing along a by
 // sampling both curves and refining the first crossing of the two polylines

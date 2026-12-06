@@ -175,17 +175,14 @@ func newCtx(p design.Params) *ctx {
 }
 
 // s is a node of a straight stroke; e an end node of a straight stroke whose
-// thickness does not change; ne a node whose thickness does not change; nk
-// a node with the curvature k of its centre line.
-func s(x, y, dir, w float64) stroke.Node     { nd := n(x, y, dir, w); nd.K = 0; return nd }
-func e(x, y, dir, w float64) stroke.Node     { nd := s(x, y, dir, w); nd.DW = 0; return nd }
-func ne(x, y, dir, w float64) stroke.Node    { nd := n(x, y, dir, w); nd.DW = 0; return nd }
-func nk(x, y, dir, w, k float64) stroke.Node { nd := n(x, y, dir, w); nd.K = k; return nd }
+// thickness does not change; ne a node whose thickness does not change.
+func s(x, y, dir, w float64) stroke.Node  { nd := n(x, y, dir, w); nd.K = 0; return nd }
+func e(x, y, dir, w float64) stroke.Node  { nd := s(x, y, dir, w); nd.DW = 0; return nd }
+func ne(x, y, dir, w float64) stroke.Node { nd := n(x, y, dir, w); nd.DW = 0; return nd }
 
-// The ends of strokes: cut straight across, round, or cut and hidden inside
+// The ends of strokes: cut straight across, or cut and hidden inside
 // another stroke.
 var (
 	cut    = stroke.End{Kind: stroke.Cut}
-	round  = stroke.End{Kind: stroke.Round}
 	hidden = stroke.End{Kind: stroke.Cut, Hidden: true}
 )

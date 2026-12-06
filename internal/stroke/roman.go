@@ -254,9 +254,8 @@ var nineTail = tailShape{
 // leaves the bowl, the right-hand edges there, the centre of the ball and the
 // direction of the tip of the wedge from it.
 var (
-	nineTop      = Point{X: 404.6, Y: 276}
-	nineBall     = Point{X: 127, Y: 116}
-	nineTipAngle = -83.4
+	nineTop  = Point{X: 404.6, Y: 276}
+	nineBall = Point{X: 127, Y: 116}
 )
 
 func romanNine(p design.Params) Part { return romanNineWith(p, nineTail) }
@@ -330,17 +329,12 @@ func (b BowlRule) Stroke(clip bool) Stroke {
 	ai, bi := ao-b.Thick, bo-b.Thin
 	oTop, oSide := SuperK(ao, bo, b.SupernessOut)
 	iTop, iSide := SuperK(ai, bi, b.SupernessIn)
-	sg := 1.0 // the bowl on the left runs counter-clockwise: the outer edge on the right
-	if s > 0 {
-		sg = -1
-	}
 	ek := func(outer, inner float64) *EdgeK {
 		if s < 0 {
 			return &EdgeK{Right: outer, Left: inner}
 		}
 		return &EdgeK{Right: -inner, Left: -outer}
 	}
-	_ = sg
 	join := func(k EdgeK) (float64, *EdgeK) {
 		if k == (EdgeK{}) {
 			return Auto, nil
@@ -379,10 +373,8 @@ func (b BowlRule) Stroke(clip bool) Stroke {
 func romanD(p design.Params) Part { return romanDWith(p, dJoinK) }
 
 func romanDWith(p design.Params, jk [2]EdgeK) Part {
-	b := p.DBowl
 	stem := design.DStemLeft(p) + design.AscenderInset(p)
 	left := design.DBowlLeft(p)
-	_ = b
 	r := BowlRule{
 		StemX: stem, Side: -1, Free: left,
 		Top: p.XHeight + p.OvershootLower, Bottom: -p.OvershootLower,

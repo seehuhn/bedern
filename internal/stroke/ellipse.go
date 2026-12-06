@@ -1,5 +1,5 @@
 // Copyright 2026 Jochen Voss <voss@seehuhn.de>
-// SPDX-License-Identifier: OFL-1.1
+// SPDX-License-Identifier: BSD-3-Clause
 
 package stroke
 
@@ -43,12 +43,6 @@ func EllipseAt(cx, cy, a, b, phi float64, ccw bool) Node {
 	return Node{P: Point{X: cx + a*c, Y: cy + b*s}, Dir: math.Atan2(t.Y, t.X) * 180 / math.Pi, K: k, W: Auto, DW: Auto}
 }
 
-// ArcNode returns the node on the circle about (cx, cy) of the radius r at
-// which the stroke travels in the direction dir, anticlockwise if ccw.
-func ArcNode(cx, cy, r, dir float64, ccw bool) Node {
-	return EllipseNode(cx, cy, r, r, dir, ccw)
-}
-
 // CentreX returns the abscissa of the centre line through the nodes at the
 // height y, for a centre line which runs downwards.
 func CentreX(nodes []Node, y float64) float64 {
@@ -63,24 +57,4 @@ func CentreX(nodes []Node, y float64) float64 {
 		}
 	}
 	return math.NaN()
-}
-
-// MeetEllipse returns the angle (degrees) of the parameter between lo and hi
-// at which the ellipse about (cx, cy) with the half axes a and b meets the
-// centre line through the nodes, coming from inside it at lo.
-func MeetEllipse(cx, cy, a, b, lo, hi float64, nodes []Node) float64 {
-	f := func(phi float64) float64 {
-		t := phi * math.Pi / 180
-		return cx + a*math.Cos(t) - CentreX(nodes, cy+b*math.Sin(t))
-	}
-	flo := f(lo)
-	for range 50 {
-		m := (lo + hi) / 2
-		if fm := f(m); (fm < 0) == (flo < 0) {
-			lo, flo = m, fm
-		} else {
-			hi = m
-		}
-	}
-	return (lo + hi) / 2
 }

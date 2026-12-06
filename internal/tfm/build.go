@@ -546,9 +546,8 @@ func (f *Font) Build() (*File, *Report, error) {
 		m    int
 		name string
 	}{{&wd, 255, "width"}, {&ht, 15, "height"}, {&dp, 15, "depth"}, {&ic, 63, "italic correction"}} {
-		n := len(t.t.vals)
 		delta, change := t.t.reduce(t.m)
-		if n = len(t.t.vals); n > t.m {
+		if n := len(t.t.vals); n > t.m {
 			rep.Reductions = append(rep.Reductions, Reduction{
 				Table: t.name, From: n + 1, To: len(t.t.out) + 1, Tolerance: delta, MaxChange: change,
 			})
