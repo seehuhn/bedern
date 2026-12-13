@@ -121,10 +121,17 @@ func TestCommercialMinus(t *testing.T) {
 // TestReferenceMark asks, in every parameter set, that the mark ※ is
 // a cross and four dots; that the cross is as wide as high within a unit,
 // with its middle on the maths axis; that the dots are of one size, at most
-// that of the full stop, and touch the box of the cross at the middles of
-// its four sides; and that each dot keeps at least 40 units from the cross.
+// that of the full stop, and stand inside the box of the cross at the middles of
+// its four sides, at most as high as the regular's cross and the added stroke; that each dot keeps at least 40 units from the cross; and
+// that the white between a dot and the cross is at least 0.6 of that of the
+// regular, in strokes, the dots at least three quarters of the full stop.
 func TestReferenceMark(t *testing.T) {
 	t.Parallel()
+	reg := namedParams{name: "regular", params: design.Regular()}
+	rpath, _ := cachedOutline(reg, "uni203B")
+	_, rcy0, _, rcy1 := rpath[:1].BBox()
+	regHeight := rcy1 - rcy0
+	regWhite, regThick := pathsDistance(rpath[1:2], rpath[:1], 1000), reg.params.Punct.MathThick
 	for _, np := range derivedParams() {
 		t.Run(np.name, func(t *testing.T) {
 			t.Parallel()
@@ -141,6 +148,9 @@ func TestReferenceMark(t *testing.T) {
 			if math.Abs((x1-x0)-(y1-y0)) > 1 || math.Abs(cy-p.Punct.MathAxis) > 0.5 || math.Abs(x0-(adv-x1)) > 1 {
 				t.Errorf("the cross is %v by %v about the height %v, with the side spaces %v and %v", x1-x0, y1-y0, cy, x0, adv-x1)
 			}
+			if h, want := y1-y0, regHeight*p.XHeight/reg.params.XHeight+p.Punct.MathThick-reg.params.Punct.MathThick+1; h > want {
+				t.Errorf("the cross is %v high, at most %v as in the regular", h, want)
+			}
 			size := 0.0
 			for i := 1; i < 5; i++ {
 				dot := path[i : i+1]
@@ -149,16 +159,29 @@ func TestReferenceMark(t *testing.T) {
 				if i == 1 {
 					size = d
 				}
+				if d < 0.75*(sx1-sx0)-1 {
+					t.Errorf("dot %d is %v, less than three quarters of the full stop (%v)", i, d, sx1-sx0)
+				}
 				if math.Abs(d-size) > 1e-6 || math.Abs(dy1-dy0-d) > 1e-6 || d > sx1-sx0+1e-6 {
 					t.Errorf("dot %d is %v by %v; the first is %v and the full stop %v", i, d, dy1-dy0, size, sx1-sx0)
 				}
 				mx, my := (dx0+dx1)/2-cx, (dy0+dy1)/2-cy
 				reach := math.Max(math.Abs(mx), math.Abs(my)) + d/2
-				if math.Min(math.Abs(mx), math.Abs(my)) > 0.5 || math.Abs(reach-(x1-x0)/2) > 1 {
+				if math.Min(math.Abs(mx), math.Abs(my)) > 0.5 || reach > (x1-x0)/2+1 {
 					t.Errorf("dot %d stands at (%v, %v) from the middle and reaches %v; the cross reaches %v", i, mx, my, reach, (x1-x0)/2)
 				}
 				if dist := pathsDistance(dot, cross, 40); dist < 40 {
 					t.Errorf("dot %d is %.1f from the cross, want at least 40", i, dist)
+				}
+				// The white between a dot and the cross, in strokes, is at
+				// least 0.6 of the regular's.
+				stroke := p.Punct.MathThick
+				if p.Punct.LightThick > 0 && p.Punct.LightThick < stroke {
+					stroke = p.Punct.LightThick // the lighter stroke of the other bold signs
+				}
+				want := 0.6 * regWhite / regThick * stroke // the dots keep 3/4 of the full stop: the white cannot be all of the regular's
+				if dist := pathsDistance(dot, cross, 1000); dist < want-0.5 {
+					t.Errorf("dot %d is %.1f from the cross, want at least %.1f", i, dist, want)
 				}
 			}
 		})

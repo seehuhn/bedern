@@ -29,10 +29,10 @@ func omegaAt(c *ctx, left, top float64) letter {
 	lbx := lx + a
 	rbx := cx - 8 + a
 	reach, dir := 78.0, 114.0           // the arms at the top
-	lx0, ly0, ll := cx+10, 160.0, 160.0 // the crossing of the loop and its length
-	loop := narrowLoop(lx0, ly0, ll, 6, 54, 22, 30, 30, false)
+	lx0, ly0, ll := cx+10, 160.0, 140.0 // the crossing of the loop and its length
+	loop := narrowLoop(lx0, ly0, ll, 6, c.width(44), 22, 30, 30, false)
 	// the eye of the loop is filled, so that the loop is flat
-	fill := []stroke.Node{n(lx0, ly0+40, 90, 30), n(lx0, ly0+ll-20, 90, 30)}
+	fill := []stroke.Node{n(lx0, ly0+40, 90, c.width(20)), n(lx0, ly0+ll-20, 90, c.width(20))}
 	nodes := []stroke.Node{
 		n(lx+reach+16, top, -dir, auto),
 		stroke.EllipseNode(lbx, by, a, b, -90, true),

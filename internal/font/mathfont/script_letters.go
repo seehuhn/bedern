@@ -14,8 +14,9 @@ import (
 // The strokes which rise to the right are hairlines; where a hairline and
 // a thick stroke meet at an apex or a vertex, one stroke turns there
 // tightly in the thickness of the hairline, so that the join comes to a
-// point.  The free ends are teardrops at the starts of the strokes and at
-// the turned feet, and tapered hairlines at the exits.
+// point.  The free ends are balls at the starts of the strokes, at the
+// turned feet and at the curls, and tapered hairlines at the exits.  A
+// stroke which ends inside another ends on its centre line, hidden.
 
 // scriptLetters are the script capitals A to Z.
 var scriptLetters = []scriptLetter{
@@ -50,43 +51,51 @@ var scriptLetters = []scriptLetter{
 // h returns a node of a hairline.
 func (f scriptPen) h(x, y, dir float64) stroke.Node { return f.nw(x, y, dir, f.hair) }
 
-// tip returns the node of a thick stroke at a pointed join, where it
-// starts or ends as thin as a hairline, which grows to w over apexRun, the
-// fastest at the tip, as under a pen which starts a stroke; out tells
-// whether the stroke leaves the node.
-func (f scriptPen) tip(x, y, dir, w float64, out bool) stroke.Node {
+// he returns a node of a hairline which keeps its thickness.
+func (f scriptPen) he(x, y, dir float64) stroke.Node {
 	nd := f.h(x, y, dir)
-	nd.DW = 2 * (w - f.hair) / apexRun
+	nd.DW = 0
+	return nd
+}
+
+// tip returns the node of a thick stroke at a pointed join, where it
+// starts or ends w0 thick, and grows to w over apexRun, the fastest at the
+// tip, as under a pen which starts a stroke; out tells whether the stroke
+// leaves the node.
+func (f scriptPen) tip(x, y, dir, w0, w float64, out bool) stroke.Node {
+	nd := f.nw(x, y, dir, w0)
+	nd.DW = 2 * (w - w0) / apexRun
 	if !out {
 		nd.DW = -nd.DW
 	}
 	return nd
 }
 
-// tipEnd is the end of a thick stroke at a pointed join, which the round
-// end of the hairline covers.
-var tipEnd = stroke.End{Kind: stroke.Cut}
-
-// foot returns the nodes of a straight stem whose centre stands at x from
-// the height y down to its foot, which turns to the left into a teardrop.
-func (f scriptPen) foot(x, y float64) []stroke.Node {
-	return append([]stroke.Node{f.stemNode(x, f.lat(y))}, f.stemFoot(x)...)
-}
+// foot returns the nodes of a straight stem whose centre stands at x down
+// to its foot, which turns to the left into a ball (footBall).
+func (f scriptPen) foot(x float64) []stroke.Node { return f.stemFoot(x) }
 
 // exit returns the nodes of a straight stem whose centre stands at x from
 // the height y down to its exit.
 func (f scriptPen) exit(x, y float64) []stroke.Node {
-	return append([]stroke.Node{f.stemNode(x, f.lat(y))}, f.stemExit(x)...)
+	return append([]stroke.Node{f.stemNode(x, f.lat(y))}, f.stemExit(x)[1:]...)
 }
 
-// fromApex returns the nodes of a hairline which rises straight in the
-// direction in and turns at the cap height at x into a stem, which falls
-// to its exit.
-func (f scriptPen) fromApex(x, in float64) []stroke.Node {
-	d, c := f.stemOut(x)
-	t := f.turn(x, f.H-f.hair/2, in-joinBend, d, true)
-	return append(append(f.lead(t[0], in, f.hair), t...), f.exit(c, f.H-joinRun)...)
+// hanging returns the nodes of a stem whose centre stands at x, which
+// starts hidden on the centre line of the stroke it hangs from, at the
+// height y, where that stroke is w thick, and falls to the height y1.
+func (f scriptPen) hanging(x, y, w, y1 float64) []stroke.Node {
+	return []stroke.Node{f.tip(x, y, -90, w, f.across(f.stem), true), f.stemNode(x, f.lat(y1))}
 }
+
+// apexRun is the length over which a stem grows from the hairline at an
+// apex to its thickness.
+const apexRun = 90
+
+// vertexY returns the height of the centre line of a hairline at the
+// bottom of a vertex, whose ink reaches half the overshoot below the
+// baseline.
+func (f scriptPen) vertexY() float64 { return -f.O/2 + f.hair/2 }
 
 // joinBend is the angle by which the centre line turns between a straight
 // piece and a tight turn, so that the edges turn one way only on either
@@ -97,663 +106,876 @@ const (
 	leadRun  = 60.0
 )
 
-// downBend is the angle by which the centre line turns between a tight
-// turn and the straight middle of a thick stroke, over joinRun.
-const downBend = 8.0
-
-// joinCurve returns the length over which the centre line turns by
-// joinBend between a straight piece and a turn: that over which its
-// curvature grows evenly from nothing to that of the turn.
-func (f scriptPen) joinCurve() float64 {
-	return 2 * turnRadius * f.hair * joinBend * math.Pi / 180
-}
-
-// chord returns the point at the distance l from p in the direction
-// halfway between the directions a and b.
-func chord(p stroke.Point, a, b, l float64) stroke.Point {
-	c := (a + math.Remainder(b-a, 360)/2) * math.Pi / 180
-	return pt(p.X+l*math.Cos(c), p.Y+l*math.Sin(c))
-}
-
 // straight returns a node of a straight piece in the direction d, w thick.
 func straight(p stroke.Point, d, w float64) stroke.Node {
 	return stroke.Node{P: p, Dir: d, K: 0, W: w, DW: 0}
 }
 
-// lead returns the two nodes of a straight piece, leadRun long and w thick,
-// in the direction d, from which the centre line runs over joinCurve into
-// the node nd, the first of a turn.
-func (f scriptPen) lead(nd stroke.Node, d, w float64) []stroke.Node {
-	b := chord(nd.P, d+180, nd.Dir+180, f.joinCurve())
-	a := pt(b.X-leadRun*math.Cos(d*math.Pi/180), b.Y-leadRun*math.Sin(d*math.Pi/180))
-	return []stroke.Node{straight(a, d, w), straight(b, d, w)}
-}
-
-// link returns the two nodes of the straight piece, w thick, between the
-// end of one turn, a, and the start of the next, b: the centre line runs
-// over joinCurve from a into it and from it into b.
-func (f scriptPen) link(a, b stroke.Node, w float64) []stroke.Node {
-	d := math.Atan2(b.P.Y-a.P.Y, b.P.X-a.P.X) * 180 / math.Pi
-	var p, q stroke.Point
-	for range 4 {
-		p = chord(a.P, a.Dir, d, f.joinCurve())
-		q = chord(b.P, d+180, b.Dir+180, f.joinCurve())
-		d = math.Atan2(q.Y-p.Y, q.X-p.X) * 180 / math.Pi
-	}
-	return []stroke.Node{straight(p, d, w), straight(q, d, w)}
-}
-
-// hanging returns the nodes of a stem whose centre stands at x, which
-// starts in the thickness of a hairline at the height y inside the stroke
-// it hangs from and falls to its foot.
-func (f scriptPen) hanging(x, y float64) []stroke.Node {
-	return append([]stroke.Node{f.tip(x, y, -90, f.across(f.stem), true)}, f.foot(x, y-apexRun)...)
-}
-
-// apexRun is the length over which a stem grows from the hairline at an
-// apex to its thickness.
-const apexRun = 150
-
 // leftStem returns the stroke of the left stem of ℋ and 𝒦: the entry at
 // its top and the foot.
 func (f scriptPen) leftStem(c float64) stroke.Stroke {
-	return f.st(scRound, scRound, append(f.stemEntry(c), f.stemFoot(c)...)...)
+	return f.st(f.entryBall(), f.footBall(), append(f.stemEntry(c), f.stemFoot(c)...)...)
 }
 
-// rising returns the nodes of the hairline which rises from a teardrop at
-// the lower left, as at the start of 𝒜, ℳ and 𝒩, to the apex at x, and
-// turns there into the direction out.
-func (f scriptPen) rising(x float64, out float64) []stroke.Node {
-	t := f.thin
-	x0, y0 := 190.0, 110.0
-	d := math.Atan2(f.H-y0, x-x0) * 180 / math.Pi
-	tn := f.turn(x, f.H-f.hair/2, d-joinBend, out, true)
-	l := f.lead(tn[0], d, f.hair)
-	r := d * math.Pi / 180
-	l[0].P = pt(l[1].P.X-(l[1].P.Y-y0)/math.Tan(r), y0)
-	return append(append([]stroke.Node{
-		f.dropStart(40, 90, 270, f.drop),
-		f.n(100, t/2+2, 0),
-	}, l...), tn...)
+// The hairline which rises from a ball at the lower left to the first apex
+// of 𝒜, ℳ and 𝒩 passes through (risingX, risingY).
+const (
+	risingX = 190.0
+	risingY = 110.0
+)
+
+// risingDir returns the direction, as set, of the hairline which rises
+// from a ball at the lower left to the apex p, as at the start of 𝒜, ℳ
+// and 𝒩: its centre line passes through (risingX, risingY) and its left
+// edge through p.
+func (f scriptPen) risingDir(p stroke.Point) float64 {
+	return throughDir(f.final(pt(risingX, risingY)), p, 1, f.hair)
 }
 
-// turn returns the nodes of the tight turn of a pointed join, where the
-// stroke runs in the thickness of a hairline round a circle from the
-// direction in to the direction out: over the top, turning right, with the
-// highest point of its centre line at (x, y), if top; under the bottom,
-// turning left, with the lowest point there, if not.  The stroke is a
-// hairline in the turn; after a turn at the top it grows into a thick
-// stroke, into a turn at the bottom it comes from one.
-func (f scriptPen) turn(x, y, in, out float64, top bool) []stroke.Node {
-	return f.turnR(x, y, in, out, top, turnRadius*f.hair)
+// rising returns the nodes of that hairline from its ball (risingBall) up
+// to the foot of its straight part, which runs in the direction d.
+func (f scriptPen) rising(d float64) []stroke.Node {
+	return []stroke.Node{
+		f.stalk(risingX-80, f.vertexY(), 0),
+		f.upright(straight(f.final(pt(risingX, risingY)), d, f.hair)),
+	}
 }
 
-// turnR is turn with the radius r.
-func (f scriptPen) turnR(x, y, in, out float64, top bool, r float64) []stroke.Node {
-	k, side, cy := 1/r, -90.0, y+r
-	if top {
-		k, side, cy = -1/r, 90, y-r
+// risingAt returns the x, upright, of the centre line of the hairline which
+// rises in the direction d at the height y.
+func (f scriptPen) risingAt(d, y float64) float64 {
+	q := f.final(pt(risingX, risingY))
+	u := unitDir(d)
+	t := (y - q.Y) / u.Y
+	return f.uprightPt(pt(q.X+t*u.X, y)).X
+}
+
+// risingBall is the start of a stroke which starts with rising.
+func (f scriptPen) risingBall() stroke.End { return f.ball(footDepth) }
+
+// apexJoin returns the pointed join at the apex p of a hairline which
+// rises in the direction d and a stem which falls from it.
+func (f scriptPen) apexJoin(p stroke.Point, d float64) pointJoin {
+	return pointJoin{p: p, da: d, db: f.slantDown(), wa: f.hair, wb: f.across(f.stem), sa: 1, sb: 1}
+}
+
+// stemVertex returns the vertex at the foot of the outer edge of a stem
+// which falls from the apex p.
+func (f scriptPen) stemVertex(p stroke.Point) stroke.Point {
+	d := f.slantDown()
+	q := edgeCentre(p, d, f.across(f.stem), 1)
+	q = edgeCentre(q, d, f.across(f.stem), 1)
+	u := unitDir(d)
+	t := (-f.O/2 - q.Y) / u.Y
+	return pt(q.X+t*u.X, -f.O/2)
+}
+
+// diagonal returns the direction and the thickness of a thick straight
+// stroke of the pen from the apex p, where its left edge passes, to the
+// vertex v, where its right edge passes.
+func (f scriptPen) diagonal(p, v stroke.Point) (float64, float64) {
+	d := math.Atan2(v.Y-p.Y, v.X-p.X) * 180 / math.Pi
+	w := f.penW(d)
+	for range 4 {
+		d = bandDir(p, v, 1, -1, w)
+		w = f.penW(d)
+	}
+	return d, w
+}
+
+// circle returns the three nodes of a tight turn of the letter as it is
+// set round the circle about c with the radius r, from the final
+// direction in to out, turning left if ccw, made upright.
+func (f scriptPen) circle(c stroke.Point, r, in, out float64, ccw bool) []stroke.Node {
+	k, side := -1/r, 90.0
+	if ccw {
+		k, side = 1/r, -90
 	}
 	at := func(phi float64) stroke.Node {
 		a := (phi + side) * math.Pi / 180
-		return stroke.Node{P: pt(x+r*math.Cos(a), cy+r*math.Sin(a)), Dir: phi, K: k, W: f.hair, DW: 0}
+		return f.upright(stroke.Node{P: pt(c.X+r*math.Cos(a), c.Y+r*math.Sin(a)), Dir: phi, K: k, W: f.hair, DW: 0})
 	}
 	first, mid, last := at(in), at((in+out)/2), at(out)
 	mid.Hairpin = true
-	// the thick stroke shrinks into a turn at the bottom the fastest at the
-	// turn, as under a pen which ends a stroke
-	if !top {
-		first.DW = -2 * (0.9*f.thick - f.hair) / joinRun
-	}
 	return []stroke.Node{first, mid, last}
+}
+
+// final returns the point of the letter as it is set, widened and sheared,
+// of the point p of the upright drawing; finalDir the direction.
+func (f scriptPen) final(p stroke.Point) stroke.Point { return pt(f.wide*p.X+f.k*p.Y, p.Y) }
+
+func (f scriptPen) finalDir(d float64) float64 {
+	r := d * math.Pi / 180
+	return d + math.Remainder(math.Atan2(math.Sin(r), f.wide*math.Cos(r)+f.k*math.Sin(r))*180/math.Pi-d, 360)
+}
+
+// upright returns the node of the upright drawing which the widening and
+// the shear make the node nd of the letter as it is set.
+func (f scriptPen) upright(nd stroke.Node) stroke.Node {
+	r := nd.Dir * math.Pi / 180
+	ex, ey := (math.Cos(r)-f.k*math.Sin(r))/f.wide, math.Sin(r)
+	g := math.Hypot(ex, ey)
+	nd.P = pt((nd.P.X-f.k*nd.P.Y)/f.wide, nd.P.Y)
+	nd.Dir += math.Remainder(math.Atan2(ey, ex)*180/math.Pi-nd.Dir, 360)
+	if !math.IsNaN(nd.K) {
+		nd.K /= f.wide * g * g * g
+	}
+	if !math.IsNaN(nd.DW) {
+		nd.DW /= g
+	}
+	return nd
 }
 
 // turnAt returns the nodes of a tight turn, as turn, with its middle node
 // at (x, y), turning right if cw and left if not.
 func (f scriptPen) turnAt(x, y, in, out float64, cw bool) []stroke.Node {
 	r := turnRadius * f.hair
-	m := (in + out) / 2
-	k, side := 1/r, -90.0
+	fi, fo := f.finalDir(in), f.finalDir(out)
 	if cw {
-		k, side = -1/r, 90
+		fo = fi - math.Mod(fi-fo+720, 360)
+	} else {
+		fo = fi + math.Mod(fo-fi+720, 360)
 	}
-	cx := x - r*math.Cos((m+side)*math.Pi/180)
-	cy := y - r*math.Sin((m+side)*math.Pi/180)
-	at := func(phi float64) stroke.Node {
-		a := (phi + side) * math.Pi / 180
-		return stroke.Node{P: pt(cx+r*math.Cos(a), cy+r*math.Sin(a)), Dir: phi, K: k, W: f.hair, DW: 0}
+	m := (fi + fo) / 2
+	side := -90.0
+	if cw {
+		side = 90
 	}
-	mid := at(m)
-	mid.Hairpin = true
-	return []stroke.Node{at(in), mid, at(out)}
+	q := f.final(pt(x, y))
+	c := pt(q.X-r*math.Cos((m+side)*math.Pi/180), q.Y-r*math.Sin((m+side)*math.Pi/180))
+	return f.circle(c, r, fi, fo, !cw)
 }
 
-// turnOut returns the x of the centre line where it leaves a turn of
-// turn(x, …) at the top, straight down.
-func (f scriptPen) turnOut(x float64) float64 { return x + turnRadius*f.hair }
-
-// stemOut returns, for a turn at the top at x, the direction in which the
-// centre line leaves it and the centre of the stem below, so that the
-// outer edge of the stem runs straight down from the turn and the stem
-// grows inwards, as under a pen pressed down.
-func (f scriptPen) stemOut(x float64) (dir, c float64) {
-	grow := (f.across(f.stem) - f.hair) / 2
-	return -90 - math.Atan(grow/joinRun)*180/math.Pi, f.turnOut(x) - grow
+// A pointJoin is a pointed join of the straight ends of two strokes, in the
+// letter as it is set (widened and sheared): the stroke a runs into it in
+// the direction da, wa thick, and the stroke b leaves it in the direction
+// db, wb thick; their outer edges, on the side sa of a and sb of b (+1 the
+// left, -1 the right), meet at the point p.  Each stroke ends on the line
+// of the outer edge of the other, so that the join comes to a point and
+// the stroke after it has its whole thickness at once.
+type pointJoin struct {
+	p      stroke.Point
+	da, db float64
+	wa, wb float64
+	sa, sb float64
 }
+
+// unitDir returns the unit vector in the direction d (degrees).
+func unitDir(d float64) stroke.Point {
+	r := d * math.Pi / 180
+	return pt(math.Cos(r), math.Sin(r))
+}
+
+// rayMeet returns the parameter t at which the line p + t u meets the line
+// through q in the direction v.
+func rayMeet(p, u, q, v stroke.Point) float64 {
+	w := pt(q.X-p.X, q.Y-p.Y)
+	return (w.X*v.Y - w.Y*v.X) / (u.X*v.Y - u.Y*v.X)
+}
+
+// edgeCentre returns a point of the centre line of a stroke in the direction d,
+// w thick, whose edge on the side s passes through p.
+func edgeCentre(p stroke.Point, d, w, s float64) stroke.Point {
+	n := unitDir(d + 90)
+	return pt(p.X-s*w/2*n.X, p.Y-s*w/2*n.Y)
+}
+
+// in returns the last two nodes of the stroke a of the pointed join c, a
+// straight piece leadRun long which ends back before the outer edge of b,
+// and the end of a; out the first two nodes of b, a straight piece which
+// starts ahead beyond the outer edge of a, and the start of b.  The nodes
+// and the ends are those of the upright drawing.
+func (f scriptPen) in(c pointJoin, back float64) ([]stroke.Node, stroke.End) {
+	q := edgeCentre(c.p, c.da, c.wa, c.sa)
+	u := unitDir(c.da)
+	t := rayMeet(q, u, c.p, unitDir(c.db)) - back
+	at := func(t float64) stroke.Node {
+		return f.upright(stroke.Node{P: pt(q.X+t*u.X, q.Y+t*u.Y), Dir: c.da, K: 0, W: c.wa, DW: 0})
+	}
+	n := unitDir(c.db + 90)
+	e := pt(c.p.X-c.sb*joinInset*n.X, c.p.Y-c.sb*joinInset*n.Y)
+	return []stroke.Node{at(t - leadRun), at(t)}, stroke.End{Kind: stroke.Clip, Q: f.uprightPt(e), Angle: f.uprightDir(c.db - c.sb*joinTilt)}
+}
+
+func (f scriptPen) out(c pointJoin, ahead float64) ([]stroke.Node, stroke.End) {
+	q := edgeCentre(c.p, c.db, c.wb, c.sb)
+	u := unitDir(c.db)
+	t := rayMeet(q, u, c.p, unitDir(c.da)) + ahead
+	at := func(t float64) stroke.Node {
+		return f.upright(stroke.Node{P: pt(q.X+t*u.X, q.Y+t*u.Y), Dir: c.db, K: 0, W: c.wb, DW: 0})
+	}
+	n := unitDir(c.da + 90)
+	e := pt(c.p.X-c.sa*joinInset*n.X, c.p.Y-c.sa*joinInset*n.Y)
+	return []stroke.Node{at(t), at(t + leadRun)}, stroke.End{Kind: stroke.Clip, Q: f.uprightPt(e), Angle: f.uprightDir(c.da + c.sa*joinTilt)}
+}
+
+// joinInset is how far each stroke of a pointed join ends inside the
+// other: its end lies on the line of the outer edge of the other moved
+// that far in, so that the outlines do not run along each other.
+const joinInset = 0.5
+
+// joinTilt is the angle by which the line on which each stroke of a
+// pointed join ends turns from the outer edge of the other into it, away
+// from the point, so that the outlines part at once.
+const joinTilt = 4.0
+
+// bandDir returns the direction of a straight stroke w thick from the
+// corner p, where its edge on the side sp passes, to the corner q, where
+// its edge on the side sq passes.
+func bandDir(p, q stroke.Point, sp, sq, w float64) float64 {
+	phi := math.Atan2(q.Y-p.Y, q.X-p.X) * 180 / math.Pi
+	l := math.Hypot(q.X-p.X, q.Y-p.Y)
+	switch {
+	case sp > 0 && sq < 0:
+		return phi + math.Asin(w/l)*180/math.Pi
+	case sp < 0 && sq > 0:
+		return phi - math.Asin(w/l)*180/math.Pi
+	}
+	return phi
+}
+
+// throughDir returns the direction of a straight stroke w thick whose
+// centre line passes through a and whose edge on the side s passes through
+// the corner p ahead.
+func throughDir(a, p stroke.Point, s, w float64) float64 {
+	phi := math.Atan2(p.Y-a.Y, p.X-a.X) * 180 / math.Pi
+	l := math.Hypot(p.X-a.X, p.Y-a.Y)
+	return phi - s*math.Asin(w/2/l)*180/math.Pi
+}
+
+// penW returns the thickness which the pen gives a stroke in the final
+// direction d.
+func (f scriptPen) penW(d float64) float64 {
+	n := unitDir(d + 90)
+	u := unitDir(f.nib.Angle)
+	v := unitDir(f.nib.Angle + 90)
+	a := (n.X*u.X + n.Y*u.Y) * f.nib.Major / 2
+	b := (n.X*v.X + n.Y*v.Y) * f.nib.Minor / 2
+	return 2 * math.Hypot(a, b)
+}
+
+// uprightPt returns the point of the upright drawing which the widening
+// and the shear make the point p; uprightDir the direction.
+func (f scriptPen) uprightPt(p stroke.Point) stroke.Point {
+	return pt((p.X-f.k*p.Y)/f.wide, p.Y)
+}
+
+func (f scriptPen) uprightDir(d float64) float64 {
+	r := d * math.Pi / 180
+	return d + math.Remainder(math.Atan2(math.Sin(r), (math.Cos(r)-f.k*math.Sin(r))/f.wide)*180/math.Pi-d, 360)
+}
+
+// apexAt returns the apex at x, of the letter as it is set: the point of
+// the cap height, half the overshoot above it, of the upright x.
+func (f scriptPen) apexAt(x float64) stroke.Point { return f.final(pt(x, f.H+f.O/2)) }
+
+// vertexAt returns the vertex at x: the point half the overshoot below the
+// baseline.
+func (f scriptPen) vertexAt(x float64) stroke.Point { return f.final(pt(x, -f.O/2)) }
+
+// slantDown is the direction, as set, of a stem which runs straight down
+// in the upright drawing.
+func (f scriptPen) slantDown() float64 { return f.finalDir(-90) }
 
 // turnRadius is the radius of the centre line in the turn of a pointed
-// join, in hairlines.
-const turnRadius = 1.0
+// join, in hairlines: a little over half, so that the inner edges meet in
+// a point.
+const turnRadius = 0.6
 
-// joinRun is the length over which a stroke grows from the hairline at a
-// pointed join to its thickness.
-const joinRun = 200
-
-// down returns the nodes of a straight thick stroke which leaves a turn at
-// its last node t and runs into the turn whose first node is b: it grows
-// over joinRun from the hairline to w (Auto: the thickness of the pen) and
-// shrinks again over joinRun at its end.
-func (f scriptPen) down(t, b stroke.Node, w float64) []stroke.Node {
-	x0, y0, x1, y1 := t.P.X, t.P.Y, b.P.X, b.P.Y
-	d := math.Atan2(y1-y0, x1-x0) * 180 / math.Pi
-	l := math.Hypot(x1-x0, y1-y0)
-	at := func(s float64) stroke.Point { return pt(x0+s*(x1-x0), y0+s*(y1-y0)) }
-	return []stroke.Node{straight(at(joinRun/l), d, w), straight(at(1-joinRun/l), d, w)}
+// topEntry returns the start of the top stroke of 𝒯, ℱ, ℐ, 𝒥, 𝒳 and 𝒵:
+// the ball and the first two nodes, the second at x running to the right at
+// the height y.
+func (f scriptPen) topEntry(x, y float64) (stroke.End, []stroke.Node) {
+	return f.stalkBall(-topEntryDepth), []stroke.Node{f.stalk(x-55, y-12, 30), f.n(x, y, 5)}
 }
 
-// scriptA draws 𝒜: a hairline which rises from a teardrop at the lower
-// left, turns at the apex and falls as the thick right leg to its exit, and
-// a hairline bar.
+// topEntryDepth is the depth of the ball of topEntry in radii.
+const topEntryDepth = 2.0
+
+// bowlEntry returns the start of the stroke of ℬ, 𝒟, 𝒫 and ℛ which comes
+// in from a ball at the left and runs over the top to the right: the ball
+// and the nodes up to the top of the bowl at x.
+func (f scriptPen) bowlEntry(x float64) (stroke.End, []stroke.Node) {
+	H, O, t := f.H, f.O, f.thin
+	return f.stalkBall(-topEntryDepth), []stroke.Node{
+		f.stalk(50, H-135, 60),
+		f.n(x, H+O-t/2, 0),
+	}
+}
+
+// curlStart returns the start of the stroke of 𝒞, ℰ, 𝒢, ℒ and 𝒮 which
+// curls from a ball inside the upper right out and round over the top to
+// the left: the ball and the nodes up to the right side at x, from where
+// the stroke rises to the top.
+func (f scriptPen) curlStart(x float64) (stroke.End, []stroke.Node) {
+	H, g := f.H, math.Pow(f.thick/curlPen, 0.5)
+	return f.stalkBall(curlDepth), []stroke.Node{
+		f.stalk(x-65*g, H-195*g, 20),
+		f.nw(x, H-105*g, 85, 0.7*f.thick),
+	}
+}
+
+// curlDepth is the depth of the ball of curlStart in radii; curlPen the
+// major axis of the pen for which the curl is drawn, which grows slowly
+// with it.
+const (
+	curlDepth = 1.6
+	curlPen   = 88.0
+)
+
+// tail returns the nodes of a descender which leaves a stem falling
+// towards the baseline at x and turns below it to the left into a ball
+// (tailBall) w further left, its lowest ink tailDepth below the baseline.
+func (f scriptPen) tail(x, w float64) []stroke.Node {
+	return []stroke.Node{
+		f.n(x-35, -70, 240),
+		f.n(x-0.5*w, -tailDepth+f.thin/2, 180),
+		f.stalk(x-w, -tailDepth+tailRise*f.stem, 135),
+	}
+}
+
+// tailBall is the end of a stroke which ends in tail.
+func (f scriptPen) tailBall() stroke.End { return f.ball(tailBallDepth) }
+
+// tailDepth is the depth of the descenders below the baseline, tailRise
+// the height above it at which the stalk of the ball ends in stem widths,
+// and
+// tailBallDepth the depth of the ball in radii.
+const (
+	tailDepth     = 135
+	tailRise      = 0.1
+	tailBallDepth = 1.2
+)
+
+// scriptA draws 𝒜: a hairline which rises from a ball at the lower left to
+// the apex, the thick right leg, which falls from the apex to its exit,
+// and a hairline bar from the rising hairline to beyond the leg.
 func scriptA(f scriptPen) []stroke.Stroke {
-	apex := 410.0
-	d, c := f.stemOut(apex)
+	p := f.apexAt(410)
+	d := f.risingDir(p)
+	j := f.apexJoin(p, d)
+	a, aEnd := f.in(j, 40)
+	b, bStart := f.out(j, 30)
+	c := b[0].P.X
+	y0, y1 := 255.0, 280.0
 	return []stroke.Stroke{
-		f.st(scRound, scCut, append(f.rising(apex, d), f.exit(c, f.H-joinRun)...)...),
-		f.st(scRound, scRound, f.h(220, 250, 8), f.h(540, 285, 0)),
+		f.st(f.risingBall(), aEnd, append(f.rising(d), a...)...),
+		f.st(bStart, scCut, append(b, f.exit(c, f.H*0.5)...)...),
+		f.st(scHidden, scCut, f.h(f.risingAt(d, y0), y0, 6), f.hairEnd(c+f.stem/2+35, y1, 4)),
 	}
 }
 
 // scriptB draws ℬ: the entry over the top into the upper bowl, which ends
-// in the stem at the waist, the stem with its foot, which starts inside the
-// entry, and the lower bowl from the waist.
+// in the stem at the waist; the stem, which hangs from the entry and ends
+// in the bottom of the lower bowl; and the lower bowl from the waist round
+// the bottom and along the baseline to the left into a ball.
 func scriptB(f scriptPen) []stroke.Stroke {
 	H, O, t := f.H, f.O, f.thin
+	c := 240.0
+	low := f.footLow(c)
+	start, entry := f.bowlEntry(300)
 	return []stroke.Stroke{
-		f.st(scRound, scHidden,
-			f.dropStart(50, H-170, 60, f.drop),
-			f.n(300, H+O-t/2, 0),
+		f.st(start, scHidden, append(entry,
 			f.n(480, H*0.76, 270),
 			f.n(360, H*0.535, 200),
-			f.h(230, H*0.52, 190),
-		),
-		f.st(tipEnd, scRound, f.hanging(240, H-20)...),
-		f.st(scHidden, scHidden,
-			f.h(230, H*0.53, -10),
-			f.n(385, H*0.50, 5),
+			f.h(c, H*0.52, 180),
+		)...),
+		f.st(scHidden, scHidden, append(f.hanging(c, H-12, f.hair, f.lat(footTurn*f.lo.ExitTurn*f.sc)),
+			f.nw(low+50, -O+t/2, 180, 0.8*f.hair))...),
+		f.st(scHidden, f.footBall(),
+			f.h(c, H*0.53, 0),
+			f.n(410, H*0.44, 5),
 			f.n(540, H*0.26, 270),
 			f.n(340, -O+t/2, 180),
-			f.n(215, 90, 150),
+			f.stalk(low, -O+f.hair/2, 180),
 		),
 	}
 }
 
-// scriptC draws 𝒞: one stroke which starts in a teardrop inside the curl
-// at the upper right, rises and turns over the top, falls down the left
-// side, turns round the bottom and rises to a hairline end.
+// scriptC draws 𝒞: one stroke which curls from a ball inside the upper
+// right out and over the top, falls down the left side, turns round the
+// bottom and rises to a hairline end.
 func scriptC(f scriptPen) []stroke.Stroke {
 	H, O, t := f.H, f.O, f.thin
 	w := 520.0
-	return []stroke.Stroke{f.st(scRound, scCut,
-		f.dropStart(w-120, H-210, 30, f.drop),
-		f.n(w-30, H-115, 85),
-		f.n(w-150, H+O-t/2, 180),
+	start, curl := f.curlStart(w - 45)
+	return []stroke.Stroke{f.st(start, scCut, append(curl,
+		f.n(w-190, H+O-t/2, 180),
 		f.n(f.thick/2, H*0.47, 270),
-		f.n(w*0.47, -O+t/2, 0),
+		f.n(w*0.47+40, -O+t/2, 0),
 		f.hairEnd(w-10, 150, 55),
-	)}
+	)...)}
 }
 
-// scriptD draws 𝒟: the stem, which starts inside the bowl and ends in it
-// at the foot, and the bowl, which comes in from a teardrop at the left
-// over the top, round the right and along the bottom to the left, where it
-// ends in a teardrop beyond the stem.
+// scriptD draws 𝒟: the stem, which hangs from the bowl and ends in its
+// bottom, and the bowl, which comes in from a ball at the left over the
+// top, round the right and along the bottom to the left, where it turns up
+// into a ball beyond the stem.
 func scriptD(f scriptPen) []stroke.Stroke {
 	H, O, t := f.H, f.O, f.thin
+	c := 230.0
+	start, entry := f.bowlEntry(300)
 	return []stroke.Stroke{
-		f.st(scRound, scRound,
-			f.h(250, H-25, 265),
-			f.n(222, H*0.45, 261),
-			f.h(183, 15, 254),
-		),
-		f.st(scRound, scRound,
-			f.dropStart(50, H-170, 60, f.drop),
-			f.n(300, H+O-t/2, 0),
+		f.st(scHidden, scHidden, append(f.hanging(c, H-15, f.hair, 150),
+			f.nw(c-60, -O+t/2, 180, 0.8*f.hair))...),
+		f.st(start, f.footBall(), append(entry,
 			f.n(580, H*0.5, 270),
 			f.n(330, -O+t/2, 180),
-			f.dropEnd(f.drop/2, 150, 85, f.drop),
-		),
+			f.stalk(f.footLow(c), -O+f.hair/2, 180),
+		)...),
 	}
 }
 
-// scriptE draws ℰ: the upper bowl from a teardrop at the upper right over
-// the top and down the left into a teardrop at the waist, and the lower
-// bowl from the waist round the bottom into a hairline end.
+// scriptE draws ℰ: the upper bowl, which curls from a ball inside the
+// upper right over the top and down the left into a ball at the waist, and
+// the lower bowl from the waist round the bottom into a hairline end.
 func scriptE(f scriptPen) []stroke.Stroke {
 	H, O, t := f.H, f.O, f.thin
 	w := 500.0
+	start, curl := f.curlStart(w - 45)
+	// the waist lies lower as the pen grows, to keep the upper bowl open
+	// under the ball of the curl
+	y := H*0.56 - 0.9*(f.thick-curlPen)
 	return []stroke.Stroke{
-		f.st(scRound, scRound,
-			f.dropStart(w-f.drop/2, H-160, 85, f.drop),
-			f.n((w+170)/2, H+O-t/2, 180),
+		f.st(start, f.ball(1.2), append(curl,
+			f.n((w+170)/2-30, H+O-t/2, 180),
 			f.n(170, H*0.77, 270),
-			f.n(280, H*0.54+t/2, 0),
-			f.dropEnd(350, H*0.56, 20, 0.7*f.drop),
-		),
+			f.n(280, y-H*0.02+t/2, 0),
+			f.stalk(340, y, 15),
+		)...),
 		f.st(scHidden, scCut,
-			f.nw(300, H*0.54+t/2, 180, 0.6*f.hair),
+			f.he(345, y, 190),
 			f.n(f.thick/2, H*0.27, 270),
-			f.n(w*0.47, -O+t/2, 0),
+			f.n(w*0.47+40, -O+t/2, 0),
 			f.hairEnd(w-10, 150, 55),
 		),
 	}
 }
 
-// scriptTop returns the top stroke of 𝒯, ℱ, ℐ and 𝒥: a wave from a
-// teardrop at the left to a hairline end at x1.
+// scriptTop returns the top stroke of 𝒯, ℱ, ℐ and 𝒥: a wave from a ball
+// at the left to a hairline end at x1.
 func scriptTop(f scriptPen, x1 float64) stroke.Stroke {
 	H := f.H
-	return f.st(scRound, scCut,
-		f.dropStart(30, H-110, 70, f.drop),
-		f.n(140, H-35, 5),
+	start, entry := f.topEntry(140, H-30)
+	return f.st(start, scCut, append(entry,
 		f.ns(330, H-55, -3),
 		f.hairEnd(x1, H-10, 25),
-	)
+	)...)
 }
 
-// scriptF draws ℱ: the top of 𝒯, its stem, which starts inside the top,
-// and a hairline bar.
+// scriptTopY returns the height of the centre line of scriptTop at x,
+// between its straight node and its end.
+func scriptTopY(f scriptPen, x float64) float64 {
+	return f.H - 55 + 0.6*(x-330)*math.Tan(-3*math.Pi/180)
+}
+
+// scriptF draws ℱ: the top of 𝒯, its stem, which hangs from the top, with
+// its foot, and a hairline bar.
 func scriptF(f scriptPen) []stroke.Stroke {
 	H := f.H
+	c := 350.0
+	// The bar reaches as far beyond the right edge of the stem in the bold
+	// as in the regular.
+	reach := (f.stem - 2*math.Round(f.geo.Stem*f.gs/2)) / 2
 	return []stroke.Stroke{
 		scriptTop(f, 620),
-		f.st(tipEnd, scRound, f.hanging(350, H-55)...),
+		f.st(scHidden, f.footBall(), append(f.hanging(c, scriptTopY(f, c), f.hair, H-55-apexRun), f.foot(c)...)...),
 		f.st(scCut, scCut,
-			f.hairEnd(220, H*0.40, 15),
+			f.nw(225, H*0.40, 15, 0.6*f.hair),
 			f.h(300, H*0.43, 0),
-			f.hairEnd(440, H*0.45, 15),
+			f.nw(445+reach, H*0.45, 15, 0.6*f.hair),
 		),
 	}
 }
 
-// scriptG draws 𝒢: the round of 𝒞, which rises on the right and ends in
-// a hairline inside the stem, and the stem, which comes in from a teardrop
-// at the left, falls below the baseline and turns to the left into a
-// teardrop.
+// scriptG draws 𝒢: the curl and the bowl of 𝒞, whose stroke comes round
+// the bottom and rises on the right as a hairline to a point at half the
+// cap height, and the stem, which falls from there through the baseline
+// into a descender turning to the left into a ball, which stays below the
+// bowl.
 func scriptG(f scriptPen) []stroke.Stroke {
 	H, O, t := f.H, f.O, f.thin
 	w := 540.0
+	start, curl := f.curlStart(w - 45)
+	j := f.apexJoin(f.final(pt(w-15, H*0.5)), f.finalDir(62))
+	a, aEnd := f.in(j, 40)
+	b, bStart := f.out(j, 30)
+	c := b[0].P.X
 	return []stroke.Stroke{
-		f.st(scRound, scHidden,
-			f.dropStart(w-f.drop/2, H-160, 85, f.drop),
-			f.n(w*0.55, H+O-t/2, 180),
+		f.st(start, aEnd, append(append(curl,
+			f.n(w*0.55-40, H+O-t/2, 180),
 			f.n(f.thick/2, H*0.47, 270),
-			f.n(w*0.45, -O+t/2, 0),
-			f.h(w-30, H*0.27, 80),
-		),
-		f.st(scRound, scRound,
-			f.dropStart(w-215, H*0.43, 30, 0.7*f.drop),
-			f.n(w-100, H*0.5, 0),
-			f.n(w-25, H*0.28, 268),
-			f.n(w-60, -30, 255),
-			f.n(w-170, -100, 190),
-			f.dropEnd(w-290, -60, 120, 0.8*f.drop),
-		),
+			f.he(w*0.5, -O+f.hair/2, 0),
+		), a...)...),
+		f.st(bStart, f.tailBall(), append(append(b,
+			f.stemNode(c, H*0.1),
+		), f.tail(c, 360)...)...),
 	}
 }
 
 // scriptH draws ℋ: the left stem with its entry and foot, the right stem,
-// which a short hairline rises to and turns into at the top, with its exit,
-// and a hairline bar.
+// which a short hairline rises to from a ball and meets at a point at the
+// top, with its exit, and a hairline bar from the left stem to beyond the
+// right.
 func scriptH(f scriptPen) []stroke.Stroke {
 	H := f.H
+	c0 := 230.0
+	p := f.apexAt(520)
+	j := f.apexJoin(p, f.finalDir(62))
+	a, aEnd := f.in(j, 30)
+	b, bStart := f.out(j, 30)
+	c1 := b[0].P.X
+	a[0].W = f.hair
 	return []stroke.Stroke{
-		f.leftStem(230),
-		f.st(scRound, scCut, f.fromApex(520, 62)...),
-		f.st(scRound, scRound, f.h(160, H*0.48, 5), f.h(540, H*0.50, 0)),
+		f.leftStem(c0),
+		f.st(f.ball(-2.4), aEnd, a...),
+		f.st(bStart, scCut, append(b, f.exit(c1, H*0.5)...)...),
+		f.st(scHidden, scCut, f.h(c0, H*0.48, 3), f.hairEnd(c1+f.stem/2+35, H*0.50, 0)),
 	}
 }
 
-// scriptI draws ℐ: one stroke from a teardrop at the left along the top,
-// round into the stem and down to its foot, which turns to the left.
+// scriptI draws ℐ: the top of 𝒯, shorter, and the stem, which hangs from
+// it, with its foot.
 func scriptI(f scriptPen) []stroke.Stroke {
-	H := f.H
-	x, r := 380.0, 1.2*f.hair
-	nodes := []stroke.Node{
-		f.dropStart(40, H-110, 70, f.drop),
-		f.n(150, H-30, 5),
-		f.h(270, H-40, -4),
-	}
-	nodes = append(nodes, f.turnR(x, H-45, -10, -86, true, r)...)
-	nodes = append(nodes, f.foot(x+r, H-joinRun)...)
-	return []stroke.Stroke{f.st(scRound, scRound, nodes...)}
-}
-
-// scriptJ draws 𝒥: the top of 𝒯, shorter, and the stem, which starts
-// inside it, falls below the baseline and turns to the left into a
-// teardrop.
-func scriptJ(f scriptPen) []stroke.Stroke {
-	H := f.H
+	c := 360.0
 	return []stroke.Stroke{
-		scriptTop(f, 560),
-		f.st(scRound, scRound,
-			f.n(380, H-80, 266),
-			f.n(340, H*0.3, 255),
-			f.n(260, -f.D+60, 220),
-			f.n(150, -f.D+30, 170),
-			f.dropEnd(60, -f.D+120, 100, 0.8*f.drop),
-		),
+		scriptTop(f, 480),
+		f.st(scHidden, f.footBall(), append(f.hanging(c, scriptTopY(f, c), f.hair, f.H-55-apexRun), f.foot(c)...)...),
 	}
 }
 
-// scriptK draws 𝒦: the stem of ℋ, and the arm from a teardrop at the
-// upper right down to the stem, from where the leg falls to its exit.
+// scriptJ draws 𝒥: the top of 𝒯, shorter, and the stem, which hangs from
+// it, falls below the baseline and turns to the left into a bowl, which
+// rises into a ball.
+func scriptJ(f scriptPen) []stroke.Stroke {
+	c := 340.0
+	return []stroke.Stroke{
+		scriptTop(f, 470),
+		f.st(scHidden, f.tailBall(), append(f.hanging(c, scriptTopY(f, c), f.hair, f.H*0.3),
+			f.tail(c, 285)...)...),
+	}
+}
+
+// scriptK draws 𝒦: the stem of ℋ, and one stroke from a ball at the upper
+// right down to the stem, where it turns on the stem's centre line and
+// falls as the leg to its exit.
 func scriptK(f scriptPen) []stroke.Stroke {
 	H := f.H
-	return []stroke.Stroke{
-		f.leftStem(230),
-		f.st(scRound, scRound,
-			f.dropStart(570, H-70, 190, f.drop),
-			f.n(330, H*0.5, 225),
-			f.h(220, H*0.42, 210),
-		),
-		f.st(scHidden, scCut,
-			append([]stroke.Node{f.h(250, H*0.47, -62)}, f.stemExit(400)[1:]...)...,
-		),
-	}
+	c := 230.0
+	return append([]stroke.Stroke{f.leftStem(c)},
+		f.st(f.ball(1.6), scCut, append(append([]stroke.Node{
+			f.stalk(545, H-55, 200),
+			f.n(330, H*0.52, 225),
+		}, f.turnAt(c+50-0.55*f.stem, H*0.45, 215, 305, false)...),
+			f.n(330, H*0.25, -62),
+			f.stemExit(420)[2],
+			f.stemExit(420)[3],
+		)...))
 }
 
-// scriptL draws ℒ: a teardrop inside the curl at the top right, as that of
-// 𝒞, from which the stroke rises and curls over the top to the left into
-// the stem, which falls in a curve to the lower left, makes a loop there
-// and runs along the baseline to the right into an end which rises.
+// scriptL draws ℒ: a ball inside the curl at the top right, as that of 𝒞,
+// from which the stroke rises and curls over the top to the left into the
+// stem, which falls in a curve to the lower left, makes a loop there and
+// runs along the baseline to the right into an end which rises.
 func scriptL(f scriptPen) []stroke.Stroke {
 	H, t := f.H, f.thin
 	// the loop grows with the pen about its middle, and wider than high,
 	// so that its counter stays open
 	g := f.thick / 70
-	lx, ly := 100.0, 100+50*(g-1)
+	lx, ly := 100.0, 105+50*(g-1)
 	gx := 1 + 1.3*(g-1)
 	q := func(dx, dy float64) (float64, float64) { return lx + gx*dx, ly + g*dy }
-	x1, y1 := q(45, -50)
-	x2, y2 := q(-75, 5)
-	x3, y3 := q(20, 50)
-	x4, y4 := q(110, -45)
-	return []stroke.Stroke{f.st(scRound, scCut,
-		f.dropStart(470, H-200, 30, 0.9*f.drop),
-		f.nw(565, H-110, 85, 0.55*f.thick),
+	x1, y1 := q(45, -55)
+	x2, y2 := q(-80, 5)
+	x3, y3 := q(20, 55)
+	start, curl := f.curlStart(570)
+	return []stroke.Stroke{f.st(start, scCut, append(curl,
 		f.n(440, H-t/2, 180),
 		f.n(320, H-110, 240),
 		f.n(265, H*0.5, 258),
-		f.n(200, 150+100*(g-1), 250),
-		f.nw(x1, y1, 220, 0.8*f.thick),
-		f.nw(x2, y2, 92, 0.7*f.thick),
-		f.n(x3, y3, -15),
-		f.nw(x4, y4, -45, 0.75*f.thick),
-		f.n(320+100*(g-1), t/2-8, -5),
-		f.n(470, 20, 10),
-		f.hairEnd(580, 90, 45),
-	)}
+		f.n(200, 155+100*(g-1), 250),
+		f.n(x1, y1, 210),
+		f.n(x2, y2, 90),
+		f.n(x3, y3, -40),
+		f.n(300+100*(g-1), t/2-6, -5),
+		f.n(420+100*(g-1), t/2-2, 5),
+		f.hairEnd(525+100*(g-1), 80, 45),
+	)...)}
 }
 
-// scriptM draws ℳ in one stroke: the hairline of 𝒜 to the first apex, a
-// thick stroke down to the vertex, a hairline up to the second apex and the
-// thick right leg down to its exit, turning at each point.
+// scriptM draws ℳ: the hairline of 𝒜 to the first apex, a thick stroke
+// down to the vertex, a hairline up to the second apex and the thick right
+// leg down to its exit, meeting at points.
 func scriptM(f scriptPen) []stroke.Stroke {
-	H, hr := f.H, f.hair/2
-	a1, a2 := 340.0, 660.0
-	v := a1 + 60
-	r := turnRadius * f.hair
-	dd := math.Atan2(-(H-2*hr-2*r), v-a1) * 180 / math.Pi
-	up := math.Atan2(H-2*hr, a2-v) * 180 / math.Pi
-	nodes := f.rising(a1, dd+downBend)
-	t1 := nodes[len(nodes)-3:]
-	b := f.turn(v, hr, dd+downBend, up-joinBend, false)
-	nodes = append(nodes, f.down(t1[2], b[0], stroke.Auto)...)
-	nodes = append(nodes, b...)
-	ap := f.fromApex(a2, up)
-	nodes = append(nodes, f.link(b[2], ap[2], f.hair)...)
-	nodes = append(nodes, ap[2:]...)
-	return []stroke.Stroke{f.st(scRound, scCut, nodes...)}
+	p1, v1, p2 := f.apexAt(340), f.vertexAt(400), f.apexAt(660)
+	dh := f.risingDir(p1)
+	dd, wd := f.diagonal(p1, v1)
+	du := bandDir(v1, p2, -1, 1, f.hair)
+	j1 := pointJoin{p: p1, da: dh, db: dd, wa: f.hair, wb: wd, sa: 1, sb: 1}
+	j2 := pointJoin{p: v1, da: dd, db: du, wa: wd, wb: f.hair, sa: -1, sb: -1}
+	j3 := f.apexJoin(p2, du)
+	a1, e1 := f.in(j1, 40)
+	b1, s1 := f.out(j1, 30)
+	a2, e2 := f.in(j2, 30)
+	b2, s2 := f.out(j2, 30)
+	a3, e3 := f.in(j3, 30)
+	b3, s3 := f.out(j3, 30)
+	return []stroke.Stroke{
+		f.st(f.risingBall(), e1, append(f.rising(dh), a1...)...),
+		f.st(s1, e2, append(b1, a2...)...),
+		f.st(s2, e3, append(b2, a3...)...),
+		f.st(s3, scCut, append(b3, f.exit(b3[0].P.X, f.H*0.5)...)...),
+	}
 }
 
-// scriptN draws 𝒩 in one stroke: the hairline of ℳ to the apex, the thick
-// diagonal down to the lower right and a hairline up the right side into a
-// teardrop.
+// scriptN draws 𝒩: the hairline of ℳ to the apex, the thick diagonal down
+// to the vertex at the lower right and a hairline up the right side into
+// a ball, meeting at points.
 func scriptN(f scriptPen) []stroke.Stroke {
-	H, hr := f.H, f.hair/2
-	a := 330.0
-	v := a + 0.5*H
-	r := turnRadius * f.hair
-	dd := math.Atan2(-(H-2*hr-2*r), v-a) * 180 / math.Pi
-	nodes := f.rising(a, dd+downBend)
-	t1 := nodes[len(nodes)-3:]
-	b := f.turn(v, hr, dd+downBend, 72, false)
-	nodes = append(nodes, f.down(t1[2], b[0], stroke.Auto)...)
-	nodes = append(nodes, b...)
-	nodes = append(nodes,
-		f.h(v+80, H*0.55, 82),
-		f.dropEnd(v+100, H-50, 85, f.drop),
-	)
-	return []stroke.Stroke{f.st(scRound, scRound, nodes...)}
+	H := f.H
+	a := 300.0
+	v := a + 0.42*H
+	p1, v1 := f.apexAt(a), f.vertexAt(v)
+	dh := f.risingDir(p1)
+	dd, wd := f.diagonal(p1, v1)
+	top := f.final(pt(v+75, H-130))
+	du := throughDir(top, v1, 1, f.hair) + 180
+	j1 := pointJoin{p: p1, da: dh, db: dd, wa: f.hair, wb: wd, sa: 1, sb: 1}
+	j2 := pointJoin{p: v1, da: dd, db: du, wa: wd, wb: f.hair, sa: -1, sb: -1}
+	a1, e1 := f.in(j1, 40)
+	b1, s1 := f.out(j1, 30)
+	a2, e2 := f.in(j2, 30)
+	b2, s2 := f.out(j2, 30)
+	return []stroke.Stroke{
+		f.st(f.risingBall(), e1, append(f.rising(dh), a1...)...),
+		f.st(s1, e2, append(b1, a2...)...),
+		f.st(s2, f.stalkBall(-armDepth), append(b2[:1], f.h(v+65, H*0.55, 82), f.stalk(v+75, H-130, 95))...),
+	}
 }
 
-// scriptO draws 𝒪: one stroke from inside the top round the left, the
-// bottom and the right, over the top again and out past the left side into
-// a teardrop.
+// armDepth is the depth in radii of the ball at the top of the right arm
+// of 𝒩, 𝒱 and 𝒲.
+const armDepth = 2.2
+
+// scriptO draws 𝒪: one stroke from inside the top stroke round the left,
+// the bottom and the right, over the top again and out past the left side
+// into a ball.
 func scriptO(f scriptPen) []stroke.Stroke {
 	H, O, t := f.H, f.O, f.thin
 	w := 560.0
-	return []stroke.Stroke{f.st(scRound, scRound,
-		f.h(w*0.5, H-50, 195),
-		f.nw(f.thick/2, H*0.5, 270, 0.7*f.thick),
-		f.n(w*0.48, -O+t/2, 0),
+	return []stroke.Stroke{f.st(scHidden, f.ball(2.0),
+		f.he(w*0.5, H+O-t/2-6, 192),
+		f.nw(f.thick/2, H*0.5, 270, 0.8*f.thick),
+		f.n(w*0.48+40, -O+t/2, 0),
 		f.n(w-f.thick/2, H*0.52, 90),
-		f.n(w*0.5, H+O-t/2, 180),
-		f.n(w*0.1, H-40, 210),
-		f.dropEnd(-40, H-150, 250, 0.8*f.drop),
+		f.n(w*0.5-40, H+O-t/2, 180),
+		f.n(w*0.1, H-50, 215),
+		f.stalk(-10, H-140, 245),
 	)}
 }
 
-// scriptP draws 𝒫: the bowl, which comes in from a teardrop at the left
-// over the top and round the right back into the stem, and the stem, which
-// starts inside the bowl, with its foot.
+// scriptP draws 𝒫: the bowl, which comes in from a ball at the left over
+// the top and round the right back into the stem, and the stem, which
+// hangs from the bowl, with its foot.
 func scriptP(f scriptPen) []stroke.Stroke {
 	H, O, t := f.H, f.O, f.thin
+	c := 345.0
+	start, entry := f.bowlEntry(340)
 	return []stroke.Stroke{
-		f.st(scRound, scRound,
-			f.dropStart(50, H-180, 70, f.drop),
-			f.n(130, H-50, 30),
-			f.n(320, H+O-t/2, 0),
-			f.n(510, H*0.68, 270),
-			f.n(340, H*0.36+t/2, 180),
-			f.h(230, H*0.40, 160),
-		),
-		f.st(tipEnd, scRound, f.hanging(260, H-20)...),
+		f.st(start, scHidden, append(entry,
+			f.n(540, H*0.68, 270),
+			f.n(380, H*0.36+t/2, 180),
+			f.h(c, H*0.37+t/2, 180),
+		)...),
+		f.st(scHidden, f.footBall(), append(f.hanging(c, H+O-t/2-8, f.hair, H-apexRun), f.foot(c)...)...),
 	}
 }
 
-// scriptQ draws 𝒬: the round of 𝒪 and a tail from a hairline inside the
-// lower left out through the bottom to the right.
+// scriptQ draws 𝒬: the round of 𝒪 and a tail, which starts on the centre
+// line of the round at the lower left, crosses it as a hairline and sweeps
+// out under the bottom to the right.
 func scriptQ(f scriptPen) []stroke.Stroke {
 	return append(scriptO(f),
-		f.st(scRound, scCut,
-			f.h(170, 130, 250),
-			f.n(240, 15, -40),
-			f.h(450, -45, -5),
-			f.hairEnd(640, -20, 25),
+		f.st(scHidden, scCut,
+			f.he(110, 110, -50),
+			f.h(230, -20, -25),
+			f.n(400, -55, -2),
+			f.hairEnd(620, -25, 25),
 		),
 	)
 }
 
-// scriptR draws ℛ: the bowl and the stem of 𝒫 and the leg, which leaves
-// the bowl where it meets the stem and falls to its exit.
+// scriptR draws ℛ: the bowl and the stem of 𝒫, and the leg, which the bowl
+// turns into on the stem's centre line and which falls to its exit.
 func scriptR(f scriptPen) []stroke.Stroke {
 	H, O, t := f.H, f.O, f.thin
+	c := 260.0
+	start, entry := f.bowlEntry(320)
 	return []stroke.Stroke{
-		f.st(scRound, scRound,
-			f.dropStart(50, H-180, 70, f.drop),
-			f.n(130, H-50, 30),
-			f.n(320, H+O-t/2, 0),
+		f.st(start, scCut, append(append(entry,
 			f.n(510, H*0.72, 270),
 			f.n(340, H*0.44+t/2, 180),
-			f.h(230, H*0.46, 170),
-		),
-		f.st(tipEnd, scRound, f.hanging(260, H-20)...),
-		f.st(scHidden, scCut,
-			append([]stroke.Node{f.h(270, H*0.46, -45)}, f.stemExit(400)[1:]...)...,
-		),
+		), append(f.turnAt(c+5, H*0.45, 180, 300, false),
+			f.n(350, H*0.22, -60),
+			f.stemExit(430)[2],
+			f.stemExit(430)[3],
+		)...)...),
+		f.st(scHidden, f.footBall(), append(f.hanging(c, H+O-t/2-8, f.hair, H-apexRun), f.foot(c)...)...),
 	}
 }
 
-// scriptS draws 𝒮: one stroke from a teardrop at the upper right over the
-// top, through the spine, round the bottom and out to the left into a
-// teardrop.  The bowls are ellipses which the spine joins along their
-// common tangent.
+// scriptS draws 𝒮: one stroke which curls from a ball inside the upper
+// right over the top, through the spine, round the bottom and out to the
+// left into a ball.  The bowls are ellipses which the spine joins along
+// their common tangent.
 func scriptS(f scriptPen) []stroke.Stroke {
 	H, O, t := f.H, f.O, f.thin
-	w := 500.0
-	const spine = -37
+	const spine = -55
 	top, bot := H+O-t/2, -O+t/2
-	up := func(dir float64) stroke.Node { return stroke.EllipseNode(290, 545, 150, top-545, dir, true) }
-	lo := func(dir float64) stroke.Node { return stroke.EllipseNode(300, 150, 170, 150-bot, dir, false) }
-	return []stroke.Stroke{f.st(scRound, scRound,
-		f.dropStart(w-f.drop/2, H-160, 85, f.drop),
+	up := func(dir float64) stroke.Node { return stroke.EllipseNode(250, 540, 145, top-540, dir, true) }
+	lo := func(dir float64) stroke.Node { return stroke.EllipseNode(320, 155, 165, 155-bot, dir, false) }
+	start, curl := f.curlStart(430)
+	return []stroke.Stroke{f.st(start, f.ball(1.8), append(curl,
 		up(180), up(270), up(spine),
 		lo(spine), lo(-90), lo(180),
-		f.n(90, 50, 160),
-		f.dropEnd(-20, 170, 80, f.drop),
-	)}
+		f.stalk(110, 45, 165),
+	)...)}
 }
 
-// scriptT draws 𝒯: the waved top and the stem, which starts inside it,
-// with its foot.
+// scriptT draws 𝒯: the waved top and the stem, which hangs from it, with
+// its foot.
 func scriptT(f scriptPen) []stroke.Stroke {
-	return []stroke.Stroke{scriptTop(f, 640), f.st(tipEnd, scRound, f.hanging(360, f.H-50)...)}
+	c := 360.0
+	return []stroke.Stroke{
+		scriptTop(f, 640),
+		f.st(scHidden, f.footBall(), append(f.hanging(c, scriptTopY(f, c), f.hair, f.H-55-apexRun), f.foot(c)...)...),
+	}
 }
 
-// scriptU draws 𝒰 in one stroke: the left side from the entry down, round
-// the bottom and in a hairline up to the apex at the top right, which turns
-// into the right stem down to its exit.
+// scriptU draws 𝒰: the left side from the entry down, round the bottom and
+// in a hairline up to the apex at the top right, and the right stem, which
+// falls from the apex to its exit.
 func scriptU(f scriptPen) []stroke.Stroke {
-	H, O, t := f.H, f.O, f.thin
+	H, O := f.H, f.O
+	j := f.apexJoin(f.apexAt(625), f.finalDir(60))
+	a, aEnd := f.in(j, 60)
+	b, bStart := f.out(j, 30)
 	return []stroke.Stroke{
-		f.st(scRound, scCut, append(append(f.stemEntry(205),
+		f.st(f.entryBall(), aEnd, append(append(f.stemEntry(205),
 			f.stemNode(205, H*0.35),
-			f.n(330, -O+t/2, 0),
-		), f.fromApex(600, 66)...)...),
+			f.he(315, -O+f.hair/2, 0),
+		), a...)...),
+		f.st(bStart, scCut, append(b, f.exit(b[0].P.X, H*0.5)...)...),
 	}
 }
 
 // scriptV draws 𝒱: the entry of 𝒰 into a stem which falls to a point at
-// the baseline, turns there and rises in a hairline at the right into a
-// teardrop.
+// the baseline, from where a hairline rises at the right into a ball.
 func scriptV(f scriptPen) []stroke.Stroke {
 	H := f.H
-	nodes := append(f.stemEntry(205), f.n(250, H*0.35, -78))
-	nodes = append(nodes, f.turn(320, f.hair/2, -72, 60, false)...)
-	nodes = append(nodes,
-		f.h(520, H*0.45, 62),
-		f.dropEnd(620, H-50, 75, f.drop),
-	)
-	return []stroke.Stroke{f.st(scRound, scRound, nodes...)}
-}
-
-// scriptW draws 𝒲 in one stroke: the left side of 𝒰 to the middle apex,
-// which turns into a stem down, round the bottom and in a hairline up into
-// a teardrop.
-func scriptW(f scriptPen) []stroke.Stroke {
-	H, O, t := f.H, f.O, f.thin
-	d, c := f.stemOut(530)
-	tn := f.turn(530, H-f.hair/2, 66-joinBend, d, true)
+	c := 205.0
+	stem := f.final(pt(c, f.H))
+	v := f.stemVertex(edgeCentre(stem, f.slantDown(), f.across(f.stem), -1))
+	top := f.final(pt(540, H-130))
+	du := throughDir(top, v, 1, f.hair) + 180
+	j := pointJoin{p: v, da: f.slantDown(), db: du, wa: f.across(f.stem), wb: f.hair, sa: -1, sb: -1}
+	a, aEnd := f.in(j, 40)
+	b, bStart := f.out(j, 30)
 	return []stroke.Stroke{
-		f.st(scRound, scRound, append(append(f.stemEntry(205),
-			f.stemNode(205, H*0.35),
-			f.n(310, -O+t/2, 0),
-		), append(append(f.lead(tn[0], 66, f.hair), tn...),
-			f.stemNode(c, H-joinRun),
-			f.n(c-15, H*0.3, 264),
-			f.n(c+100, -O+t/2, 0),
-			f.h(c+290, H*0.45, 65),
-			f.dropEnd(c+360, H-50, 78, f.drop),
-		)...)...),
+		f.st(f.entryBall(), aEnd, append(append(f.stemEntry(c), f.stemNode(c, H*0.35)), a...)...),
+		f.st(bStart, f.stalkBall(-armDepth), append(b[:1], f.h(450, H*0.45, 62), f.stalk(540, H-130, 85))...),
 	}
 }
 
-// scriptX draws 𝒳: a thick stroke from a teardrop at the upper left over a
-// straight diagonal down to the exit at the lower right, and a hairline
-// from a teardrop at the upper right down to a teardrop at the lower left.
-func scriptX(f scriptPen) []stroke.Stroke {
-	H, t := f.H, f.thin
+// scriptW draws 𝒲: the left side of 𝒰 up to the middle apex, the middle
+// stem, which falls from it to a point at the baseline, and a hairline from
+// there up into a ball.
+func scriptW(f scriptPen) []stroke.Stroke {
+	H, O := f.H, f.O
+	p := f.apexAt(635)
+	j1 := f.apexJoin(p, f.finalDir(58))
+	v := f.stemVertex(p)
+	top := f.final(pt(860, H-130))
+	du := throughDir(top, v, 1, f.hair) + 180
+	j2 := pointJoin{p: v, da: f.slantDown(), db: du, wa: f.across(f.stem), wb: f.hair, sa: -1, sb: -1}
+	a1, e1 := f.in(j1, 60)
+	b1, s1 := f.out(j1, 30)
+	a2, e2 := f.in(j2, 40)
+	b2, s2 := f.out(j2, 30)
 	return []stroke.Stroke{
-		f.st(scRound, scCut, append([]stroke.Node{
-			f.dropStart(40, H-130, 70, f.drop),
-			f.n(150, H-t/2-10, 0),
-			f.ns(250, H*0.72, -64),
-			f.ns(370, H*0.32, -64),
+		f.st(f.entryBall(), e1, append(append(f.stemEntry(205),
+			f.stemNode(205, H*0.35),
+			f.he(280, -O+f.hair/2, 0),
+		), a1...)...),
+		f.st(s1, e2, append(b1, a2...)...),
+		f.st(s2, f.stalkBall(-armDepth), append(b2[:1], f.h(780, H*0.45, 65), f.stalk(860, H-130, 85))...),
+	}
+}
+
+// scriptX draws 𝒳: a thick stroke from a ball at the upper left over a
+// straight diagonal down to the exit at the lower right, and a hairline
+// from a ball at the upper right down to a ball at the lower left.
+func scriptX(f scriptPen) []stroke.Stroke {
+	H := f.H
+	start, entry := f.topEntry(150, H-f.thin/2-10)
+	entry[1].Dir = 0
+	ex := f.stemExit(520 - exitScale*f.geo.ExitLowShift*f.gs)
+	return []stroke.Stroke{
+		f.st(start, scCut, append(entry,
+			f.ns(310, H*0.52, -64),
 			f.n(440, 80, -50),
-		}, f.stemExit(520 - exitScale*f.geo.ExitLowShift*f.gs)[2:]...)...),
-		f.st(scRound, scRound,
-			f.dropStart(600, H-90, 110, 0.8*f.drop),
-			f.h(520, H-20, 190),
-			f.h(310, H*0.5, 236),
-			f.h(130, 40, 205),
-			f.dropEnd(30, 80, 130, 0.8*f.drop),
+			ex[2], ex[3],
+		)...),
+		f.st(f.ball(1.6), f.ball(1.6),
+			f.stalk(565, H-50, 160),
+			f.he(500, H-25, 190),
+			f.he(310, H*0.5, 236),
+			f.he(200, 45, 215),
+			f.stalk(40, 25, 175),
 		),
 	}
 }
 
-// scriptY draws 𝒴 in one stroke: the left side of 𝒰 up to the apex, which
-// turns into the right stem, falling below the baseline and turning to the
-// left into a teardrop.
+// scriptY draws 𝒴: the left side of 𝒰 up to the apex, and the right stem,
+// which falls from the apex below the baseline and turns to the left into
+// a ball.
 func scriptY(f scriptPen) []stroke.Stroke {
-	H, O, t := f.H, f.O, f.thin
-	d, c := f.stemOut(600)
+	H, O := f.H, f.O
+	j := f.apexJoin(f.apexAt(610), f.finalDir(60))
+	a, aEnd := f.in(j, 60)
+	b, bStart := f.out(j, 30)
+	c := b[0].P.X
 	return []stroke.Stroke{
-		f.st(scRound, scRound, append(append(f.stemEntry(205),
-			f.stemNode(205, H*0.4),
-			f.n(320, H*0.08-O+t/2, 0),
-			f.h(480, H*0.4, 64),
-		), append(f.turn(600, H-f.hair/2, 70, d-2, true),
-			f.n(c-8, H-joinRun, 265),
-			f.n(c-60, 0, 255),
-			f.n(c-160, -f.D+60, 210),
-			f.n(c-280, -f.D+50, 160),
-			f.dropEnd(c-350, -f.D+140, 90, 0.8*f.drop),
-		)...)...),
+		f.st(f.entryBall(), aEnd, append(append(f.stemEntry(205),
+			f.stemNode(205, H*0.35),
+			f.he(315, -O+f.hair/2, 0),
+		), a...)...),
+		f.st(bStart, f.tailBall(), append(append(b,
+			f.stemNode(c, H*0.35),
+		), f.tail(c, 320)...)...),
 	}
 }
 
-// scriptZ draws 𝒵 in one stroke: the top from a teardrop at the left to
-// the upper right corner, the thick diagonal down to the lower left corner
-// and the bottom from there in a wave to the right into a hairline end,
-// turning at the corners.
+// scriptZ draws 𝒵: the top from a ball at the left to the upper right
+// corner, the thick diagonal down to the lower left corner and the bottom
+// from there in a wave to the right into a hairline end, meeting at points.
 func scriptZ(f scriptPen) []stroke.Stroke {
-	H, hr := f.H, f.hair/2
-	const d = 233
-	t := f.turn(530, H-hr, 15, d-360+downBend, true)
-	b := f.turn(75, hr, d-360+downBend, 15, false)
-	nodes := []stroke.Node{
-		f.dropStart(60, H-110, 70, f.drop),
-		f.n(170, H-30, 5),
-		f.h(380, H-50, 3),
+	H := f.H
+	start, entry := f.topEntry(170, H-30)
+	pt1, pt2 := f.final(pt(560, H-12)), f.final(pt(60, 8))
+	dt := throughDir(f.final(pt(380, H-62)), pt1, 1, f.hair)
+	wz := 0.62 * f.thick
+	dd := bandDir(pt1, pt2, 1, -1, wz)
+	db := throughDir(f.final(pt(200, 55)), pt2, 1, f.hair) + 180
+	j1 := pointJoin{p: pt1, da: dt, db: dd, wa: f.hair, wb: wz, sa: 1, sb: 1}
+	j2 := pointJoin{p: pt2, da: dd, db: db, wa: wz, wb: f.hair, sa: -1, sb: -1}
+	a1, e1 := f.in(j1, 30)
+	b1, s1 := f.out(j1, 30)
+	a2, e2 := f.in(j2, 30)
+	b2, s2 := f.out(j2, 30)
+	return []stroke.Stroke{
+		f.st(start, e1, append(append(entry, f.h(380, H-62, 3)), a1...)...),
+		f.st(s1, e2, append(b1, a2...)...),
+		f.st(s2, f.stalkBall(-1.4), append(b2[:1], f.n(200, 55, 5), f.n(340, 15, -10), f.h(500, 35, 20), f.stalk(570, 120, 80))...),
 	}
-	nodes = append(nodes, t...)
-	nodes = append(nodes, f.down(t[2], b[0], 0.8*f.thick)...)
-	nodes = append(nodes, b...)
-	nodes = append(nodes,
-		f.n(200, 45, 5),
-		f.ns(330, 20, -10),
-		f.hairEnd(580, 70, 35),
-	)
-	return []stroke.Stroke{f.st(scRound, scCut, nodes...)}
 }

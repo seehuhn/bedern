@@ -11,45 +11,45 @@ import (
 
 // ð, ə and µ: the letters of the roman's special list which the italic takes
 // from the letters it has.  ð is the bowl of o whose right side runs on up
-// into an arm which bends over to the left, as ∂ is drawn, with a bar across
+// into an arm which leans over to the left, as the roman's, with a bar across
 // the arm; ə is e turned through half a turn; µ is the μ of the Greek
 // lowercase.
 
 // The shape of ð.
 const (
 	// ethTopX is the end of the arm, in widths of the bowl from its left
-	// extreme, and ethTopDir the direction in which the stroke leaves it,
-	// upright, in degrees: the arm ends level, a little above the ascender.
-	ethTopX, ethTopDir = 0.30, -8.0
-	// ethMidX is the middle of the arm, where the bar crosses it, in widths
-	// of the bowl from its right extreme, ethMidY its height in the space
-	// between the top of the bowl and the ascender, and ethMidDir its
-	// direction, upright, in degrees.
-	ethMidX, ethMidY, ethMidDir = 0.36, 0.465, 287.0
-	// ethBarLeft and ethBarRight are the reach of the bar left and right of
-	// the centre line of the arm, in widths of the bowl, ethBarAngle its angle
-	// above the horizontal, upright, in degrees, and ethBarOff the height of
-	// its crossing of the arm over the middle of the arm, which keeps the
-	// crossing of the edges away from the node there.
-	ethBarLeft, ethBarRight, ethBarAngle = 0.28, 0.14, 25.0
-	ethBarOff                            = -12.0
-	// ethEndIn, ethEndDepth and ethEndDir place the end of the stroke, which
-	// closes the bowl inside the arm: its distance left of the centre line of
-	// the arm at the right extreme and below the top of the bowl, and its
-	// direction, upright, in degrees.
-	ethEndIn, ethEndDepth, ethEndDir = 0.0, 50.0, -30.0
+	// extreme, ethTopDir the direction in which the stroke leaves it,
+	// upright, in degrees, down to the right, and ethTopW its thickness
+	// there, in thins: the arm ends thin, still rising.
+	ethTopX, ethTopDir, ethTopW = 0.30, -32.0, 1.2
+	// ethMidIn is the centre line of the arm at the top of the bowl, in
+	// widths of the bowl left of the centre line of the right side of the
+	// bowl, and ethMidDir the direction of the stroke there, upright, in
+	// degrees: the arm leans over to the left soon enough that, slanted, it
+	// stands no further right at the x-height than the bowl at its right
+	// extreme.
+	ethMidIn, ethMidDir = 0.15, 300.0
+	// ethBarY is the height at which the middle line of the bar crosses the
+	// centre line of the arm, in the space between the top of the bowl and
+	// the top of the arm; ethBarLeft and ethBarRight are the reach of the bar
+	// left and right of the centre line of the arm, in widths of the bowl,
+	// and ethBarAngle its angle above the horizontal, upright, in degrees.
+	ethBarY                              = 0.63
+	ethBarLeft, ethBarRight, ethBarAngle = 0.37, 0.24, 27.0
+	// ethEndDepth and ethEndDir place the end of the stroke, which closes the
+	// bowl inside the arm, on the centre line of the arm: its depth below
+	// the top of the bowl and its direction, upright, in degrees.
+	ethEndDepth, ethEndDir = 70.0, -45.0
 	// ethTopOver is the height of the top of the end of the arm over the top
-	// of the letters of l and d, 3.
+	// of the letters of l and d.
 	ethTopOver = 3.0
-	// ethTop moves the node at the top of the bowl to the right.
-	ethTop = 0.0
 )
 
-// eth draws ð: one stroke of the pen from the end of the arm, cut across, over
-// the top of the arm to the right, down the arm into the right side of the
+// eth draws ð: one stroke of the pen from the end of the arm, cut across,
+// down the arm, which leans over to the left, into the right side of the
 // bowl, round the bottom, up the left side and over the top, where it ends
 // inside the arm; and the bar, a hairline rising to the right across the
-// arm.
+// arm, reaching further to the left than to the right.
 func eth(p Params) letter {
 	asc := p.XHeight + p.AscenderEntryRise
 	l := p.SideRoundLeft
@@ -63,12 +63,34 @@ func eth(p Params) letter {
 		return stroke.Node{P: pt(x, y), Dir: dir, K: auto, W: auto, DW: auto}
 	}
 	crest := asc + ethTopOver
-	midY := top + ethMidY*(crest-top)
-	midX := r - ethMidX*w
-	// armX is the centre line of the arm at the height y, a straight line
-	// from the middle of the arm to the right extreme of the bowl.
+	// The top of the end of the arm is the corner of the cut on its outer
+	// edge.
+	tw := ethTopW * p.Thin
+	ta := ethTopDir * math.Pi / 180
+	start := stroke.Node{P: pt(l+ethTopX*w, crest-tw/2*math.Abs(math.Cos(ta))), Dir: ethTopDir, K: auto, W: tw, DW: auto}
 	sideX := r - wv/2 - oSide[1]
-	armX := func(y float64) float64 { return sideX + (midX-sideX)*(y-cy)/(midY-cy) }
+	side := node(sideX, cy, 270)
+	mid := node(sideX-ethMidIn*w, top, ethMidDir)
+	// armX is the centre line of the arm at the height y, the centre line of
+	// the stroke from the end of the arm to the right extreme of the bowl.
+	armX := func(y float64) float64 {
+		c := stroke.CentreLine(start, mid)
+		if y < mid.P.Y {
+			c = stroke.CentreLine(mid, side)
+		}
+		if y > c.At(0).Y+1 || y < c.At(1).Y-1 {
+			panic("italic: ð: the height is not on the arm")
+		}
+		lo, hi := 0.0, 1.0
+		for range 60 {
+			if m := (lo + hi) / 2; c.At(m).Y > y {
+				lo = m
+			} else {
+				hi = m
+			}
+		}
+		return c.At((lo + hi) / 2).X
+	}
 	// The bowl is that of o, walked the other way: its nodes have the
 	// curvatures and the rates of thickening which o has at its nodes, with
 	// the sign of the other direction.
@@ -83,20 +105,20 @@ func eth(p Params) letter {
 	arm := stroke.Stroke{
 		Nib: p.nib(),
 		Nodes: []stroke.Node{
-			node(l+ethTopX*w, crest-wh/2, ethTopDir),
-			node(midX, midY, ethMidDir),
-			same(node(r-wv/2-oSide[1], cy, 270), ro[0]),
+			start,
+			mid,
+			same(side, ro[0]),
 			same(node(cx-oTurn, bottom+wh/2, 180), ro[3]),
 			same(node(l+wv/2+oSide[0], cy, 90), ro[2]),
-			same(node(cx+oTurn+ethTop, top-wh/2, 0), ro[1]),
-			node(armX(top-ethEndDepth)-ethEndIn, top-ethEndDepth, ethEndDir),
+			same(node(cx+oTurn, top-wh/2, 0), ro[1]),
+			node(armX(top-ethEndDepth), top-ethEndDepth, ethEndDir),
 		},
 		Start: round,
 		End:   hidden,
 	}
 	tan := math.Tan(ethBarAngle * math.Pi / 180)
 	l0, r0 := ethBarLeft*w, ethBarRight*w
-	by := midY + ethBarOff
+	by := top + ethBarY*(crest-top)
 	bx := armX(by)
 	bar := stroke.Stroke{
 		Nodes: []stroke.Node{

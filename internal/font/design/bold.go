@@ -33,6 +33,16 @@ type BoldFactors struct {
 	Out, RoundOut float64
 	// Side is the factor of the side spaces.
 	Side float64
+	// Light is the factor of the parts which grow less than the signs: the
+	// thickest part of the tail of C, the strokes of the superior figures,
+	// the spine, the sides and the stem of the dollar, euro, at and pound
+	// signs, and the stroke of the radical, the leaf and the rings of
+	// marriage (Punct.LightThick).
+	Light float64
+	// Space is the factor of the word space: the bold lowercase is wider by
+	// about that much, so that the white between two words keeps its ratio to
+	// the letters.
+	Space float64
 	// Sign is the factor of the strokes of the hyphen, the dashes, the
 	// mathematical signs and the rules.
 	Sign float64
@@ -70,7 +80,9 @@ func BoldDefault() BoldFactors {
 		Out:      0.6,
 		RoundOut: 0.40,
 		Side:     1.00,
-		Sign:     1.35,
+		Sign:     1.58,
+		Light:    1.35,
+		Space:    1.105,
 
 		ArchJoin:       1.21,
 		BowlJoinTop:    1.20,
@@ -245,10 +257,9 @@ func boldDerive(reg Params, r BoldFactors) Params {
 	// The tail of j deepens by the weight added to its thin bottom; the tail
 	// of y keeps its depth.
 	add(grow(reg.ThinLower, r.Thin), &p.JDepth)
-	// The loop of g deepens by the weight added to its top stroke.
-	add(grow(reg.GLoopTopThick, r.Thin), &p.GLoopDepth)
-	// The word space is that of the regular.
-	p.SpaceAdvance = reg.SpaceAdvance
+	// The loop of g keeps the depth of the regular: it hangs no lower than
+	// the descender of p.
+	p.SpaceAdvance = math.Round(reg.SpaceAdvance * r.Space)
 	// The ink of ß widens by Out of the stem and by RoundOut of the two sides
 	// of the bowl, and EszettInk, its ink over that of n, follows.
 	nInk := func(q Params) float64 {
@@ -311,9 +322,7 @@ func boldCaps(p *Params, reg Params, r BoldFactors) {
 		&g.BeakArc, &g.CTailCut, &g.SArcThick, &g.SUpperArcThick, &g.QTailTip,
 		&b.UThin, &d.Thin, &d.ThinStem, &d.VertexFlat, &d.ApexFlat)
 	mul(r.Ball, &g.JBall)
-	// The tail of C, where it is thickest between its cut and the counter,
-	// grows by the factor of the signs.
-	mul(r.Sign, &g.CTailArc)
+	mul(r.Light, &g.CTailArc)
 	mul(r.Jut, &c.SerifJut, &c.BracketReach, &g.GSerifLeft, &g.GSerifRight, &g.JHeadRight,
 		&d.OverThick, &d.OverThin, &d.KOverLeg, &d.KOverArm)
 	// The bar of Ł reaches as far beyond the stem on the right as in the
@@ -400,9 +409,9 @@ func boldFigures(p *Params, reg Params, r BoldFactors) {
 	f.SixArcWidth = math.Round(reg.Figures.SixArcWidth + 2*r.RoundOut*dR)
 	// The left end of the base of 2 rises by the weight added to the base.
 	add(dHeavy, &f.TwoBaseEnd)
-	// The strokes of the superior figures grow by the factor of the signs
-	// over that of the stems.
-	f.SupWeight = reg.Figures.SupWeight * r.Sign / r.Stem
+	// The strokes of the superior figures grow by the light factor over that
+	// of the stems.
+	f.SupWeight = reg.Figures.SupWeight * r.Light / r.Stem
 
 	// The old-style figures 0, 1 and 2 follow the rules of the lining ones,
 	// and the side spaces of the proportional figures those of the letters.
@@ -448,7 +457,7 @@ func boldSigns(p *Params, reg Params, r BoldFactors) {
 	s.LargeRing = math.Round(44 * r.Stem)
 	mul(r.Small, &s.PctZeroThick)
 	mul(r.Stem, &s.AtRing)
-	mul(r.Sign, &s.DollarSpine, &s.DollarSideThick,
+	mul(r.Light, &s.DollarSpine, &s.DollarSideThick,
 		&s.EuroThick, &s.AtBowlThick, &s.SterBase, &s.AtStem)
 	// The spines of the ampersand and the section sign grow by half the
 	// added weight of the round strokes.
@@ -473,7 +482,8 @@ func boldSigns(p *Params, reg Params, r BoldFactors) {
 	mul(r.Dot, &q.StraightTopWidth)
 	mul(r.Ball, &q.CommaHead, &q.PrimeTopWidth, &q.AsteriskOuter,
 		&s.GraveHead, &a.AcuteHead, &a.DblHead)
-	mul(r.Sign, &q.HyphenThick, &q.DashThick, &q.UnderThick, &q.MathThick)
+	mul(r.Sign, &q.HyphenThick, &q.DashThick, &q.UnderThick, &q.MathThick, &q.FracThick)
+	mul(r.Light, &q.LightThick)
 	// The accents and the hooks of the cedilla and the ogonek grow by the
 	// factor of the marks; their gaps above the letters and the cut at the
 	// end of the tail of the cedilla stay.

@@ -25,8 +25,11 @@ const (
 	// tripleShare is the white between the shafts of ⇛ over that of the
 	// equals.
 	tripleShare = 0.82
-	// loopShare is the height of the loop of ↬ over that of the hook of ↪.
-	loopShare = 0.6
+	// loopTop is the top of the ink of the loop of ↬ over the cap height,
+	// and loopWidth the width of the centre line of the loop over its
+	// height.
+	loopTop   = 0.88
+	loopWidth = 1.05
 	// curveRadius is the radius of the centre line of ↶ and ↷;
 	// circleRadius that of ⥀ and ⥁, whose arc starts circleGap (radians)
 	// past the top.
@@ -124,24 +127,27 @@ func tailed(r *roman) outline.Path {
 }
 
 // looped draws ↬: → as long as →, whose shaft runs back from the head to
-// the tail, turns up round a small loop and comes down across itself,
-// ending below the shaft; the bends leave the straight runs as the hook
-// does.
+// the tail and turns up into a round loop standing on it, its ink reaching
+// up to loopTop; the stroke comes down out of the loop straight across the
+// shaft and ends level with the lower barb of the head.  The quarter of the
+// loop which leaves the shaft is hookStretch times as long as it is high, as
+// the bends of the hook of ↪, and the quarter which comes down to the shaft
+// runs down to its middle.
 func looped(r *roman) outline.Path {
 	a := newArrowParts(r)
 	t := a.t
-	rad := loopShare * (hookTop - t/2) / 2
+	rad := (loopTop*r.p.CapHeight - r.p.Punct.MathAxis - t/2) / 2 // half the height of the centre line of the loop
 	xl := t / 2
-	xb := xl + hookStretch*rad
-	xr := xl + 2.4*rad
+	xm := xl + loopWidth*rad
+	xr := xm + loopWidth*rad
 	end := arrowWidth + a.single.shaftEnd(0, t/2)
 	loop := glyphs.Stroke([]glyphs.Station{
 		{X: end, Y: 0, Dir: 180, W: t, Flat: true},
-		{X: xb, Y: 0, Dir: 180, W: t},
+		{X: xl + hookStretch*rad, Y: 0, Dir: 180, W: t},
 		{X: xl, Y: rad, Dir: 90, W: t},
-		{X: xr - rad, Y: 2 * rad, Dir: 0, W: t},
+		{X: xm, Y: 2 * rad, Dir: 0, W: t},
 		{X: xr, Y: 0, Dir: 270, W: t, Flat: true},
-		{X: xr, Y: -0.7 * rad, Dir: 270, W: t},
+		{X: xr, Y: -a.single.h, Dir: 270, W: t},
 	})
 	return glyphs.Union(shifted(a.single.path(), arrowWidth, 0), loop)
 }

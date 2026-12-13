@@ -46,6 +46,11 @@ const (
 	// hSpan is what joining two ends with the full connector adds to the
 	// construction at each cut.
 	hSpan = 2*hEndRun - hConn
+	// braceEnd is the end of the hook of the brace over and under over its
+	// arm, and braceTipWide the cut across its point over that of the
+	// vertical brace.
+	braceEnd     = 0.70
+	braceTipWide = 2.0
 )
 
 // spanWidths are the ink widths of the sizes of the spans, the base first;
@@ -76,6 +81,8 @@ var spans = []span{
 func spanParams(p design.Params, h, w float64) design.Params {
 	q := sized(p, h, 1, math.Sqrt(w/baseHeight(p)))
 	q.Sym.BraceInk = math.Round(braceDepth * math.Pow(w/spanWidths[0], braceDepthPower))
+	q.Sym.BraceEnd = braceEnd * q.Sym.BraceArm
+	q.Sym.BraceTip *= braceTipWide
 	q.Punct.ParenSagitta *= parenDeepen
 	q.Punct.BracketStem *= bracketWeight
 	q.Punct.BracketArm *= bracketWeight
@@ -153,7 +160,7 @@ func spanGlyphs(p design.Params) ([]Glyph, map[string]construction, error) {
 			path := lpath
 			if k < sp.sizes-1 {
 				w := spanWidths[k]
-				path, _ = newRoman(spanParams(p, w, w)).get(sp.parent)
+				path, _ = newRomanNominal(spanParams(p, w, w), w).get(sp.parent)
 			}
 			tp, w := place(path)
 			name := sp.name

@@ -31,18 +31,22 @@ var scriptUpright = map[rune]bool{0x211C: true, 0x2111: true, 0x2135: true}
 // lowercase itself.
 var scriptLowercase = map[rune]bool{0x03DD: true}
 
+// scriptLowerRoundEnd is the width over the thin of the italic lowercase from
+// which the end of a stroke of the lowercase pen may be round.
+const scriptLowerRoundEnd = 2.1
+
 // lowercase returns the pen of the italic lowercase, with the parts of the
 // italic at their own size.
 func (f scriptPen) lowercase() scriptPen {
 	lo := f.lo
 	f.nib = &stroke.Nib{Major: lo.Curve, Minor: lo.Thin, Angle: f.nib.Angle}
 	f.thin, f.thick, f.hair = lo.Thin, lo.Curve, lo.Thin
-	f.drop = 2.1 * lo.Thin
+	f.roundMin = scriptLowerRoundEnd * lo.Thin
 	f.sc, f.stem = 1, 2*math.Round(lo.Stem/2)
 	return f
 }
 
-// blackR draws ℜ: a stem which comes in from a teardrop at the upper left
+// blackR draws ℜ: a stem which comes in from a ball at the upper left
 // over a hook and ends in a point at the baseline; the bowl, broken into a
 // hairline which rises from the stem to a point, a thick stroke which falls
 // from there to a point at the right and a hairline back to the stem; and
@@ -52,8 +56,8 @@ func blackR(f scriptPen) []stroke.Stroke {
 	H, O, t := f.H, f.O, f.thin
 	b := H * 0.5
 	return []stroke.Stroke{
-		f.st(scRound, scRound,
-			f.dropStart(40, H-150, 70, f.drop),
+		f.st(f.ball(-specialDepth), scRound,
+			f.stalk(45, H-140, 65),
 			f.n(130, H+O-t/2, 0),
 			f.n(200, H-110, 270),
 			f.n(195, 140, 270),
@@ -67,110 +71,174 @@ func blackR(f scriptPen) []stroke.Stroke {
 	}
 }
 
-// blackI draws ℑ: the waved top, which comes in from a teardrop at the
-// left, and the stem, which starts inside it, falls to the baseline and
-// turns back to the left into a teardrop.
+// blackI draws ℑ: the waved top, which comes in from a ball at the left,
+// and the stem, which starts inside it, falls to the baseline and turns
+// back to the left into a ball.
 func blackI(f scriptPen) []stroke.Stroke {
 	H, O, t := f.H, f.O, f.thin
 	return []stroke.Stroke{
-		f.st(scRound, scCut,
-			f.dropStart(40, H-150, 70, f.drop),
+		f.st(f.ball(-specialDepth), scCut,
+			f.stalk(45, H-140, 65),
 			f.n(150, H+O-t/2, 0),
 			f.ns(300, H-70, -20),
 			f.n(430, H-60, 30),
 			f.hairEnd(500, H-10, 60),
 		),
-		f.st(scRound, scRound,
+		f.st(scRound, f.ball(specialDepth),
 			f.n(300, H-80, 272),
 			f.n(320, H*0.55, 270),
 			f.n(300, 150, 260),
 			f.n(255, t/2-2, 200),
 			f.n(160, 30, 168),
-			f.dropEnd(70, 120, 100, f.drop),
+			f.stalk(85, 105, 110),
 		),
 	}
 }
 
-// alef draws ℵ: the thick diagonal from a teardrop at the upper left down
-// to the lower right; the upper arm, which rises from the middle of the
-// diagonal to the upper right and hooks over to the left into a teardrop;
-// and the lower arm, a stem which falls from the diagonal to the baseline
-// and turns to the left into a teardrop.
+// alef draws ℵ, upright, in the three strokes of the Hebrew letter: the
+// heavy diagonal, which starts at the upper left in a small round head
+// turned down and runs straight to the lower right, where it stands on the
+// baseline; the arm at the upper right, a head which curls from a round
+// tip at the cap height down to a point, with a thin stroke from its foot
+// down to the diagonal below its middle; and the leg, which leaves the
+// diagonal above its middle, swings out to the left and back and runs out
+// to the left in a flat foot on the baseline.
 func alef(f scriptPen) []stroke.Stroke {
 	H := f.H
-	const d = -54
-	x0, y0, x1, y1 := 100.0, H-f.drop/2, 560.0, f.drop/2
+	dw := alefDiagonal * f.stem // the diagonal
+	aw := alefArm * dw          // the stroke of the arm
+	lw := alefLeg * dw          // the thickest part of the leg
+	fw := alefFoot * dw         // the foot of the leg
+	nd := func(x, y, dir, w float64) stroke.Node {
+		return stroke.Node{P: pt(x, y), Dir: dir, K: stroke.Auto, W: w, DW: stroke.Auto}
+	}
+	ns := func(x, y, dir, w float64) stroke.Node {
+		n := nd(x, y, dir, w)
+		n.K, n.DW = 0, 0
+		return n
+	}
+	// the centre line of the straight part of the diagonal
+	// A heavier pen narrows the drawing, so that the letter grows less than the
+	// pen does.
+	s := math.Min(1, math.Sqrt(alefNarrowFrom/lw))
+	x0, y0, x1, y1 := 110.0*s, H-170, 340.0*s, 160.0
+	dd := math.Atan2(y1-y0, x1-x0) * 180 / math.Pi
 	at := func(s float64) (float64, float64) { return x0 + s*(x1-x0), y0 + s*(y1-y0) }
-	mx, my := at(0.5)
-	ax, ay := at(0.42)
-	lx, ly := at(0.6)
+	ax, ay := at(0.64)
+	// the leg grows sideways with the pen, and its middle rises with it
+	e, g := lw-alefLegRef, lw/alefLegRef
+	gx := g * s
+	lx, ly := at(0.22 - 0.0015*e)
+	head := 0.4 * dw
+	hx, hy := 385.0*s, H-120
+	da := math.Atan2(ay-hy, ax-hx) * 180 / math.Pi
 	return []stroke.Stroke{
-		f.st(scRound, scRound,
-			f.dropStart(x0, y0, d, f.drop),
-			f.ns(mx, my, d),
-			f.dropEnd(x1, y1, d, f.drop),
-		),
-		f.st(scHidden, scRound,
-			f.h(ax, ay, 45),
-			f.nw(ax+107, ay+109, 52, 0.55*f.thick),
-			f.nw(ax+192, ay+205, 74, 0.5*f.thick),
-			f.n(ax+100, H-f.thin/2, 180),
-			f.dropEnd(ax+15, H-125, 250, 0.8*f.drop),
-		),
-		f.st(scHidden, scRound,
-			f.h(lx, ly, 245),
-			f.n(lx-46, ly-89, 258),
-			f.n(lx-56, ly-169, 268),
-			f.n(lx-116, f.thin/2+2, 180),
-			f.dropEnd(lx-226, 70, 110, 0.8*f.drop),
-		),
+		{Start: scRound, End: stroke.End{Kind: stroke.Cut, Line: true},
+			Nodes: []stroke.Node{
+				nd(35, H-head/2, -75, head),
+				nd(x0, y0, dd, dw),
+				ns(x1, y1, dd, dw),
+				nd(x1+45*s, 0, dd-3, dw),
+			}},
+		{Start: scRound, End: stroke.End{Kind: stroke.Wedge, Length: 0.35 * dw},
+			Nodes: []stroke.Node{
+				nd(330*s, H-head/2, -35, head),
+				nd(390*s, H-125, -86, 0.7*dw),
+			}},
+		{Start: scHidden, End: scHidden,
+			Nodes: []stroke.Node{
+				ns(hx, hy, da, aw),
+				ns(ax, ay, da, aw),
+			}},
+		{Start: scHidden, End: stroke.End{Kind: stroke.Cut},
+			Nodes: []stroke.Node{
+				nd(lx, ly, stretch(235, g, 1), 0.6*lw),
+				nd(lx-97*gx, H*0.42+1.2*e, stretch(265, g, 1), lw),
+				nd(lx-48*gx, 1.5*lw, stretch(-55, g, 1), 0.85*lw),
+				nd(lx-78*gx, fw/2, 180, fw),
+				nd(lx-78*gx-alefFootLength*s, fw/2, 180, fw),
+			}},
 	}
 }
 
-// weierstrassP draws ℘: one stroke from a teardrop at the upper left, over
-// a hairline down through the descender, round a loop at the bottom and in
-// a hairline up to the right into a bowl at the x-height, which closes on
-// the stroke.
+// The strokes of ℵ: the thickness of the diagonal over the stem, and those
+// of the arm, of the thickest part of the leg and of its foot over the
+// diagonal; alefLegRef is the thickness of the leg for which its shape is
+// drawn.
+const (
+	// the thickness of the leg from which the letter narrows
+	alefNarrowFrom = 80.0
+	alefLegRef     = 74.0
+	alefDiagonal   = 1.15
+	alefArm        = 0.35
+	alefLeg        = 0.8
+	alefFoot       = 0.45
+	// the length of the flat foot beyond the curve of the leg
+	alefFootLength = 94.0
+)
+
+// weierstrassP draws ℘ at the size of a lowercase letter, in one stroke:
+// from a ball under a hook at the upper left it runs down the left side
+// and on to the lower right, round a loop in the descender, back up across
+// itself in a hairline and over into a bowl on the right, which turns back
+// at the baseline and ends in a ball inside.
 func weierstrassP(f scriptPen) []stroke.Stroke {
 	X, D, O, t := f.X, f.D, f.O, f.thin
-	// the loop grows with the pen about its middle
-	g := f.thick / 70
-	lx, ly := 110.0, -D+85*g+15
+	// the loop, the hook and the bowl grow with the pen; the hook ends 50
+	// degrees round a circle of the radius hook from its top, at the same
+	// place
+	g := f.thick / 88
+	hook := 60 * g
 	return []stroke.Stroke{
-		f.st(scRound, scRound,
-			f.dropStart(40, X-110, 70, f.drop),
-			f.h(130, X+12-t/2, 0),
-			f.h(200, X-110, 265),
-			f.h(175, -D+130, 255),
-			f.nw(lx+5*g, ly-85*g, 190, 0.75*f.thick),
-			f.nw(lx-80*g, ly-10*g, 95, 0.65*f.thick),
-			f.h(lx+5*g, ly+85*g, 15),
-			f.h(330, 10, 50),
-			f.n(500, X*0.55, 90),
-			f.n(410, X+O-t/2, 180),
-			f.n(310, X*0.55, 270),
-			f.h(372, X*0.15, -60),
+		f.st(f.ball(wpEntry), f.ball(wpDepth),
+			f.stalk(120-0.23*hook, X+25-t/2-0.36*hook, 130),
+			f.n(120-hook, X+25-t/2, 180),
+			f.n(-30-15*g, 330, 268),
+			f.n(110, 110, -48),
+			f.n(155+40*g, -60, 265),
+			f.n(110, -D-15+t/2, 185),
+			f.h(85-35*g, -100, 90),
+			f.h(115, 165, 70),
+			f.n(345, X+O-t/2, 0),
+			f.n(485+60*(g-1), 220, 270),
+			f.n(370+30*(g-1), -O+t/2, 180),
+			f.stalk(245, 110, 110),
 		),
 	}
 }
 
-// digamma draws ϝ with the pen of the lowercase: one stroke from a teardrop
-// at the right end of the top arm along the x-height to the left, round
-// into the stem, down into the descender and round to the left into a
-// teardrop, and a hairline arm across the middle.
+// wpEntry and wpDepth are the depths of the balls of ℘ in radii at its
+// start and its end, specialDepth that of the other letters.
+const (
+	wpEntry      = 1.4
+	wpDepth      = 1.8
+	specialDepth = 2.0
+)
+
+// digamma draws ϝ with the pen of the lowercase: one stroke from a ball at
+// the right end of the top arm along the x-height to the left, round into
+// the stem, down into the descender and round to the left into a ball, and
+// a hairline arm across the middle.
 func digamma(f scriptPen) []stroke.Stroke {
 	X, D, t := f.X, f.D, f.thin
 	c := 170.0
 	return []stroke.Stroke{
-		f.st(scRound, scRound,
-			f.dropStart(430, X-95, 100, f.drop),
+		f.st(f.ball(specialDepth), f.ball(specialDepth),
+			f.stalk(430, X-105, 95),
 			f.n(300, X-t/2, 180),
 			f.n(c, X-135, 268),
 			f.stemNode(c, 0),
 			f.n(c-15, -D+110, 255),
 			f.n(c-80, -D+15, 190),
-			f.dropEnd(c-170, -D+80, 110, f.drop),
+			f.stalk(c-150, -D+60, 130),
 		),
 		f.st(scCut, scCut, f.hairEnd(c-20, X*0.45, 5), f.hairEnd(c+150, X*0.47, 5)),
 	}
+}
+
+// stretch returns the direction dir after a stretch of the plane by the
+// factor gx sideways and gy upwards.
+func stretch(dir, gx, gy float64) float64 {
+	r := dir * math.Pi / 180
+	return math.Atan2(gy*math.Sin(r), gx*math.Cos(r)) * 180 / math.Pi
 }

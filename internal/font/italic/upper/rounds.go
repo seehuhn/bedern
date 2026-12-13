@@ -111,7 +111,7 @@ func sRounds(name string) func(Params, design.Params) []round {
 			if len(xs) < 2 {
 				continue
 			}
-			a := cx - xs[1]
+			var a float64
 			if part[0] > ys[2] {
 				a = cx - xs[1]
 			} else {

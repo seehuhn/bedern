@@ -51,8 +51,8 @@ func init() {
 		r    rune
 		src  source
 	}{
-		{"quotesinglbase.ts1", 0xEB56, source{dots: signDots}},
-		{"quotedblbase.ts1", 0xEB52, source{dots: signDots}},
+		{"quotesinglbase.ts1", 0xEB56, source{dots: punctDots}},
+		{"quotedblbase.ts1", 0xEB52, source{dots: punctDots}},
 		{"twelveudash", 0xE400, source{dots: punctDots}},
 		{"threequartersemdash", 0xF6DE, source{dots: punctDots}},
 		{"uni2E40", 0x2E40, source{}},
@@ -60,8 +60,8 @@ func init() {
 		{"uni2422", 0x2422, source{draw: stemFloor("uni2422"), refit: refitBlank}},
 		{"uni2052", 0x2052, source{dots: ringDots("uni2052")}},
 		{"paragraph.alt", 0xEB4C, source{}},
-		{"uni203D", 0x203D, source{dots: signDots}},
-		{"uni2E18", 0x2E18, source{dots: signDots}},
+		{"uni203D", 0x203D, source{dots: punctDots}},
+		{"uni2E18", 0x2E18, source{dots: punctDots}},
 
 		{"colonmonetary", 0x20A1, source{}},
 		{"uni20A9", 0x20A9, source{}},
@@ -77,7 +77,7 @@ func init() {
 
 		{"trademark", 0x2122, source{}},
 		{"uni2120", 0x2120, source{}},
-		{"uni2117", 0x2117, source{rounds: letterCounters("uni2117")}},
+		{"uni2117", 0x2117, source{rounds: letterCounters("uni2117"), rings: true}},
 		{"u1F12F", 0x1F12F, source{}},
 		{"uni2116", 0x2116, source{rounds: allCounters("uni2116")}},
 		{"prescription", 0x211E, source{rounds: allCounters("prescription")}},
@@ -171,7 +171,7 @@ func stemFloor(name string) func(Params, design.Params) (outline.Path, float64) 
 }
 
 // ringDots returns the diameters of the rings (the contours which are
-// no more than 300 units across and as wide as high) of the roman glyph,
+// no more than maxRingDot across and as wide as high) of the roman glyph,
 // which stay circles.
 func ringDots(name string) func(design.Params) []float64 {
 	return func(rp design.Params) []float64 {
@@ -180,7 +180,7 @@ func ringDots(name string) func(design.Params) []float64 {
 		for _, c := range path {
 			x0, y0, x1, y1 := outline.Path{c}.BBox()
 			w, h := x1-x0, y1-y0
-			if w <= 300 && h <= 300 && w-h < 1 && h-w < 1 {
+			if w <= maxRingDot && h <= maxRingDot && w-h < 1 && h-w < 1 {
 				if !slices.Contains(out, w) {
 					out = append(out, w)
 				}

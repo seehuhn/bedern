@@ -23,8 +23,8 @@ func init() {
 
 // ϵ: the round of a c, open at the right, in one stroke from the cut at the
 // upper right over the top, down the left side and round the bottom to the
-// cut at the lower right; and the bar of the waist, from inside the left
-// side to the right, shorter than the round.
+// cut at the lower right, both cuts nearly upright; and the bar of the waist,
+// from inside the left side to a little beyond the middle.
 func epsilonLunate(c *ctx) letter {
 	pen := c.pen
 	yt := c.x + c.o - penWidth(pen, 0)/2
@@ -41,79 +41,82 @@ func epsilonLunate(c *ctx) letter {
 		stroke.EllipseAt(cx, cy, a, b, 322, true),
 	}
 	bar := []stroke.Node{
-		e(lx, cy+4, 0, 56),
-		e(lx+a+90, cy+4, 0, 56),
+		e(lx, cy+4, 0, c.width(44)),
+		e(cx+40, cy+4, 0, c.width(44)),
 	}
 	return letter{adv: lx + 2*a + 40, strokes: []stroke.Stroke{
-		{Nodes: round, Start: cut, End: cut},
+		{Nodes: round, Start: stroke.End{Kind: stroke.Cut, Line: true, Angle: 80},
+			End: stroke.End{Kind: stroke.Cut, Line: true, Angle: 100}},
 		{Nodes: bar, Start: hidden, End: cut},
 	}}
 }
 
-// ϑ: one stroke, from the hook at the top left of the left side, down and
-// round the bottom, up the tall right side to the top, over it and down the
-// left side of a narrow loop, and across the right side to a level end.
+// ϑ: one stroke, from the entry hook of ν at the left, below the x-height,
+// down the left side and round the bottom, up the tall right side to the top,
+// over it and down the left side of a narrow loop, and across the right side
+// into a short level end.
 func thetaVar(c *ctx) letter {
 	pen := c.pen
 	yb := -c.o + penWidth(pen, 180)/2
 	yt := c.asc + c.o - penWidth(pen, 0)/2
-	lx := 20 + penWidth(pen, 90)/2
-	a1 := 175.0
-	b1 := 240.0
+	lx := 20 + penWidth(pen, 90)/2 + 90 // the hook lies to the left of the bowl
+	a1 := c.inner(150)
+	b1 := 210.0
 	rx := lx + 2*a1
 	cx1, cy1 := lx+a1, yb+b1
-	a2 := 135.0
+	a2 := c.inner(115) // the bottom of the loop stays wider than the pen
 	cx2 := rx - a2
 	b2 := 190.0
 	by2 := yt - b2
-	nodes := []stroke.Node{
-		s(lx+6, c.x-10, -92, auto),
-		stroke.EllipseNode(cx1, cy1, a1, b1, -90, true),
+	// the hook: from its top, travelling right, it turns down into the left
+	// side of the bowl
+	nodes := []stroke.Node{n(lx-100, 0.85*c.x, 0, auto), stroke.EllipseNode(cx1, cy1, a1, b1, -90, true)}
+	nodes = append(nodes,
 		stroke.EllipseNode(cx1, cy1, a1, b1, 0, true),
 		stroke.EllipseNode(cx1, cy1, a1, b1, 90, true),
 		stroke.EllipseNode(cx2, by2, a2, b2, 90, true),
 		stroke.EllipseNode(cx2, by2, a2, b2, 180, true),
 		stroke.EllipseNode(cx2, by2, a2, b2, -90, true),
-		stroke.EllipseNode(cx2, by2, a2, b2, -30, true),
-		e(rx+50, by2-b2+30, 0, 56),
-	}
-	nodes[0].DW = 0
+		stroke.EllipseNode(cx2, by2, a2, b2, 0, true),
+		ne(rx+40+c.drop(90), by2-b2, 0, c.width(56)), // past the right side
+	)
 	return letter{adv: rx + 70, strokes: []stroke.Stroke{
-		{Nodes: nodes, Start: cut, End: cut},
+		{Nodes: nodes, Start: stroke.End{Kind: stroke.Cut, Line: true, Angle: 90}, End: cut},
 	}}
 }
 
-// ϰ: the arm and the leg of κ on a stem which leans a little to the right
-// and curls at the foot to the left.
+// ϰ: the arm and the leg of κ, narrowed, on a stem which leans a little to
+// the right and curls at the foot to the left in a small turn, which ends
+// rising.
 func kappaVar(c *ctx) letter {
 	k := kappaShape
 	yb := -c.o + penWidth(c.pen, 0)/2
 	const th = -5.0 // the lean of the stem
-	ey, ca := 140.0, 96.0
+	ca, eb := c.inner(58), c.inner(66)
+	ey := yb + eb
 	cx := k.stemFoot - 8 - ca
-	eb := ey - yb
 	p := tiltAt(cx, ey, ca, eb, th, 0, false)
 	top := e(p.P.X+(c.x-p.P.Y)*math.Tan(-th*math.Pi/180), c.x, p.Dir, auto)
 	stem := []stroke.Node{
 		top, p,
-		tiltAt(cx, ey, ca, eb, th, 180, false),
-		tiltAt(cx, ey, ca, eb, th, 140, false),
+		tiltAt(cx, ey, ca, eb, th, 270, false),
+		tiltAt(cx, ey, ca, eb, th, 200, false),
+		tiltAt(cx, ey, ca, eb, th, 155, false),
 	}
 	stem[len(stem)-1].DW = 0
-	l := kappa(c)
+	l := kappaNarrow(c, 0.85)
 	l.strokes[0] = stroke.Stroke{Nodes: stem, Start: cut, End: cut}
-	// the arm ends inside the stem above its curl
+	// the arm ends on the centre line of the stem above its curl
 	arm := l.strokes[1].Nodes
-	arm[len(arm)-1].P = pt(p.P.X+4, 112)
-	arm[len(arm)-1].Dir = -125
+	arm[len(arm)-1].P = pt(stroke.CentreX(stem[:2], k.armFoot+20), k.armFoot+20)
 	return l
 }
 
-// ϕ: the bowl of ο, wider, and a straight stem through its middle from near
+// ϕ: the bowl of ο, wider, and a straight stem through its middle from
 // the height of the ascender to below the baseline.
 func phiStroked(c *ctx) letter {
 	pen := c.pen
-	ink := 470.0
+	ink := c.ink(470)
 	left := 20.0
 	a := (ink - penWidth(pen, 90)) / 2
 	b := (c.x + 2*c.o - penWidth(pen, 180)) / 2
@@ -123,7 +126,7 @@ func phiStroked(c *ctx) letter {
 		bowl = append(bowl, tiltAt(cx, cy, a, b, 0, phi, true))
 	}
 	stem := []stroke.Node{
-		e(cx, c.asc-30, -90, auto),
+		e(cx, c.asc, -90, auto),
 		e(cx, c.desc, -90, auto),
 	}
 	return letter{adv: left + ink + 20, strokes: []stroke.Stroke{
@@ -146,16 +149,16 @@ func rhoVar(c *ctx) letter {
 	bx, by := lx+a, (yt+yb)/2
 	hb := c.desc + penWidth(pen, 180)/2
 	nodes := []stroke.Node{
-		stroke.EllipseAt(bx, by, a, b, 195, true),
+		stroke.EllipseAt(bx, by, a, b, 205, true),
 		stroke.EllipseNode(bx, by, a, b, 0, true),
 		stroke.EllipseNode(bx, by, a, b, 90, true),
 		stroke.EllipseNode(bx, by, a, b, 180, true),
 		stroke.EllipseNode(bx, by, a, b, 270, true),
-		n(bx-40, hb, 0, auto),
-		n(bx+80, hb+55, 50, auto),
+		n(bx-40+c.inner(0), hb, 0, auto), // the turn grows with the pen
+		n(bx+100+c.inner(0), hb+55, 48, auto),
 	}
 	nodes[len(nodes)-1].DW = 0
-	nodes[0].W = 30
+	nodes[0].W = c.width(30)
 	return letter{adv: bx + a + penWidth(pen, 90)/2 + 30, strokes: []stroke.Stroke{
 		{Nodes: nodes, Start: hidden, End: cut},
 	}}
@@ -165,7 +168,7 @@ func rhoVar(c *ctx) letter {
 // both sides and curls down at its left end; the ends of the arms of ω lie
 // inside the bar.
 func piVar(c *ctx) letter {
-	yt := c.x + c.o - penWidth(c.pen, 0)/2
+	yt := c.x - penWidth(c.pen, 0)/2 // the bar is flat on the x-height
 	const over = 30.0
 	l := omegaAt(c, 25+over, yt-20)
 	right := l.adv - 20 + over

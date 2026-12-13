@@ -10,32 +10,6 @@ import (
 	"seehuhn.de/go/bedern/internal/outline"
 )
 
-// rayCrossings returns the distances from c, sorted, at which the ray from c
-// in the direction a (radians) crosses the outline.
-func rayCrossings(path outline.Path, c Point, a float64) []float64 {
-	d := pt(math.Cos(a), math.Sin(a))
-	var out []float64
-	for _, ct := range path {
-		poly := ct.Flatten()
-		for i := range poly {
-			p, q := poly[i], poly[(i+1)%len(poly)]
-			e := sub(q, p)
-			den := cross(d, e)
-			if math.Abs(den) < 1e-12 {
-				continue
-			}
-			w := sub(p, c)
-			t := cross(w, e) / den
-			s := cross(w, d) / den
-			if t > 0 && s >= 0 && s < 1 {
-				out = append(out, t)
-			}
-		}
-	}
-	sort.Float64s(out)
-	return out
-}
-
 // Stress returns the angle from the vertical, in degrees (positive leans to
 // the right), of the line through the thinnest places of the top and the
 // bottom of a closed round whose counter contains c: on vertical lines every

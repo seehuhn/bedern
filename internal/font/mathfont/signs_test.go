@@ -5,8 +5,11 @@ package mathfont
 
 import (
 	"math"
+	"strings"
 	"testing"
 
+	"seehuhn.de/go/bedern/internal/font/design"
+	"seehuhn.de/go/bedern/internal/font/design/designtest"
 	"seehuhn.de/go/bedern/internal/font/glyphs"
 	"seehuhn.de/go/bedern/internal/outline"
 
@@ -23,7 +26,7 @@ var waves = map[string]int{"uni223C": 1, "uni2248": 2, "uni2243": 1, "uni2245": 
 	"uni2A85": 2, "uni2A86": 2, "uni2A89": 2, "uni2A8A": 2, "uni2AB9": 2, "uni2ABA": 2,
 	"uni227E": 1, "uni227F": 1, "uni22E6": 1, "uni22E7": 1, "uni22E8": 1, "uni22E9": 1,
 	"uni2242": 1, "uni224A": 2, "uni2247": 1, "uni223D": 1, "uni22CD": 1, "uni2240": 1,
-	"uni2272": 1, "uni2273": 1, "uni2AB7": 2, "uni2AB8": 2, "uni223C.thick": 1, "uni2248.thick": 2}
+	"uni2272": 1, "uni2273": 1, "uni2AB7": 2, "uni2AB8": 2, "uni223C.thick": 1, "uni2248.thick": 2, "uni2249": 2}
 
 // squiggles gives the number of inflections of each edge of the squiggle of
 // ↝ and ↭ (slotarrows.go), which lie anywhere along it.
@@ -333,9 +336,9 @@ func TestDerivedSignsFollowTheirRules(t *testing.T) {
 		}
 		if _, ah := ink("uni2248"); true {
 			_, sh := ink("uni223C")
-			pitch := s.Params.Punct.EqualsGap + s.Params.Punct.MathThick
+			pitch := wavePitch(newRoman(s.Params))
 			if math.Abs(ah-(sh+pitch)) > 1 {
-				t.Errorf("%s: ≈ is %.0f high, want ∼ (%.0f) and the pitch of the equals (%.0f)", s.Name, ah, sh, pitch)
+				t.Errorf("%s: ≈ is %.0f high, want ∼ (%.0f) and the pitch of the waves (%.0f)", s.Name, ah, sh, pitch)
 			}
 		}
 		eq, _, _ := glyphs.Outline("equal", s.Params)
@@ -388,4 +391,162 @@ func TestNewSignsHaveTheirWeight(t *testing.T) {
 			}
 		}
 	}
+}
+
+// negations are the signs crossed by the solidus of the negations, the
+// arrows with a stroke and the second forms of ≨ ≩ ⊊ ⊋ excepted.
+var negations = []string{"uni2204", "uni2209", "uni220C", "uni2260", "uni2262", "uni2284", "uni2285",
+	"uni2288", "uni2289", "uni2224", "uni2226", "uni22EA", "uni22EB", "uni22EC", "uni22ED",
+	"uni219A", "uni219B", "uni2241", "uni2249", "uni2244", "uni2247", "uni226E", "uni226F"}
+
+// TestNegationsStayClear requires the white between the solidus of a negation
+// and the parts of the sign to be nowhere narrower than the clearance floor,
+// in the regular and the bold: the solidus does not run into a stem parallel
+// to it and fill the counters.  ∄ has, as in the regular, a white as wide as
+// the stroke of the rule.
+func TestNegationsStayClear(t *testing.T) {
+	for _, p := range derivedWeights() {
+		m := byName(derivedSigns(derivedSet(p)))
+		for _, name := range negations {
+			g, ok := m[name]
+			if !ok {
+				continue
+			}
+			floor := design.ClearanceFloor(p)
+			if name == "uni2204" {
+				floor = p.Punct.MathThick - 1
+			}
+			if d, a, _ := g.Path.Round().MinDistance(design.SlitRatio); d < floor {
+				t.Errorf("%s: white of %.1f at %v, less than %.0f", name, d, a, floor)
+			}
+		}
+	}
+}
+
+// waveContours returns the contours of the path which are as wide and as
+// high as the wave w, within two units.
+func waveContours(p outline.Path, w outline.Path) []outline.Path {
+	x0, y0, x1, y1 := w.BBox()
+	var out []outline.Path
+	for _, c := range p {
+		cp := outline.Path{c}
+		a0, b0, a1, b1 := cp.BBox()
+		if math.Abs((a1-a0)-(x1-x0)) < 2 && math.Abs((b1-b0)-(y1-y0)) < 2 {
+			out = append(out, cp)
+		}
+	}
+	return out
+}
+
+// sameInk reports whether every point of the outline c, centred on its ink,
+// lies within two units of the outline ref, centred on its ink.
+func sameInk(c, ref outline.Path) bool {
+	cx0, cy0, cx1, cy1 := c.BBox()
+	rx0, ry0, rx1, ry1 := ref.BBox()
+	c = shifted(c, -(cx0+cx1)/2, -(cy0+cy1)/2)
+	ref = shifted(ref, -(rx0+rx1)/2, -(ry0+ry1)/2)
+	pts, _ := flatPoints(c)
+	_, segs := flatPoints(ref)
+	for _, q := range pts {
+		d := math.Inf(1)
+		for _, s := range segs {
+			d = math.Min(d, pointSegDist(q, s.u, s.v))
+		}
+		if d > 2 {
+			return false
+		}
+	}
+	return true
+}
+
+// skipWave are the signs whose wave is not a contour of its own: ≀ is turned,
+// and the solidus of the negations joins the wave.
+var skipWave = map[string]bool{"uni2240": true, "uni2249": true, "uni2247": true, "uni22E6": true, "uni22E7": true,
+	"uni22E8": true, "uni22E9": true, "uni2A89": true, "uni2A8A": true, "uni2AB9": true, "uni2ABA": true}
+
+// reversedTildes are the signs which show the wave of ∼ mirrored.
+var reversedTildes = map[string]bool{"uni223D": true, "uni22CD": true}
+
+// TestWavesKeepTheTilt requires every wave of the signs made with that of ∼ to
+// be that of ∼, which rises to the right, also in the signs built by mirroring; only ∽
+// and ⋍ show it reversed.  The wave of ≀ is turned and not tested.
+func TestWavesKeepTheTilt(t *testing.T) {
+	for _, p := range derivedWeights() {
+		m := byName(derivedSigns(derivedSet(p)))
+		r := newRoman(p)
+		for name, n := range waves {
+			if skipWave[name] {
+				continue
+			}
+			ref := wave(r)
+			if strings.HasSuffix(name, ".thick") {
+				ref = thickened(wave)(r)
+			}
+			g, ok := m[name]
+			if !ok {
+				t.Errorf("no glyph %s", name)
+				continue
+			}
+			cs := waveContours(g.Path, ref)
+			if len(cs) != n {
+				t.Errorf("%s: %d waves found, want %d", name, len(cs), n)
+			}
+			want := ref
+			if reversedTildes[name] {
+				want = mirroredX(ref, 0)
+			}
+			for _, c := range cs {
+				if !sameInk(c, want) {
+					t.Errorf("%s: a wave has the wrong tilt", name)
+				}
+			}
+		}
+	}
+}
+
+// TestStackedWavesKeepTheWhite requires the white between two stacked waves
+// to be at least that of two untilted waves at the pitch of the bars of the
+// equals, measured between the inks.
+func TestStackedWavesKeepTheWhite(t *testing.T) {
+	for _, p := range derivedWeights() {
+		m := byName(derivedSigns(derivedSet(p)))
+		for name, n := range waves {
+			if n != 2 || skipWave[name] {
+				continue
+			}
+			q := p
+			ref := wave(newRoman(p))
+			if strings.HasSuffix(name, ".thick") {
+				q.Punct.MathThick = math.Round(thickWave * q.Punct.MathThick)
+				ref = wave(newRoman(q))
+			}
+			u := waveOf(newRoman(q), 0, untiltedReach)
+			white := inkDistance(u, shifted(u, 0, q.Punct.EqualsGap+q.Punct.MathThick))
+			cs := waveContours(m[name].Path, ref)
+			if len(cs) != 2 {
+				t.Errorf("%s: %d waves found, want 2", name, len(cs))
+				continue
+			}
+			if d := inkDistance(cs[0], cs[1]); d < white-0.5 {
+				t.Errorf("%s: white of %.1f between the waves, want %.1f", name, d, white)
+			}
+		}
+	}
+}
+
+// derivedSet names the regular and the bold parameters for derivedSigns, so
+// that the tests share one build of each.
+func derivedSet(p design.Params) designtest.Set {
+	if p == design.Bold() {
+		return designtest.Set{Name: "bold", Params: p}
+	}
+	return designtest.Set{Name: "regular", Params: p}
+}
+
+// derivedWeights returns the parameters of the weights which the tier tests.
+func derivedWeights() []design.Params {
+	if boldInRoutine() {
+		return []design.Params{design.Regular(), design.Bold()}
+	}
+	return []design.Params{design.Regular()}
 }

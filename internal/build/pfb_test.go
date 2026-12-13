@@ -90,3 +90,25 @@ func TestPFB(t *testing.T) {
 		t.Errorf("FontBBox [%s], want [%s]", got, wantBox)
 	}
 }
+
+// TestPFBUnderline requires the underline thickness of the PFB file to be
+// that of the OpenType font, in the regular and in the bold.
+func TestPFBUnderline(t *testing.T) {
+	t.Parallel()
+	for _, c := range []struct {
+		p     design.Params
+		style design.Style
+	}{{design.Regular(), design.RegularStyle()}, {design.Bold(), design.BoldStyle()}} {
+		data, err := PFB(c.p, c.style, glyphstest.Set(c.p), testNow)
+		if err != nil {
+			t.Fatal(err)
+		}
+		m := regexp.MustCompile(`/UnderlineThickness (-?[0-9.]+) def`).FindSubmatch(data)
+		if m == nil {
+			t.Fatalf("%s: the PFB file has no UnderlineThickness", c.style.PostScript)
+		}
+		if want := fmt.Sprint(UnderlineThickness(c.p, c.style.Bold)); string(m[1]) != want {
+			t.Errorf("%s: UnderlineThickness %s, want %s", c.style.PostScript, m[1], want)
+		}
+	}
+}

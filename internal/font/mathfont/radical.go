@@ -30,7 +30,11 @@ import (
 // bottom part holds the tick, the foot, cut flat radFoot wide, and the
 // upright stroke, the top
 // part the stroke turning into the bar, and the extender is the upright
-// stroke, all with straight runs of endRun at the cut, as in delims.go.
+// stroke, all with straight runs of endRun at the cut, as in delims.go.  The
+// assembly continues the largest size: it has its strokes and its bar end,
+// its upright stroke stands where the long stroke of the largest size meets
+// the bar, and its hook is that of the base at the height of the largest
+// size, widened to reach the upright stroke.
 const (
 	// radBaseHeight, radBaseBottom: the base is 1000 units high and reaches
 	// from -210 to 790.
@@ -67,44 +71,38 @@ const (
 	radAssemblyHeight = 2550.0
 	radCut            = 0.75
 	// radFoot is the width of the flat at the foot, where the thick stroke
-	// meets the long one; radAssemblyHook is the height whose fractions the
-	// tick and the peak of the assembly take.
-	radFoot         = 30.0
-	radAssemblyHook = 2000.0
-	// radUpright moves the vertex of the construction of the assembly to the
-	// right: the white between its thick and its upright stroke
-	// is as wide as in the largest size.
-	radUpright = 150.0
+	// meets the long one.
+	radFoot = 30.0
 )
 
 // radicalPath draws a radical h high with its foot at bottom; upright makes
-// the long stroke upright.  It returns the outline, with the ink starting at
-// 0, and the right end of the bar.
+// it the construction of the assembly, with the strokes, the bar end and the
+// hook of the largest size and an upright long stroke.  It returns the
+// outline, with the ink starting at 0, and the right end of the bar.
 func radicalPath(p design.Params, h, bottom float64, upright bool) (outline.Path, float64) {
+	w := h // the height whose strokes and widths the radical takes
+	if upright {
+		w = delimSizes[len(delimSizes)-1]
+	}
 	rule := p.Punct.MathThick
-	f := math.Pow(h/baseHeight(p), weightPower)
-	long := rule * math.Pow(h/radBaseHeight, radLongPower)
-	thick := p.Punct.ParenThick * math.Pow(h/baseHeight(p), radThickPower)
+	f := math.Pow(w/baseHeight(p), weightPower)
+	long := rule * math.Pow(w/radBaseHeight, radLongPower)
+	thick := p.Punct.ParenThick * math.Pow(w/baseHeight(p), radThickPower)
 	tick := p.Caps.Bar * f
-	k := math.Pow(h/radBaseHeight, radWidthPower)
+	k := math.Pow(w/radBaseHeight, radWidthPower)
 	top := bottom + h
 	end := math.Round(radWidth * radBaseHeight * k)
 	v := pt(math.Round(radVertex*radBaseHeight*k), bottom)
-	hook := h // the height whose fractions the tick and the peak take
-	if upright {
-		hook = radAssemblyHook
-	}
-	peak := pt(radPeakX*v.X, bottom+radPeak*hook)
 
 	// The long stroke: its right edge from the vertex to the underside of
 	// the bar, radStub rules left of the end, and its left edge parallel,
-	// rule from it.
+	// rule from it.  Upright, it stands where the long stroke of the
+	// largest size meets the bar, and the hook widens to reach it.
 	b1 := pt(end-radStub*rule, top-rule)
 	if upright {
-		v.X += radUpright
-		b1.X = v.X
-		end = b1.X + radStub*rule
+		v.X = b1.X
 	}
+	peak := pt(radPeakX*v.X, bottom+radPeak*w)
 	dl := unitVec(b1.X-v.X, b1.Y-v.Y)
 	nl := pt(-dl.Y, dl.X) // to the left of the long stroke
 	l0 := pt(v.X+long*nl.X, v.Y+long*nl.Y)
@@ -119,7 +117,7 @@ func radicalPath(p design.Params, h, bottom float64, upright bool) (outline.Path
 
 	// The tick: its upper edge from the peak to the left end of the ink,
 	// its lower edge tick below it, cut upright at 0.
-	u0 := pt(0, bottom+radTickEnd*hook+tick/2)
+	u0 := pt(0, bottom+radTickEnd*w+tick/2)
 	dt := unitVec(peak.X-u0.X, peak.Y-u0.Y)
 	nt := pt(dt.Y, -dt.X) // below the tick
 	t0 := pt(u0.X+tick*nt.X, u0.Y+tick*nt.Y)
@@ -128,8 +126,10 @@ func radicalPath(p design.Params, h, bottom float64, upright bool) (outline.Path
 
 	c := polygon(v, b1, pt(end, top-rule), pt(end, top), b2, crotch, peak, u0, l1, m, vl)
 	path := outline.Path{c}
+	// A heavy thick stroke meets the underside of the tick a little left of
+	// its upright cut; the radical then moves right to start its ink at 0.
 	if x0, _, _, _ := path.BBox(); x0 < 0 {
-		return nil, 0
+		path, end = shifted(path, -x0, 0), end-x0
 	}
 	return path, end
 }
@@ -164,16 +164,10 @@ func radical(p design.Params, h, bottom float64) (outline.Path, float64) {
 func radicalGlyphs(p design.Params) ([]Glyph, error) {
 	const base = "uni221A"
 	path, adv := radical(p, radBaseHeight, radBaseBottom)
-	if path == nil {
-		return nil, fmt.Errorf("mathfont: the radical has no room for its tick")
-	}
 	g := Glyph{Name: base, Rune: 0x221A, Advance: math.Round(adv), Path: path, Class: Ord, Like: "f"}
 	out := []Glyph{g}
 	for k, h := range delimSizes {
 		path, adv := radical(p, h, p.Punct.MathAxis-h/2)
-		if path == nil {
-			return nil, fmt.Errorf("mathfont: the radical %v high has no room for its tick", h)
-		}
 		name := fmt.Sprintf("%s.v%d", base, k+1)
 		out = append(out, Glyph{Name: name, Advance: math.Round(adv), Path: path, Class: Ord, Like: "f"})
 		out[0].Variants = append(out[0].Variants, name)
@@ -181,9 +175,6 @@ func radicalGlyphs(p design.Params) ([]Glyph, error) {
 
 	// The assembly.
 	cons, barEnd := radicalPath(p, radAssemblyHeight, 0, true)
-	if cons == nil {
-		return nil, fmt.Errorf("mathfont: the assembly of the radical has no room for its tick")
-	}
 	left := math.Round(p.Punct.ParenLeft.Left)
 	cons = shifted(cons, left, 0)
 	adv = math.Round(left + barEnd - radOverlap)

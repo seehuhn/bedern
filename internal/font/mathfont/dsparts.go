@@ -208,11 +208,9 @@ func slotBetween(l, r xline, y0, y1 float64, cuts ...halfPlane) []outline.Contou
 type halfPlane struct{ a, b, c float64 }
 
 // rightOf keeps what lies right of the edge e, and leftOf what lies left of
-// it; overLevel and underLevel keep what lies over or under a level.
-func rightOf(e xline) halfPlane      { return halfPlane{1, -e.s, -e.x0} }
-func leftOf(e xline) halfPlane       { return halfPlane{-1, e.s, e.x0} }
-func overLevel(y float64) halfPlane  { return halfPlane{0, 1, -y} }
-func underLevel(y float64) halfPlane { return halfPlane{0, -1, y} }
+// it.
+func rightOf(e xline) halfPlane { return halfPlane{1, -e.s, -e.x0} }
+func leftOf(e xline) halfPlane  { return halfPlane{-1, e.s, e.x0} }
 
 func (h halfPlane) f(q outline.Point) float64 { return h.a*q.X + h.b*q.Y + h.c }
 

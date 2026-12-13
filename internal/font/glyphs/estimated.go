@@ -23,6 +23,7 @@ const (
 	numeroGap   = 77.0  // the white between the right stem of N and the small o of the numero sign
 	numeroBase  = 72.0  // the white between the underline and the small o of the numero sign
 	numeroSide  = 46.0  // the right side space of the numero sign
+	celsiusRing = 0.82  // the diameter of the ring of the degree Celsius, in diameters of the degree sign
 	celsiusTuck = 15.0  // how far the C of the degree Celsius stands inside the advance of the degree sign
 	estWide     = 1.0   // the width of the estimated sign, in its height
 	estSide     = 0.146 // the sides of the estimated sign, in its width
@@ -51,13 +52,18 @@ func numero(p design.Params) (outline.Path, float64) {
 	return path, math.Ceil(ox + w + numeroSide)
 }
 
-// celsius draws the degree Celsius: the degree sign and, celsiusTuck inside
-// its advance, the C.
+// celsius draws the degree Celsius: the degree sign drawn celsiusRing as
+// large, with its top at the top of the C, and, celsiusTuck inside its
+// advance, the C.
 func celsius(p design.Params) (outline.Path, float64) {
 	d, dadv := degree(p)
 	c, cadv := capC(p)
+	x0, _, x1, y1 := d.BBox()
+	_, _, _, top := c.BBox()
+	ring := shiftInk(scaledPath(shiftInk(d, -x0, -y1), celsiusRing), x0, math.Round(top))
+	dadv -= math.Round((1 - celsiusRing) * (x1 - x0))
 	dx := dadv - celsiusTuck
-	return append(d, shiftInk(c, dx, 0)...), dx + cadv
+	return append(ring, shiftInk(c, dx, 0)...), dx + cadv
 }
 
 // ellipseArc returns the arc of the ellipse about c with the half axes rx

@@ -10,7 +10,7 @@ func init() { draw['θ'] = theta }
 // θ: a tall closed oval, drawn as ο, and a bar across it.
 func theta(c *ctx) letter {
 	pen := c.pen
-	ink := 360.0
+	ink := c.ink(360)
 	left := 20.0
 	a := (ink - penWidth(pen, 90)) / 2
 	b := (c.asc + 2*c.o - penWidth(pen, 180)) / 2
@@ -20,10 +20,9 @@ func theta(c *ctx) letter {
 		bowl = append(bowl, tiltAt(cx, cy, a, b, -3, phi, true))
 	}
 	bar := []stroke.Node{
-		e(left+20, cy+4, -3, 56),
-		e(left+ink-20, cy-8, -3, 56),
+		e(left+20, cy-2, 0, c.width(46)),
+		e(left+ink-20, cy-2, 0, c.width(46)),
 	}
-	bar[0].Dir, bar[1].Dir = -3, -3
 	return letter{adv: left + ink + 20, strokes: []stroke.Stroke{
 		{Nodes: bowl, Start: cut, End: cut},
 		{Nodes: bar, Start: hidden, End: hidden},

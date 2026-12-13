@@ -27,4 +27,4 @@ caps-up uni00A0 323
 caps-down uni00A0 323
 punct-up uni00A0 323
 punct-down uni00A0 323
-bold uni00A0 323
+bold uni00A0 357

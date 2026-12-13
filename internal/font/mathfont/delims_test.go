@@ -5,6 +5,8 @@ package mathfont
 
 import (
 	"math"
+	"reflect"
+	"slices"
 	"strings"
 	"testing"
 
@@ -63,6 +65,46 @@ func TestDelimiterSizes(t *testing.T) {
 				want := base * math.Pow(h/baseHeight(p), weightPower)
 				if got := strokeAtAxis(g, p.Punct.MathAxis); math.Abs(got-want) > 1 {
 					t.Errorf("%s: the stroke of %s is %.1f at the axis, want %.1f", s.Name, n, got, want)
+				}
+			}
+		}
+	}
+}
+
+// TestDelimitersMakeRoomInside requires the inner side space of each size of
+// a one-sided delimiter, on the side of what it encloses, to be that of the
+// base grown by the square root of the height ratio, within two units, and
+// its outer side space to be that of the base.
+func TestDelimitersMakeRoomInside(t *testing.T) {
+	for _, s := range derivedSets(1) {
+		p := s.Params
+		m, variants, _ := delimOf(t, p)
+		r := newRoman(p)
+		for _, d := range delimiters {
+			var left bool
+			switch likeOf(d.base) {
+			case "parenleft", "bracketleft", "braceleft":
+				left = true
+			case "parenright", "bracketright", "braceright":
+			default:
+				continue
+			}
+			sides := func(path outline.Path, adv float64) (inner, outer float64) {
+				x0, _, x1, _ := path.Round().BBox()
+				if left {
+					return adv - x1, x0
+				}
+				return x0, adv - x1
+			}
+			path, adv := d.draw(r)
+			in0, out0 := sides(path, math.Round(adv))
+			for k, n := range variants[d.base] {
+				in, out := sides(m[n].Path, m[n].Advance)
+				if want := in0 * math.Sqrt(delimSizes[k]/baseHeight(p)); math.Abs(in-want) > 2 {
+					t.Errorf("%s: the inner side space of %s is %v, want %.1f", s.Name, n, in, want)
+				}
+				if math.Abs(out-out0) > 1 {
+					t.Errorf("%s: the outer side space of %s is %v, want %v", s.Name, n, out, out0)
 				}
 			}
 		}
@@ -210,10 +252,10 @@ func TestDelimitersPassTheChecks(t *testing.T) {
 	}
 }
 
-// baseDelimiterGlyphs returns the base delimiters as
-// the build of the font places them: in the full tier the glyphs of the font,
-// in the routine tier the delimiters of the regular and of the derived signs,
-// placed by placeDelimiters, and their sizes.
+// baseDelimiterGlyphs returns the base delimiters as the build of the font
+// has them, and their sizes: in the full tier the glyphs of the font, in the
+// routine tier the delimiters of the regular and of the derived signs and
+// their sizes.
 func baseDelimiterGlyphs(t *testing.T) []Glyph {
 	t.Helper()
 	p := design.Regular()
@@ -238,7 +280,6 @@ func baseDelimiterGlyphs(t *testing.T) []Glyph {
 			gs = append(gs, g)
 		}
 	}
-	placeDelimiters(gs, p.Punct.MathAxis)
 	sizes, _, _, err := delimGlyphs(p)
 	if err != nil {
 		t.Fatal(err)
@@ -246,31 +287,70 @@ func baseDelimiterGlyphs(t *testing.T) []Glyph {
 	return append(gs, sizes...)
 }
 
-// TestBaseDelimitersAreOnTheAxis requires the base delimiters of the font,
-// the parentheses, brackets, braces, bars, floors, ceilings and angle
-// brackets, to be centred on the axis to the unit like
-// every larger size; \left( around a box which fits the base glyph stands
-// level with the fraction bar and the minus (the text font's own delimiters
-// stand 12 units higher and are not moved).
-func TestBaseDelimitersAreOnTheAxis(t *testing.T) {
-	axis := design.Regular().Punct.MathAxis
+// TestBaseDelimitersStandAsInTheText requires the base delimiters of the
+// font to be those of the text, as Computer Modern takes the delimiters of
+// its roman into formulas: the parentheses, brackets, braces and the bar are
+// the glyphs of the regular, unmoved, and ‖, the floors, the ceilings and
+// the angle brackets reach as far up and down as the parenthesis.  Every
+// larger size is centred on the axis to the unit.  TeX centres a delimiter
+// of \left and \right on the axis itself.
+func TestBaseDelimitersStandAsInTheText(t *testing.T) {
+	p := design.Regular()
+	axis := p.Punct.MathAxis
+	paren, _, _ := glyphs.Outline("parenleft", p)
+	_, py0, _, py1 := paren.Round().BBox()
 	found := 0
 	for _, g := range baseDelimiterGlyphs(t) {
-		base := g.Name
-		if i := strings.Index(base, "."); i >= 0 {
-			base = base[:i]
-		}
-		if !delimiterNames[base] || strings.HasSuffix(g.Name, ".top") || strings.HasSuffix(g.Name, ".bot") ||
-			strings.HasSuffix(g.Name, ".ext") || strings.HasSuffix(g.Name, ".mid") || strings.HasSuffix(g.Name, ".ext2") {
+		base, size, sized := strings.Cut(g.Name, ".")
+		if !delimiterNames[base] || sized && !strings.HasPrefix(size, "v") {
 			continue
 		}
-		_, y0, _, y1 := g.Path.Round().BBox()
-		if c := (y0 + y1) / 2; math.Abs(c-axis) > 1 {
-			t.Errorf("%s is centred at %v, off the axis at %v", g.Name, c, axis)
-		}
 		found++
+		_, y0, _, y1 := g.Path.Round().BBox()
+		switch {
+		case sized:
+			if c := (y0 + y1) / 2; math.Abs(c-axis) > 1 {
+				t.Errorf("%s is centred at %v, off the axis at %v", g.Name, c, axis)
+			}
+		case slices.Contains(romanSigns, base):
+			path, adv, _ := glyphs.Outline(base, p)
+			if g.Advance != math.Round(adv) || !reflect.DeepEqual(g.Path.Round(), path.Round()) {
+				t.Errorf("%s is not the glyph of the regular", g.Name)
+			}
+		default:
+			if math.Abs(y0-py0) > 1 || math.Abs(y1-py1) > 1 {
+				t.Errorf("%s reaches from %v to %v, the parenthesis from %v to %v", g.Name, y0, y1, py0, py1)
+			}
+		}
 	}
-	if want := 14 * (1 + len(delimSizes)); found != want {
+	if want := len(delimiterNames) * (1 + len(delimSizes)); found != want {
 		t.Errorf("%d delimiters checked, want %d", found, want)
+	}
+}
+
+// TestDoubleBarStrokesAreEqual requires the two strokes of ‖ and ∥ to be
+// equal in the base, in every size and in the parts of the assembly.
+func TestDoubleBarStrokesAreEqual(t *testing.T) {
+	for _, s := range derivedSets(1) {
+		p := s.Params
+		m, variants, parts := delimOf(t, p)
+		r := newRoman(p)
+		check := func(name string, path outline.Path, y float64) {
+			rs := runsH(path.Round(), y)
+			if len(rs) != 2 || rs[0][1]-rs[0][0] != rs[1][1]-rs[1][0] {
+				t.Errorf("%s: the strokes of %s are %v", s.Name, name, rs)
+			}
+		}
+		for _, d := range []func(r *roman) (outline.Path, float64){bars(vertGap), parallel} {
+			path, _ := d(r)
+			_, y0, _, y1 := path.BBox()
+			check("‖ or ∥", path, (y0+y1)/2)
+		}
+		for _, n := range variants["uni2016"] {
+			check(n, m[n].Path, p.Punct.MathAxis)
+		}
+		for _, pt := range parts["uni2016"] {
+			check(pt.Name, m[pt.Name].Path, pt.FullAdvance/2)
+		}
 	}
 }

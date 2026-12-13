@@ -52,9 +52,6 @@ type Special struct {
 	LigFLJoin, LigFLDrop float64 // LigFJoin and LigFDrop where the second f runs on into an ascender
 	LigVert              float64 // the height above the join of the stem at which the bridge into an ascender runs vertically in the italic
 	IJCloser             float64 // how much closer the j of ĳ stands to the i than after its advance
-	LDotRight            float64 // the white between the right edge of the stem of ŀ and its dot, at the height of the dot
-	LDotY                float64 // the height of the centre of the dot of ŀ, a share of the x-height
-	LDotMore             float64 // how much wider ŀ is than l
 }
 
 // defaultSpecial returns the starting values of the special letters.
@@ -101,9 +98,6 @@ func defaultSpecial() Special {
 		LigFLJoin:    8, LigFLDrop: 66,
 		LigVert: 64,
 
-		IJCloser:  20,
-		LDotRight: 52,
-		LDotY:     0.79,
-		LDotMore:  60,
+		IJCloser: 20,
 	}
 }

@@ -19,6 +19,9 @@ func TestBallOnTheDot(t *testing.T) {
 		name string
 		p    Params
 	}{{"italic", Default()}, {"bold italic", Bold()}} {
+		if set.name == "bold italic" && testing.Short() {
+			continue // the bold italic is checked in the full tier
+		}
 		gs, shift, err := set.p.fittedBases()
 		if err != nil {
 			t.Fatal(err)

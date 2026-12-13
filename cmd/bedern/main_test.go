@@ -620,8 +620,10 @@ func TestTree(t *testing.T) {
 		for _, e := range tex.MathEncodings {
 			want = append(want,
 				tex.DirTFM+"/"+tex.MathTFM(e)+".tfm",
-				tex.DirEnc+"/"+e.EncFile(),
-				tex.DirLaTeX+"/"+tex.FDFile(e))
+				tex.DirEnc+"/"+e.EncFile())
+			if e != tex.MSA && e != tex.MSB && e != tex.BB {
+				want = append(want, tex.DirLaTeX+"/"+tex.FDFile(e))
+			}
 		}
 		slices.Sort(want)
 	}
@@ -680,20 +682,44 @@ func TestTree(t *testing.T) {
 	}
 }
 
-// needTool returns the path of the named external tool.  If the tool is
-// missing, the test is skipped, unless the environment variable
-// BEDERN_REQUIRE_TOOLS is 1, in which case the test fails.
+// needTool returns the path of the tool name, or skips the test if the tool
+// cannot be run: it is not found, or it fails when asked for its version, as a shim of
+// an uninstalled interpreter does.  If the environment variable
+// BEDERN_REQUIRE_TOOLS is 1, the test fails instead of being skipped.
 func needTool(t *testing.T, name string) string {
 	t.Helper()
 	path, err := exec.LookPath(name)
+	if err == nil {
+		toolMu.Lock()
+		runErr, seen := toolRun[name]
+		if !seen {
+			var out []byte
+			arg := "--version"
+			if strings.HasPrefix(name, "pdf") && name != "pdflatex" && name != "pdftex" {
+				arg = "-v" // the programs of poppler
+			}
+			out, runErr = exec.Command(path, arg).CombinedOutput()
+			if runErr != nil {
+				runErr = fmt.Errorf("%v: %s", runErr, strings.TrimSpace(string(out)))
+			}
+			toolRun[name] = runErr
+		}
+		toolMu.Unlock()
+		err = runErr
+	}
 	if err != nil {
 		if os.Getenv("BEDERN_REQUIRE_TOOLS") == "1" {
-			t.Fatalf("required tool %s not found (BEDERN_REQUIRE_TOOLS=1): %v", name, err)
+			t.Fatalf("required tool %s unusable (BEDERN_REQUIRE_TOOLS=1): %v", name, err)
 		}
-		t.Skipf("%s not found", name)
+		t.Skipf("%s unusable: %v", name, err)
 	}
 	return path
 }
+
+var (
+	toolMu  sync.Mutex
+	toolRun = map[string]error{}
+)
 
 // TestTeX compiles a plain document with pdftex and a LaTeX document with
 // pdflatex against the tree which run writes, which the engines find through

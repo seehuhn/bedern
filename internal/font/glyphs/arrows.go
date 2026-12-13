@@ -21,17 +21,19 @@ import (
 // Punct.MathVertexFlat high, and the inner edges meet at a crotch on the
 // middle line of the shaft.  The shaft runs into the head and is joined to it.
 //
-// The level arrows have their shaft on the maths axis (Punct.MathAxis), the
-// advance of the em dash and the side space of the mathematical signs
-// (Punct.MathSide), and ← is the mirror image of →.  The upright arrows are
-// the level arrow turned by a quarter, with the middle of the ink on the
-// maths axis, centred in the advance of the figures.
+// The arrows are those of the maths font, drawn again here from the same
+// parts (a test of the maths font compares them): the level arrows have
+// their shaft on the maths axis, arrowInk long, with the side space of the
+// mathematical signs (Punct.MathSide) on each side, and ← is the mirror
+// image of →.  The upright arrows are the level arrow turned by a quarter,
+// with the middle of the ink on the maths axis and the same side spaces.
 
 // Shape constants of the arrows.
 const (
 	arrowHeadHeight = 372.0 // the height of the head of →
 	arrowHeadLength = 238.0 // the length of the head from the tip to the inner corner of the end of a barb
 	arrowBarb       = 0.88  // the thickness of a barb, in strokes of the shaft
+	arrowInk        = 880.0 // the ink width of the arrows
 	arrowBend       = 30.0  // the turn of the edges of a barb from the tip to its end, degrees
 )
 
@@ -144,11 +146,10 @@ func arrowParts(p design.Params, width float64) (shaft, head chain) {
 }
 
 // arrowWidth returns the ink width of the arrows of text and the advance of
-// the level ones: the advance of the em dash, and the ink which leaves the
-// side space of the mathematical signs on each side.
+// the level ones: the ink and the side space of the mathematical signs on
+// each side.
 func arrowWidth(p design.Params) (width, advance float64) {
-	_, advance = emdash(p)
-	return advance - 2*p.Punct.MathSide, advance
+	return arrowInk, arrowInk + 2*p.Punct.MathSide
 }
 
 // levelArrow draws → or, mirrored, ←.
@@ -173,7 +174,9 @@ func uprightArrow(p design.Params, down bool) (outline.Path, float64) {
 	path := chainsPath(union(shaft.mapPoints(turn), head.mapPoints(turn))...)
 	_, y0, _, y1 := path.BBox()
 	path = shiftInk(path, 0, math.Round(p.Punct.MathAxis-(y0+y1)/2))
-	return placeCentred(path, p.Figures.Advance)
+	x0, _, x1, _ := path.BBox()
+	dx := math.Round(p.Punct.MathSide - x0)
+	return shiftInk(path, dx, 0), math.Round(x1 + dx + p.Punct.MathSide)
 }
 
 func arrowright(p design.Params) (outline.Path, float64) { return levelArrow(p, false) }

@@ -27,4 +27,4 @@ caps-up threequartersemdash 735 M 20 224 L 715 224 L 715 276 L 20 276 Z
 caps-down threequartersemdash 735 M 20 224 L 715 224 L 715 276 L 20 276 Z
 punct-up threequartersemdash 735 M 20 223 L 715 223 L 715 277 L 20 277 Z
 punct-down threequartersemdash 735 M 20 230 L 715 230 L 715 270 L 20 270 Z
-bold threequartersemdash 735 M 20 215 L 715 215 L 715 285 L 20 285 Z
+bold threequartersemdash 735 M 20 209 L 715 209 L 715 291 L 20 291 Z

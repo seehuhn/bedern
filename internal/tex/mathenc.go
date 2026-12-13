@@ -31,14 +31,15 @@ var (
 	// OMX is the encoding of the large delimiters and operators.  The
 	// positions 128 to 255 hold the sizes .v2, .v4 and .v6 of the delimiters
 	// (omxDelimiters), the wider forms of the accents beyond the three of
-	// Computer Modern (omxAccents) and further integrals (omxOperators).
+	// Computer Modern (omxAccents), further integrals (omxOperators) and the
+	// glyphs of omxMore.
 	OMX = &Encoding{Name: "OMX", Scheme: "TEX MATH EXTENSION", Slots: omxSlots()}
 )
 
 // MathEncodings lists the encodings for which the fonts of mathematics are
 // written, and BoldMathEncodings those of the bold fonts of mathematics.
 var (
-	MathEncodings     = []*Encoding{OT1, OML, OMS, OMX}
+	MathEncodings     = []*Encoding{OT1, OML, OMS, OMX, MSA, MSB, BB}
 	BoldMathEncodings = []*Encoding{OT1, OML, OMS, OMX}
 )
 
@@ -276,8 +277,8 @@ func omxSlots() [256]Slot {
 		0x09: "braceright.v1",
 		0x0A: "uni27E8.v1",
 		0x0B: "uni27E9.v1",
-		0x0C: "bar.ext",
-		0x0D: "uni2016.ext",
+		0x0C: "bar.v1",
+		0x0D: "uni2016.v1",
 		0x0E: "slash.v1",
 		0x0F: "backslash.v1",
 		0x10: "parenleft.v3",
@@ -400,8 +401,48 @@ func omxSlots() [256]Slot {
 		s[0xC8+2*i].Rune = m.Rune
 		s[0xC9+2*i].Name = fmt.Sprintf("uni%04X.d", m.Rune)
 	}
+	for c, name := range omxMore {
+		s[c].Name = name
+	}
+	s[omxLgroup].Rune, s[omxRgroup].Rune = 0x27EE, 0x27EF
 	return s
 }
+
+// omxMore are the glyphs of the positions of OMX beyond those of Computer
+// Modern and of the lists above: the sizes .v2 to .v7 of | and ‖ and their
+// extenders; the ends and the extenders of the floors and the ceilings, a
+// ceiling taking the extender of the floor; the sizes of ⟮ and ⟯ and the
+// parts of their assemblies, after ⟮ and ⟯ themselves at omxLgroup and
+// omxRgroup; the parts of the moustaches; the middles of the
+// braces over and under, which its \downbracefill and \upbracefill set; and
+// the extender of the right brace.
+var omxMore = map[int]string{
+	0xC2: "uni230A.bot", 0xC3: "uni230B.bot", 0xC4: "uni2308.top", 0xC5: "uni2309.top",
+	0xC6: "uni230A.ext", 0xC7: "uni230B.ext",
+	0xD0: "bar.v2", 0xD1: "bar.v3", 0xD2: "bar.v4", 0xD3: "bar.v5", 0xD4: "bar.v6", 0xD5: "bar.v7",
+	0xD6: "bar.ext",
+	0xD7: "uni2016.v2", 0xD8: "uni2016.v3", 0xD9: "uni2016.v4", 0xDA: "uni2016.v5", 0xDB: "uni2016.v6",
+	0xDC: "uni2016.v7", 0xDD: "uni2016.ext",
+	0xE1: "uni27EE.v1", 0xE2: "uni27EE.v2", 0xE3: "uni27EE.v3", 0xE4: "uni27EE.v4",
+	0xE5: "uni27EE.v5", 0xE6: "uni27EE.v6", 0xE7: "uni27EE.v7",
+	0xE8: "uni27EE.bot", 0xE9: "uni27EE.top", 0xEA: "uni27EE.ext",
+	0xEC: "uni27EF.v1", 0xED: "uni27EF.v2", 0xEE: "uni27EF.v3", 0xEF: "uni27EF.v4",
+	0xF0: "uni27EF.v5", 0xF1: "uni27EF.v6", 0xF2: "uni27EF.v7",
+	0xF3: "uni27EF.bot", 0xF4: "uni27EF.top", 0xF5: "uni27EF.ext",
+	0xF6: "uni23B0.bot", 0xF7: "uni23B0.top", 0xF8: "uni23B1.bot", 0xF9: "uni23B1.top",
+	0xFA: "uni23B0.ext",
+	0xFB: "uni23DE.mid", 0xFC: "uni23DF.mid",
+	0xFD: "braceright.ext",
+}
+
+// The positions of OMX which bedern.sty names: ⟮ and ⟯, which it declares
+// as \lgroup and \rgroup, and the middles of the braces over and under.
+const (
+	omxLgroup  = 0xE0
+	omxRgroup  = 0xEB
+	omxBraceMd = 0xFB
+	omxBraceMu = 0xFC
+)
 
 // omxIntegrals are the integrals at the positions from 0xC8 of OMX, each
 // followed by its size for display style, with the names of their commands.

@@ -32,7 +32,13 @@ const (
 	cupHeight = 580.0
 	// simShare is the ink height of ∼ over its width; its width is that of
 	// the plus.
-	simShare = 0.34
+	simShare = 0.35
+
+	// waveReach is the half-length of the centre line of the wave, in
+	// half-periods of the sine it follows; waveTilt is the slope of the
+	// line added to the sine, as a share of the steepest slope of the sine.
+	waveReach = 0.95
+	waveTilt  = 0.35
 	// precBend is the turn of the edges of the strokes of ≺ from the vertex
 	// to the ends, in degrees, as the barbs of the arrows turn.
 	precBend = 50
@@ -309,37 +315,38 @@ func veeOf(r *roman, w, h float64) outline.Path {
 }
 
 // wave draws the wave of ∼ with its ink centred on (0, 0): a stroke of the
-// rule which rises from the left, crests, falls through the middle, passes a
-// trough and rises to the right, the same turned through half a turn about
-// its centre, the ends cut at right angles where the wave is steepest.  The
-// stations are fitted to make the ink as wide as the plus and simShare of
-// that high.
-func wave(r *roman) outline.Path {
+// rule which starts low on the left, rises to a crest, falls through the
+// middle, passes a trough and rises to end high on the right, the same turned
+// through half a turn about its centre, the ends cut at right angles to the
+// stroke.  The centre line is a sine wave of one period lifted by a line
+// through the middle, y = -a sin θ + m x, so that it has one inflection, at
+// the middle, and its ends lie below and above the axis.  The stations are
+// fitted to make the ink as wide as the plus and simShare of that high.
+func wave(r *roman) outline.Path { return waveOf(r, waveTilt, waveReach) }
+
+// waveOf draws the wave with the given tilt and reach (see waveTilt and
+// waveReach).
+func waveOf(r *roman, tilt, reach float64) outline.Path {
 	t, w := r.p.Punct.MathThick, r.p.Punct.MathWidth
 	h := math.Round(simShare * w)
-	sw, a := w, (h-t)/2 // the span of the stations and the amplitude of the centre line
+	sw, a := w, (h-t)/2 // the span of the stations and the amplitude of the sine
 	var path outline.Path
 	for range 8 {
-		// The centre line follows a sine wave of one period, y = -a sin θ for
-		// θ from -0.9π to 0.9π: the middle is its inflection, and the ends
-		// lie just inside the inflections, where the wave is nearly steepest.
 		k := 2 * math.Pi / sw
-		const e = 0.9 * math.Pi
-		dir := func(th float64) float64 { return math.Atan(-a*math.Cos(th)*k) * 180 / math.Pi }
-		sts := []glyphs.Station{
-			{X: -e / k, Y: a * math.Sin(e), Dir: dir(-e), W: t, ArcEnd: true},
-			{X: -sw / 4, Y: a, Dir: 0, W: t},
-			{X: 0, Y: 0, Dir: dir(0), W: t},
-			{X: sw / 4, Y: -a, Dir: 0, W: t},
-			{X: e / k, Y: -a * math.Sin(e), Dir: dir(e), W: t, ArcEnd: true},
-		}
-		for _, i := range []int{1, 3} {
-			// The crest and the trough have the curvature of the sine.
-			sts[i].K = a * k * k
-			if i == 1 {
-				sts[i].K = -sts[i].K
+		m := tilt * a * k
+		// The crest and the trough, where the slope of the sine is -m, lie at
+		// θ = ∓c; the ends at ∓e.
+		c, e := math.Acos(tilt), reach*math.Pi
+		st := func(th float64, ends, extreme bool) glyphs.Station {
+			x := th / k
+			s := glyphs.Station{X: x, Y: -a*math.Sin(th) + m*x, W: t, ArcEnd: ends}
+			s.Dir = math.Atan(-a*math.Cos(th)*k+m) * 180 / math.Pi
+			if extreme {
+				s.K = a * k * k * math.Sin(th) // the curvature of the sine
 			}
+			return s
 		}
+		sts := []glyphs.Station{st(-e, true, false), st(-c, false, true), st(0, false, false), st(c, false, true), st(e, true, false)}
 		path = glyphs.Stroke(sts)
 		x0, y0, x1, y1 := path.BBox()
 		sw += w - (x1 - x0)
@@ -374,10 +381,27 @@ func withWave(bars int) func(r *roman) outline.Path {
 	}
 }
 
-// approx draws ≈: two waves at the pitch of the bars of the equals.
-func approx(r *roman) outline.Path {
+// untiltedReach is the reach of the wave before it was tilted.
+const untiltedReach = 0.9
+
+// wavePitch returns the distance of the centre lines of two stacked waves:
+// the pitch of the bars of the equals, or more where the tilted waves come
+// closer than two untilted waves at that pitch.
+func wavePitch(r *roman) float64 {
 	p := r.p.Punct
-	pitch := p.EqualsGap + p.MathThick
+	p0 := p.EqualsGap + p.MathThick
+	u, w := waveOf(r, 0, untiltedReach), wave(r)
+	white := inkDistance(u, shifted(u, 0, p0))
+	pitch := p0
+	for inkDistance(w, shifted(w, 0, pitch)) < white {
+		pitch++
+	}
+	return pitch
+}
+
+// approx draws ≈: two waves one wavePitch apart.
+func approx(r *roman) outline.Path {
+	pitch := wavePitch(r)
 	w := wave(r)
 	return join(shifted(w, 0, -pitch/2), shifted(w, 0, pitch/2))
 }

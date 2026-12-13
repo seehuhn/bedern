@@ -42,6 +42,10 @@ import (
 // quotation mark scaled.  The dot below is the dot above, its top Acc.DotBelowGap
 // below the baseline.
 
+// lowLineScale is the length of the low line over the macron of the capitals:
+// about the width of a lowercase letter.
+const lowLineScale = 1.6
+
 // A markKind names a mark.
 type markKind int
 
@@ -63,11 +67,12 @@ const (
 	markCommaAbove
 	markApostrophe
 	markDotBelow
+	markLowLine
 )
 
 // below says whether the mark hangs below its base.
 func (k markKind) below() bool {
-	return k == markCedilla || k == markOgonek || k == markCommaBelow || k == markDotBelow
+	return k == markCedilla || k == markOgonek || k == markCommaBelow || k == markDotBelow || k == markLowLine
 }
 
 // joinable says whether the mark may be joined to the base it hangs from.
@@ -166,6 +171,11 @@ func markChains(p design.Params, k markKind, f markForm) []chain {
 		return []chain{scaledComma(p, a.CommaScale, true)}
 	case markApostrophe:
 		return []chain{scaledQuote(p, a.ApoScale)}
+	case markLowLine:
+		w := lowLineScale * a.MacronWidthCap
+		var path outline.Path
+		addBar(&path, -w/2, -a.DotBelowGap-a.MacronThick, w/2, -a.DotBelowGap)
+		return pathChains(path)
 	case markDotBelow:
 		d := a.DotAboveScale * p.DotDiameter
 		return []chain{markDotChain(p, 0, -a.DotBelowGap-d/2, d)}

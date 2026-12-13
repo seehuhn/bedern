@@ -124,8 +124,9 @@ func (p Params) addSpaces(gs []glyphs.Glyph) []glyphs.Glyph {
 
 // derived adds, to the fitted bases, the glyphs which are made of them: the
 // punctuation space set to the advance of the italic full stop, the two
-// letters S, each in the advance of the S of the italic, and the form of i of
-// the feature locl, which is the i.
+// letters S, each in the advance of the S of the italic, ŀ, the l followed by
+// the middle dot, so that ŀl sets as l·l, and the form of i of the feature
+// locl, which is the i.
 func derived(gs []glyphs.Glyph) []glyphs.Glyph {
 	find := func(name string) int {
 		i := slices.IndexFunc(gs, func(g glyphs.Glyph) bool { return g.Name == name })
@@ -142,6 +143,11 @@ func derived(gs []glyphs.Glyph) []glyphs.Glyph {
 	})
 	i := gs[find("i")]
 	i.Name, i.Rune = "i.loclTRK", 0
+	l, dot := gs[find("l")], gs[find("periodcentered")]
+	gs = append(gs, glyphs.Glyph{
+		Name: "ldot", Rune: 'ŀ', Advance: l.Advance + dot.Advance,
+		Path: append(append(outline.Path(nil), l.Path...), moved(dot.Path, l.Advance, 0)...),
+	})
 	return append(gs, i)
 }
 

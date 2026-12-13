@@ -12,7 +12,7 @@ func init() { draw['φ'] = phi }
 // the bottom of the bowl and descends to a soft end.
 func phi(c *ctx) letter {
 	pen := c.pen
-	ink := 485.0
+	ink := c.ink(485)
 	left := 20.0
 	const tilt = -12.0
 	a := (ink - penWidth(pen, 90)) / 2
@@ -26,13 +26,13 @@ func phi(c *ctx) letter {
 	top := c.x + c.o - penWidth(pen, 180)/2
 	nodes = append(nodes,
 		n(cx+100, top, 180, auto),
-		n(stemX+14, 310, -97, auto),
+		n(stemX+14, 310, -95, auto),
 		s(stemX+6, 50, -91.9, auto),
-		e(stemX-3, c.desc-30, -91.9, 52),
+		e(stemX-3, c.desc-30, -91.9, c.width(52)),
 	)
 	return letter{adv: left + ink + 20, strokes: []stroke.Stroke{
 		{Nodes: nodes,
-			Start: stroke.End{Kind: stroke.Cut, Line: true, Angle: -55},
+			Start: stroke.End{Kind: stroke.Cut, Line: true, Angle: -80},
 			End:   cut},
 	}}
 }

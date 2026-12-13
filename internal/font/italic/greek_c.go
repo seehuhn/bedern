@@ -124,6 +124,7 @@ func greekC(strokes func(f greekFrame) []stroke.Stroke, left, right string) func
 		l := letter{strokes: strokes(newGreekFrame(p))}
 		g, err := buildLetter(p, "measure", 0, l)
 		if err != nil {
+			// The build of the same strokes in Build reports the error.
 			l.advance = p.XHeight
 			return l
 		}
@@ -313,8 +314,10 @@ func etaC(f greekFrame) []stroke.Stroke {
 	for i := 2; i < len(nodes); i++ {
 		nodes[i].W, nodes[i].DW = p.across(p.Stem), 0
 	}
+	c := edge + p.Stem/2
+	stem := append(f.entry(edge, p.vertical()), p.stemNode(c, p.XHeight+p.TopLift-p.EntryJoin), p.stemNode(c, 0))
 	return []stroke.Stroke{
-		p.stem(edge, p.XHeight, false),
+		{Nodes: stem, Start: round, End: foot},
 		{Nib: p.nib(), Nodes: nodes, Start: hidden, End: f.end(stroke.End{Kind: stroke.Cut, Line: true, Angle: g.EtaEndAngle})},
 	}
 }
@@ -427,8 +430,16 @@ func rhoC(f greekFrame) []stroke.Stroke {
 	mid.W = f.thin(g.RhoMidW)
 	slope := (mid.W - tail.W) / math.Hypot(mid.P.X-tail.P.X, mid.P.Y-tail.P.Y)
 	tail.DW, mid.DW = slope, slope
+	// The tail reaches on in its direction, thinning as it does above, down
+	// to a cut whose lower corner lies as deep as the foot of η.
+	s, c := math.Sincos(g.RhoTailDir * math.Pi / 180)
+	fd := math.Abs(math.Cos(f.finalDir(g.RhoTailDir) * math.Pi / 180))
+	d := (tail.P.Y + f.depth() - tail.W*fd/2) / (s - slope*fd/2)
+	foot := tail
+	foot.P = pt(tail.P.X-d*c, tail.P.Y-d*s)
+	foot.W = tail.W - slope*d
 	nodes := []stroke.Node{
-		tail, mid, join,
+		foot, mid, join,
 		stroke.EllipseNode(bx, by, a, b, 0, false),
 		stroke.EllipseNode(bx, by, a, b, -90, false),
 		stroke.EllipseNode(bx, by, a, b, 180, false),

@@ -71,6 +71,8 @@ var alphabets = []struct {
 	{runs(0x1D400, 0x1D419), "bfup/Latin"}, {runs(0x1D41A, 0x1D433), "bfup/latin"},
 	{runs(0x1D7CE, 0x1D7D7), "bfup/num"},
 	{append(runs(0x1D6A8, 0x1D6B8), runs(0x1D6BA, 0x1D6C0)...), "bfup/Greek"},
+	{runs(0x1D6C2, 0x1D6DA), "bfup/greek"}, {runs(0x1D4D0, 0x1D4E9), "bfscr/Latin"},
+	{runs(0x1D4D0, 0x1D4E9), "bfcal/Latin"},
 	{runs(0x1D468, 0x1D481), "bfit/Latin"}, {runs(0x1D482, 0x1D49B), "bfit/latin"},
 	{append(runs(0x1D71C, 0x1D72C), runs(0x1D72E, 0x1D734)...), "bfit/Greek"},
 	{runs(0x1D736, 0x1D74E), "bfit/greek"},
@@ -96,6 +98,138 @@ func runs(lo, hi rune) []rune {
 	}
 	return out
 }
+
+// amsLeftovers are the commands of amssymb which unicode-math does not take
+// from the maths font, since it has no command of that name or sets the
+// command from another font, with the class of the command in TeX and the
+// glyph of Bedern Math: the code point or, for a second form of a sign,
+// which has none, the name of the glyph.
+var amsLeftovers = []struct {
+	cmd   string
+	class int
+	r     rune
+	name  string
+}{
+	{"square", 0, 0x25A1, ""},
+	{"blacksquare", 0, 0x25A0, ""},
+	{"centerdot", 2, 0x2B1D, ""},
+	{"lozenge", 0, 0x25CA, ""},
+	{"blacklozenge", 0, 0x29EB, ""},
+	{"circlearrowright", 3, 0x21BB, ""},
+	{"circlearrowleft", 3, 0x21BA, ""},
+	{"doteqdot", 3, 0x2251, ""},
+	{"backprime", 0, 0x2035, ""},
+	{"rhd", 2, 0x22B3, ""},
+	{"lhd", 2, 0x22B2, ""},
+	{"unrhd", 2, 0x22B5, ""},
+	{"unlhd", 2, 0x22B4, ""},
+	{"varpropto", 3, 0, "uni221D.alt"},
+	{"smallsmile", 3, 0, "uni2323.small"},
+	{"smallfrown", 3, 0, "uni2322.small"},
+	{"circledS", 0, 0x24C8, ""},
+	{"lvertneqq", 3, 0, "uni2268.alt"},
+	{"gvertneqq", 3, 0, "uni2269.alt"},
+	{"nleqslant", 3, 0, "uni2A7D0338"},
+	{"ngeqslant", 3, 0, "uni2A7E0338"},
+	{"npreceq", 3, 0, "uni2AAF0338"},
+	{"nsucceq", 3, 0, "uni2AB00338"},
+	{"nleqq", 3, 0, "uni22660338"},
+	{"ngeqq", 3, 0, "uni22670338"},
+	{"varsubsetneq", 3, 0, "uni228A.alt"},
+	{"varsupsetneq", 3, 0, "uni228B.alt"},
+	{"nsubseteqq", 3, 0, "uni2AC50338"},
+	{"nsupseteqq", 3, 0, "uni2AC60338"},
+	{"varsubsetneqq", 3, 0, "uni2ACB.alt"},
+	{"varsupsetneqq", 3, 0, "uni2ACC.alt"},
+	{"nshortmid", 3, 0, "uni2224.short"},
+	{"nshortparallel", 3, 0, "uni2226.short"},
+	{"ntriangleleft", 3, 0x22EA, ""},
+	{"ntriangleright", 3, 0x22EB, ""},
+	{"shortmid", 3, 0, "uni2223.short"},
+	{"shortparallel", 3, 0, "uni2225.short"},
+	{"thicksim", 3, 0, "uni223C.thick"},
+	{"thickapprox", 3, 0, "uni2248.thick"},
+}
+
+// AMSLeftover is a command of amssymb which \setBedernMath points at a glyph
+// of Bedern Math, by its code point or, if it has none, by its name.
+type AMSLeftover struct {
+	Command string
+	Rune    rune
+	Name    string
+}
+
+// AMSLeftovers returns the commands of amssymb which \setBedernMath points
+// at Bedern Math itself, with their glyphs.
+func AMSLeftovers() []AMSLeftover {
+	var out []AMSLeftover
+	for _, m := range amsLeftovers {
+		out = append(out, AMSLeftover{m.cmd, m.r, m.name})
+	}
+	return out
+}
+
+// amsTextSigns are the commands of amssymb which set a sign of the maths font
+// in text as well as in formulas, with the code point of the sign.
+var amsTextSigns = []struct {
+	cmd string
+	r   rune
+}{{"yen", 0xA5}, {"circledR", 0x24C7}, {"maltese", 0x2720}}
+
+// amsRedefinitions returns the lines which \setBedernMath puts in the hook
+// begindocument/end, after unicode-math has set its own commands, and which point the
+// commands of amsLeftovers and amsTextSigns, where amssymb has defined them,
+// at Bedern Math.  A second form of a sign has no code point; LuaTeX gives
+// the glyph one of its own, which \bedern@amsform asks luaotfload for by the
+// name of the glyph, and the other engines keep the command of amssymb.
+func amsRedefinitions(has map[rune]bool) string {
+	var b strings.Builder
+	b.WriteString("  \\ifdefined\\directlua\\directlua{\n" +
+		"    function bedern_ams(name)\n" +
+		"      for i = 1, font.max() do\n" +
+		"        local f = font.getfont(i)\n" +
+		"        local u = f and f.psname == 'BedernMath-Regular' and f.resources and f.resources.unicodes\n" +
+		"        if u and u[name] then return u[name] end\n" +
+		"      end\n" +
+		"      return 0\n" +
+		"    end}\\fi\n")
+	for _, m := range amsLeftovers {
+		switch {
+		case m.name != "":
+			fmt.Fprintf(&b, "  \\ifdefined\\directlua\\ifdefined\\%s\\edef\\BedernAmsCode{\\directlua{tex.sprint(bedern_ams('%s'))}}\\ifnum\\BedernAmsCode>0 \\Umathchardef\\%s=%d \\BedernMathFamily\\space\\BedernAmsCode\\relax\\fi\\fi\\fi\n",
+				m.cmd, m.name, m.cmd, m.class)
+		case has[m.r]:
+			fmt.Fprintf(&b, "  \\ifdefined\\%s\\Umathchardef\\%s=%d \\BedernMathFamily\\space\"%X \\relax\\fi\n", m.cmd, m.cmd, m.class, m.r)
+		}
+	}
+	for _, m := range amsTextSigns {
+		if has[m.r] {
+			fmt.Fprintf(&b, "  \\ifdefined\\%s\\DeclareRobustCommand\\%s{\\ensuremath{\\Umathchar 0 \\BedernMathFamily\\space\"%X }}\\fi\n", m.cmd, m.cmd, m.r)
+		}
+	}
+	// The dashed arrows are built, as amssymb builds them, from two dashes
+	// and a head, and \Join from \rtimes and \ltimes, for which no font has
+	// a character of its own.
+	if has[ArrowAxisShortRune] && has[ArrowAxisRightRune] && has[ArrowAxisLeftRune] {
+		for _, m := range []struct {
+			cmd string
+			r   rune
+		}{{"BedernDash", ArrowAxisShortRune}, {"BedernDashRight", ArrowAxisRightRune}, {"BedernDashLeft", ArrowAxisLeftRune}} {
+			fmt.Fprintf(&b, "  \\Umathchardef\\%s=0 \\BedernMathFamily\\space\"%X \\relax\n", m.cmd, m.r)
+		}
+		b.WriteString("  \\ifdefined\\dashrightarrow\\protected\\def\\dashrightarrow{\\mathrel{\\BedernDash\\BedernDash\\BedernDashRight}}\\fi\n")
+		b.WriteString("  \\ifdefined\\dashleftarrow\\protected\\def\\dashleftarrow{\\mathrel{\\BedernDashLeft\\BedernDash\\BedernDash}}\\fi\n")
+		b.WriteString("  \\ifdefined\\dasharrow\\let\\dasharrow\\dashrightarrow\\fi\n")
+	}
+	if has[0x22C9] && has[0x22CA] {
+		fmt.Fprintf(&b, "  \\ifdefined\\Join\\protected\\def\\Join{\\mathrel{\\rtimes\\mkern%s\\ltimes}}\\fi\n", joinKern)
+	}
+	return b.String()
+}
+
+// joinKern is the space between \rtimes and \ltimes in \Join, the overlap of
+// their bows.
+const joinKern = "-13.8mu"
 
 // RangeList returns the ranges in the syntax of the option range of
 // unicode-math: the alphabets by name, and the other code points in
@@ -166,6 +300,14 @@ func RangeList(rs [][2]rune) string {
 //	\input{bedern-math-ranges}
 //	\setmathfont{other-math.otf}
 //	\setBedernMath
+//
+// \setBedernMathBold sets Bedern Math Bold as the maths font of the version
+// bold (\boldmath, \mathversion{bold}, \bm); a document loads the other maths
+// font for that version first, with the option version=bold, and calls it
+// directly after \setBedernMath.  The bold font takes the family which
+// unicode-math has made for the ranged font (\setBedernMath records its
+// number and the count of unicode-math's families of that moment), which a family of its own would make the font of the version
+// normal.  The macro warns if the bold font did not get that family.
 func WriteRanges(w io.Writer, gs []Glyph) error {
 	has := map[rune]bool{}
 	for _, g := range gs {
@@ -215,6 +357,17 @@ func WriteRanges(w io.Writer, gs []Glyph) error {
 	// \mapstochar, the bar which mathtools sets at the tail of \xmapsto, is
 	// the character 0x37 of the symbol family, a figure 7 in a Unicode font;
 	// it is pointed at the font's bar.
+	// \lhook and \rhook, the ends of \hookrightarrow and \xhookleftarrow, are
+	// the characters 0x2C and 0x2D of the letters font (OML); they are
+	// pointed at the hooks of the font.
+	for _, h := range []struct {
+		cmd string
+		r   rune
+	}{{"lhook", ArrowHookLeftRune}, {"rhook", ArrowHookRightRune}} {
+		if has[h.r] {
+			primes = append(primes, fmt.Sprintf("  \\Umathchardef\\%s=3 \\BedernMathFamily\\space\"%X \\relax\n", h.cmd, h.r))
+		}
+	}
 	if has[MapstocharRune] {
 		primes = append(primes, fmt.Sprintf("  \\Umathchardef\\mapstochar=3 \\BedernMathFamily\\space\"%X \\relax\n", MapstocharRune))
 	}
@@ -244,13 +397,30 @@ func WriteRanges(w io.Writer, gs []Glyph) error {
 	if has[0x1D400] {
 		primes = append(primes, "  \\unimathsetup{mathbf=sym}\n")
 	}
+	// The same holds for \mathit and the italic capitals of Greek, which the
+	// italic text font lacks.
+	if has[0x1D434] && has[0x1D6E4] {
+		primes = append(primes, "  \\unimathsetup{mathit=sym}\n")
+	}
+	primes = append(primes, "  \\AddToHook{begindocument/end}{%\n"+amsRedefinitions(has)+"  }\n")
 	_, err := fmt.Fprintf(w, `\def\BedernMathRanges{%s}
 \def\BedernMathFamily{\number\numexpr(\Umathcodenum"%X-8388608)/16777216\relax}
 \protected\def\setBedernMath{%%
   \begingroup\edef\x{\endgroup
     \noexpand\setmathfont{%s}[range={\BedernMathRanges}]}\x
+  \xdef\BedernMathFamilyNumber{\BedernMathFamily}%%
+  \ifcsname g__um_fam_int\endcsname\xdef\BedernMathCounter{\the\csname g__um_fam_int\endcsname}\fi
 %s%s}
-`, RangeList(Ranges(gs)), probeRune, File, strings.Join(remap, ""), strings.Join(primes, ""))
+\protected\def\setBedernMathBold{%%
+  \ifcsname BedernMathCounter\endcsname
+    \global\csname g__um_fam_int\endcsname=\numexpr\BedernMathCounter-1\relax
+  \fi
+  \begingroup\edef\x{\endgroup
+    \noexpand\setmathfont{%s}[version=bold,range={\BedernMathRanges}]}\x
+  \ifnum\BedernMathFamily=\BedernMathFamilyNumber\else
+    \PackageWarning{bedern}{The bold maths font did not get the family of Bedern Math}%%
+  \fi}
+`, RangeList(Ranges(gs)), probeRune, File, strings.Join(remap, ""), strings.Join(primes, ""), BoldFile)
 	return err
 }
 

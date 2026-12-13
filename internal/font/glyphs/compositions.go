@@ -29,6 +29,7 @@ type MarkGlyph struct {
 	Rune      rune
 	Mark      string
 	Combining bool
+	Below     bool // the mark hangs below its base
 }
 
 // markNames are the names of the marks for MarkOutline.
@@ -50,6 +51,7 @@ var markNames = map[markKind]string{
 	markCommaAbove: "commaabove",
 	markApostrophe: "apostrophe",
 	markDotBelow:   "dotbelow",
+	markLowLine:    "lowline",
 }
 
 // formNames are the names of the forms of a mark for MarkOutline.
@@ -77,10 +79,10 @@ func Compositions() []Composition {
 func MarkGlyphs() []MarkGlyph {
 	var out []MarkGlyph
 	for _, s := range spacingList {
-		out = append(out, MarkGlyph{Name: s.name, Rune: s.r, Mark: markNames[s.mark]})
+		out = append(out, MarkGlyph{Name: s.name, Rune: s.r, Mark: markNames[s.mark], Below: s.mark.below()})
 	}
 	for _, s := range combiningList {
-		out = append(out, MarkGlyph{Name: s.name, Rune: s.r, Mark: markNames[s.mark], Combining: true})
+		out = append(out, MarkGlyph{Name: s.name, Rune: s.r, Mark: markNames[s.mark], Combining: true, Below: s.mark.below()})
 	}
 	return out
 }

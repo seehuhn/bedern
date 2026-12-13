@@ -22,8 +22,8 @@ import (
 // from the crossing to its end, which is cut flat; the arms are thicker at
 // the crossing than the stem.
 //
-// Married is two rings of the stroke of the mathematical signs
-// (Punct.MathThick), as high as the x-height, which overlap; the outline is
+// Married is two rings of the stroke of the light signs
+// (Punct.LightThick), as high as the x-height, which overlap; the outline is
 // their union.  Divorced is two upright ovals of that height and stroke with
 // an upright bar between them, divorcedBar strokes thick and
 // divorcedHeight ovals high.  The middle of both signs lies on the maths axis.
@@ -87,7 +87,7 @@ func died(p design.Params) (outline.Path, float64) {
 	h := p.CapHeight
 	w := math.Round(diedWidth*h) / 2
 	ym := math.Round(diedArms * h)
-	t := p.Punct.MathThick
+	t := p.Punct.LightThick
 	c, e := diedWaist*t/2, diedEnd*t/2
 	b, a := diedArm*t/2, diedArmEnd*t/2
 	var path outline.Path
@@ -100,7 +100,7 @@ func died(p design.Params) (outline.Path, float64) {
 // married draws the sign for a marriage.
 func married(p design.Params) (outline.Path, float64) {
 	d := math.Round(p.XHeight)
-	t := p.Punct.MathThick
+	t := p.Punct.LightThick
 	var parts []chain
 	for _, x := range []float64{d / 2, d/2 + math.Round((1-marriedOverlap)*d)} {
 		c := xy(x, 0)
@@ -114,7 +114,7 @@ func married(p design.Params) (outline.Path, float64) {
 func divorced(p design.Params) (outline.Path, float64) {
 	h := math.Round(p.XHeight)
 	w := math.Round(divorcedOval * h)
-	t := p.Punct.MathThick
+	t := p.Punct.LightThick
 	long := math.Round(divorcedHeight * h)
 	bar := math.Round(divorcedBar * t)
 	var parts []chain

@@ -6,6 +6,7 @@ package build
 
 import (
 	"fmt"
+	"strings"
 	"time"
 
 	"seehuhn.de/go/geom/matrix"
@@ -115,6 +116,7 @@ func FontWith(p design.Params, style design.Style, gs []glyphs.Glyph, now time.T
 		IsRegular:  !style.Bold && !style.Italic,
 		IsBold:     style.Bold,
 		IsItalic:   style.Italic,
+		IsOblique:  strings.Contains(style.Subfamily, "Oblique"),
 		IsSerif:    true,
 
 		// The head table stores the revision as a 16.16 fixed-point number.
@@ -132,7 +134,7 @@ func FontWith(p design.Params, style design.Style, gs []glyphs.Glyph, now time.T
 		FontMatrix: matrix.Matrix{scale, 0, 0, scale, 0, 0},
 
 		UnderlinePosition:  -120,
-		UnderlineThickness: 46,
+		UnderlineThickness: funit.Float64(UnderlineThickness(p, style.Bold)),
 
 		Ascent:  funit.Int16(p.TypoAscender),
 		Descent: funit.Int16(p.TypoDescender),
@@ -160,30 +162,6 @@ func FontWith(p design.Params, style design.Style, gs []glyphs.Glyph, now time.T
 		}
 		font.CMapTable[cmap.Key{PlatformID: 0, EncodingID: 4}] = data
 		font.CMapTable[cmap.Key{PlatformID: 3, EncodingID: 10}] = data
-	}
-	// The code page range is Windows Latin 1 and the Unicode range is Basic
-	// Latin, with the ranges and code pages of the accented letters where the
-	// font has them.
-	font.CodePageRange.Set(os2.CP1252)
-	font.UnicodeRange.Set(os2.URBasicLatin)
-	has := func(r rune) bool { _, ok := cm[uint16(r)]; return ok }
-	if has('é') {
-		font.UnicodeRange.Set(os2.URLatin1Sup)
-	}
-	if has('ő') && has('ş') && has('ž') {
-		font.UnicodeRange.Set(os2.URLatinExtA)
-		font.CodePageRange.Set(os2.CP1250)
-		font.CodePageRange.Set(os2.CP1254)
-		font.CodePageRange.Set(os2.CP1257)
-	}
-	if has('ẞ') {
-		font.UnicodeRange.Set(os2.URLatinExtAdditional)
-	}
-	if has('\u0301') {
-		font.UnicodeRange.Set(os2.URCombiningDiacriticalMarks)
-	}
-	if has('ˆ') {
-		font.UnicodeRange.Set(os2.URSpacingModifierLetters)
 	}
 	font.Gdef = gdefInfo(p, gs)
 	font.Gsub = gsubInfo(gs)

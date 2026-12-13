@@ -24,9 +24,9 @@ const (
 func omicronBowl(c *ctx) (cx, cy, a, b float64) {
 	pen := c.pen
 	left := 20.0
-	a = (omicronInk - penWidth(pen, 90)) / 2
+	a = (c.ink(omicronInk) - penWidth(pen, 90)) / 2
 	b = (c.x + 2*c.o - penWidth(pen, 180)) / 2
-	return left + omicronInk/2, c.x / 2, a, b
+	return left + c.ink(omicronInk)/2, c.x / 2, a, b
 }
 
 // tiltAt returns the node of the centre line on the ellipse about (cx, cy)

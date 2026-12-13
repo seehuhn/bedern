@@ -27,4 +27,4 @@ caps-up fraction 524 M 10 -19 L 62 -19 L 514 710 L 462 710 L 10 -19 Z
 caps-down fraction 480 M 10 -12 L 62 -12 L 470 646 L 418 646 L 10 -12 Z
 punct-up fraction 500 M 10 -16 L 62 -16 L 490 674 L 438 674 L 10 -16 Z
 punct-down fraction 500 M 10 -16 L 62 -16 L 490 674 L 438 674 L 10 -16 Z
-bold fraction 500 M 10 -16 L 62 -16 L 490 674 L 438 674 L 10 -16 Z
+bold fraction 532 M 11 -16 L 93 -16 L 521 674 L 439 674 L 11 -16 Z

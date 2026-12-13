@@ -129,7 +129,7 @@ func TestOrdinarySymbolsFollowTheirRules(t *testing.T) {
 		}
 
 		es := m["uni2205"].Path.Round()
-		x0, y0, x1, y1 = es.BBox()
+		_, y0, _, y1 = es.BBox()
 		near("the middle of ∅", (y0+y1)/2, axis)
 		rad := math.Round(emptyRing*p.Figures.Height) / 2
 		near("the height of ∅", y1-y0, 2*(rad+emptyReach))

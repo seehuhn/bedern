@@ -34,7 +34,7 @@ var specialList = []entry{
 	{"longs", 'ſ', sideBarF, sideOverhang, longs},
 	{"ij", 'ĳ', sideNarrow, sideNarrow, ij},
 	{"IJ", 'Ĳ', sideCapStem, sideCapStem, capIJ},
-	{"ldot", 'ŀ', sideNarrow, sideOverhang, ldot},
+	{"ldot", 'ŀ', sideNarrow, sideOpen, ldot},
 	{"Ldot", 'Ŀ', sideCapStem, sideCapArmL, capLdot},
 	{"uni018F", 'Ə', sideCapRound, sideCapRound, capSchwa},
 	{"uni0259", 'ə', sideOpen, sideRound, schwa},

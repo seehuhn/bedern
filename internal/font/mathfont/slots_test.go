@@ -3,7 +3,13 @@
 
 package mathfont
 
-import "testing"
+import (
+	"math"
+	"testing"
+
+	"seehuhn.de/go/bedern/internal/font/design"
+	"seehuhn.de/go/bedern/internal/outline"
+)
 
 // slotRunes are the code points of the symbols in the slots of the maths
 // encodings OML, OMS, OMX, msam and msbm which the font has (slotarrows.go,
@@ -62,6 +68,106 @@ func TestSlotSymbolsHaveGlyphs(t *testing.T) {
 	for _, n := range slotNames {
 		if g, ok := byName[n]; !ok || len(g.Path) == 0 {
 			t.Errorf("%s has no glyph", n)
+		}
+	}
+}
+
+// TestLoopArrowHasAnOpenLoop requires the loop of ↬ to stand on the shaft
+// with a round counter, as wide as high within a quarter, at least 1.3 times
+// as high as the head rises above the axis, and the stroke to come down out
+// of the loop across the shaft to the depth of the head.
+func TestLoopArrowHasAnOpenLoop(t *testing.T) {
+	for _, s := range derivedSets(1) {
+		p := s.Params
+		var path outline.Path
+		for _, d := range slotArrowDerivations {
+			if d.r == 0x21AC {
+				path, _ = d.draw(newRoman(p))
+			}
+		}
+		axis := p.Punct.MathAxis
+		half := p.Punct.MathThick / 2
+		_, _, x1, y1 := path.BBox()
+		headTop, headBottom := axis, axis
+		for x := x1 - headLength; x < x1; x += 2 {
+			for _, r := range runsV(path, x) {
+				headTop, headBottom = math.Max(headTop, r[1]), math.Min(headBottom, r[0])
+			}
+		}
+		below := runsH(path, axis-half-10)
+		if len(below) < 2 {
+			t.Errorf("%s: ↬ has %d strokes below the shaft, want the tail and the head", s.Name, len(below))
+			continue
+		}
+		stem := (below[0][0] + below[0][1]) / 2
+		if tail := runsV(path, stem); tail[0][0]-headBottom > 2 || tail[0][1] < axis+half {
+			t.Errorf("%s: the tail of ↬ runs from %.0f to %.0f, want from %.0f across the shaft", s.Name, tail[0][0], tail[0][1], headBottom)
+		}
+		mid := runsH(path, (axis+y1)/2)
+		if len(mid) < 2 || mid[1][0] > stem {
+			t.Errorf("%s: no counter in the loop of ↬ at its middle", s.Name)
+			continue
+		}
+		w := mid[1][0] - mid[0][1]
+		up := runsV(path, (mid[1][0]+mid[0][1])/2)
+		if len(up) != 2 {
+			t.Errorf("%s: %d strokes through the counter of ↬, want 2", s.Name, len(up))
+			continue
+		}
+		h := up[1][0] - up[0][1]
+		if rise := headTop - axis; h < 1.3*rise {
+			t.Errorf("%s: the counter of ↬ is %.0f high, want at least 1.3 times the rise of the head, %.0f", s.Name, h, rise)
+		}
+		if w < 0.75*h || w > 1.25*h {
+			t.Errorf("%s: the counter of ↬ is %.0f wide and %.0f high, want it round", s.Name, w, h)
+		}
+	}
+}
+
+// TestLessDotIsClearOfTheArms checks that the dot of ⋖ and ⋗ is a contour of
+// its own, centred on the axis, with at least lessDotWhite of the stroke of
+// white to each arm, in both weights.
+func TestLessDotIsClearOfTheArms(t *testing.T) {
+	for name, p := range map[string]design.Params{"regular": design.Regular(), "bold": design.Bold()} {
+		build := regularGlyphs
+		if name == "bold" {
+			if !boldInRoutine() {
+				continue
+			}
+			build = boldFontGlyphs
+		}
+		gs, err := build()
+		if err != nil {
+			t.Fatal(err)
+		}
+		m := byRune(gs)
+		for _, c := range []rune{0x22D6, 0x22D7} {
+			path := m[c].Path
+			if len(path) != 2 {
+				t.Fatalf("%s %U: %d contours, want 2", name, c, len(path))
+			}
+			dot, arms := path[:1], path[1:]
+			if ax0, _, ax1, _ := arms.BBox(); true {
+				if dx0, _, dx1, _ := dot.BBox(); (dx1-dx0)/(ax1-ax0) > 0.5 {
+					dot, arms = arms, dot
+				}
+			}
+			_, dy0, _, dy1 := dot.BBox()
+			if mid := (dy0 + dy1) / 2; math.Abs(mid-p.Punct.MathAxis) > 1.5 {
+				t.Errorf("%s %U: dot at %.1f, axis at %.1f", name, c, mid, p.Punct.MathAxis)
+			}
+			d := math.Inf(1)
+			for _, q := range densePoints(dot, 1) {
+				for _, ct := range arms {
+					pts := ct.Flatten()
+					for i, a := range pts {
+						d = math.Min(d, segDist(q.X, q.Y, a, pts[(i+1)%len(pts)]))
+					}
+				}
+			}
+			if want := lessDotWhite * p.Punct.MathThick; d < want-1.5 {
+				t.Errorf("%s %U: white %.1f to the arms, want at least %.1f", name, c, d, want)
+			}
 		}
 	}
 }

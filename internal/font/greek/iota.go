@@ -22,25 +22,17 @@ func iota_(c *ctx) letter {
 	slope := (low.W - top.W) / (top.P.Y - low.P.Y)
 	top.DW = slope
 	low.DW = slope
-	foot := footI(c, sx, 120, 72)
+	foot := footI(c, sx, 120, 86)
 	nodes := append([]stroke.Node{top, low}, foot...)
 	return letter{adv: advA(c, nodes[len(nodes)-1]), strokes: []stroke.Stroke{
-		{Nodes: nodes, Start: cut, End: cut},
+		{Nodes: nodes, Start: cut, End: exitEnd},
 	}}
 }
 
-// footI is footA with a fixed curvature at the end of the exit, which keeps
+// footI is footA with the width of the stem kept into the foot, which keeps
 // the curvature of the inner edge steady.
 func footI(c *ctx, sx, ey0, d float64) []stroke.Node {
-	yb := -c.o + penWidth(c.pen, 180)/2
-	eb := ey0 - yb
-	ex0 := sx + d
-	nodes := []stroke.Node{
-		stroke.EllipseAt(ex0, ey0, d, eb, 200, true),
-		stroke.EllipseNode(ex0, ey0, d, eb, -40, true),
-		stroke.EllipseNode(ex0, ey0, d, eb, 55, true),
-	}
-	nodes[len(nodes)-1].DW = 0
-	nodes[len(nodes)-1].K = 0.02
+	nodes := footA(c, sx, ey0, d)
+	nodes[0].DW = 0
 	return nodes
 }

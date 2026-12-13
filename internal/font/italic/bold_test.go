@@ -119,3 +119,21 @@ func TestBoldBranch(t *testing.T) {
 		checkBranch(t, p, g, cs.c)
 	}
 }
+
+// TestBoldPhiHasNoNotch asks the φ of the bold italic for a build without
+// warning of the stroke tool: the arm turns into the left side of the bowl no
+// tighter than the heavier pen is thick, or the inner edge has a notch there.
+func TestBoldPhiHasNoNotch(t *testing.T) {
+	gs, err := GreekGlyphs(Bold(BoldDefault()))
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, g := range gs {
+		if g.Name != "phiLoop" {
+			continue
+		}
+		for _, w := range g.Warnings {
+			t.Errorf("phiLoop: warning: %s", w)
+		}
+	}
+}

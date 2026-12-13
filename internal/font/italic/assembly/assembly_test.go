@@ -86,8 +86,8 @@ func TestFitTableCoversEveryGlyph(t *testing.T) {
 		if g.Base != "" || len(g.Parts) > 0 || len(g.Path) == 0 || len(g.Anchors) == 1 && g.Advance == 0 {
 			continue
 		}
-		if g.Name == "S_S" || g.Name == "i.loclTRK" {
-			continue // made of the fitted S and i
+		if g.Name == "S_S" || g.Name == "i.loclTRK" || g.Name == "ldot" {
+			continue // made of the fitted S, i, l and periodcentered
 		}
 		if kind(g) == "mark" && g.Name != "asciicircum" && g.Name != "grave" {
 			continue
@@ -103,6 +103,33 @@ func TestFitTableCoversEveryGlyph(t *testing.T) {
 		s, _ := sidesOf(g)
 		if math.Abs(s.Left-want.Left) > 1 || math.Abs(s.Right-want.Right) > 1 {
 			t.Errorf("%s: sides %.1f, %.1f, the table %v, %v", g.Name, s.Left, s.Right, want.Left, want.Right)
+		}
+	}
+}
+
+// TestLdotDotIsClear checks that the dot of ŀ, which is the l followed by the
+// middle dot with no kern, keeps the floor of the kerning from the stem of l,
+// in the italic and in the bold italic.
+func TestLdotDotIsClear(t *testing.T) {
+	for name, gs := range map[string][]glyphs.Glyph{"italic": fullTable(t), "bold italic": fullBoldTable(t)} {
+		var ldot, dot glyphs.Glyph
+		for _, g := range gs {
+			switch g.Name {
+			case "ldot":
+				ldot = g
+			case "periodcentered":
+				dot = g
+			}
+		}
+		_, y0, _, y1 := moved(dot.Path, 0, 0).BBox()
+		xs := ldot.Path.CrossingsX((y0 + y1) / 2)
+		slices.Sort(xs)
+		if len(xs) != 4 {
+			t.Errorf("%s: ŀ has %d crossings at the height of the dot, want 4", name, len(xs))
+			continue
+		}
+		if g := xs[2] - xs[1]; g < KernFloor {
+			t.Errorf("%s: the dot of ŀ is %.1f from the stem, want at least %d", name, g, KernFloor)
 		}
 	}
 }

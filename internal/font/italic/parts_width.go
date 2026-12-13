@@ -81,11 +81,6 @@ func paramAt(c stroke.Cubic, s float64) float64 {
 	return (lo + hi) / 2
 }
 
-// constantWidth is the thickness w all along the stroke.
-func constantWidth(w float64) widthFunc {
-	return func(float64) (float64, float64) { return w, 0 }
-}
-
 // linearWidth changes evenly from a at the start of the stroke to b at its
 // end.
 func linearWidth(a, b float64) widthFunc {

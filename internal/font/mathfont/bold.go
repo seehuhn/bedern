@@ -4,6 +4,9 @@
 package mathfont
 
 import (
+	"fmt"
+	"math"
+
 	"seehuhn.de/go/bedern/internal/font/design"
 	"seehuhn.de/go/bedern/internal/font/glyphs"
 	"seehuhn.de/go/bedern/internal/font/italic/assembly"
@@ -29,9 +32,19 @@ const (
 	boldLatinSmall = 0x1D41A
 	boldDigit      = 0x1D7CE
 	boldGreekCap   = 0x1D6A8
+	boldScriptCap  = 0x1D4D0
+	boldNabla      = 0x1D6C1
+	boldGreekSmall = 0x1D6C2
+	greekAlpha     = 0x3B1 // the first and the last small letter of the Greek block
+	greekOmega     = 0x3C9
+	boldPartial    = 0x1D6DB
 	boldItalicGap  = 0x1D468 - 0x1D434
 	boldItalicGr   = 0x1D71C - 0x1D6E2
 )
+
+// boldGreekVariant gives the code points of mathematical bold of the upright
+// variant letters ϵ ϑ ϰ ϕ ϱ ϖ, by their code points in the Greek block.
+var boldGreekVariant = map[rune]rune{'ϵ': 0x1D6DC, 'ϑ': 0x1D6DD, 'ϰ': 0x1D6DE, 'ϕ': 0x1D6DF, 'ϱ': 0x1D6E0, 'ϖ': 0x1D6E1}
 
 // uprightCorrection returns g with the italics correction which the rule of
 // the maths italic gives it (italic.go): the overhang of the ink above half
@@ -72,8 +85,6 @@ func tierTwoGlyphs(p design.Params) ([]Glyph, error) {
 		switch n {
 		case "yen":
 			path, adv = withSides(path, yenSide, yenSide)
-		case "uni27E6", "uni27E7":
-			path = centredOnAxis(path, p.Punct.MathAxis)
 		}
 		out = append(out, Glyph{Name: n, Rune: runeOf(n), Advance: adv, Path: path, Class: Ord, Like: n})
 	}
@@ -107,6 +118,39 @@ func tierTwoGlyphs(p design.Params) ([]Glyph, error) {
 		}
 	}
 	out = append(out, upvarTheta(rg))
+
+	// The bold script capitals, nabla, upright Greek lowercase and the
+	// partial derivative: the drawings of Bedern Math Bold at the code points
+	// of mathematical bold.
+	sf, err := scriptFormsBy[1]()
+	if err != nil {
+		return nil, err
+	}
+	for i := range scriptLetters {
+		g := sf[i].Glyph
+		g.Rune = boldScriptCap + rune(i)
+		g.Name = glyphName(g.Rune)
+		out = append(out, g)
+	}
+	npath, nadv := nabla(rb)
+	out = append(out, Glyph{Name: glyphName(boldNabla), Rune: boldNabla, Advance: math.Round(nadv), Path: npath, Class: Ord, Like: "V"})
+	gu, err := greekUpright(design.Bold())
+	if err != nil {
+		return nil, err
+	}
+	for _, g := range gu {
+		r := boldGreekSmall + g.Rune - greekAlpha
+		if g.Rune > greekOmega {
+			var ok bool
+			if r, ok = boldGreekVariant[g.Rune]; !ok {
+				return nil, fmt.Errorf("mathfont: no bold code point for %c", g.Rune)
+			}
+		}
+		g.Name, g.Rune = glyphName(r), r
+		out = append(out, g)
+	}
+	ppath, padv := italicSymbol("uni2202", partialSides)(rb)
+	out = append(out, Glyph{Name: glyphName(boldPartial), Rune: boldPartial, Advance: math.Round(padv), Path: ppath, Class: Ord, Like: "o"})
 
 	bs := italicSets[1]()
 	it, err := italicGlyphs(bs)

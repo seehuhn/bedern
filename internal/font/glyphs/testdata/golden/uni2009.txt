@@ -27,4 +27,4 @@ caps-up uni2009 162
 caps-down uni2009 162
 punct-up uni2009 162
 punct-down uni2009 162
-bold uni2009 162
+bold uni2009 179

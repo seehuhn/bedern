@@ -107,7 +107,7 @@ func readMathTFM(t *testing.T, m *MathFonts, e *Encoding) *tfm.File {
 // the advance of its glyph in the font program.
 func TestMathMetricFiles(t *testing.T) {
 	m, _ := realMath(t)
-	counts := map[*Encoding]int{OT1: 7, OML: 7, OMS: 22, OMX: 13}
+	counts := map[*Encoding]int{OT1: 7, OML: 7, OMS: 22, OMX: 13, MSA: 7, MSB: 7, BB: 7}
 	for _, e := range MathEncodings {
 		file := readMathTFM(t, m, e)
 		name := MathTFM(e)
@@ -139,6 +139,9 @@ func TestMathMetricFiles(t *testing.T) {
 				continue
 			}
 			want := fix(m.Glyphs[i].Advance)
+			if e == OMS && c == omsNot {
+				want = 0 // the slash of \not hangs right
+			}
 			if got := file.CharWidth(c); got-want > 1 || want-got > 1 {
 				t.Errorf("%s: the width of %s is %v, its advance %v", name, m.Glyphs[i].Name, got, want)
 			}
@@ -233,7 +236,7 @@ func TestMathExtension(t *testing.T) {
 			v7 = y1 - y0
 		}
 	}
-	if got := length(0x30) + length(0x40); math.Abs(got-v7) > 0.01 {
+	if got := length(0x30) + length(0x40); math.Abs(got-v7-2*sizeMargin) > 0.01 {
 		t.Errorf("OMX: the ends of the parenthesis make %g units, the largest size %g", got, v7)
 	}
 	if got := length(0x42); math.Abs(got-300) > 0.01 {
@@ -248,6 +251,97 @@ func TestMathExtension(t *testing.T) {
 	oms := readMathTFM(t, m, OMS)
 	if got := oms.CharHeight(omsRadical); got != rule {
 		t.Errorf("OMS: the radical has the height %v, want the rule thickness %v", got, rule)
+	}
+}
+
+// TestMathSizesReachTheirHeight requires every size of a delimiter in OMX to
+// be at least as tall in TeX as its glyph, at 10 pt, 5 pt and 4 pt: TeX takes
+// each dimension of a metric file rounded down to the scaled point, and a
+// size which falls short of its height is passed over for a delimiter of
+// exactly that height.
+func TestMathSizesReachTheirHeight(t *testing.T) {
+	m, gs := realMath(t)
+	file := readMathTFM(t, m, OMX)
+	byName := make(map[string]mathfont.Glyph)
+	for _, g := range gs {
+		byName[g.Name] = g
+	}
+	scaled := func(f tfm.Fix, z int64) int64 { return int64(f) * z >> 20 }
+	for _, list := range omxDelimiters {
+		for _, c := range list {
+			g, ok := byName[OMX.Slots[c].Name]
+			if !ok || omxRoleOf(c) != roleSize || !file.Exists(c) {
+				continue
+			}
+			_, y0, _, y1 := g.Path.Round().BBox()
+			for _, z := range []int64{10 << 16, 5 << 16, 4 << 16} {
+				got := scaled(file.CharHeight(c), z) + scaled(file.CharDepth(c), z)
+				if want := int64(math.Ceil((y1 - y0) / 1000 * float64(z))); got < want {
+					t.Errorf("OMX: %s is %d sp tall at %d pt, want %d", g.Name, got, z>>16, want)
+				}
+			}
+		}
+	}
+}
+
+// TestMathMetricFilesFitTheFormat requires every metric file of the regular
+// fonts of mathematics to keep within the tables of the format: 255 widths,
+// 15 heights, 15 depths and 63 italic corrections besides the zero.
+// TestBoldMathFonts requires the same of the bold.
+func TestMathMetricFilesFitTheFormat(t *testing.T) {
+	m, _ := realMath(t)
+	for _, e := range MathEncodings {
+		data, err := m.TFM(e)
+		if err != nil {
+			t.Error(err)
+			continue
+		}
+		checkTFMLimits(t, m.TFMName(e), data)
+	}
+}
+
+// checkTFMLimits reports a metric file whose tables of dimensions exceed
+// those of the format.
+func checkTFMLimits(t *testing.T, name string, data []byte) {
+	t.Helper()
+	file, err := tfm.Read(bytes.NewReader(data))
+	if err != nil {
+		t.Errorf("%s: %v", name, err)
+		return
+	}
+	for _, tab := range []struct {
+		name string
+		n    int
+		max  int
+	}{
+		{"widths", len(file.Width), 256}, {"heights", len(file.Height), 16},
+		{"depths", len(file.Depth), 16}, {"italic corrections", len(file.Italic), 64},
+	} {
+		if tab.n > tab.max {
+			t.Errorf("%s: %d %s with the zero, the format holds %d", name, tab.n, tab.name, tab.max)
+		}
+	}
+}
+
+// TestMathRecipesKeepTheirWidth requires the parts of the recipe which ends
+// the list of each delimiter of OMX to be as wide as its extender, whose
+// width TeX gives the assembled delimiter.
+func TestMathRecipesKeepTheirWidth(t *testing.T) {
+	m, _ := realMath(t)
+	file := readMathTFM(t, m, OMX)
+	for _, list := range omxDelimiters {
+		c := list[len(list)-1]
+		r, ok := file.Recipe(c)
+		if !ok {
+			continue
+		}
+		w := file.CharWidth(int(r.Rep))
+		for _, q := range []uint8{r.Top, r.Mid, r.Bot} {
+			if q != 0 && file.CharWidth(int(q)) != w {
+				t.Errorf("OMX: the part %s of the recipe of %#x is %v wide, its extender %s %v",
+					OMX.Slots[q].Name, c, file.CharWidth(int(q)), OMX.Slots[r.Rep].Name, w)
+			}
+		}
 	}
 }
 
@@ -269,6 +363,9 @@ func TestMathLetters(t *testing.T) {
 			}
 			i, _ := lookup(s, byName, byRune)
 			g := gs[i]
+			if e == OMS && c == omsNot {
+				continue // the width is zero: the slash hangs right
+			}
 			w, ic := file.CharWidth(c).Float()*1000, file.CharItalic(c).Float()*1000
 			if e == OML && math.Abs(w+ic-g.Advance-g.Italic) > 0.01 {
 				t.Errorf("%s: %s is %g wide with its correction, want %g", e.Name, g.Name, w+ic, g.Advance+g.Italic)
@@ -395,6 +492,9 @@ func TestMathFiles(t *testing.T) {
 			DirEnc + "/" + e.EncFile(),
 			DirLaTeX + "/" + FDFile(e),
 		} {
+			if e.isAMS() && strings.HasSuffix(name, ".fd") {
+				continue
+			}
 			if len(files[name]) == 0 {
 				t.Errorf("the file %s is missing or empty", name)
 			}
@@ -439,12 +539,15 @@ func TestMathFiles(t *testing.T) {
 
 // TestMathUpperHalf checks the positions 128 to 255 of the encodings of
 // mathematics: every list of larger characters of a delimiter runs through
-// the seven sizes .v1 to .v7 in order, those of the wide accents through
-// .h1 to .h6, each integral of omxIntegrals is followed by its display size,
-// OMS holds the symbols of omsUpper from 0x80 and OT1 the upright Greek at
-// the low bytes of the code points.
+// the seven sizes .v1 to .v7 in order, after the base for ⟮ and ⟯, those of
+// the wide accents through .h1 to .h6, each integral of omxIntegrals is
+// followed by its display size, OMS holds the symbols of omsUpper from 0x80
+// and OT1 the upright Greek at the low bytes of the code points.
 func TestMathUpperHalf(t *testing.T) {
 	for _, list := range omxDelimiters {
+		if omxRoleOf(list[0]) == roleBase {
+			list = list[1:] // ⟮ or ⟯ before its sizes
+		}
 		base, _, _ := strings.Cut(OMX.Slots[list[0]].Name, ".")
 		for i := range 7 {
 			if got, want := OMX.Slots[list[i]].Name, fmt.Sprintf("%s.v%d", base, i+1); got != want {
@@ -642,11 +745,131 @@ func TestBoldMathFonts(t *testing.T) {
 		if !slices.Equal(bold.Reports[i].Missing, m.Reports[i].Missing) {
 			t.Errorf("%s: the bold lacks the positions %v, the regular %v", e.Name, bold.Reports[i].Missing, m.Reports[i].Missing)
 		}
-		if _, err := bold.TFM(e); err != nil {
+		if data, err := bold.TFM(e); err != nil {
 			t.Error(err)
+		} else {
+			checkTFMLimits(t, bold.TFMName(e), data)
 		}
 		for _, r := range bold.Reports[i].Reductions {
 			t.Logf("%s: %s %d to %d values, change %.2f", bold.TFMName(e), r.Table, r.Before, r.After, r.Change)
 		}
+	}
+}
+
+// TestAMSFonts checks the fonts which stand in for msam10 and msbm10: the
+// metric files, the encodings and the map lines are written under the names
+// bedern-msam and bedern-msbm without a font definition file of their own,
+// every position of msam10 and the positions of msbm10 carry a glyph with
+// ink, the positions of the commands of amssymb hold the glyphs which
+// they name (and none holds a glyph of another position), the wide accents of
+// msbm10 are linked as larger characters, and the package declares the fonts
+// U/msa/m/n and U/msb/m/n before amssymb can read its own font definitions.
+func TestAMSFonts(t *testing.T) {
+	m, _ := realMath(t)
+	files := syntheticFiles(t)
+	for e, name := range map[*Encoding]string{MSA: "bedern-msam", MSB: "bedern-msbm"} {
+		if MathTFM(e) != name {
+			t.Errorf("%s: the metric file is %s", e.Name, MathTFM(e))
+		}
+		for _, path := range []string{DirTFM + "/" + name + ".tfm", DirEnc + "/" + e.EncFile()} {
+			if len(files[path]) == 0 {
+				t.Errorf("the file %s is missing or empty", path)
+			}
+		}
+		if _, ok := files[DirLaTeX+"/"+FDFile(e)]; ok {
+			t.Errorf("%s has a font definition file", e.Name)
+		}
+		line := fmt.Sprintf("%s %s \"Bedern%sEncoding ReEncodeFont\" <bedern-%s.enc <%s\n",
+			name, mathfont.PostScript, e.Name, e.Tag(), MathPFB)
+		if !strings.Contains(string(files[DirMap+"/"+MapFile]), line) {
+			t.Errorf("the map file lacks the line %q", line)
+		}
+		l := m.layouts[e]
+		for c, s := range e.Slots {
+			if !s.used() {
+				continue
+			}
+			if ch := l.Chars[c]; ch == nil || len(m.Glyphs[ch.Glyph].Path) == 0 {
+				t.Errorf("%s: the position %#02x has no glyph with ink", e.Name, c)
+			}
+		}
+	}
+	for c := range 128 {
+		if !MSA.Slots[c].used() {
+			t.Errorf("MSA: the position %#02x is not used", c)
+		}
+	}
+	for _, w := range []struct {
+		e *Encoding
+		c int
+		r rune
+		n string
+	}{
+		{MSA, 0x03, 0x25A1, ""},         // \square
+		{MSA, 0x04, 0x25A0, ""},         // \blacksquare
+		{MSA, 0x09, 0x21BA, ""},         // \circlearrowleft
+		{MSA, 0x55, 0xA5, ""},           // \yen
+		{MSA, 0x5F, 0, "uni221D.alt"},   // \varpropto
+		{MSB, 0x41, 0x1D538, ""},        // \mathbb{A}
+		{MSB, 0x52, 0x211D, ""},         // \mathbb{R}
+		{MSB, 0x73, 0, "uni223C.thick"}, // \thicksim
+		{MSB, 0x7E, 0x210F, ""},         // \hbar
+		{MSB, 0x7D, 0, "uni210F.alt"},   // \hslash
+	} {
+		if got := w.e.Slots[w.c]; got != (Slot{Rune: w.r, Name: w.n}) {
+			t.Errorf("%s: the position %#02x holds %+v, want %+v", w.e.Name, w.c, got, Slot{Rune: w.r, Name: w.n})
+		}
+	}
+	file := readMathTFM(t, m, MSB)
+	for _, list := range amsAccents {
+		a, b := file.Chars[list[0]-file.First], file.Chars[list[1]-file.First]
+		if a.Tag != tfm.ListTag || int(a.Remainder) != list[1] || file.Width[b.WidthIndex] <= file.Width[a.WidthIndex] {
+			t.Errorf("MSB: the accents %#x and %#x are not linked from the narrower to the wider", list[0], list[1])
+		}
+	}
+	pkg := string(Package([]*Font{{Style: design.RegularStyle(), Series: "m", Glyphs: allGlyphs()}}, testNow))
+	for _, want := range []string{
+		`\DeclareFontFamily{U}{msa}{}`, `\DeclareFontShape{U}{msa}{m}{n}{<-> bedern-msam}{}`,
+		`\DeclareFontFamily{U}{msb}{}`, `\DeclareFontShape{U}{msb}{m}{n}{<-> bedern-msbm}{}`,
+	} {
+		if !strings.Contains(pkg, want+"\n") {
+			t.Errorf("the package lacks %s", want)
+		}
+	}
+}
+
+// TestAMSLeftoversAreInTheAMSFonts requires every command of amssymb which
+// \setBedernMath points at a glyph of Bedern Math to stand with that glyph
+// in a position of msam10 or msbm10 (MSA or MSB), so that the two tables of
+// the glyphs of the commands cannot drift apart.
+func TestAMSLeftoversAreInTheAMSFonts(t *testing.T) {
+	for _, m := range mathfont.AMSLeftovers() {
+		found := false
+		for _, e := range []*Encoding{MSA, MSB} {
+			for _, s := range e.Slots {
+				if (m.Name != "" && s.Name == m.Name) || (m.Name == "" && s.Rune == m.Rune) {
+					found = true
+				}
+			}
+		}
+		if !found {
+			t.Errorf("\\%s (U+%04X %q) is in neither MSA nor MSB", m.Command, m.Rune, m.Name)
+		}
+	}
+}
+
+// TestBBSlots requires \mathbb to find the figure 1 and the capitals in
+// BB, and the capitals to be those of msbm10, whose figures are symbols.
+func TestBBSlots(t *testing.T) {
+	if BB.Slots['1'].Rune != 0x1D7D9 {
+		t.Error("BB has no double-struck 1")
+	}
+	for c := 'A'; c <= 'Z'; c++ {
+		if BB.Slots[c].Rune != MSB.Slots[c].Rune || BB.Slots[c].Rune == 0 {
+			t.Errorf("BB: the slot %q holds U+%04X, MSB U+%04X", c, BB.Slots[c].Rune, MSB.Slots[c].Rune)
+		}
+	}
+	if MSB.Slots['1'].Rune == 0x1D7D9 {
+		t.Error("MSB holds the double-struck 1 at its figure, where msbm10 has a symbol")
 	}
 }

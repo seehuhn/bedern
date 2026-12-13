@@ -27,4 +27,4 @@ caps-up figuredash 515 M 40 224 L 475 224 L 475 276 L 40 276 Z
 caps-down figuredash 470 M 40 224 L 430 224 L 430 276 L 40 276 Z
 punct-up figuredash 490 M 40 223 L 450 223 L 450 277 L 40 277 Z
 punct-down figuredash 490 M 40 230 L 450 230 L 450 270 L 40 270 Z
-bold figuredash 530 M 40 215 L 490 215 L 490 285 L 40 285 Z
+bold figuredash 530 M 40 209 L 490 209 L 490 291 L 40 291 Z

@@ -33,7 +33,7 @@ import (
 // letter extended to its height.
 
 // rigid are the marks whose contours are moved by the slant and not sheared.
-var rigid = []string{"dieresis", "dotaccent", "acute", "hungarumlaut"}
+var rigid = []string{"dieresis", "dotaccent", "acute", "hungarumlaut", "ring"}
 
 // sloped returns the mark of the roman, sloped.
 func (p Params) sloped(mark, form string) outline.Path {
@@ -367,7 +367,7 @@ func compose(p Params, gs []glyphs.Glyph) ([]glyphs.Glyph, error) {
 	acc := rp.Acc
 	for _, m := range glyphs.MarkGlyphs() {
 		mk := p.sloped(m.Mark, "lower")
-		below := m.Mark == "cedilla" || m.Mark == "ogonek" || m.Mark == "commabelow" || m.Mark == "dotbelow"
+		below := m.Below
 		if !m.Combining {
 			x0, _, x1, _ := mk.BBox()
 			dx := math.Round(acc.MarkSide - x0)
@@ -381,7 +381,7 @@ func compose(p Params, gs []glyphs.Glyph) ([]glyphs.Glyph, error) {
 		}
 		class := "top"
 		switch m.Mark {
-		case "cedilla", "commabelow", "dotbelow":
+		case "cedilla", "commabelow", "dotbelow", "lowline":
 			class = "bottom"
 		case "ogonek":
 			class = "ogonek"

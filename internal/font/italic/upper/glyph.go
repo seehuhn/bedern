@@ -43,6 +43,7 @@ type source struct {
 	dots     func(design.Params) []float64                              // the diameters of the dots which stay circles
 	zone     float64                                                    // the zone of the balls, see circle; 0 for 1.5
 	ball     func(design.Params) float64                                // the diameter of the balls which stay circles
+	rings    bool                                                       // the circles round the sign (minRing across and more) stay circles, the letter inside follows the italic
 	refit    func(outline.Path) outline.Path                            // the curves which the shear distorts, drawn again after it (see ts1_refit.go)
 }
 
@@ -90,7 +91,11 @@ func Build(p Params, name string) (*Glyph, error) {
 			rn = name
 		}
 		if src.upright {
+			// The weight of the font, not turned to the stems of the italic.
 			rp = design.Regular()
+			if p.Base != nil {
+				rp = p.Base()
+			}
 		}
 		path, adv, ok = glyphsOutline(rn, rp)
 		if !ok {
@@ -122,6 +127,9 @@ func Build(p Params, name string) (*Glyph, error) {
 		for _, d := range src.dots(rp) {
 			for _, c := range circlesOf(path, d/2) {
 				c.Zone = dotZone
+				if d == rp.DotDiameter {
+					c.Zone = 1
+				}
 				if src.zone != 0 {
 					c.Zone = src.zone
 				}
@@ -130,6 +138,14 @@ func Build(p Params, name string) (*Glyph, error) {
 		}
 	}
 	raw, adv, m := p.italicise(name, path, adv, rs, cs, rp)
+	if src.rings {
+		// The letter inside the ring follows the italic, and may touch the
+		// ring where it is sheared: the contours are then joined.
+		raw = keptRings(path, raw)
+		if u := glyphs.Union(raw); len(u) != len(raw) {
+			raw = u
+		}
+	}
 	if src.refit != nil {
 		raw = p.refitted(src.refit, raw)
 	}
@@ -255,4 +271,34 @@ func (p Params) refitted(refit func(outline.Path) outline.Path, raw outline.Path
 		}()
 	}
 	return refit(raw)
+}
+
+// minRing is the width from which a round contour of a sign is a ring, and
+// maxRingDot the width up to which one is a dot (ringDots).  A round of a width
+// between the two is sheared like the letter.
+const (
+	minRing    = 400
+	maxRingDot = 340
+)
+
+// keptRings returns the italic path of a sign in which every ring of the
+// upright path, a contour as wide as high and at least minRing across, is
+// the upright ring moved to the centre of the contour which the italic made
+// of it: the ring stays a circle and the letter inside is sloped.
+func keptRings(upright, italic outline.Path) outline.Path {
+	if len(upright) != len(italic) {
+		return italic
+	}
+	out := make(outline.Path, len(italic))
+	for i, c := range upright {
+		x0, y0, x1, y1 := outline.Path{c}.BBox()
+		if w := x1 - x0; w < minRing || math.Abs(w-(y1-y0)) > 1 {
+			out[i] = italic[i]
+			continue
+		}
+		a0, _, a1, _ := outline.Path{italic[i]}.BBox()
+		dx := (a0+a1)/2 - (x0+x1)/2
+		out[i] = transformed(outline.Path{c}, 1, 0, dx)[0]
+	}
+	return out
 }

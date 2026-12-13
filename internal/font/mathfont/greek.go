@@ -59,9 +59,8 @@ func greekLower(s italicSet) ([]Glyph, error) {
 	return out, nil
 }
 
-// greekUpright returns the upright Greek lowercase of the regular, at its
-// code points in the Greek block, with the variant letters ϵ ϑ ϰ ϕ ϱ ϖ, with the advances and the outlines of the
-// regular.
+// greekUpright returns the upright Greek lowercase for the weights of p, at
+// its code points in the Greek block, with the variant letters ϵ ϑ ϰ ϕ ϱ ϖ.
 func greekUpright(p design.Params) ([]Glyph, error) {
 	gs, err := upright.Glyphs(p)
 	if err != nil {

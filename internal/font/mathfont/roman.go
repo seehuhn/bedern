@@ -6,7 +6,7 @@ package mathfont
 // The glyphs of the first tier which the maths font takes from the regular as
 // they are: the figures, the
 // upright Latin letters, the ASCII signs, the signs of Latin-1 and of
-// mathematics, the ellipsis, the primes, the combining accents, the dotless i
+// mathematics, the ellipsis, the combining accents, the dotless i
 // and j and the text signs which papers use in formulas.  Each takes the code
 // point of the regular, which is the one unicode-math uses for it.
 
@@ -17,7 +17,7 @@ var romanSigns = []string{
 	"slash", "colon", "semicolon", "less", "equal", "greater", "question",
 	"bracketleft", "backslash", "bracketright", "braceleft", "bar", "braceright",
 	"minus", "plusminus", "multiply", "divide", "logicalnot",
-	"ellipsis", "minute", "second",
+	"ellipsis", "degree",
 	"gravecomb", "acutecomb", "uni0302", "tildecomb", "uni0304", "uni0306",
 	"uni0307", "uni0308", "uni030A", "uni030C",
 	"dotlessi", "uni0237",
@@ -34,10 +34,7 @@ var accentNames = map[string]bool{
 // romanNames returns the names of the roman glyphs of the first tier, in the
 // order of the font: the figures, the capitals, the lowercase and the signs.
 func romanNames() []string {
-	var names []string
-	for _, n := range []string{"zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine"} {
-		names = append(names, n)
-	}
+	names := []string{"zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine"}
 	for c := 'A'; c <= 'Z'; c++ {
 		names = append(names, string(c))
 	}

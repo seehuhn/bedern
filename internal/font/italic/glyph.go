@@ -87,7 +87,6 @@ var letters = map[string]struct {
 	"kgreenlandic": {'ĸ', kgreenlandic},
 	"thorn":        {'þ', thorn},
 	"ij":           {'ĳ', ij},
-	"ldot":         {'ŀ', ldot},
 	"eng":          {'ŋ', eng},
 
 	"eth":     {'ð', eth},

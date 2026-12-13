@@ -610,8 +610,8 @@ func TestLicence(t *testing.T) {
 			t.Errorf("%s names the licence of the fonts as its own", name)
 		}
 	}
-	if count != 26 {
-		t.Errorf("%d text files, want 26", count)
+	if count != 29 {
+		t.Errorf("%d text files, want 29", count)
 	}
 	for _, f := range strings.Split(listed, ", ") {
 		if f == MathRangesFile {
@@ -680,8 +680,8 @@ func TestSlantedFiles(t *testing.T) {
 			t.Errorf("the macro file lacks %s", want)
 		}
 	}
-	if strings.Count(plain, "\\font\\") != 4 {
-		t.Errorf("the macro file loads %d fonts, want 4", strings.Count(plain, "\\font\\"))
+	if n := strings.Count(plain, "\\font\\") - strings.Count(plain, "\\font\\bedernmath"); n != 4 {
+		t.Errorf("the macro file loads %d fonts, want 4", n)
 	}
 	pkg := string(Package(all, testNow))
 	if strings.Count(pkg, "\\setmainfont") != 1 {
@@ -740,8 +740,8 @@ func TestItalicFiles(t *testing.T) {
 			t.Errorf("the macro file lacks %s", want)
 		}
 	}
-	if strings.Contains(plain, `\def\it{\fam\itfam\bedernsl}`) || strings.Count(plain, "\\font\\") != 5 {
-		t.Errorf("the macro file sets \\it in the slanted font or loads %d fonts, want 5", strings.Count(plain, "\\font\\"))
+	if strings.Contains(plain, `\def\it{\fam\itfam\bedernsl}`) || strings.Count(plain, "\\font\\")-strings.Count(plain, "\\font\\bedernmath") != 5 {
+		t.Errorf("the macro file sets \\it in the slanted font or loads %d fonts, want 5", strings.Count(plain, "\\font\\")-strings.Count(plain, "\\font\\bedernmath"))
 	}
 	pkg := string(Package(append(fonts, Slanted(fonts)...), testNow))
 	if !strings.Contains(pkg, "ItalicFont=Bedern-Italic,BoldFont=Bedern-Bold,BoldItalicFont=Bedern-Bold,") {
@@ -827,7 +827,7 @@ func TestBoldItalicFiles(t *testing.T) {
 		t.Error("the font definition file takes the bold italic from the slanted bold")
 	}
 	pkg := string(Package(append(fonts, Slanted(fonts)...), testNow))
-	if !strings.Contains(pkg, "BoldFont=Bedern-Bold,BoldItalicFont=Bedern-BoldItalic\\bedern@numbers]") || strings.Contains(pkg, "BoldItalicFeatures") {
+	if !strings.Contains(pkg, "BoldFont=Bedern-Bold,BoldItalicFont=Bedern-BoldItalic,SlantedFont=") || strings.Contains(pkg, "BoldItalicFeatures={FakeSlant") {
 		t.Errorf("the package does not take the bold italic font:\n%s", pkg)
 	}
 	file, err := tfm.Read(bytes.NewReader(files[DirTFM+"/bedern-bolditalic-t1.tfm"]))

@@ -4,6 +4,8 @@
 package mathfont
 
 import (
+	"fmt"
+	"math"
 	"testing"
 
 	"seehuhn.de/go/bedern/internal/font/design"
@@ -145,7 +147,7 @@ func sideGlyph(f italicForm) glyphs.Glyph {
 // and ij, xj, fj and jj.
 func TestItalicNeighbours(t *testing.T) {
 	fs := textForms(forms(t))
-	gs, err := Glyphs(design.Regular())
+	gs, err := regularGlyphs()
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -225,11 +227,13 @@ func TestItalicAccentAttachments(t *testing.T) {
 }
 
 // TestItalicKernsLeaveTheGap places, for every form and every italic Greek
-// capital with kerns, a subscript box with its top at the
-// upper end of each interval of the kerns at the bottom right, its left edge
-// at the advance plus the kern, and asks for at least kernGap of white to the
-// ink of the letter below that top.
+// capital with kerns, a subscript box with its top at the upper end of each
+// interval of the kerns at the bottom right, but at least half of kernGap
+// above the highest of bottomKernHeights, its left edge at the advance plus
+// the kern, and asks for at least kernGap of white to the ink of the letter
+// below that top.
 func TestItalicKernsLeaveTheGap(t *testing.T) {
+	top := bottomKernReach
 	for _, f := range allForms(t) {
 		if f.Kern == nil || f.Kern.BottomRight == nil {
 			continue
@@ -239,7 +243,7 @@ func TestItalicKernsLeaveTheGap(t *testing.T) {
 		for i, v := range k.Kerns {
 			hi := y1
 			if i < len(k.Heights) {
-				hi = float64(k.Heights[i].V)
+				hi = math.Max(float64(k.Heights[i].V), top)
 			}
 			if v.V == 0 {
 				continue
@@ -251,6 +255,51 @@ func TestItalicKernsLeaveTheGap(t *testing.T) {
 					break
 				}
 			}
+		}
+	}
+}
+
+// TestKernsLeaveTheGapToTheInk places a box, tall enough for any subscript,
+// at the advance plus the kern of every italic and script letter, with its
+// top at the upper end of each interval of the kerns (see
+// TestItalicKernsLeaveTheGap), and asks for at least kernGap of white between
+// the box and the ink, measured from point to segment in both directions.
+func TestKernsLeaveTheGapToTheInk(t *testing.T) {
+	check := func(name string, g Glyph) {
+		if g.Kern == nil || g.Kern.BottomRight == nil {
+			return
+		}
+		k := g.Kern.BottomRight
+		_, y0, _, y1 := g.Path.BBox()
+		for i, v := range k.Kerns {
+			hi := y1
+			if i < len(k.Heights) {
+				hi = math.Max(float64(k.Heights[i].V), bottomKernReach)
+			}
+			if v.V == 0 {
+				continue
+			}
+			x := g.Advance + float64(v.V)
+			box := outline.Path{box(x, y0-200, x+300, math.Max(hi, y0))}
+			if d := inkDistance(g.Path, box); d < kernGap-1 {
+				t.Errorf("%s: below %.0f the kern %d leaves %.1f of white, want %.0f", name, hi, v.V, d, float64(kernGap))
+			}
+		}
+	}
+	for _, s := range []italicSet{italicSets[0](), italicSets[1]()} {
+		fs, err := italicFormsOf(s)
+		if err != nil {
+			t.Fatal(err)
+		}
+		for _, f := range fs {
+			check(fmt.Sprintf("italic %s bold=%v", f.Name, s.bold), f.Glyph)
+		}
+		gs, err := scriptGlyphs(s)
+		if err != nil {
+			t.Fatal(err)
+		}
+		for _, g := range gs {
+			check(fmt.Sprintf("script %s bold=%v", g.Name, s.bold), g)
 		}
 	}
 }

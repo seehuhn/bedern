@@ -56,7 +56,7 @@ func romanGlyphs(r *roman) []Glyph {
 }
 
 // sizeDelimiters gives the delimiters among gs their larger sizes and their
-// assemblies, puts them on the axis and returns the larger sizes.
+// assemblies and returns the larger sizes.
 func sizeDelimiters(gs []Glyph, p design.Params) ([]Glyph, error) {
 	sizes, variants, parts, err := delimGlyphs(p)
 	if err != nil {
@@ -71,7 +71,6 @@ func sizeDelimiters(gs []Glyph, p design.Params) ([]Glyph, error) {
 		gs[i].Variants = variants[gs[i].Name]
 		gs[i].Parts = parts[gs[i].Name]
 	}
-	placeDelimiters(gs, p.Punct.MathAxis)
 	return sizes, nil
 }
 
@@ -297,8 +296,12 @@ var cellOps = map[rune]func(p design.Params, h, w float64) (outline.Path, error)
 		path, _ := sqcupOp(p, h, w/h)
 		return mirroredY(path, p.Punct.MathAxis), nil
 	},
-	0x2A01: func(p design.Params, h, w float64) (outline.Path, error) { return ovalOp(p, h, w, "plus"), nil },
-	0x2A02: func(p design.Params, h, w float64) (outline.Path, error) { return ovalOp(p, h, w, "times"), nil },
+	0x2A01: func(p design.Params, h, w float64) (outline.Path, error) {
+		return roundOp(p, math.Min(h, w), "plus"), nil
+	},
+	0x2A02: func(p design.Params, h, w float64) (outline.Path, error) {
+		return roundOp(p, math.Min(h, w), "times"), nil
+	},
 	0x222B: func(p design.Params, h, w float64) (outline.Path, error) {
 		// The shape of the regular, without the search of integral.
 		path, _, _, err := integralOf(p, h, intShapes[0])
@@ -323,10 +326,11 @@ func (u *Upright) BigOperator(c rune, h, w float64) (path outline.Path, err erro
 	return draw(u.r.p, h, w)
 }
 
-// ovalOp draws ⨁ (kind "plus") or ⨂ (kind "times") h high and w wide: the
-// ring of circOp drawn as an ellipse, with the bars of circOp across its
-// counter, their ends in the middle of the ring, centred on the axis.
-func ovalOp(p design.Params, h, w float64, kind string) outline.Path {
+// roundOp draws ⨁ (kind "plus") or ⨂ (kind "times") in a circle of the
+// diameter d: the ring of circOp, with the bars of circOp across its counter,
+// their ends in the middle of the ring, centred on the axis.
+func roundOp(p design.Params, d float64, kind string) outline.Path {
+	h, w := d, d
 	s := newOpSize(p, h)
 	t := math.Round(circOpRing * s.thick)
 	tb := math.Round(circOpBar * t)

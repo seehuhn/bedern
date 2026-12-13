@@ -65,14 +65,21 @@ func TestVariants(t *testing.T) {
 	}
 }
 
-// TestOnePiece checks that every letter is one piece of ink: its outline has
-// a single outer contour, which runs the other way round from its counters.
+// TestOnePiece checks that every letter of the regular and the bold is one
+// piece of ink: its outline has a single outer contour, which runs the other
+// way round from its counters.
 func TestOnePiece(t *testing.T) {
-	gs, err := Glyphs(design.Regular())
+	for _, p := range []design.Params{design.Regular(), design.Bold()} {
+		testOnePiece(t, p)
+	}
+}
+
+func testOnePiece(t *testing.T, p design.Params) {
+	gs, err := Glyphs(p)
 	if err != nil {
 		t.Fatal(err)
 	}
-	vs, err := VariantGlyphs(design.Regular())
+	vs, err := VariantGlyphs(p)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -116,6 +123,37 @@ func TestBearings(t *testing.T) {
 		x0, _, x1, _ := l.Path.BBox()
 		if math.Abs(x0-sb[0]) > 0.5 || math.Abs(l.Advance-x1-sb[1]) > 0.5 {
 			t.Errorf("%c: side bearings %.1f and %.1f, want %.0f and %.0f", l.Rune, x0, l.Advance-x1, sb[0], sb[1])
+		}
+	}
+}
+
+// TestBoldWeight checks that the bold letters are heavier than the regular
+// ones: each has at least the factor Light of the bold times the ink.
+func TestBoldWeight(t *testing.T) {
+	ink := func(p design.Params) map[rune]float64 {
+		ls, err := Letters(p)
+		if err != nil {
+			t.Fatal(err)
+		}
+		vs, err := Variants(p)
+		if err != nil {
+			t.Fatal(err)
+		}
+		out := map[rune]float64{}
+		for _, l := range append(ls, vs...) {
+			var a float64
+			for _, c := range l.Path {
+				a += c.SignedArea()
+			}
+			out[l.Rune] = math.Abs(a)
+		}
+		return out
+	}
+	reg, bold := ink(design.Regular()), ink(design.Bold())
+	least := design.BoldDefault().Light
+	for r, a := range reg {
+		if bold[r] < least*a {
+			t.Errorf("%c: the bold has %.2f times the ink of the regular", r, bold[r]/a)
 		}
 	}
 }

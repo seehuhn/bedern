@@ -27,4 +27,4 @@ caps-up space 323
 caps-down space 323
 punct-up space 323
 punct-down space 323
-bold space 323
+bold space 357

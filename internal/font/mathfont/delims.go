@@ -16,7 +16,9 @@ import (
 // centred on the axis, with the strokes, the thin ends and the reach of the
 // arms grown by the height ratio to the power weightPower and the bow of the
 // parenthesis grown by the square root of the height ratio; no outline is
-// scaled.  The side spaces are those of the base.
+// scaled.  The outer side space is that of the base; the inner one, on the
+// side of what the delimiter encloses, grows by the square root of the
+// height ratio, the parts of the assembly having that of the largest size.
 //
 // The largest size and the ends of the assembly come from one construction:
 // the parenthesis of the largest weight, cut at the middle of its height,
@@ -73,25 +75,6 @@ func sized(p design.Params, h, f, bow float64) design.Params {
 	q.Sym.BraceEnd *= f
 	q.Sym.BraceTip *= f
 	return q
-}
-
-// centredOnAxis returns the outline of a base delimiter moved by a whole
-// number of units to centre its ink on the axis to the unit.  The text font's
-// delimiters stand 12 units above it, centred on the middle of the capitals
-// and the descenders; every larger size is built centred on the axis.
-func centredOnAxis(path outline.Path, axis float64) outline.Path {
-	_, y0, _, y1 := path.Round().BBox()
-	return shifted(path, 0, math.Round(axis-(y0+y1)/2))
-}
-
-// placeDelimiters moves the base delimiters among the glyphs onto the axis
-// (centredOnAxis).
-func placeDelimiters(gs []Glyph, axis float64) {
-	for i := range gs {
-		if n := gs[i].Name; delimiterNames[n] {
-			gs[i].Path = centredOnAxis(gs[i].Path, axis)
-		}
-	}
 }
 
 // baseHeight returns the height of the base delimiters.
@@ -242,73 +225,104 @@ func end(c outline.Contour, yc, length float64, upper bool) (outline.Path, error
 func delimGlyphs(p design.Params) (gs []Glyph, variants map[string][]string, parts map[string][]Part, err error) {
 	variants = map[string][]string{}
 	parts = map[string][]Part{}
+	for _, d := range delimiters {
+		dg, vs, ps, err := delimiterGlyphs(p, d)
+		if err != nil {
+			return nil, nil, nil, err
+		}
+		gs = append(gs, dg...)
+		variants[d.base] = vs
+		if ps != nil {
+			parts[d.base] = ps
+		}
+	}
+	return gs, variants, parts, nil
+}
+
+// delimiterGlyphs returns the sizes and the parts of the assembly of the
+// delimiter d, the names of its sizes and its parts.
+func delimiterGlyphs(p design.Params, d delimiter) (gs []Glyph, variants []string, ps []Part, err error) {
 	axis := p.Punct.MathAxis
 	largest := delimSizes[len(delimSizes)-1]
-	for _, d := range delimiters {
-		for k, h := range delimSizes {
-			q := sizedParams(p, h)
-			var path outline.Path
-			var adv float64
-			if d.assembly == withMiddle && k == len(delimSizes)-1 {
-				path, adv, err = braceLargest(p, d)
-				if err != nil {
-					return nil, nil, nil, fmt.Errorf("%s: %w", d.base, err)
-				}
-			} else if d.assembly != noAssembly && k == len(delimSizes)-1 {
-				// The largest size: the construction 2 endRun - connector
-				// lower, stretched at the axis.
-				s := 2*endRun - connector
-				q = sized(p, h-s, grow(p, h), math.Sqrt(h/baseHeight(p)))
-				path, adv = d.draw(newRoman(q))
-				path, err = stretchPath(path, axis, s)
-				if err != nil {
-					return nil, nil, nil, fmt.Errorf("%s: %w", d.base, err)
-				}
-			} else {
-				path, adv = d.draw(newRoman(q))
-			}
-			name := fmt.Sprintf("%s.v%d", d.base, k+1)
-			gs = append(gs, Glyph{Name: name, Advance: math.Round(adv), Path: path, Class: Fence, Like: likeOf(d.base)})
-			variants[d.base] = append(variants[d.base], name)
-		}
-		if d.assembly == noAssembly {
-			continue
-		}
-		if d.assembly == withMiddle {
-			bg, ps, err := braceParts(p, d)
+	for k, h := range delimSizes {
+		q := sizedParams(p, h)
+		var path outline.Path
+		var adv float64
+		if d.assembly == withMiddle && k == len(delimSizes)-1 {
+			path, adv, err = braceLargest(p, d)
 			if err != nil {
 				return nil, nil, nil, fmt.Errorf("%s: %w", d.base, err)
 			}
-			gs = append(gs, bg...)
-			parts[d.base] = ps
-			continue
+		} else if d.assembly != noAssembly && k == len(delimSizes)-1 {
+			// The largest size: the construction 2 endRun - connector
+			// lower, stretched at the axis.
+			s := 2*endRun - connector
+			q = sized(p, h-s, grow(p, h), math.Sqrt(h/baseHeight(p)))
+			path, adv = d.draw(newRomanNominal(q, h))
+			path, err = stretchPath(path, axis, s)
+			if err != nil {
+				return nil, nil, nil, fmt.Errorf("%s: %w", d.base, err)
+			}
+		} else {
+			path, adv = d.draw(newRomanNominal(q, h))
 		}
-		// The ends and the extender, from the construction of the largest
-		// size before it is stretched.
-		s := 2*endRun - connector
-		q := sized(p, largest-s, grow(p, largest), math.Sqrt(largest/baseHeight(p)))
-		path, adv := d.draw(newRoman(q))
-		adv = math.Round(adv)
-		top, bot, ext, err := assemblyParts(path, axis, d.assembly == withEnds, endRun, extender)
+		if d.assembly != withMiddle || k < len(delimSizes)-1 {
+			path, adv = widenedInside(p, d.base, path, adv, h)
+		}
+		name := fmt.Sprintf("%s.v%d", d.base, k+1)
+		gs = append(gs, Glyph{Name: name, Advance: math.Round(adv), Path: path, Class: Fence, Like: likeOf(d.base)})
+		variants = append(variants, name)
+	}
+	if d.assembly == noAssembly {
+		return gs, variants, nil, nil
+	}
+	if d.assembly == withMiddle {
+		bg, ps, err := braceParts(p, d)
 		if err != nil {
 			return nil, nil, nil, fmt.Errorf("%s: %w", d.base, err)
 		}
-		var ps []Part
-		if bot != nil {
-			_, _, _, h := bot.BBox()
-			gs = append(gs, Glyph{Name: d.base + ".bot", Advance: adv, Path: bot, Class: Fence, Like: likeOf(d.base)})
-			ps = append(ps, Part{Name: d.base + ".bot", EndConn: connector, FullAdvance: h})
-		}
-		gs = append(gs, Glyph{Name: d.base + ".ext", Advance: adv, Path: ext, Class: Fence, Like: likeOf(d.base)})
-		ps = append(ps, Part{Name: d.base + ".ext", StartConn: connector, EndConn: connector, FullAdvance: extender, Extender: true})
-		if top != nil {
-			_, _, _, h := top.BBox()
-			gs = append(gs, Glyph{Name: d.base + ".top", Advance: adv, Path: top, Class: Fence, Like: likeOf(d.base)})
-			ps = append(ps, Part{Name: d.base + ".top", StartConn: connector, FullAdvance: h})
-		}
-		parts[d.base] = ps
+		return append(gs, bg...), variants, ps, nil
 	}
-	return gs, variants, parts, nil
+	// The ends and the extender, from the construction of the largest
+	// size before it is stretched.
+	s := 2*endRun - connector
+	q := sized(p, largest-s, grow(p, largest), math.Sqrt(largest/baseHeight(p)))
+	path, adv := d.draw(newRomanNominal(q, largest))
+	path, adv = widenedInside(p, d.base, path, adv, largest)
+	adv = math.Round(adv)
+	top, bot, ext, err := assemblyParts(path, axis, d.assembly == withEnds, endRun, extender)
+	if err != nil {
+		return nil, nil, nil, fmt.Errorf("%s: %w", d.base, err)
+	}
+	if bot != nil {
+		_, _, _, h := bot.BBox()
+		gs = append(gs, Glyph{Name: d.base + ".bot", Advance: adv, Path: bot, Class: Fence, Like: likeOf(d.base)})
+		ps = append(ps, Part{Name: d.base + ".bot", EndConn: connector, FullAdvance: h})
+	}
+	gs = append(gs, Glyph{Name: d.base + ".ext", Advance: adv, Path: ext, Class: Fence, Like: likeOf(d.base)})
+	ps = append(ps, Part{Name: d.base + ".ext", StartConn: connector, EndConn: connector, FullAdvance: extender, Extender: true})
+	if top != nil {
+		_, _, _, h := top.BBox()
+		gs = append(gs, Glyph{Name: d.base + ".top", Advance: adv, Path: top, Class: Fence, Like: likeOf(d.base)})
+		ps = append(ps, Part{Name: d.base + ".top", StartConn: connector, FullAdvance: h})
+	}
+	return gs, variants, ps, nil
+}
+
+// widenedInside returns the path and the advance of a size h high of the
+// delimiter base with its inner side space grown by the square root of the
+// height ratio.  A bar, which has no inner side, is returned as it is.
+func widenedInside(p design.Params, base string, path outline.Path, adv, h float64) (outline.Path, float64) {
+	f := math.Sqrt(h/baseHeight(p)) - 1
+	x0, _, x1, _ := path.BBox()
+	switch likeOf(base) {
+	case "parenleft", "bracketleft", "braceleft":
+		return path, adv + math.Round(f*(adv-x1))
+	case "parenright", "bracketright", "braceright":
+		dx := math.Round(f * x0)
+		return shifted(path, dx, 0), adv + dx
+	}
+	return path, adv
 }
 
 // likeOf returns the glyph of the regular whose bounding-box rule applies to
@@ -325,6 +339,10 @@ func likeOf(base string) string {
 		return "parenleft"
 	case "uni27E9":
 		return "parenright"
+	case "uni27EE", "uni23B0":
+		return "braceleft"
+	case "uni27EF", "uni23B1":
+		return "braceright"
 	}
 	return base
 }

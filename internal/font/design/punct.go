@@ -133,6 +133,7 @@ type Punct struct {
 	BracketLeft   PunctSides // the left bracket; the right one is its mirror image
 	SlashAngle    float64
 	SlashThick    float64
+	FracThick     float64 // the fraction slash, at right angles to it
 	SlashOver     float64 // the top of the slash above the cap height
 	SlashUnder    float64 // its foot below the descender line
 	Slash         PunctSides
@@ -154,6 +155,7 @@ type Punct struct {
 	// EqualsGap apart.
 	MathAxis       float64
 	MathThick      float64
+	LightThick     float64 // the stroke of the radical, the leaf and the rings of marriage, which keep their frames when the signs grow heavier
 	MathWidth      float64
 	MathSide       float64 // the side space of every sign
 	EqualsGap      float64
@@ -231,6 +233,7 @@ func regularPunct() Punct {
 		BracketLeft:   PunctSides{76, 38},
 		SlashAngle:    20,
 		SlashThick:    52,
+		FracThick:     44,
 		SlashOver:     37,
 		SlashUnder:    -54,
 		Slash:         PunctSides{40, 40},
@@ -246,6 +249,7 @@ func regularPunct() Punct {
 
 		MathAxis:       250,
 		MathThick:      54,
+		LightThick:     54,
 		MathWidth:      560,
 		MathSide:       55,
 		EqualsGap:      136,

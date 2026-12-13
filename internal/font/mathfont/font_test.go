@@ -14,6 +14,7 @@ import (
 
 	"seehuhn.de/go/membudget"
 	"seehuhn.de/go/sfnt"
+	"seehuhn.de/go/sfnt/cff"
 	"seehuhn.de/go/sfnt/cmap"
 	"seehuhn.de/go/sfnt/glyph"
 
@@ -129,6 +130,21 @@ func TestFont(t *testing.T) {
 			}
 		}
 	}
+	if o, ok := f.Outlines.(*cff.Outlines); !ok {
+		t.Errorf("the outlines are %T, want CFF", f.Outlines)
+	} else {
+		for _, g := range o.Glyphs {
+			var at []float64
+			for _, c := range g.Cmds {
+				if c.Op == cff.OpLineTo && at != nil && c.Args[0] == at[0] && c.Args[1] == at[1] {
+					t.Errorf("%s has a line of length zero at (%v, %v)", g.Name, at[0], at[1])
+				}
+				if len(c.Args) >= 2 {
+					at = c.Args[len(c.Args)-2:]
+				}
+			}
+		}
+	}
 	if f.Gsub == nil {
 		t.Fatal("no GSUB table")
 	}
@@ -158,8 +174,10 @@ func TestRanges(t *testing.T) {
 	if err := WriteRanges(&buf, gs); err != nil {
 		t.Fatal(err)
 	}
-	if strings.Contains(buf.String(), "directlua") {
-		t.Error("the file of ranges uses \\directlua, which XeLaTeX lacks")
+	for _, line := range strings.Split(buf.String(), "\n") {
+		if strings.Contains(line, "directlua") && !strings.Contains(line, "\\ifdefined\\directlua") {
+			t.Errorf("the file of ranges uses \\directlua, which XeLaTeX lacks, without asking for it:\n%s", line)
+		}
 	}
 	m := regexp.MustCompile(`\\def\\BedernMathRanges\{([^}]*)\}`).FindStringSubmatch(buf.String())
 	if m == nil {

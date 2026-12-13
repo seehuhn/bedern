@@ -49,7 +49,9 @@ func AddMath(files map[string][]byte, fonts []*Font, math []*MathFonts, now time
 			return err
 		}
 		files[DirEnc+"/"+e.EncFile()] = enc
-		files[DirLaTeX+"/"+FDFile(e)] = mathFD(e, fonts, math, now)
+		if !e.isAMS() {
+			files[DirLaTeX+"/"+FDFile(e)] = mathFD(e, fonts, math, now)
+		}
 	}
 	files[mapPath] = []byte(mapFile + lines.String())
 	files[uniPath] = []byte(strings.TrimSuffix(uniFile, end) + uni.String() + end)
@@ -177,6 +179,11 @@ var notNegations = [][2]string{
 //   - the accents of omxWideAccents, and the upright Greek of ot1Greek as
 //     symbols of the class ord in the font operators, which \mathsf and
 //     \mathtt do not change.
+//
+// At once it declares \lgroup and \rgroup as ⟮ and ⟯ with their sizes, and
+// it lets \downbracefill and \upbracefill, which \overbrace and
+// \underbrace set, put the middle of the brace between the rules where the
+// kernel puts two tips back to back.
 func mathCommands(indent string) string {
 	var b strings.Builder
 	line := func(format string, args ...any) {
@@ -193,6 +200,13 @@ func mathCommands(indent string) string {
 	for _, a := range omxWideAccents {
 		line("\\DeclareMathAccent{\\bedern@%s}{\\mathord}{largesymbols}{\"%02X}", a.Name, a.Pos)
 	}
+	line("\\DeclareMathDelimiter{\\lgroup}{\\mathopen}{largesymbols}{\"%02X}{largesymbols}{\"%02X}", omxLgroup, omxLgroup)
+	line("\\DeclareMathDelimiter{\\rgroup}{\\mathclose}{largesymbols}{\"%02X}{largesymbols}{\"%02X}", omxRgroup, omxRgroup)
+	line("\\DeclareMathSymbol{\\bedern@bracemd}{\\mathord}{largesymbols}{\"%02X}", omxBraceMd)
+	line("\\DeclareMathSymbol{\\bedern@bracemu}{\\mathord}{largesymbols}{\"%02X}", omxBraceMu)
+	rule := "\\leaders\\vrule\\@height\\ht\\z@\\@depth\\z@\\hfill"
+	line("\\DeclareRobustCommand\\downbracefill{$\\m@th\\setbox\\z@\\hbox{$\\braceld$}\\braceld%s\\bedern@bracemd%s\\bracerd$}", rule, rule)
+	line("\\DeclareRobustCommand\\upbracefill{$\\m@th\\setbox\\z@\\hbox{$\\braceld$}\\bracelu%s\\bedern@bracemu%s\\braceru$}", rule, rule)
 	for _, m := range ot1Greek() {
 		line("\\DeclareMathSymbol{\\bedern@%s}{%s}{operators}{\"%02X}", m.Name, mathClass[m.Class], m.Rune&0xFF)
 	}

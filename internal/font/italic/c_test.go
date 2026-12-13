@@ -10,16 +10,6 @@ import (
 	"seehuhn.de/go/bedern/internal/outline"
 )
 
-// roundStress returns the lean of the line through the thinnest places of a
-// round at its top and its bottom, in degrees forward from the vertical in
-// the italic, measured along rays from the point c every degree within the
-// directions top and bottom, and the thinnest place at the top.
-func roundStress(path outline.Path, c Point, top, bottom [2]float64) (float64, Point) {
-	_, qt := thinnest(path, c, top[0], top[1])
-	_, qb := thinnest(path, c, bottom[0], bottom[1])
-	return math.Atan2(qt.X-qb.X, qt.Y-qb.Y) * 180 / math.Pi, qt
-}
-
 // italicPoint returns the point of the italic of the upright point q.
 func italicPoint(p Params, q Point) Point {
 	return pt(q.X+p.slant()*q.Y-p.shift(), q.Y)

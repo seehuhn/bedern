@@ -16,31 +16,30 @@ func xi(c *ctx) letter {
 	pen := c.pen
 	lx := 20 + penWidth(pen, 90)/2
 	ly := 190.0
-	tip := n(300, 343, 0, auto)
-	tip.W = 50
-	ua, ub := 112.0, 108.0
-	ucx, ucy := lx+2+ua, 452.0
+	ua, ub := 112.0, 112.0
+	ucx, ucy := lx+2+ua, 462.0
+	tip := n(300, ucy-ub, 0, auto)
 	up := []stroke.Node{
-		turnTop(n(350, 664, -136, auto)),
-		n(205, 580, -164, auto),
-		stroke.EllipseAt(ucx, ucy, ua, ub, 145, true),
+		zetaBar(),
+		stroke.EllipseAt(ucx, ucy, ua, ub, 100, true),
+		stroke.EllipseAt(ucx, ucy, ua, ub, 140, true),
 		stroke.EllipseNode(ucx, ucy, ua, ub, -90, true),
 		stroke.EllipseNode(ucx, ucy, ua, ub, -35, true),
-		n(185, 350, 0, auto),
+		n(185, ucy-ub, 0, auto),
 		tip,
 	}
 	la, lb := 150.0, 336-ly
 	lcx := lx + la
 	lowStart := stroke.EllipseAt(lcx, ly, la, lb, 96, true)
-	lowStart.W = 30
+	lowStart.W = c.width(30)
 	low := []stroke.Node{
 		lowStart,
 		stroke.EllipseNode(lcx, ly, la, lb, -90, true),
 	}
 	low = append(low, outstroke(c, lx, ly)...)
 	return letter{adv: outRight + penWidth(pen, -90)/2 + 20, strokes: []stroke.Stroke{
-		{Nodes: up, Start: cut, End: cut},
-		zetaEar(255, 596, 0, 24),
-		{Nodes: low, Start: hidden, End: cut},
+		{Nodes: up, Start: cut, End: stroke.End{Kind: stroke.Cut, Line: true, Angle: 80}},
+		zetaEar(c, up[:2], -25, c.width(24)),
+		{Nodes: low, Start: hidden, End: outEnd},
 	}}
 }

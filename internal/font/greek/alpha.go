@@ -36,10 +36,10 @@ func alpha(c *ctx) letter {
 	rad := func(d float64) float64 { return d * math.Pi / 180 }
 	dirF, dirR := -90-leanF, -90-leanR // travelling down
 	cross1 := stroke.Node{P: pt(cx, cy), Dir: dirR, K: 0, W: auto, DW: auto}
-	cross2 := stroke.Node{P: pt(cx, cy), Dir: dirF, K: 0, W: auto, DW: auto}
+	cross2 := stroke.Node{P: pt(cx, cy), Dir: dirF, K: 0, W: c.width(44), DW: auto}
 	// Below the crossing the falling line bends at once into the exit,
 	// along a quarter ellipse which reaches the baseline d to the right.
-	d := 100.0
+	d := 115.0
 	ex0, ey0, eb := cx+d, cy, cy-yb
 	top := n(cx+(x+2-cy)*math.Tan(rad(leanR))-14*leanR/22, x+2, -90-leanR*10/22, auto)
 	nodes := []stroke.Node{
@@ -50,12 +50,12 @@ func alpha(c *ctx) letter {
 		stroke.EllipseNode(bx, by, a, b, 0, false),
 		cross2,
 		stroke.EllipseNode(ex0, ey0, d, eb, -45, true),
-		stroke.EllipseNode(ex0, ey0, d, eb, 55, true),
+		stroke.EllipseNode(ex0, ey0, d, eb, exitDir, true),
 	}
 	// The exit ends in the turn.
-	nodes[len(nodes)-1].DW = 0
+	exitNode(c, &nodes[len(nodes)-1])
 	ex := nodes[len(nodes)-1].P
-	return letter{adv: ex.X + penWidth(pen, 55)/2 + 30, strokes: []stroke.Stroke{
-		{Nodes: nodes, Start: cut, End: cut},
+	return letter{adv: ex.X + penWidth(pen, exitDir)/2 + 30, strokes: []stroke.Stroke{
+		{Nodes: nodes, Start: cut, End: exitEnd},
 	}}
 }

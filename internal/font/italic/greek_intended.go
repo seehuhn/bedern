@@ -11,35 +11,30 @@ import "seehuhn.de/go/bedern/internal/fair"
 // remove, and which belong to the forms: a stroke which changes the sense of
 // its turn changes the sense of the turn of both its edges.
 func init() {
-	kappaEnd := "the arm of ϰ, that of k, thickens steadily to a round end: its edges run straight into the half circle"
-	intendedFindings["kappaVar"] = []intended{
-		{Kind: fair.Inflection, X: 43, Y: 380, Dir: 69.9, Reason: "the curved stem of ϰ turns out of the hook into its bow: the sense of its turn changes"},
-		{Kind: fair.Inflection, X: 96, Y: 296, Dir: -111.3, Reason: "the curved stem of ϰ turns back at the bow"},
-		{Kind: fair.Inflection, X: 59, Y: 159, Dir: -100.5, Reason: "the curved stem of ϰ turns again where it runs down to the foot"},
-		{Kind: fair.Inflection, X: 251, Y: 104, Dir: -73, Reason: "the leg of ϰ leaves the stem against the sense of the turn of the stem"},
-		{Kind: fair.Inflection, X: 313, Y: 88, Dir: 97.4, Reason: "the end of the leg of ϰ turns up against the sense of the leg"},
-		{Kind: fair.Jump, X: 371, Y: 408, Dir: 44.6, Reason: kappaEnd},
-		{Kind: fair.Jump, X: 338, Y: 442, Dir: -135, Reason: kappaEnd},
-		{Kind: fair.Wiggle, X: 338, Y: 442, Dir: -135, Reason: kappaEnd},
-		{Kind: fair.Inflection, X: 338, Y: 442, Dir: -135, Reason: kappaEnd},
-	}
 	leg := "the right leg of η turns from the shoulder of the arch into a slight bend the other way: each of its edges changes the sense of its turn once"
 	intendedFindings["eta"] = []intended{
 		{Kind: fair.Inflection, X: 303, Y: 137, Dir: -107.1, Reason: leg},
 		{Kind: fair.Inflection, X: 373, Y: 121, Dir: 73.1, Reason: leg},
 	}
-	intendedFindings["nu"] = []intended{
-		{Kind: fair.Inflection, X: 243, Y: 132, Dir: 27.1, Reason: "the light rise of ν leaves the point of the stem straight and turns into the free side: the sense of its turn changes once"},
-	}
-	start := "the inner edge of the start of ζ and ξ, which turns to the left, runs into the half circle of the round end"
-	intendedFindings["zeta"] = []intended{
-		{Kind: fair.Inflection, X: 240, Y: 707, Dir: 69.7, Reason: start},
-	}
+	bar := "the top of ξ flattens as it falls and then turns into the upper round: both its edges change the sense of their turn"
 	intendedFindings["xi"] = []intended{
-		{Kind: fair.Inflection, X: 216, Y: 707, Dir: 69.7, Reason: start},
+		{Kind: fair.Inflection, X: 281, Y: 644, Dir: -148.4, Reason: bar},
+		{Kind: fair.Inflection, X: 307, Y: 606, Dir: 31.3, Reason: bar},
 	}
-	intendedFindings["rhoVar"] = []intended{
-		{Kind: fair.Inflection, X: 161, Y: -183, Dir: 109.5, Reason: "the end of the hook of ϱ turns back against the sense of the hook, at a radius of 5 to 18"},
+	waist := "the stroke of β turns back at the waist: it leaves the upper bowl and enters the lower one turning against the bowls, and both edges change the sense of their turn"
+	intendedFindings["beta"] = []intended{
+		{Kind: fair.Inflection, X: 326, Y: 359, Dir: 159.8, Reason: waist},
+		{Kind: fair.Inflection, X: 326, Y: 452, Dir: 19.5, Reason: waist},
+		{Kind: fair.Inflection, X: 308, Y: 479, Dir: -160.4, Reason: waist},
+		{Kind: fair.Inflection, X: 308, Y: 329, Dir: -19.9, Reason: waist},
+	}
+	intendedFindings["rho"] = []intended{
+		{Kind: fair.Inflection, X: 118, Y: -63, Dir: 74.7, Reason: "the right edge of the tail of ρ runs nearly straight from the foot into the bend of the bowl, at a radius above 700 on both sides of its turn"},
+	}
+	flare := "the neck of δ widens as it rises out of the bowl, so that its edges bend outwards before they turn into the hook"
+	intendedFindings["delta"] = []intended{
+		{Kind: fair.Inflection, X: 262, Y: 550, Dir: 78.1, Reason: flare},
+		{Kind: fair.Inflection, X: 185, Y: 492, Dir: -91.2, Reason: flare},
 	}
 	intendedFindings["thetaVar"] = []intended{
 		{Kind: fair.Inflection, X: 84, Y: 240, Dir: -108.3, Reason: "the loop of ϑ turns from the bowl into the loop: the sense of its turn changes"},

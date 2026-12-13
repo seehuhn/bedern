@@ -57,11 +57,6 @@ func (p Params) lowEnd(x float64) stroke.Node {
 	return stroke.Node{P: pt(x-p.ExitEndW/2, p.RoundTipHeight-p.ExitEndW/2), Dir: p.RoundTipAngle, K: p.ExitEndK, W: p.ExitEndW, DW: -p.RoundTipThin}
 }
 
-// exitEnd returns the end node of an exit whose rightmost ink lies at x.
-func (p Params) exitEnd(x float64) stroke.Node {
-	return stroke.Node{P: pt(x-p.ExitEndW/2, p.ExitTipHeight-p.ExitEndW/2), Dir: p.ExitAngle, K: p.ExitEndK, W: p.ExitEndW, DW: 0}
-}
-
 // cCrest places the crest of c, the end node before the ball, right of the
 // middle of the round as the top of o lies, so that the rule of the ball
 // puts the ball over the end of the lower stroke.

@@ -29,10 +29,9 @@ const (
 	supBase  = 0.435 // the baseline of a superior figure, in figure heights
 	supAdv   = 0.666 // the advance of a superior figure, in advances of the figures
 
-	fracLean  = 31.8 // the fraction slash, degrees from the vertical
-	fracThick = 44.0 // the fraction slash, at right angles to it
-	fracGap   = 55.0 // the least white between the fraction slash and the figures
-	fracSide  = 10.0 // the side spaces of the fraction slash
+	fracLean = 31.8 // the fraction slash, degrees from the vertical
+	fracGap  = 55.0 // the least white between the fraction slash and the figures
+	fracSide = 10.0 // the side spaces of the fraction slash
 
 	timesWidth  = 0.807 // the ink width of ×, in ink widths of +
 	divideDot   = 0.585 // the centres of the dots of ÷ from the axis, in half widths of +
@@ -266,11 +265,11 @@ func twosuperior(p design.Params) (outline.Path, float64)   { return superior(p,
 func threesuperior(p design.Params) (outline.Path, float64) { return superior(p, "three") }
 
 // fractionBar returns the fraction slash, centred on the abscissa 0: a
-// parallelogram fracThick across, leaning fracLean degrees, from the bottom
+// parallelogram FracThick across, leaning fracLean degrees, from the bottom
 // to the top of the round figures, with horizontal ends.
 func fractionBar(p design.Params) outline.Path {
 	bottom, top := figBottom(p), figTop(p)
-	return chainsPath(slashStroke(0, (bottom+top)/2, bottom, top, 90-fracLean, fracThick))
+	return chainsPath(slashStroke(0, (bottom+top)/2, bottom, top, 90-fracLean, p.Punct.FracThick))
 }
 
 // fraction draws the fraction slash with fracSide on each side.

@@ -16,6 +16,7 @@ import (
 	"math"
 	"runtime"
 	"slices"
+	"strings"
 	"sync"
 	"time"
 	"unicode"
@@ -46,8 +47,11 @@ type Params struct {
 	Lower italic.Params // the lowercase
 	Upper upper.Params  // the figures and the signs
 	Caps  upper.Params  // the capitals and the ampersand
-	Fit   bool          // apply the fit table
-	Space float64       // the advance of the word space and the no-break space
+	// Figures, if it is not nil, gives the parameters of the figures and the
+	// dashes in place of Upper.
+	Figures *upper.Params
+	Fit     bool    // apply the fit table
+	Space   float64 // the advance of the word space and the no-break space
 
 	Design design.Params    // the upright font which supplies the signs, the spaces and the marks
 	Kern   design.Params    // the parameters of the kerning
@@ -76,6 +80,10 @@ const CapWidth = 0.91
 // WordSpace is the advance of the word space: 340, which makes the white
 // between two italic words 0.97 of the roman's.
 const WordSpace = 340
+
+// BoldWordSpace is the advance of the word space of the bold italic: that of
+// the italic widened as the word space of the bold is over the roman's.
+const BoldWordSpace = 376
 
 // KernFloor is the floor of the kerning of the italic: the least distance
 // between the outlines of two glyphs set with their kern.
@@ -149,9 +157,13 @@ func Bold() Params {
 	up.Amp = upper.BoldAmp()
 	up.CapStem = BoldCapStem
 	up.Weight = BoldCapStem * 0.970143 / rp.Caps.Stem
-	up.Width = BoldCapWidth
 	up.FigStem = math.Round(up.FigStem * rp.Figures.Stem / design.Regular().Figures.Stem)
-	return Params{Lower: italic.Bold(italic.BoldDefault()), Upper: up, Caps: up, Fit: true, Space: WordSpace,
+	// The capitals are narrowed as the bold's own; the figures and the
+	// dashes keep the width of the italic's, so that they fill their cells
+	// and run as long as the bold's do.
+	fig := up
+	up.Width = BoldCapWidth
+	return Params{Lower: italic.Bold(italic.BoldDefault()), Upper: up, Caps: up, Figures: &fig, Fit: true, Space: BoldWordSpace,
 		Design: rp, Kern: BoldKerning(), Style: BoldStyle(), File: BoldFile, Fits: fitTableBold,
 		Heavy: func(stem float64) italic.Params {
 			f := italic.BoldDefault()
@@ -179,6 +191,19 @@ func (p Params) slant() float64 { return float64(p.Lower.SlantNum) / float64(p.L
 // vertical, as the post table has it: negative for a slant to the right.
 func (p Params) ItalicAngle() float64 {
 	return -math.Atan(p.slant()) * 180 / math.Pi
+}
+
+// isFigure says whether the glyph of the upper package is a figure or a dash,
+// which take the parameters Figures where it is set.
+func isFigure(name string) bool {
+	base, _, _ := strings.Cut(name, ".")
+	switch base {
+	case "zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine",
+		"hyphen", "uni2010", "uni2011", "endash", "emdash", "figuredash", "uni2015",
+		"twelveudash", "threequartersemdash":
+		return true
+	}
+	return false
 }
 
 // isCap says whether the glyph of the upper package is drawn with the weight
@@ -234,6 +259,8 @@ func bases(p Params) ([]glyphs.Glyph, error) {
 			up := p.Upper
 			if isCap(n) {
 				up = p.Caps
+			} else if p.Figures != nil && isFigure(n) {
+				up = *p.Figures
 			}
 			ups[i], errs[i] = upper.Build(up, n)
 		}()

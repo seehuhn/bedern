@@ -281,7 +281,7 @@ func (p Params) WithXHeight(x float64) Params {
 	p.ShoulderTop += e
 	p.AscenderEntryRise -= e
 	p.RoundParams = p.RoundParams.withXHeight(f)
-	p.Gk = p.Gk.withXHeight(x-d, x, p.Ascender, den)
+	p.Gk = p.Gk.withXHeight(x-d, x, p.Ascender)
 	p.YShoulder += e
 	return p
 }
@@ -305,7 +305,6 @@ func (p Params) WithStem(w float64) Params {
 	p.ExitLowShift -= d / 2
 	p.NCounter += d
 	p.MCounter += d
-	p.Gk = p.Gk.withStem(d)
 	p.Stem = w
 	p.Curve *= f
 	p.Thin *= f

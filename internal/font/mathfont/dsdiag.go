@@ -25,7 +25,6 @@ func dsM(d dsFrame) outline.Path {
 	ll1 := d.edgeIdx(ya, yb, 1, 0)
 	rr2 := d.edgeIdx(ya, yb, 2, 1)
 	w1, w2 := across(d.d, ll1.s), across(d.t, rr2.s)
-	ur1, ul2 := ll1.shift(w1), rr2.shift(-w2)
 	yv := cd.MHeight
 	// The white wedges between a stem and a diagonal have the place of the
 	// roman: its corners, which stand cd.MCrotchDepth under the cap height.
@@ -38,7 +37,7 @@ func dsM(d dsFrame) outline.Path {
 	a1 := d.x(d.romanRun(0.3*cap, firstRun)[0])
 	b1 := d.x(tr.X)
 	rr2 = rr2.shift(b1 - rr2.at(tr.Y))
-	ur1, ul2 = ll1.shift(w1), rr2.shift(-w2)
+	ur1, ul2 := ll1.shift(w1), rr2.shift(-w2)
 	xr := b1 + d.d
 	yw1, yw2 := tl.Y, tr.Y
 	yc := crossY(ur1, ul2)

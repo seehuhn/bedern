@@ -32,9 +32,15 @@ var signList = []entry{
 	{"leaf", privateUseRune("leaf"), sideOpen, sideOpen, leaf},
 }
 
-// asteriskmath draws the centred asterisk: the asterisk with its middle on
-// the maths axis, with the side spaces of the asterisk.
+// asteriskMathScale is the diameter of the centred asterisk over that of the
+// asterisk.
+const asteriskMathScale = 0.90
+
+// asteriskmath draws the centred asterisk: the asterisk drawn asteriskMathScale
+// as large, with its middle on the maths axis, with the side spaces of the
+// asterisk.
 func asteriskmath(p design.Params) (outline.Path, float64) {
+	p.Punct.AsteriskSize = math.Round(asteriskMathScale * p.Punct.AsteriskSize)
 	q := p.Punct
 	dy := math.Round(q.MathAxis - (q.AsteriskTop - q.AsteriskSize/2))
 	return placeInk(shiftInk(asteriskPath(p), 0, dy), q.Asterisk)

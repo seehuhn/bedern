@@ -261,14 +261,13 @@ func withinOverhang(path outline.Path, adv float64) (outline.Path, float64) {
 const bracketGap = 20
 
 // brackets returns the outlines and advances of the opening and the closing
-// parenthesis and bracket of the maths font, which are those of the regular
-// moved onto the axis (centredOnAxis).
+// parenthesis and bracket of the maths font, which are those of the regular.
 var brackets = sync.OnceValue(func() (out [2][]glyphs.Glyph) {
 	p := design.Regular()
 	for i, ns := range [2][]string{{"parenleft", "bracketleft"}, {"parenright", "bracketright"}} {
 		for _, n := range ns {
 			path, adv, _ := glyphs.Outline(n, p)
-			out[i] = append(out[i], glyphs.Glyph{Name: n, Advance: adv, Path: centredOnAxis(path, p.Punct.MathAxis).Round()})
+			out[i] = append(out[i], glyphs.Glyph{Name: n, Advance: adv, Path: path.Round()})
 		}
 	}
 	return out
@@ -279,7 +278,8 @@ var brackets = sync.OnceValue(func() (out [2][]glyphs.Glyph) {
 // it keep bracketGap of white to its ink.
 func clearOfBrackets(path outline.Path, adv float64) (outline.Path, float64) {
 	bs := brackets()
-	for range 4 {
+	path = path.Round()
+	for range 40 {
 		d := math.Inf(1)
 		for _, b := range bs[0] {
 			d = math.Min(d, inkDistance(b.Path, shifted(path, b.Advance, 0)))
@@ -290,7 +290,7 @@ func clearOfBrackets(path outline.Path, adv float64) (outline.Path, float64) {
 		dx := math.Ceil(bracketGap - d)
 		path, adv = shifted(path, dx, 0), adv+dx
 	}
-	for range 4 {
+	for range 40 {
 		d := math.Inf(1)
 		for _, b := range bs[1] {
 			d = math.Min(d, inkDistance(path, shifted(b.Path, adv, 0)))
@@ -304,17 +304,14 @@ func clearOfBrackets(path outline.Path, adv float64) (outline.Path, float64) {
 }
 
 // inkDistance returns the least distance between the outlines of a and b,
-// or zero where they overlap.
+// or zero where they overlap.  It measures from the points of each outline to
+// the segments of the other, so that a long straight edge with few points
+// does not count as farther away than it is.
 func inkDistance(a, b outline.Path) float64 {
 	ax0, ay0, ax1, ay1 := a.BBox()
 	bx0, by0, bx1, by1 := b.BBox()
-	var pa, pb []outline.Point
-	for _, c := range a {
-		pa = append(pa, c.Flatten()...)
-	}
-	for _, c := range b {
-		pb = append(pb, c.Flatten()...)
-	}
+	pa, sa := flatPoints(a)
+	pb, sb := flatPoints(b)
 	if ax0 < bx1 && bx0 < ax1 && ay0 < by1 && by0 < ay1 {
 		for _, q := range pb {
 			if inside(a, q) {
@@ -328,12 +325,42 @@ func inkDistance(a, b outline.Path) float64 {
 		}
 	}
 	d := math.Inf(1)
-	for _, p := range pa {
-		if p.X < bx0-d || p.X > bx1+d || p.Y < by0-d || p.Y > by1+d {
-			continue
+	d = pointsToSegments(pa, sb, d)
+	return pointsToSegments(pb, sa, d)
+}
+
+// A segment is a straight piece of a flattened outline.
+type segment struct{ u, v outline.Point }
+
+// flatPoints returns the points and the segments of the flattened contours.
+func flatPoints(p outline.Path) ([]outline.Point, []segment) {
+	var pts []outline.Point
+	var segs []segment
+	for _, c := range p {
+		f := c.Flatten()
+		pts = append(pts, f...)
+		for i, u := range f {
+			segs = append(segs, segment{u, f[(i+1)%len(f)]})
 		}
-		for _, q := range pb {
-			d = math.Min(d, math.Hypot(p.X-q.X, p.Y-q.Y))
+	}
+	return pts, segs
+}
+
+// pointsToSegments returns the least of d and the distances of the points
+// from the segments.
+func pointsToSegments(pts []outline.Point, segs []segment, d float64) float64 {
+	for _, q := range pts {
+		for _, s := range segs {
+			if q.X < math.Min(s.u.X, s.v.X)-d || q.X > math.Max(s.u.X, s.v.X)+d ||
+				q.Y < math.Min(s.u.Y, s.v.Y)-d || q.Y > math.Max(s.u.Y, s.v.Y)+d {
+				continue
+			}
+			dx, dy := s.v.X-s.u.X, s.v.Y-s.u.Y
+			t := 0.0
+			if l := dx*dx + dy*dy; l > 0 {
+				t = math.Max(0, math.Min(1, ((q.X-s.u.X)*dx+(q.Y-s.u.Y)*dy)/l))
+			}
+			d = math.Min(d, math.Hypot(q.X-s.u.X-t*dx, q.Y-s.u.Y-t*dy))
 		}
 	}
 	return d
@@ -396,28 +423,64 @@ var kernedLetters = map[string]bool{
 // lowercase subscript lies at 94, of a capital or a figure at 258).
 var bottomKernHeights = []float64{100, 200, 300}
 
-// kernMax is the largest kern, less than the white which the outlines of
-// F, P, T, V, W, Y and f leave.
-const kernMax = 120
+// bottomKernReach is the height up to which the white at the bottom right is
+// measured for every interval of bottomKernHeights.  The kerns of the
+// intervals therefore differ only where the ink reaches higher.
+var bottomKernReach = bottomKernHeights[len(bottomKernHeights)-1] + kernGap/2
 
-// mathKerns returns the math kerns of a letter at the bottom right: for the
-// interval between two heights of bottomKernHeights, the white between the
-// advance and the ink from the lowest ink up to the top of the interval, the
-// top of a subscript in the interval, less kernGap and at most kernMax.  The
-// kern is negative, and zero where it is less than kernMin.
+// kernMax is the largest kern.
+const kernMax = 250
+
+// mathKerns returns the math kerns of a letter of kernedLetters at the
+// bottom right (bottomKerns).
 func mathKerns(from string, path outline.Path, adv float64) *mathtable.KernInfo {
 	if !kernedLetters[from] {
 		return nil
 	}
+	return bottomKerns(path, adv)
+}
+
+// bottomKerns returns the math kerns of a glyph at the bottom right: for the
+// interval between two heights of bottomKernHeights, the white between the
+// advance and the ink from the lowest ink up to the top of the interval, but
+// at least up to half of kernGap above the highest of bottomKernHeights,
+// less kernGap and at most kernMax.  The kern is negative, and zero where it
+// is less than kernMin.  The white is measured that high for every interval
+// because a subscript with an ascender can meet the kern of the lowest:
+// LuaTeX takes the kern at the bottom of the letter where it is larger than
+// that at the top of the subscript, and the metrics for pdfLaTeX carry only
+// the lowest.  The top of such a subscript lies near 270, and ink which
+// overhangs it stays about kernGap above it.
+func bottomKerns(path outline.Path, adv float64) *mathtable.KernInfo {
 	_, y0, _, y1 := path.BBox()
+	// white returns the white between the advance and the left edge of a
+	// box which reaches from below the letter up to hi and keeps kernGap
+	// from the ink: first by the horizontal distance to the ink, then, since
+	// an edge which slants away is nearer than that, by the distance of
+	// the box itself.
 	white := func(hi float64) float64 {
-		w := math.Inf(1)
-		for y := y0; y <= hi; y += 4 {
-			if _, x := inkSpan(path, y, y); !math.IsInf(x, 0) {
-				w = math.Min(w, adv-x)
+		x := math.Inf(-1)
+		for y := y0; ; y = math.Min(y+2, hi) {
+			if _, r := inkSpan(path, y, y); !math.IsInf(r, 0) {
+				x = math.Max(x, r)
+			}
+			if y >= hi {
+				break
 			}
 		}
-		return w
+		if math.IsInf(x, -1) {
+			return math.Inf(1)
+		}
+		x += kernGap
+		for range 40 {
+			b := outline.Path{box(x, y0-200, x+300, math.Max(hi, y0))}
+			d := inkDistance(path, b)
+			if d >= kernGap-0.01 {
+				break
+			}
+			x += kernGap - d
+		}
+		return adv - x
 	}
 	k := &mathtable.Kern{}
 	any := false
@@ -427,7 +490,7 @@ func mathKerns(from string, path outline.Path, adv float64) *mathtable.KernInfo 
 			hi = bottomKernHeights[i]
 		}
 		v := 0.0
-		if w := white(math.Max(hi, y0)) - kernGap; !math.IsInf(w, 1) && w >= kernMin {
+		if w := white(math.Max(math.Max(hi, bottomKernReach), y0)); !math.IsInf(w, 1) && w >= kernMin {
 			v = -math.Round(math.Min(w, kernMax))
 		}
 		any = any || v != 0
@@ -448,12 +511,11 @@ func mathKerns(from string, path outline.Path, adv float64) *mathtable.KernInfo 
 func planck(s italicSet, h italicForm) (italicForm, error) {
 	p := s.asm.Lower
 	y := 0.75 * p.Ascender
-	lo, hi := math.Inf(1), math.Inf(-1)
 	xs := h.Path.CrossingsX(y)
 	if len(xs) < 2 {
 		return italicForm{}, fmt.Errorf("mathfont: no stem of h at %.0f", y)
 	}
-	lo, hi = xs[0], xs[1]
+	lo, hi := xs[0], xs[1]
 	bar := outline.Path{box(lo-p.CrossbarLeft, y-p.Hair/2, hi+p.CrossbarRight, y+p.Hair/2)}
 	f := h
 	f.Name, f.Rune = "uni210F", 0x210F

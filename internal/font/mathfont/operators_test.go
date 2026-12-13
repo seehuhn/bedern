@@ -229,9 +229,25 @@ func TestRadicalSizes(t *testing.T) {
 		if len(a) != 1 || len(b) != 1 || len(c) != 1 || a[0] != b[0] || b[0] != c[0] {
 			t.Errorf("%s: the extender of the radical is not the upright stroke of its top part", s.Name)
 		}
-		want := rule * math.Pow(radAssemblyHeight/radBaseHeight, radLongPower)
+		largest := delimSizes[len(delimSizes)-1]
+		want := rule * math.Pow(largest/radBaseHeight, radLongPower)
 		if w := a[0][1] - a[0][0]; math.Abs(w-want) > 1 {
 			t.Errorf("%s: the upright stroke of the radical is %v, want %.1f", s.Name, w, want)
+		}
+		// The assembly continues the largest size: its upright stroke
+		// stands where the long stroke of the largest size meets the bar,
+		// and it is as wide.
+		v7 := m[base.Variants[len(base.Variants)-1]]
+		top7 := v7.Path.Round()
+		_, _, _, y7 := top7.BBox()
+		r7 := runsH(top7, y7-rule-1)
+		if len(r7) == 0 || math.Abs(r7[len(r7)-1][1]-a[0][1]) > 1 {
+			t.Errorf("%s: the upright stroke of the radical ends at %v, the long stroke of %s at %v", s.Name, a[0][1], v7.Name, r7)
+		}
+		for _, pt := range base.Parts {
+			if g := m[pt.Name]; g.Advance < v7.Advance {
+				t.Errorf("%s: %s is %v wide, narrower than %s (%v)", s.Name, pt.Name, g.Advance, v7.Name, v7.Advance)
+			}
 		}
 	}
 }

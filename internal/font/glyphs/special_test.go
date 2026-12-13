@@ -150,6 +150,57 @@ func TestBarsKeepClear(t *testing.T) {
 	}
 }
 
+// TestEthKeepsClear asks that the bar of ð keeps the clearance floor from
+// the bowl over the left half of the bowl, and from the end of the arm left
+// of the end.
+func TestEthKeepsClear(t *testing.T) {
+	t.Parallel()
+	for _, np := range allParams() {
+		p := np.params
+		path, _ := cachedOutline(np, "eth")
+		l, r := design.OBowlLeft(p), design.OBowlRight(p)
+		top := p.XHeight + p.OvershootLower
+		floor := design.ClearanceFloor(p)
+		for x := l; x <= (l+r)/2; x += 4 {
+			rs := vruns(path, x)
+			for i := 1; i < len(rs); i++ {
+				if rs[i-1][1] < top-p.ThinLower || (i > 2 && x > l+ethTopX*(r-l)) {
+					continue
+				}
+				if g := rs[i][0] - rs[i-1][1]; g < floor {
+					t.Errorf("%s: ð has %.1f of white at x = %.0f between %.0f and %.0f, want at least %.1f", np.name, g, x, rs[i-1][1], rs[i][0], floor)
+				}
+			}
+		}
+	}
+}
+
+// TestLdotDotIsClear asks that the dot of ŀ and of Ŀ keep the clearance floor
+// from the stem and, in Ŀ, from the serif of the arm, at the height of the
+// middle of the dot.
+func TestLdotDotIsClear(t *testing.T) {
+	t.Parallel()
+	for _, np := range allParams() {
+		p := np.params
+		dot, _ := cachedOutline(np, "periodcentered")
+		_, y0, _, y1 := dot.BBox()
+		floor := design.ClearanceFloor(p)
+		for _, name := range []string{"ldot", "Ldot"} {
+			path, _ := cachedOutline(np, name)
+			rs := runs(path, (y0+y1)/2)
+			if len(rs) < 2 {
+				t.Errorf("%s: %s has %d runs at the height of the dot, want at least 2", np.name, name, len(rs))
+				continue
+			}
+			for i := 1; i < len(rs); i++ {
+				if g := rs[i][0] - rs[i-1][1]; g < floor {
+					t.Errorf("%s: %s has %.1f of white beside the dot, want at least %.1f", np.name, name, g, floor)
+				}
+			}
+		}
+	}
+}
+
 // TestBarsCrossTheStem asks that the bars of ł, Ł, đ, Đ, ħ, Ħ, ŧ and Ŧ reach
 // beyond both edges of the stems they cross, by at least a quarter of the
 // stem, at the heights of the bar.

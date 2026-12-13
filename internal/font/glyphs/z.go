@@ -68,17 +68,26 @@ func zBeakTurn(height, thick, bar, minTurn float64) chain {
 	s1 := outline.Point{X: 0, Y: 0}
 	s2 := outline.Point{X: 0, Y: -height}
 	s3 := outline.Point{X: end, Y: -height}
-	x4 := thick
-	if half != height/2 {
-		x4 = end + (height-half)*tilt
-	}
-	s4 := outline.Point{X: x4, Y: -half}
 	s5 := outline.Point{X: thick + design.ZBeakRun, Y: -bar}
+	up := outline.Point{X: math.Sin(design.ZBeakTilt), Y: math.Cos(design.ZBeakTilt)}
+	turn := func(h float64) cubic {
+		x4 := thick
+		if h != height/2 {
+			x4 = end + (height-h)*tilt
+		}
+		return quarter(outline.Point{X: x4, Y: -h}, s5, up, outline.Point{X: 1}, sShape.Quarter)
+	}
+	c := turn(half)
+	if c.P1.Y > c.P3.Y {
+		// A beak which reaches little beyond the bar would rise above
+		// its underside in the turn: it turns halfway along its reach.
+		c = turn((height + bar) / 2)
+	}
 	return chain{
 		lineSeg(s1, s2),
 		lineSeg(s2, s3),
-		lineSeg(s3, s4),
-		curveSeg(quarter(s4, s5, outline.Point{X: math.Sin(design.ZBeakTilt), Y: math.Cos(design.ZBeakTilt)}, outline.Point{X: 1}, sShape.Quarter)),
+		lineSeg(s3, c.P0),
+		curveSeg(c),
 	}
 }
 

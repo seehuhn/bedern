@@ -16,9 +16,18 @@ import (
 
 	"seehuhn.de/go/sfnt"
 
+	"seehuhn.de/go/bedern/internal/font/design"
 	"seehuhn.de/go/bedern/internal/font/glyphs"
 	"seehuhn.de/go/bedern/internal/kern"
 )
+
+// TestBoldWordSpace checks that the word space of the bold italic is that of
+// the italic widened by the factor Space of the bold.
+func TestBoldWordSpace(t *testing.T) {
+	if want := math.Round(WordSpace * design.BoldDefault().Space); BoldWordSpace != want {
+		t.Errorf("BoldWordSpace is %d, the italic's widened by the factor Space is %.0f", BoldWordSpace, want)
+	}
+}
 
 var boldTable = sync.OnceValues(func() ([]glyphs.Glyph, error) { return Table(Bold()) })
 
@@ -44,6 +53,24 @@ func TestBoldItalicHasTheGlyphsOfTheItalic(t *testing.T) {
 	for i, g := range it {
 		if bold[i].Name != g.Name || bold[i].Rune != g.Rune {
 			t.Errorf("glyph %d is %s, the italic has %s", i, bold[i].Name, g.Name)
+		}
+	}
+}
+
+// TestBoldHyphensAreAlike checks that the hyphen, the hyphen U+2010 and the
+// non-breaking hyphen of the bold italic are one ink in one advance.
+func TestBoldHyphensAreAlike(t *testing.T) {
+	m := map[string]glyphs.Glyph{}
+	for _, g := range fullBoldTable(t) {
+		m[g.Name] = g
+	}
+	width := func(n string) float64 {
+		x0, _, x1, _ := m[n].Path.BBox()
+		return x1 - x0
+	}
+	for _, n := range []string{"uni2010", "uni2011"} {
+		if width(n) != width("hyphen") || m[n].Advance != m["hyphen"].Advance {
+			t.Errorf("%s is %.0f long in %.0f, the hyphen %.0f in %.0f", n, width(n), m[n].Advance, width("hyphen"), m["hyphen"].Advance)
 		}
 	}
 }

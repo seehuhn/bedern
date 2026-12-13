@@ -62,28 +62,33 @@ func dgStemTo(c *ctx, top, ex, ey, d1, bend float64) []stroke.Node {
 	hookOf := func() []stroke.Node {
 		return dgHook(left, top, 110, 100, th+dgTurn, th)
 	}
-	for range 60 {
+	// The hook and the direction depend on each other: the steps are
+	// damped, so that the search settles where the stem is short.
+	for range 200 {
 		hk := hookOf()
 		d0 := hk[0].Dir * math.Pi / 180
-		left += ink - (hk[0].P.X - penWidth(pen, hk[0].Dir)/2*math.Abs(math.Sin(d0)))
+		left += (ink - (hk[0].P.X - penWidth(pen, hk[0].Dir)/2*math.Abs(math.Sin(d0)))) / 2
 		h := hk[len(hk)-1].P
 		ch := math.Atan2(ey-h.Y, ex-h.X) * 180 / math.Pi
 		if math.IsNaN(d1) {
-			th = ch + bend
+			th += (ch + bend - th) / 2
 		} else {
-			th = (th + 2*ch - d1) / 2
+			th += (2*ch - d1 - th) / 4
 		}
 	}
 	hook := hookOf()
 	last := hook[len(hook)-1]
 	h := last.P
+	// a circular arc from the hook to the end; where the end direction is
+	// given, the arc leaves the hook with the curvature of the hook
+	k0 := last.K
 	if math.IsNaN(d1) {
 		d1 = th - 2*bend
+		k0 = 0.5 * last.K
 	}
-	// a circular arc from the hook to the end
 	kap := -(th - d1) * math.Pi / 180 / math.Hypot(ex-h.X, ey-h.Y)
 	a0 := n(h.X, h.Y, th, auto)
-	a0.K = 0.5 * last.K
+	a0.K = k0
 	a1 := n(ex, ey, d1, auto)
 	a1.K = kap
 	arc := []stroke.Node{a0, a1}
@@ -93,19 +98,20 @@ func dgStemTo(c *ctx, top, ex, ey, d1, bend float64) []stroke.Node {
 // dgTurn is the angle in degrees through which the entry hook turns.
 const dgTurn = 90.0
 
-// ν: a stem from the entry hook at the top left to the baseline, and a
-// curved branch from its foot to the top right.
+// ν: a stem from the entry hook at the top left to the baseline, where it is
+// cut flat, and a curved branch from its foot to the top right, which ends
+// cut level at the height of the hook.
 func nu(c *ctx) letter {
-	pen := c.pen
-	top := c.x + c.o - penWidth(pen, 0)/2
-	stem := dgStem(c, 222, 22, 8)
-	vy := 110.0
+	stem := dgStem(c, 222, 0, 8)
+	// the branch leaves the foot so low that the corner of its start lies
+	// just above the baseline, inside the stem
+	vy := 6 + penWidth(c.pen, 45)/2*math.Sqrt2/2
 	vx := stroke.CentreX(stem, vy)
-	br := dgBranch(vx, vy, 425-vx, top+10-vy, 45, 78)
+	br := dgBranch(vx, vy, 425-vx, c.x+c.o-vy, 45, 78)
 	br[len(br)-1].DW = 0
 	end := br[len(br)-1].P
-	return letter{adv: end.X + penWidth(pen, 78)/2 + 25, strokes: []stroke.Stroke{
-		{Nodes: stem, Start: cut, End: cut},
-		{Nodes: br, Start: hidden, End: cut},
+	return letter{adv: end.X + 25, strokes: []stroke.Stroke{
+		{Nodes: stem, Start: cut, End: stroke.End{Kind: stroke.Cut, Line: true, Angle: 0}},
+		{Nodes: br, Start: hidden, End: stroke.End{Kind: stroke.Cut, Line: true, Angle: 0}},
 	}}
 }

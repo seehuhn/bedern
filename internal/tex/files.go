@@ -162,7 +162,9 @@ func workFiles() []string {
 	files := []string{Family + ".sty", PlainFile, UnicodeFile, MathRangesFile}
 	all := slices.Concat(Encodings, MathEncodings)
 	for _, e := range all {
-		files = append(files, FDFile(e))
+		if !e.isAMS() {
+			files = append(files, FDFile(e))
+		}
 	}
 	for _, e := range all {
 		files = append(files, e.EncFile())
@@ -404,7 +406,10 @@ func privateUseCommands(gs []glyphs.Glyph) []puCommand {
 // shape it of OT1, from the italic and, in the version bold, the bold
 // italic.  The symbol fonts which the package bm, if it is loaded before,
 // has made of the bold fonts of mathematics become the bold fonts of
-// Bedern.
+// Bedern.  The fonts U/msa/m/n and U/msb/m/n, which amssymb and amsfonts use
+// for their symbols, are bedern-msam and bedern-msbm, with the glyphs of
+// Bedern Math in the positions of msam10 and msbm10, and \mathbb is the font
+// bedern-bb.
 func Package(fonts []*Font, now time.Time) []byte {
 	var b strings.Builder
 	b.WriteString(Header("%%", Family+".sty", "the Bedern fonts for LaTeX"))
@@ -450,6 +455,15 @@ func Package(fonts []*Font, now time.Time) []byte {
 	if italic != "" {
 		italicFont = italic
 	}
+	// LuaTeX takes the italic corrections of the italic fonts, which the
+	// fonts have no table for, from the outlines (luaotfload, feature itlc).
+	b.WriteString("  \\def\\bedern@itlc{}\\def\\bedern@bitlc{}\n")
+	if italic != "" {
+		b.WriteString("  \\ifdefined\\directlua\\def\\bedern@itlc{,ItalicFeatures={RawFeature=+itlc}}\\fi\n")
+	}
+	if boldItalic != "" {
+		b.WriteString("  \\ifdefined\\directlua\\def\\bedern@bitlc{,BoldItalicFeatures={RawFeature=+itlc}}\\fi\n")
+	}
 	fmt.Fprintf(&b, "  \\edef\\bedern@do{\\noexpand\\setmainfont{%s}[Extension=.otf,UprightFont=*,ItalicFont=%s", regular, italicFont)
 	if bold != "" {
 		if boldItalic != "" {
@@ -458,15 +472,55 @@ func Package(fonts []*Font, now time.Time) []byte {
 			fmt.Fprintf(&b, ",BoldFont=%s,BoldItalicFont=%s,BoldItalicFeatures=%s", bold, bold, slant)
 		}
 	}
-	b.WriteString("\\bedern@numbers]}\\bedern@do\n")
+	// The slanted shapes of pdfLaTeX (\textsl) are the slanted upright fonts.
+	fmt.Fprintf(&b, ",SlantedFont=*,SlantedFeatures=%s", slant)
+	if bold != "" {
+		fmt.Fprintf(&b, ",BoldSlantedFont=%s,BoldSlantedFeatures=%s", bold, slant)
+	}
+	b.WriteString("\\bedern@itlc\\bedern@bitlc\\bedern@numbers]}\\bedern@do\n")
 	for _, c := range commands {
 		fmt.Fprintf(&b, "  \\DeclareTextSymbol{%s}{TU}{\"%04X}\n", c.cmd, c.r)
 	}
+	// The maths fonts are set up late, so that amssymb, mathtools and the
+	// like, loaded after this package, are redefined by unicode-math and not
+	// the other way round.  \bm and \boldsymbol of bm and amsmath do not work
+	// with unicode-math; they set their argument in the version bold.
+	// A \setmathfont of the preamble of the document is replaced by the maths
+	// fonts set here, which is why the option nomath leaves them out.
 	b.WriteString("  \\ifbedern@math\n")
-	b.WriteString("    \\RequirePackage{unicode-math}\n")
-	fmt.Fprintf(&b, "    \\input{%s}\n", MathRangesFile)
-	b.WriteString("    \\setmathfont{latinmodern-math.otf}\n")
-	b.WriteString("    \\setBedernMath\n")
+	b.WriteString("    \\AddToHook{begindocument/before}{%\n")
+	b.WriteString("      \\RequirePackage{unicode-math}\n")
+	fmt.Fprintf(&b, "      \\input{%s}\n", MathRangesFile)
+	b.WriteString("      \\setmathfont{latinmodern-math.otf}\n")
+	b.WriteString("      \\setmathfont{latinmodern-math.otf}[version=bold]\n")
+	b.WriteString("      \\setBedernMath\n")
+	b.WriteString("      \\setBedernMathBold\n")
+	// \bm keeps the class of a single character in its argument (a relation
+	// stays a relation), and sets any other argument as an ordinary symbol.
+	// It is defined whether or not bm is loaded.
+	for _, l := range []string{
+		`\def\bedern@bmclass#1#2\@nil{\let\bedern@bmcls\mathord\ifx\@nil#2\@nil\bedern@bmparse#1\fi}`,
+		`\def\bedern@bmparse#1{\edef\bedern@bmm{\meaning#1}\expandafter\bedern@bmsplit\bedern@bmm\@nil}`,
+		`\def\bedern@bmsplit#1 #2 #3\@nil{\def\bedern@bmx{#1 #2}\edef\bedern@bmy{\detokenize{the character}}\ifx\bedern@bmx\bedern@bmy\bedern@bmof#3\fi}`,
+		`\def\bedern@bmof#1{\begingroup\count@\Umathcodenum` + "`" + `#1\relax\divide\count@ 2097152\relax\@tempcnta\count@\divide\@tempcnta 8\relax\multiply\@tempcnta 8\relax\advance\count@-\@tempcnta\relax\edef\x{\endgroup\noexpand\bedern@bmset\the\count@}\x}`,
+		`\def\bedern@bmset#1{\ifnum#1>1 \ifnum#1<7 \expandafter\let\expandafter\bedern@bmcls\csname math\ifcase#1 ord\or op\or bin\or rel\or open\or close\else punct\fi\endcsname\fi\fi}`,
+	} {
+		fmt.Fprintf(&b, "      %s\n", l)
+	}
+	b.WriteString("      \\DeclareRobustCommand\\bm[1]{\\bedern@bmclass#1\\@nil\\bedern@bmcls{\\mathchoice\n")
+	for _, st := range []string{"display", "text", "script", "scriptscript"} {
+		fmt.Fprintf(&b, "        {\\hbox{\\mathversion{bold}$\\%sstyle#1$}}\n", st)
+	}
+	b.WriteString("      }}\n")
+	b.WriteString("      \\let\\boldsymbol\\bm\n")
+	// amsmath asks for the sizes of \big to \Bigg by a box whose height
+	// follows the parenthesis of the font; the delimiter test is made exact,
+	// as under pdfTeX (see mathCommands).
+	b.WriteString("      \\ifcsname ver@amsmath.sty\\endcsname\n")
+	b.WriteString("        \\let\\bedern@bBigg\\bBigg@\n")
+	b.WriteString("        \\def\\bBigg@#1#2{{\\delimiterfactor\\@m\\bedern@bBigg{#1}{#2}}}\n")
+	b.WriteString("      \\fi\n")
+	b.WriteString("    }\n")
 	b.WriteString("  \\fi\n")
 	b.WriteString("\\else\n")
 	b.WriteString("  \\RequirePackage[T1]{fontenc}\n")
@@ -480,6 +534,10 @@ func Package(fonts []*Font, now time.Time) []byte {
 	fmt.Fprintf(&b, "    \\input{%s}\n", UnicodeFile)
 	b.WriteString("    \\pdfgentounicode=1\n")
 	b.WriteString("  \\fi\\fi\n")
+	// The three dots of \textellipsis follow each other at the advance of the
+	// period, as the dots of the ellipsis of the font, without the space of
+	// the kernel.
+	b.WriteString("  \\DeclareTextCommand{\\textellipsis}{T1}{.\\kern\\z@.\\kern\\z@.}\n")
 	b.WriteString("  \\ifbedern@old\n")
 	fmt.Fprintf(&b, "    \\ifbedern@prop\\renewcommand{\\rmdefault}{%s}\\else\\renewcommand{\\rmdefault}{%s}\\fi\n", Family+"OsF", Family+"TOsF")
 	b.WriteString("  \\else\n")
@@ -511,6 +569,15 @@ func Package(fonts []*Font, now time.Time) []byte {
 				f[0], f[0], f[1], Family, f[2])
 		}
 	}
+	// amssymb and amsfonts set the symbols of the American Mathematical
+	// Society in the fonts U/msa/m/n and U/msb/m/n.  Declaring the families
+	// here keeps their font definition files, which name the fonts msam
+	// and msbm, from being read, whichever package comes first.
+	for _, e := range []*Encoding{MSA, MSB, BB} {
+		fam := strings.ToLower(e.Name)
+		fmt.Fprintf(&b, "    \\DeclareFontFamily{U}{%s}{}\n", fam)
+		fmt.Fprintf(&b, "    \\DeclareFontShape{U}{%s}{m}{n}{<-> %s}{}\n", fam, MathTFM(e))
+	}
 	if hasBold {
 		// bm, loaded before, has found no bold font of the large symbols
 		// and sets them twice with a shift; its table is made again.  The
@@ -524,6 +591,10 @@ func Package(fonts []*Font, now time.Time) []byte {
 			fmt.Fprintf(&b, "    \\SetMathAlphabet{\\mathit}{bold}{OT1}{%s}{b}{it}\n", Family)
 		}
 	}
+	// \mathbb is the font BB, which has the figures and lowercase letters in
+	// their ASCII positions, where amsfonts has set it in msbm.  amsfonts,
+	// loaded before or after this package, sets it first.
+	fmt.Fprintf(&b, "    \\@ifpackageloaded{amsfonts}{\\DeclareMathAlphabet{\\mathbb}{U}{%s}{m}{n}}{\\AddToHook{package/amsfonts/after}{\\DeclareMathAlphabet{\\mathbb}{U}{%s}{m}{n}}}\n", strings.ToLower(BB.Name), strings.ToLower(BB.Name))
 	// The symbols font holds the script capitals in the positions of A to Z.
 	fmt.Fprintf(&b, "    \\DeclareMathAlphabet{\\mathcal}{OMS}{%s}{m}{n}\n", Family)
 	if hasBold {
@@ -750,7 +821,8 @@ const TypewriterFont = "ectt1000"
 // italic font), makes
 // them the fonts \tenrm, \tenbf, \tensl, \tenit and \tentt, so that the
 // footline and every other command of plain TeX which names them uses them,
-// and defines the commands of the accents and of the special letters, the
+// sets the families 0 to 3 of mathematics to the fonts of mathematics of
+// Bedern, and defines the commands of the accents and of the special letters, the
 // lowercase codes and the uppercase codes for T1.
 // An accent command with a letter which T1 holds with that accent gives the
 // character of T1, and the accent is set over the letter otherwise.
@@ -796,6 +868,21 @@ func Plain(fonts []*Font) []byte {
 				b.WriteString("\\let\\tenit=\\bedernsl\n")
 				b.WriteString("\\def\\it{\\fam\\itfam\\bedernsl}\n")
 			}
+		}
+	}
+	// The families of mathematics: the fonts of mathematics of Bedern at 10,
+	// 7 and 5 pt as the families 0 to 3 of plain TeX.
+	for fam, e := range []*Encoding{OT1, OML, OMS, OMX} {
+		letters := []string{"rm", "mi", "sy", "ex"}[fam]
+		for i, size := range []string{"10", "7", "5"} {
+			name := fmt.Sprintf("\\bedernmath%s%c", letters, 'a'+i)
+			fmt.Fprintf(&b, "\\font%s=%s at %spt\n", name, MathTFM(e), size)
+			if c := skewChar(e); c >= 0 {
+				fmt.Fprintf(&b, "\\skewchar%s=%d\n", name, c)
+			}
+		}
+		for i, kind := range []string{"text", "script", "scriptscript"} {
+			fmt.Fprintf(&b, "\\%sfont%d=\\bedernmath%s%c\n", kind, fam, letters, 'a'+i)
 		}
 	}
 	fmt.Fprintf(&b, "\\font\\bedernttfont=%s\n", TypewriterFont)

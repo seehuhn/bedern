@@ -154,3 +154,68 @@ func densePoints(p outline.Path, step float64) []outline.Point {
 	}
 	return out
 }
+
+// scriptContours is the number of contours of each script capital and of
+// each letter drawn with their pen, in both weights: one for the outline
+// and one for each closed counter.
+var scriptContours = map[rune]int{
+	'𝒜': 2, 'ℬ': 3, '𝒞': 1, '𝒟': 2, 'ℰ': 1, 'ℱ': 1, '𝒢': 1, 'ℋ': 1, 'ℐ': 1,
+	'𝒥': 1, '𝒦': 1, 'ℒ': 2, 'ℳ': 1, '𝒩': 1, '𝒪': 2, '𝒫': 2, '𝒬': 2, 'ℛ': 2,
+	'𝒮': 1, '𝒯': 1, '𝒰': 1, '𝒱': 1, '𝒲': 1, '𝒳': 1, '𝒴': 1, '𝒵': 1,
+	'ℜ': 1, 'ℑ': 1, 'ℵ': 1, '℘': 2, 'ϝ': 1,
+}
+
+// TestScriptContours counts the contours of every script capital and every
+// letter drawn with their pen in both weights, so that a counter which
+// opens or closes does not go unnoticed.
+func TestScriptContours(t *testing.T) {
+	for i, name := range []string{"regular", "bold"} {
+		fs, err := scriptFormsBy[i]()
+		if err != nil {
+			t.Fatalf("%s: %v", name, err)
+		}
+		seen := map[rune]bool{}
+		for _, f := range fs {
+			want, ok := scriptContours[f.Rune]
+			if !ok {
+				continue
+			}
+			seen[f.Rune] = true
+			if len(f.Path) != want {
+				t.Errorf("%s %c: %d contours, want %d", name, f.Rune, len(f.Path), want)
+			}
+		}
+		for r := range scriptContours {
+			if !seen[r] {
+				t.Errorf("%s: no glyph for %c", name, r)
+			}
+		}
+	}
+}
+
+// alefBoldGrowth is the most the advance of ℵ may grow from the regular to
+// the bold: as much as that of the script capitals.
+const alefBoldGrowth = 1.15
+
+// TestAlefBoldAdvance asks the bold ℵ for the proportions of the regular,
+// grown by no more than alefBoldGrowth.
+func TestAlefBoldAdvance(t *testing.T) {
+	adv := [2]float64{}
+	for i := range adv {
+		fs, err := scriptFormsBy[i]()
+		if err != nil {
+			t.Fatal(err)
+		}
+		for _, f := range fs {
+			if f.Rune == 0x2135 {
+				adv[i] = f.Advance
+			}
+		}
+		if adv[i] == 0 {
+			t.Fatalf("weight %d has no ℵ", i)
+		}
+	}
+	if adv[1] > alefBoldGrowth*adv[0] {
+		t.Errorf("the advance of ℵ is %.0f in the bold and %.0f in the regular, want at most %.2f times", adv[1], adv[0], alefBoldGrowth)
+	}
+}

@@ -20,14 +20,14 @@ func rho(c *ctx) letter {
 	b := (yt - yb) / 2
 	bx, by := lx+a, (yt+yb)/2
 	nodes := []stroke.Node{
-		n(lx+30, c.desc+16, 99, 62),
+		n(lx+30, c.desc, 99, c.width(62)),
 		stroke.EllipseNode(bx, by, a, b, 90, false),
 		stroke.EllipseNode(bx, by, a, b, 0, false),
 		stroke.EllipseNode(bx, by, a, b, -90, false),
 		stroke.EllipseNode(bx, by, a, b, 180, false),
 		stroke.EllipseAt(bx, by, a, b, 200, false),
 	}
-	nodes[len(nodes)-1].W = 34
+	nodes[len(nodes)-1].W = c.width(34)
 	return letter{adv: bx + a + penWidth(pen, 90)/2 + 30, strokes: []stroke.Stroke{
 		{Nodes: nodes, Start: cut, End: hidden},
 	}}

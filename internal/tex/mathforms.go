@@ -30,8 +30,15 @@ func MathStyle() design.Style { return mathfont.Style() }
 func BoldMathStyle() design.Style { return mathfont.BoldStyle() }
 
 // MathTFM returns the name of the metric file of the font of mathematics in
-// the encoding e, without the ending.
-func MathTFM(e *Encoding) string { return Family + "-math-" + e.Tag() }
+// the encoding e, without the ending.  The fonts of the AMS encodings are
+// named bedern-msam and bedern-msbm, as the fonts they replace are named
+// msam10 and msbm10.
+func MathTFM(e *Encoding) string {
+	if e.isAMS() {
+		return amsFont(e)
+	}
+	return Family + "-math-" + e.Tag()
+}
 
 // BoldMathTFM returns the name of the metric file of the bold font of
 // mathematics in the encoding e, without the ending.
@@ -219,6 +226,7 @@ func newMathFonts(p design.Params, math []mathfont.Glyph, reg []glyphs.Glyph, ke
 		reg:     reg,
 		byName:  make(map[string]int),
 		conns:   make(map[string]connectors),
+		hconns:  make(map[string]connectors),
 		strokes: make(map[string][2]float64),
 		mf: &MathFonts{
 			bold:    bold,
@@ -336,9 +344,11 @@ type formBuilder struct {
 	regByName map[string]int
 
 	// conns gives the connectors of each part of a vertical assembly, and
-	// strokes the bottom and the top of the straight stroke of the
-	// horizontal assembly which each tip of a horizontal brace ends.
+	// hconns those of a horizontal one; strokes gives the bottom and the top
+	// of the straight stroke of the horizontal assembly which each tip of a
+	// horizontal brace ends.
 	conns   map[string]connectors
+	hconns  map[string]connectors
 	strokes map[string][2]float64
 
 	// ownExt names the extender of the vertical assembly of each other
@@ -368,6 +378,9 @@ func (b *formBuilder) assemblies() error {
 	}
 	for _, g := range b.math {
 		if g.Horizontal {
+			for _, pt := range g.Parts {
+				b.hconns[pt.Name] = connectors{start: pt.StartConn, end: pt.EndConn, extender: pt.Extender}
+			}
 			for _, pt := range g.Parts {
 				if !pt.Extender {
 					continue
@@ -475,6 +488,7 @@ const (
 	roleOperator
 	roleAccent
 	roleTip
+	roleBase
 )
 
 // omxRoleOf returns the role of the position c of OMX.
@@ -508,6 +522,9 @@ func omxRoleOf(c int) omxRole {
 		if d == c {
 			return roleTip
 		}
+	}
+	if c == omxLgroup || c == omxRgroup {
+		return roleBase
 	}
 	return roleSize
 }
@@ -551,7 +568,10 @@ func (b *formBuilder) mathForm(l *mathLayout, c int, g mathfont.Glyph) error {
 	case e == OMS && isDelimiter(g):
 		ch.Height, ch.Depth = math.Max(0, y1), math.Max(0, -y0)
 		l.fixed[c] = true
-	case e == OML || e == OMS:
+	case e == MSB && c >= 0x5B && c <= 0x5E:
+		l.fixed[c] = false
+		ch.Height, ch.Depth = math.Max(0, y1), 0
+	case e == OML || e == OMS || e == MSA || e == MSB || e == BB:
 		if ink {
 			ch.Height, ch.Depth = nominal(b.p, y1, y0)
 		}
@@ -568,12 +588,12 @@ func (b *formBuilder) mathForm(l *mathLayout, c int, g mathfont.Glyph) error {
 		switch omxRoleOf(c) {
 		case roleSize:
 			dy = math.Round(hang - y1)
-			ch.Height, ch.Depth = hang, y1-y0-hang
+			ch.Height, ch.Depth = hang, y1-y0-hang+sizeMargin
 		case rolePart:
 			cn := b.conns[g.Name]
 			top, bottom := y1-cn.end/2, y0+cn.start/2
 			dy = math.Round(hang - top)
-			ch.Height, ch.Depth = hang, top-bottom-hang
+			ch.Height, ch.Depth = hang, top-bottom-hang+sizeMargin
 			var err error
 			if dx, err = b.alignment(c, g); err != nil {
 				return err
@@ -596,6 +616,18 @@ func (b *formBuilder) mathForm(l *mathLayout, c int, g mathfont.Glyph) error {
 		case roleAccent:
 			l.fixed[c] = false
 			ch.Height, ch.Depth = math.Max(0, y1), 0
+		case roleBase:
+			// The base of ⟮ and ⟯ stands as in the regular, since TeX
+			// sets it unmoved where it is no delimiter.  A metric file
+			// holds no more depths, so the box takes the depth of the
+			// extender and is as much higher, centred on the ink.
+			d := math.Max(0, -y0)
+			for _, pt := range g.Parts {
+				if pt.Extender && pt.FullAdvance > d {
+					d = pt.FullAdvance
+				}
+			}
+			ch.Height, ch.Depth = y1+d+y0, d
 		case roleTip:
 			s, ok := b.strokes[g.Name]
 			if !ok {
@@ -603,6 +635,8 @@ func (b *formBuilder) mathForm(l *mathLayout, c int, g mathfont.Glyph) error {
 			}
 			dy = -s[0]
 			ch.Height, ch.Depth = s[1]-s[0], 0
+			cn := b.hconns[g.Name]
+			path = reachedOut(path, math.Round(mathfont.MinConnectorOverlap(b.p)/2), cn.start > 0, cn.end > 0)
 		}
 	}
 	if dx != 0 || dy != 0 {
@@ -675,6 +709,43 @@ func (b *formBuilder) alignment(c int, g mathfont.Glyph) (float64, error) {
 	}
 	return dx, nil
 }
+
+// reachedOut returns the path with the points at the left end of its ink
+// moved left by d if left is set, and those at the right end moved right by
+// d if right is set: a tip of a horizontal brace whose straight stroke ends
+// there reaches d into the rule beside it.  The points are those on the edge
+// of the box of the path; the control points of a curved end, which lie
+// beyond the extreme of the curve, stay, so that the function is for straight
+// ends.
+func reachedOut(p outline.Path, d float64, left, right bool) outline.Path {
+	x0, _, x1, _ := p.BBox()
+	move := func(pt outline.Point) outline.Point {
+		switch {
+		case left && math.Abs(pt.X-x0) < 0.5:
+			pt.X -= d
+		case right && math.Abs(pt.X-x1) < 0.5:
+			pt.X += d
+		}
+		return pt
+	}
+	out := make(outline.Path, len(p))
+	for k, c := range p {
+		e := outline.Contour{Start: move(c.Start), Segs: make([]outline.Segment, len(c.Segs))}
+		for j, s := range c.Segs {
+			e.Segs[j] = outline.Segment{IsCurve: s.IsCurve, P1: move(s.P1), P2: move(s.P2), P3: move(s.P3)}
+		}
+		out[k] = e
+	}
+	return out
+}
+
+// sizeMargin is added to the depth of the sizes and the parts of OMX, in
+// units: TeX rounds the dimensions of a metric file down to the scaled
+// point, and a size whose height and depth fall short of its nominal height
+// by a scaled point is passed over for a delimiter of exactly that height.
+// The margin covers the rounding of the metric file and of TeX down to a
+// font size of 4 pt.
+const sizeMargin = 0.01
 
 // lengthened returns the path of a straight vertical stroke made longer by d
 // at both ends: the points above its middle move up by d, the others down.

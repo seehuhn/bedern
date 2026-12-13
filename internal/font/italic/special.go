@@ -16,7 +16,7 @@ func init() {
 }
 
 // The special letters which are made of the strokes of the basic ones: ſ, ĸ,
-// þ, ĳ, ŀ and ŋ.
+// þ, ĳ and ŋ.  ŀ is the l and the middle dot of the font (assembly).
 
 // longs draws the long s: the f without its crossbar, with the advance of f.
 func longs(p Params) letter {
@@ -59,17 +59,6 @@ func ij(p Params) letter {
 		out.dots = append(out.dots, dot{C: pt(d.C.X+dx, d.C.Y), D: d.D})
 	}
 	return out
-}
-
-// ldot draws the l with the middle dot: the l and the dot of i at LDotY of
-// the x-height, its ink LDotRight right of the right edge of the stem on
-// the slant, and the advance LDotMore wider than l.
-func ldot(p Params) letter {
-	l := l(p)
-	x := p.SideStemLeft + p.Stem + p.LDotRight + p.Dot/2
-	l.dots = []dot{{C: pt(x, p.LDotY*p.XHeight), D: p.Dot}}
-	l.advance += p.LDotMore
-	return l
 }
 
 // eng draws the eng: the n whose right stem runs on below the baseline into

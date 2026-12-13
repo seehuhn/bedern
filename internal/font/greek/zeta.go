@@ -14,7 +14,7 @@ import (
 const (
 	topAngle  = 10.0
 	topPivotX = 190.0
-	topPivotY = 600.0
+	topPivotY = 580.0
 )
 
 func init() { draw['ζ'] = zeta }
@@ -30,19 +30,19 @@ func turnTop(nd stroke.Node) stroke.Node {
 	return nd
 }
 
-// zetaHead returns the two strokes of the head of ζ and ξ: the long diagonal, which begins at the top right with a short bar
-// running to the left and falls to the left extreme (lx, ly) of the belly, and
-// the small ear at the top left, which curls round and runs into the
-// diagonal near the top.  The diagonal ends with the node at the left extreme.
+// zetaBar returns the node at the right end of the bar at the top of ζ and
+// ξ, where the stroke begins.
+func zetaBar() stroke.Node { return turnTop(n(350, 644, -136, auto)) }
+
+// zetaHead returns the two strokes of the head of ζ: the spine, which begins
+// at the top right with a short bar running to the left and falls in one
+// arc to the left extreme (lx, ly) of the belly, and the small ear at the top
+// left, which curls round and runs into the spine near the top.  The spine
+// ends with the node at the left extreme.
 func zetaHead(c *ctx, lx, ly float64) (diag []stroke.Node, ear stroke.Stroke) {
-	diag = []stroke.Node{
-		turnTop(n(350, 664, -136, auto)),
-		n(205, 540, -132, auto),
-		n(98, 395, -108, auto),
-		n(lx, ly, -90, auto),
-	}
-	ear = zetaEar(262, 584, -30, auto)
-	return diag, ear
+	b := zetaBar()
+	diag = dgArc(b.P.X, b.P.Y, lx-b.P.X, ly-b.P.Y, b.Dir, -90, true)
+	return diag, zetaEar(c, diag, -25, auto)
 }
 
 // ζ: the head and the outstroke.
@@ -53,21 +53,26 @@ func zeta(c *ctx) letter {
 	nodes, ear := zetaHead(c, lx, ly)
 	nodes = append(nodes, outstroke(c, lx, ly)...)
 	return letter{adv: outRight + penWidth(pen, -90)/2 + 20, strokes: []stroke.Stroke{
-		{Nodes: nodes, Start: cut, End: cut},
+		{Nodes: nodes, Start: cut, End: outEnd},
 		ear,
 	}}
 }
 
-// zetaEar returns the ear at the top left of ζ and ξ, which ends hidden in
-// the diagonal at (endX, endY) with the thickness endW.
-func zetaEar(endX, endY, endDir, endW float64) stroke.Stroke {
-	ex, ey, ea, eb := 140.0, 650.0, 62.0, 62.0
+// zetaEar returns the ear at the top left of ζ and ξ: a small hook which
+// begins at its left, cut nearly level, runs down and along its bottom, and
+// ends hidden in the stroke whose centre line has the nodes host, a little
+// below the first node of the host, travelling in the direction endDir, with
+// the thickness endW.
+func zetaEar(c *ctx, host []stroke.Node, endDir, endW float64) stroke.Stroke {
+	r := c.inner(62)
+	ex, ey := 140.0, 590+r // the bottom of the hook stays above the bar
+	bottom := turnTop(stroke.EllipseNode(ex, ey, r, r, 0, true))
+	endY := host[0].P.Y - 30 // close to the beginning of the host
 	return stroke.Stroke{
 		Nodes: []stroke.Node{
-			turnTop(stroke.EllipseAt(ex, ey, ea, eb, 125, true)),
-			turnTop(stroke.EllipseAt(ex, ey, ea, eb, 200, true)),
-			turnTop(stroke.EllipseNode(ex, ey, ea, eb, 0, true)),
-			turnTop(n(endX, endY, endDir, endW)),
+			turnTop(stroke.EllipseAt(ex, ey, r, r, 170, true)),
+			bottom,
+			n(stroke.CentreX(host, endY), endY, endDir, endW),
 		},
 		Start: cut, End: hidden,
 	}

@@ -27,4 +27,4 @@ caps-up underscore 500 M 0 -140 L 500 -140 L 500 -94 L 0 -94 Z
 caps-down underscore 500 M 0 -140 L 500 -140 L 500 -94 L 0 -94 Z
 punct-up underscore 500 M 0 -148 L 500 -148 L 500 -94 L 0 -94 Z
 punct-down underscore 500 M 0 -134 L 500 -134 L 500 -94 L 0 -94 Z
-bold underscore 500 M 0 -156 L 500 -156 L 500 -94 L 0 -94 Z
+bold underscore 500 M 0 -167 L 500 -167 L 500 -94 L 0 -94 Z

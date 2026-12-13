@@ -95,6 +95,11 @@ func drawCapGChain(p design.Params) chain {
 
 	hr := capHeadRight(p, xR, top, g.GSerifRight)
 	hl := capHeadLeft(p, xL, top, g.GSerifLeft)
+	// A stem which reaches the bottom of the counter meets it there.
+	var counter chain
+	if tL < 1 {
+		counter = chain{curveSeg(qi.sub(tL, 1))}
+	}
 	return join(
 		capRoundLeft(f),
 		chain{curveSeg(foot)},
@@ -103,7 +108,7 @@ func drawCapGChain(p design.Params) chain {
 		lineChain(bracket, ramp.P0),
 		chain{curveSeg(ramp)},
 		splitAtExtrema(blend.sub(u, 1)),
-		chain{curveSeg(qi.sub(tL, 1))},
+		counter,
 		capRoundLeftInner(f),
 		capUpperBeakEased(capGRaised(p), f),
 	)

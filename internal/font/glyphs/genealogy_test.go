@@ -149,7 +149,7 @@ func TestMarriedAndDivorced(t *testing.T) {
 		t.Run(np.name, func(t *testing.T) {
 			t.Parallel()
 			p := np.params
-			rule, axis := p.Punct.MathThick, p.Punct.MathAxis
+			rule, axis := p.Punct.LightThick, p.Punct.MathAxis
 
 			m, _ := cachedOutline(np, "uni26AD")
 			x0, y0, x1, y1 := m.BBox()
@@ -212,7 +212,7 @@ func TestLeaf(t *testing.T) {
 		t.Run(np.name, func(t *testing.T) {
 			t.Parallel()
 			path, _ := cachedOutline(np, "leaf")
-			stroke := math.Round(leafStroke * np.params.Punct.MathThick)
+			stroke := math.Round(leafStroke * np.params.Punct.LightThick)
 			if outer, inner := contourKinds(path); outer != 1 || inner != 6 {
 				t.Fatalf("the leaf has %d outer contours and %d counters, want 1 and 6", outer, inner)
 			}

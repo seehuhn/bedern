@@ -14,7 +14,7 @@ import (
 // The leaf.
 //
 // The leaf is drawn in outline with a stroke of leafStroke strokes of the
-// mathematical signs (Punct.MathThick).  Its edge is two equal arcs between
+// light signs (Punct.LightThick).  Its edge is two equal arcs between
 // a tip at the lower left and a tip at the upper right, one on each side of
 // the line through the tips, each a cubic curve which leaves that line by
 // leafTip degrees at both tips.  The inner edge runs at the distance of the
@@ -103,12 +103,19 @@ func (e leafEdge) inner(d float64, a, u outline.Point) chain {
 
 // leaf draws the leaf.
 func leaf(p design.Params) (outline.Path, float64) {
-	t := math.Round(leafStroke * p.Punct.MathThick)
-	beta, phi := degrees(leafLean), degrees(leafTip)
+	return placeInk(Leaf(p, leafLength, leafLean), design.PunctSides{Left: leafSide, Right: leafSide})
+}
+
+// Leaf returns the outline of the leaf with its tips at the distance length
+// from its middle, on a midrib which rises by lean degrees, and its lowest
+// ink at leafBottom.
+func Leaf(p design.Params, length, lean float64) outline.Path {
+	t := math.Round(leafStroke * p.Punct.LightThick)
+	beta, phi := degrees(lean), degrees(leafTip)
 	u := dirOf(beta)
-	a, b := xy(-leafLength*u.X, -leafLength*u.Y), xy(leafLength*u.X, leafLength*u.Y)
+	a, b := xy(-length*u.X, -length*u.Y), xy(length*u.X, length*u.Y)
 	// The handle with which a cubic curve bulges leafBulge tips.
-	k := leafBulge * leafLength / (0.75 * math.Sin(phi))
+	k := leafBulge * length / (0.75 * math.Sin(phi))
 	arc := func(sign float64) cubic {
 		d0, d1 := dirOf(beta+sign*phi), dirOf(beta-sign*phi)
 		return cubic{a, xy(a.X+k*d0.X, a.Y+k*d0.Y), xy(b.X-k*d1.X, b.Y-k*d1.Y), b}
@@ -127,7 +134,7 @@ func leaf(p design.Params) (outline.Path, float64) {
 	in := join(inUpper, inLower)
 
 	// The midrib ends between the tips of the inner and the outer edge.
-	rib := leafLength - leafRib*t/math.Sin(phi)
+	rib := length - leafRib*t/math.Sin(phi)
 	parts := []chain{outer, in,
 		taperBar(xy(-rib*u.X, -rib*u.Y), xy(rib*u.X, rib*u.Y), t)}
 
@@ -135,7 +142,7 @@ func leaf(p design.Params) (outline.Path, float64) {
 	// of the stroke of the edge.
 	slope := math.Tan(beta)
 	for _, f := range []float64{leafVeinA, leafVeinC} {
-		x := f * leafLength * u.X
+		x := f * length * u.X
 		top := func(x float64) float64 {
 			s := upper.find(0, 1, func(s float64) float64 {
 				q, _, _ := upper.inset(s, t/2)
@@ -149,7 +156,7 @@ func leaf(p design.Params) (outline.Path, float64) {
 			xy(x0, x0*slope), xy(x1, x1*slope), xy(x1, top(x1)), xy(x0, top(x0))}))
 	}
 	for _, f := range []float64{leafVeinB, leafVeinD} {
-		y := f * leafLength * u.Y
+		y := f * length * u.Y
 		right := func(y float64) float64 {
 			s := lower.find(0, 1, func(s float64) float64 {
 				q, _, _ := lower.inset(s, t/2)
@@ -164,6 +171,5 @@ func leaf(p design.Params) (outline.Path, float64) {
 	}
 	path := chainsPath(union(parts...)...)
 	_, bottom, _, _ := path.BBox()
-	path = shiftInk(path, 0, math.Round(leafBottom-bottom))
-	return placeInk(path, design.PunctSides{Left: leafSide, Right: leafSide})
+	return shiftInk(path, 0, math.Round(leafBottom-bottom))
 }

@@ -27,4 +27,4 @@ caps-up uni202F 162
 caps-down uni202F 162
 punct-up uni202F 162
 punct-down uni202F 162
-bold uni202F 162
+bold uni202F 179

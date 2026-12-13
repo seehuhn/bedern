@@ -81,7 +81,7 @@ var judgedFindings = map[string][]judged{
 	},
 	"Y":          {{Kind: fair.Wiggle, X: 290, Y: 635, Dir: 68, Defect: true, Reason: "the curvature of the bracket of the left head serif dips between the roman's node with the short handle and the flat of the serif, as on V"}},
 	"R":          {{Kind: fair.Kink, X: 437, Y: 67, Dir: -67, Defect: true, Reason: "the rounding turns the handle of 5 units where the bracket of the left foot serif of the leg leaves the straight leg by 1.6 degrees"}},
-	"registered": {{Kind: fair.Jump, X: 519, Y: 191, Dir: 114, Defect: true, Reason: "a finding of the R drawn with heavier strokes and scaled, as in the roman: the curvature of the round of the bowl jumps to the straight edge of the leg where the joins are made for the strokes of the full size; the windows of the analysis are scaled with the letter"}},
+	"registered": {{Kind: fair.Short, X: 159, Y: 154, Dir: -108, Reason: "the foot serif of the sheared R meets the ring: the union of the two leaves a short edge of the ring between the serif and the ring's curve"}, {Kind: fair.Jump, X: 519, Y: 191, Dir: 114, Defect: true, Reason: "a finding of the R drawn with heavier strokes and scaled, as in the roman: the curvature of the round of the bowl jumps to the straight edge of the leg where the joins are made for the strokes of the full size; the windows of the analysis are scaled with the letter"}},
 	"five":       {{Kind: fair.Short, X: 105, Y: 375, Dir: -53, Defect: true, Reason: "the short round of the inner corner where the stem meets the bowl, the defect of the roman at that place (short 99 402 and jump 107 371 in its baseline)"}},
 	"three": {
 		{Kind: fair.Short, X: 166, Y: 608, Dir: 36, Defect: true, Reason: "a curve of 12 units in the neck of the upper ball, which the deformation that keeps the ball a circle leaves between two nodes"},
@@ -281,7 +281,7 @@ func inherited(g *Glyph, f fair.Finding) bool {
 				continue
 			}
 			es, err := fair.ParseBaseline(r)
-			r.Close()
+			_ = r.Close()
 			if err == nil {
 				romanBaseline[n] = es
 			}

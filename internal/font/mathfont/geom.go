@@ -6,6 +6,7 @@ package mathfont
 import (
 	"math"
 
+	"seehuhn.de/go/bedern/internal/font/glyphs"
 	"seehuhn.de/go/bedern/internal/outline"
 )
 
@@ -112,8 +113,26 @@ func withSides(p outline.Path, left, right float64) (outline.Path, float64) {
 	return shifted(p, dx, 0), math.Round(x1 + dx + right)
 }
 
-// contours returns the path of the contours.
-func contours(cs ...outline.Contour) outline.Path { return outline.Path(cs) }
+// joinMerged returns the contours of the paths in one path, or, where the
+// parts of the paths overlap, the outline of their union, so that no contour
+// overlaps another.
+func joinMerged(ps ...outline.Path) outline.Path {
+	j := join(ps...)
+	if u := glyphs.Union(ps...); math.Abs(pathArea(u)) < math.Abs(pathArea(j))-1 {
+		return u
+	}
+	return j
+}
+
+// pathArea returns the signed area of the contours of the path, counted twice
+// where they overlap.
+func pathArea(p outline.Path) float64 {
+	var a float64
+	for _, c := range p {
+		a += c.SignedArea()
+	}
+	return a
+}
 
 // join returns the contours of the paths in one path.
 func join(ps ...outline.Path) outline.Path {

@@ -99,23 +99,64 @@ func discount(p design.Params) (outline.Path, float64) {
 // angles, and four dots of the shape of the full stop which touch the sides
 // of the square at their middles.  A dot has the diameter of the full stop
 // or, where that is less, refMarkDot of the width of the square.
+//
+// Where a heavier stroke leaves the dots nearer to the bars than those of
+// the regular are, in strokes, the dots shrink, and where that would make
+// them less than refMarkDotLeast of the full stop, the bars have the light
+// stroke of the other signs; the square keeps its size.
 func referenceMark(p design.Params) (outline.Path, float64) {
+	reg := design.Regular()
+	rp, _ := referenceMarkOf(reg, 0)
+	return referenceMarkOf(p, pathsDistance(rp[1:2], rp[:1], 1000)/reg.Punct.MathThick)
+}
+
+// referenceMarkOf draws ※ with the dots at least share strokes from the bars.
+func referenceMarkOf(p design.Params, share float64) (outline.Path, float64) {
 	q := p.Punct
 	w := math.Round(refMarkSize * p.XHeight)
-	l := w*math.Sqrt2 - q.MathThick
 	ay := q.MathAxis
-	bar := func(a float64) chain {
-		d := outline.Point{X: math.Cos(a) * l / 2, Y: math.Sin(a) * l / 2}
-		return taperBar(outline.Point{X: -d.X, Y: ay - d.Y}, outline.Point{X: d.X, Y: ay + d.Y}, q.MathThick)
+	draw := func(t, r, d float64) outline.Path {
+		l := w*math.Sqrt2 - t
+		bar := func(a float64) chain {
+			d := outline.Point{X: math.Cos(a) * l / 2, Y: math.Sin(a) * l / 2}
+			return taperBar(outline.Point{X: -d.X, Y: ay - d.Y}, outline.Point{X: d.X, Y: ay + d.Y}, t)
+		}
+		path := chainsPath(union(bar(math.Pi/4), bar(3*math.Pi/4))...)
+		for _, c := range [][2]float64{{d, 0}, {0, d}, {-d, 0}, {0, -d}} {
+			superEllipse(&path, c[0]-r, ay+c[1]-r, c[0]+r, ay+c[1]+r, p.DotSuperness, true)
+		}
+		return path
 	}
-	path := chainsPath(union(bar(math.Pi/4), bar(3*math.Pi/4))...)
-	r := math.Min(p.DotDiameter, math.Round(refMarkDot*w)) / 2
-	d := w/2 - r
-	for _, c := range [][2]float64{{d, 0}, {0, d}, {-d, 0}, {0, -d}} {
-		superEllipse(&path, c[0]-r, ay+c[1]-r, c[0]+r, ay+c[1]+r, p.DotSuperness, true)
+	white := func(path outline.Path, t float64) bool {
+		return pathsDistance(path[1:2], path[:1], 1000) >= share*t-0.5
 	}
+	// The dots touch the sides of the square, where they are farthest from
+	// the bars.  A dot shrinks until the white to the bars, in strokes, is
+	// that of the regular; if that makes it less than refMarkDotLeast of the
+	// full stop, the bars take the light stroke, and the dot shrinks to the
+	// same white or to that least size.
+	least := math.Round(refMarkDotLeast*p.DotDiameter) / 2
+	fit := func(t float64) (outline.Path, float64) {
+		r := math.Min(p.DotDiameter, math.Round(refMarkDot*w)) / 2
+		path := draw(t, r, w/2-r)
+		for r > least && !white(path, t) {
+			r--
+			path = draw(t, r, w/2-r)
+		}
+		return path, r
+	}
+	t := q.MathThick
+	path, _ := fit(t)
+	if !white(path, t) && q.LightThick > 0 && q.LightThick < t {
+		path, _ = fit(q.LightThick)
+	}
+
 	return placeInk(path, design.PunctSides{Left: refMarkSide, Right: refMarkSide})
 }
+
+// refMarkDotLeast is the least size of a dot of ※ over the full stop before
+// the bars take the light stroke.
+const refMarkDotLeast = 0.75
 
 // pilcrowAlt draws the pilcrow with one stem: a stem pilcrowAltStem stems
 // wide from the top of the pilcrow to its foot, with the foot serifs of the

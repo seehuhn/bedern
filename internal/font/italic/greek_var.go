@@ -8,28 +8,8 @@ import "seehuhn.de/go/bedern/internal/stroke"
 // The variant forms ϖ and ϑ.
 
 func init() {
-	// The ω of ϖ, moved to the right by PiVarOver, has the tips of ω.
-	for _, e := range intendedFindings["omega"] {
-		e.X += defaultGreek().PiVarOver
-		intendedFindings["piVar"] = append(intendedFindings["piVar"], e)
-	}
-	addGreek("piVar", 'ϖ', piVar)
+	addGreek("piVar", 'ϖ', greekC(varpiC, "round", "round"))
 	addGreek("thetaVar", 'ϑ', thetaVar)
-}
-
-// piVar draws ϖ: the ω, a little lower, under the bar of π, which runs from
-// left of its left side to right of its right side; the tips of the ω end
-// inside the bar.
-func piVar(p Params) letter {
-	l := omega(p)
-	x0 := p.SideRoundLeft - p.Gk.PiVarOver
-	x1 := p.SideRoundLeft + p.Gk.OmegaWidth + p.Gk.PiVarOver
-	for i := range l.strokes {
-		l.strokes[i] = moved(l.strokes[i], p.Gk.PiVarOver)
-	}
-	l.strokes = append(l.strokes, moved(p.greekBar(x0, x1), p.Gk.PiVarOver))
-	l.advance = x1 + p.Gk.PiVarOver + p.SideRoundRight
-	return l
 }
 
 // thetaVar draws ϑ, the cursive theta: one stroke of the pen which begins
@@ -60,6 +40,3 @@ func thetaVar(p Params) letter {
 	)
 	return letter{strokes: []stroke.Stroke{s}, advance: r + p.Gk.ThetaVarEnd + p.SideRoundRight}
 }
-
-// The proportions of ϖ and ϑ, in the upright description.
-const ()

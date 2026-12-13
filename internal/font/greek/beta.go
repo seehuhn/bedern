@@ -29,9 +29,11 @@ func beta(c *ctx) letter {
 	lb := (ltop - yb) / 2
 	lcy := yb + lb
 	lcx := sx + 2 + la
-	foot := n(sx-6, c.desc+6, 90, 66)
-	tipw := n(152, wy+12, 174, auto)
-	tipw.W = 60
+	foot := n(sx-6, c.desc+3, 90, c.width(66))
+	// the hook comes left along the bottom of the upper bowl and dips a
+	// little at its end, clear of the stem
+	tipw := n(140, ucy-ub-12, 200, c.width(40))
+	tipw.DW = 0
 	up := []stroke.Node{
 		foot,
 		n(sx-1, 40, 90, auto),
@@ -45,8 +47,9 @@ func beta(c *ctx) letter {
 		stroke.EllipseAt(lcx, lcy, la, lb, 62, false),
 		stroke.EllipseNode(lcx, lcy, la, lb, -90, false),
 		stroke.EllipseNode(lcx, lcy, la, lb, 180, false),
-		stroke.EllipseAt(lcx, lcy, la, lb, 206, false),
+		stroke.EllipseAt(lcx, lcy, la, lb, 200, false),
 	}
+	low[len(low)-1].W = c.width(24) // thin, so that the hidden end stays inside the stem
 	return letter{adv: lcx + la + penWidth(pen, 90)/2 + 20, strokes: []stroke.Stroke{
 		{Nodes: up, Start: stroke.End{Kind: stroke.Cut, Line: true, Angle: 6}, End: cut},
 		{Nodes: low, Start: hidden, End: hidden},

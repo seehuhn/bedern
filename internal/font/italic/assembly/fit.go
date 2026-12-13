@@ -117,7 +117,7 @@ var boldLike = map[string][2]string{
 	"ae": {"a", "e"}, "dcroat": {"d", "d"}, "dotlessi": {"i", "i"}, "eng": {"n", "n"},
 	"eth": {"o", "o"}, "f_b": {"f", "b"}, "f_h": {"f", "h"}, "f_k": {"f", "k"},
 	"ff": {"f", "f"}, "ffl": {"f", "l"}, "fl": {"f", "l"}, "hbar": {"h", "h"},
-	"ij": {"i", "j"}, "kgreenlandic": {"k", "k"}, "ldot": {"l", ""}, "longs": {"f", "f"},
+	"ij": {"i", "j"}, "kgreenlandic": {"k", "k"}, "longs": {"f", "f"},
 	"lslash": {"l", "l"}, "mu": {"u", "u"}, "oe": {"o", "e"}, "oslash": {"o", "o"},
 	"tbar": {"t", "t"}, "thorn": {"p", "p"}, "uni0237": {"j", "j"},
 }

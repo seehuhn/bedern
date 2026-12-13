@@ -35,9 +35,8 @@ func TestArrows(t *testing.T) {
 			if ladv != adv || !samePath(left, mirrorInk(right, adv/2)) {
 				t.Error("the arrow to the left is not the mirror image of the arrow to the right")
 			}
-			_, em := cachedOutline(np, "emdash")
-			if adv != em {
-				t.Errorf("the level arrows have the advance %v, and the em dash %v", adv, em)
+			if w := adv - 2*q.MathSide; math.Abs(w-arrowInk) > 0.01 {
+				t.Errorf("the level arrows have the advance %v, which leaves %v of ink with the sides of the signs, want %v", adv, w, arrowInk)
 			}
 
 			x0, y0, x1, y1 := right.BBox()
@@ -71,10 +70,9 @@ func TestArrows(t *testing.T) {
 				break
 			}
 
-			_, zero := cachedOutline(np, "zero")
 			ux0, uy0, ux1, uy1 := up.BBox()
-			if uadv != zero || dadv != zero {
-				t.Errorf("the upright arrows have the advances %v and %v, and the figures %v", uadv, dadv, zero)
+			if want := ux1 - ux0 + 2*q.MathSide; math.Abs(uadv-want) > 1 || math.Abs(dadv-want) > 1 {
+				t.Errorf("the upright arrows have the advances %v and %v, want %v: the ink with the sides of the signs", uadv, dadv, want)
 			}
 			if math.Abs((uy1-uy0)-(x1-x0)) > 0.01 {
 				t.Errorf("the arrow up is %v long, and the arrow to the right %v", uy1-uy0, x1-x0)
@@ -114,8 +112,8 @@ func TestRadical(t *testing.T) {
 				t.Errorf("the bar ends at %v, and the advance is %v", x1, adv)
 			}
 			bar := vruns(path, x1-1)
-			if len(bar) != 1 || math.Abs(bar[0][1]-y1) > 0.01 || math.Abs(bar[0][1]-bar[0][0]-p.Punct.MathThick) > 0.01 {
-				t.Errorf("the bar is %v, want one run of %v below the top %v", bar, p.Punct.MathThick, y1)
+			if len(bar) != 1 || math.Abs(bar[0][1]-y1) > 0.01 || math.Abs(bar[0][1]-bar[0][0]-p.Punct.LightThick) > 0.01 {
+				t.Errorf("the bar is %v, want one run of %v below the top %v", bar, p.Punct.LightThick, y1)
 			}
 			tick := vruns(path, x0+20)
 			if len(tick) != 1 {
@@ -156,7 +154,7 @@ func TestRadical(t *testing.T) {
 			if th, lg := across(ta, tb), across(la, lb); th < 1.2*lg {
 				t.Errorf("the thick stroke is %.1f across, and the long stroke %.1f", th, lg)
 			}
-			if w := lb[0] - tb[1]; w < p.Punct.MathThick/2 {
+			if w := lb[0] - tb[1]; w < p.Punct.LightThick/2 {
 				t.Errorf("the white between the thick and the long stroke is %.1f at %v", w, yb)
 			}
 		})
@@ -164,19 +162,22 @@ func TestRadical(t *testing.T) {
 }
 
 // TestCentredAsterisk asks, in every parameter set, that the centred asterisk
-// is the asterisk moved down, with its advance, and that the middle of its
-// ink lies on the maths axis within a unit.
+// has the side spaces of the asterisk and is smaller than it, and that the
+// middle of its ink lies on the maths axis within a unit.
 func TestCentredAsterisk(t *testing.T) {
 	t.Parallel()
 	for _, np := range allParams() {
 		t.Run(np.name, func(t *testing.T) {
 			t.Parallel()
-			ast, adv := cachedOutline(np, "asterisk")
+			ast, _ := cachedOutline(np, "asterisk")
 			path, madv := cachedOutline(np, "asteriskmath")
-			_, y0, _, y1 := path.BBox()
-			_, a0, _, _ := ast.BBox()
-			if madv != adv || !samePath(path, shiftInk(ast, 0, y0-a0)) {
-				t.Error("the centred asterisk is not the asterisk moved down")
+			x0, y0, x1, y1 := path.BBox()
+			_, a0, _, a1 := ast.BBox()
+			if s := np.params.Punct.Asterisk; math.Abs(x0-s.Left) > 1 || math.Abs(madv-x1-s.Right) > 1 {
+				t.Errorf("the centred asterisk has the sides %v and %v, want %v and %v", x0, madv-x1, s.Left, s.Right)
+			}
+			if y1-y0 >= a1-a0 {
+				t.Error("the centred asterisk is not smaller than the asterisk")
 			}
 			if axis := np.params.Punct.MathAxis; math.Abs((y0+y1)/2-axis) > 1 {
 				t.Errorf("the middle of the centred asterisk is at %v, and the axis at %v", (y0+y1)/2, axis)

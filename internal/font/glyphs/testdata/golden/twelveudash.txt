@@ -27,4 +27,4 @@ caps-up twelveudash 653 M 20 224 L 633 224 L 633 276 L 20 276 Z
 caps-down twelveudash 653 M 20 224 L 633 224 L 633 276 L 20 276 Z
 punct-up twelveudash 653 M 20 223 L 633 223 L 633 277 L 20 277 Z
 punct-down twelveudash 653 M 20 230 L 633 230 L 633 270 L 20 270 Z
-bold twelveudash 653 M 20 215 L 633 215 L 633 285 L 20 285 Z
+bold twelveudash 653 M 20 209 L 633 209 L 633 291 L 20 291 Z

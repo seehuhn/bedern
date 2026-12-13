@@ -75,7 +75,7 @@ func TestLackingRanges(t *testing.T) {
 	if err := WriteLacking(&buf, gs, known); err != nil {
 		t.Fatal(err)
 	}
-	for _, want := range []string{`\def\BedernMathLackedAlphabets{cal/latin,scr/latin,bfcal,`, `"2200-"2201`, `\setBedernMathSecond`} {
+	for _, want := range []string{`\def\BedernMathLackedAlphabets{cal/latin,scr/latin,bfcal/latin,`, `"2200-"2201`, `\setBedernMathSecond`} {
 		if !strings.Contains(buf.String(), want) {
 			t.Errorf("the file lacks %q:\n%s", want, buf.String())
 		}
@@ -112,8 +112,8 @@ func TestLackingRangesOfTheFont(t *testing.T) {
 	}
 	for _, name := range lackedAlphabets {
 		for _, a := range alphabets {
-			if a.name == name {
-				t.Errorf("the font has the alphabet %s whole, and the list names it as lacking", name)
+			if a.name == name || strings.HasPrefix(a.name, name+"/") {
+				t.Errorf("the font has the alphabet %s, and the list names %s as lacking", a.name, name)
 			}
 		}
 	}

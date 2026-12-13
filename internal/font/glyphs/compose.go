@@ -269,6 +269,7 @@ var combiningList = []struct {
 	{"uni0326", '̦', markCommaBelow},
 	{"uni0327", '̧', markCedilla},
 	{"uni0328", '̨', markOgonek},
+	{"uni0332", '\u0332', markLowLine},
 }
 
 // composites holds the composed letters by name.
@@ -417,7 +418,7 @@ func (c *composite) place(p design.Params, base outline.Path) (dx, dy float64, f
 			x = lowestX(base)
 		}
 		return math.Round(x), math.Round(lowestInk(base, x)), formLower
-	case markCommaBelow, markDotBelow:
+	case markCommaBelow, markDotBelow, markLowLine:
 		return math.Round(bottomX(p, c.base, base)), 0, formLower
 	}
 	x := topX(p, c.base, base)
@@ -728,7 +729,7 @@ func combiningKind(name string) (markKind, bool) {
 // anchorClass returns the anchor of the base to which a mark is attached.
 func anchorClass(k markKind) string {
 	switch k {
-	case markCedilla, markCommaBelow, markDotBelow:
+	case markCedilla, markCommaBelow, markDotBelow, markLowLine:
 		return "bottom"
 	case markOgonek:
 		return "ogonek"

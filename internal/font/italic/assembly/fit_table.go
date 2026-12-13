@@ -142,7 +142,6 @@ var fitTable = map[string]Sides{
 	"k":                   {6, -9},
 	"kgreenlandic":        {1, 20},
 	"l":                   {29, 34},
-	"ldot":                {28, -14},
 	"leaf":                {24, 24},
 	"less":                {78, 77},
 	"lira":                {-20, -49},

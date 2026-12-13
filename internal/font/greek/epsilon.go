@@ -18,15 +18,15 @@ func epsilon(c *ctx) letter {
 	yb := -c.o + penWidth(pen, 180)/2
 	lx := 20 + penWidth(pen, 90)/2
 	ua := 152.0
-	ucy := 322.0
-	ub := yt - ucy
+	ub := 0.2708 * (yt - yb)
+	ucy := yt - ub
 	ucx := lx + ua
 	la := 175.0
 	lcx := lx + la
-	lb := 108.0
+	lb := 0.2954 * (yt - yb)
 	lcy := yb + lb
 	tip := n(lx+150+96, ucy-84, 24, auto)
-	tip.W = 50
+	tip.W = c.width(50)
 	up := []stroke.Node{
 		stroke.EllipseAt(ucx, ucy, ua, ub, 26, true),
 		stroke.EllipseNode(ucx, ucy, ua, ub, 180, true),
@@ -36,15 +36,14 @@ func epsilon(c *ctx) letter {
 		tip,
 	}
 	low := []stroke.Node{
-		stroke.EllipseAt(lcx, lcy, la, lb, 124, true),
+		stroke.EllipseAt(lcx, lcy, la, lb, 128, true),
 		stroke.EllipseNode(lcx, lcy, la, lb, -90, true),
 		stroke.EllipseNode(lcx, lcy, la, lb, -45, true),
 		stroke.EllipseNode(lcx, lcy, la, lb, 0, true),
-		stroke.EllipseAt(lcx, lcy, la, lb, 337, true),
+		stroke.EllipseAt(lcx, lcy, la, lb, 332, true),
 	}
-	endV := cut
 	return letter{adv: lcx + la*0.92 + 20, strokes: []stroke.Stroke{
 		{Nodes: up, Start: stroke.End{Kind: stroke.Cut, Line: true, Angle: 78}, End: cut},
-		{Nodes: low, Start: hidden, End: endV},
+		{Nodes: low, Start: hidden, End: stroke.End{Kind: stroke.Cut, Line: true, Angle: 105}},
 	}}
 }

@@ -27,4 +27,4 @@ caps-up emdash 980 M 20 224 L 960 224 L 960 276 L 20 276 Z
 caps-down emdash 980 M 20 224 L 960 224 L 960 276 L 20 276 Z
 punct-up emdash 980 M 20 223 L 960 223 L 960 277 L 20 277 Z
 punct-down emdash 980 M 20 230 L 960 230 L 960 270 L 20 270 Z
-bold emdash 980 M 20 215 L 960 215 L 960 285 L 20 285 Z
+bold emdash 980 M 20 209 L 960 209 L 960 291 L 20 291 Z

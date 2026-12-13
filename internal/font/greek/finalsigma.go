@@ -23,6 +23,6 @@ func finalsigma(c *ctx) letter {
 	}
 	nodes = append(nodes, outstroke(c, lx, cy)...)
 	return letter{adv: outRight + penWidth(pen, -90)/2 + 20, strokes: []stroke.Stroke{
-		{Nodes: nodes, Start: stroke.End{Kind: stroke.Cut, Line: true, Angle: 80}, End: cut},
+		{Nodes: nodes, Start: stroke.End{Kind: stroke.Cut, Line: true, Angle: 80}, End: outEnd},
 	}}
 }

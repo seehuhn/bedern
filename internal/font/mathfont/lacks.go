@@ -51,8 +51,8 @@ func KnownCodePoints(table io.Reader) ([]rune, error) {
 // lowercase and figures cannot be named: with bb/latin or bb/num in the
 // range \mathbb sets no double-struck letter at all.
 var lackedAlphabets = []string{
-	"cal/latin", "scr/latin", "bfcal", "bfscr", "frak", "bffrak", "tt", "sfup", "sfit",
-	"bfup", "bfit", "bfsfup", "bfsfit", "bbit",
+	"cal/latin", "scr/latin", "bfcal/latin", "bfscr/latin", "frak", "bffrak", "tt", "sfup", "sfit",
+	"bfsfup", "bfsfit", "bbit",
 }
 
 // inAlphabet holds the code points of the letters of the alphabets of

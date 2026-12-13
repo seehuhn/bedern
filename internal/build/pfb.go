@@ -48,7 +48,7 @@ func PFB(p design.Params, style design.Style, gs []glyphs.Glyph, now time.Time) 
 			FamilyName:         style.Family,
 			Weight:             weight,
 			UnderlinePosition:  funit.Float64(-120),
-			UnderlineThickness: funit.Float64(46),
+			UnderlineThickness: funit.Float64(UnderlineThickness(p, style.Bold)),
 			FontMatrix:         matrix.Matrix{scale, 0, 0, scale, 0, 0},
 		},
 		Outlines: &type1.Outlines{

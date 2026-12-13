@@ -23,8 +23,9 @@ import (
 // Side spaces follow the class of the sign.  A binary operator or a relation
 // whose ink is no wider than the plus is centred in the advance of the signs
 // of the regular (design.Params.MathAdvance); a wider one has MathSide on
-// each side.  The dots, the bars, the brackets, the primes and the
-// existential quantifier keep the side spaces of their parent.
+// each side.  The dots, the bars, the brackets and the existential
+// quantifier keep the side spaces of their parent; the primes are drawn
+// anew (primes).
 const (
 	// leqHeight is the ink height of ≤ over that of <.
 	leqHeight = 1.21
@@ -113,9 +114,9 @@ type roman struct {
 	p  design.Params
 	mu sync.Mutex
 	m  map[string]*romanGlyph
-	// nominal is the height of the delimiter whose proportions the brace
-	// takes, where it differs from the height it is drawn at (braceProportions
-	// in braces.go); zero means the height it is drawn at.
+	// nominal is the height of the delimiter whose proportions the brace of
+	// the sizes takes (mathBrace in braces.go); zero gives the brace of the
+	// regular.
 	nominal float64
 	// cell, if not nil, gives the sizes of the arrows (Upright).
 	cell *Cell
@@ -156,7 +157,11 @@ func (r *roman) get(name string) (outline.Path, float64) {
 	g.once.Do(func() {
 		switch name {
 		case "braceleft", "braceright":
-			g.path, g.adv, g.ok = mathBrace(r.p, r.nominal, name == "braceright")
+			if r.nominal != 0 {
+				g.path, g.adv, g.ok = mathBrace(r.p, r.nominal, name == "braceright")
+				break
+			}
+			fallthrough
 		default:
 			g.path, g.adv, g.ok = glyphs.Outline(name, r.p)
 		}
@@ -187,6 +192,8 @@ var derivations = []derivation{
 	{"uni2219", 0x2219, Bin, "bullet", copyOf("bullet")},
 	{"uni22C5", 0x22C5, Bin, "periodcentered", copyOf("periodcentered")},
 	{"uni2213", 0x2213, Bin, "plusminus", minusplus},
+	{"minute", 0x2032, Ord, "minute", primes(1)},
+	{"second", 0x2033, Ord, "second", primes(2)},
 	{"uni2034", 0x2034, Ord, "second", primes(3)},
 	{"uni2057", 0x2057, Ord, "second", primes(4)},
 	{"uni22EF", 0x22EF, Ord, "ellipsis", cdots},
@@ -263,17 +270,36 @@ func minusplus(r *roman) (outline.Path, float64) {
 	return turned(path, (x0+x1)/2, (y0+y1)/2), adv
 }
 
-// primes returns the construction of n primes: the prime repeated with the
-// pitch of the double prime, with the side spaces of the prime.
+// The primes are drawn for the superscript, in which TeX sets them at the
+// size of the script style: a prime is a tapered bar, leaning primeLean
+// degrees to the right, from primeFoot to primeTop, as wide at the top as the
+// stem of the maths italic and at the foot as its thin stroke, both in the
+// superscript, with primeSpace on each side.  Two or more primes are the one
+// repeated with the pitch of its advance, as \prime\prime sets them under
+// pdfLaTeX.
+const (
+	primeFoot  = 90.0
+	primeTop   = 550.0
+	primeLean  = 22.0
+	primeSpace = 30.0
+)
+
+// primes returns the construction of n primes.
 func primes(n int) func(r *roman) (outline.Path, float64) {
 	return func(r *roman) (outline.Path, float64) {
-		one, adv := r.get("minute")
-		x0, _, x1, _ := bbox(one)
+		lo := italicSetOf(r.p).asm.Lower
+		scale := float64(Constants(r.p).ScriptPercentScaleDown) / 100
+		wt, wb := lo.Stem/scale, lo.Thin/scale
+		lean := math.Tan(primeLean*math.Pi/180) * (primeTop - primeFoot)
+		one, adv := withSides(outline.Path{polygon(
+			pt(-wb/2, primeFoot), pt(wb/2, primeFoot),
+			pt(lean+wt/2, primeTop), pt(lean-wt/2, primeTop))}, primeSpace, primeSpace)
+		adv = math.Round(adv)
 		var path outline.Path
 		for i := range n {
-			path = join(path, shifted(one, float64(i)*r.p.Punct.StraightPitch, 0))
+			path = join(path, shifted(one, float64(i)*adv, 0))
 		}
-		return withSides(path, x0, adv-x1)
+		return path, float64(n) * adv
 	}
 }
 
@@ -315,12 +341,13 @@ func ddots(up bool) func(r *roman) (outline.Path, float64) {
 }
 
 // bars returns two vertical bars with the white gap between them, with the
-// side spaces of the bar.
+// side spaces of the bar.  The second bar is the first moved by a whole
+// number of units, so that both round to the same stroke.
 func bars(gap float64) func(r *roman) (outline.Path, float64) {
 	return func(r *roman) (outline.Path, float64) {
 		one, adv := r.get("bar")
 		x0, _, x1, _ := bbox(one)
-		path := join(one, shifted(one, x1-x0+gap, 0))
+		path := join(one, shifted(one, math.Round(x1-x0+gap), 0))
 		return withSides(path, x0, adv-x1)
 	}
 }

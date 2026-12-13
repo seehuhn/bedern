@@ -9,7 +9,7 @@ import (
 	"seehuhn.de/go/bedern/internal/stroke"
 )
 
-// The Greek letters of a bowl with a bar or a stem: θ, ϕ, ρ and α.
+// The Greek letters of a bowl with a bar or a stem: θ and ϕ.
 
 func init() {
 	addGreek("theta", 'θ', theta)
@@ -55,9 +55,6 @@ func phiStroked(p Params) letter {
 		advance: r + p.SideRoundRight,
 	}
 }
-
-// The proportions of θ, ϕ, ρ and α, in the upright description.
-const ()
 
 // cosd and sind return the cosine and the sine of an angle in degrees.
 func cosd(a float64) float64 { return math.Cos(a * math.Pi / 180) }

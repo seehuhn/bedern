@@ -160,6 +160,13 @@ var glyphTable = sync.OnceValue(func() []nameRune {
 	return out
 })
 
+// isEmptySegment says whether the segment, which starts at the point at, has
+// no length: a line which ends where it starts, or a curve of which all four
+// points agree.
+func isEmptySegment(s outline.Segment, at outline.Point) bool {
+	return s.P3 == at && (!s.IsCurve || s.P1 == at && s.P2 == at)
+}
+
 // Font assembles the maths font of the given style (Style or BoldStyle)
 // from the glyphs.  The time is used for the creation and modification
 // dates.
@@ -181,6 +188,7 @@ func Font(p design.Params, style design.Style, gs []Glyph, now time.Time) (*sfnt
 	cm := cmap.Format12{}
 	cm4 := cmap.Format4{}
 	id := map[string]glyph.ID{}
+	gs, marks := withMarks(gs)
 	info := &mathtable.Info{
 		Constants:           Constants(p),
 		ItalicsCorrection:   map[glyph.ID]mathtable.Value{},
@@ -200,7 +208,12 @@ func Font(p design.Params, style design.Style, gs []Glyph, now time.Time) (*sfnt
 		cg := cff.NewGlyph(g.Name, g.Advance)
 		for _, c := range path {
 			cg.MoveTo(c.Start.X, c.Start.Y)
+			at := c.Start
 			for _, s := range c.Segs {
+				if isEmptySegment(s, at) {
+					continue
+				}
+				at = s.P3
 				if s.IsCurve {
 					cg.CurveTo(s.P1.X, s.P1.Y, s.P2.X, s.P2.Y, s.P3.X, s.P3.Y)
 				} else {
@@ -237,7 +250,12 @@ func Font(p design.Params, style design.Style, gs []Glyph, now time.Time) (*sfnt
 			continue
 		}
 		c := &mathtable.Construction{}
-		for _, n := range append([]string{g.Name}, g.Variants...) {
+		names := append([]string{g.Name}, g.Variants...)
+		if _, ok := marks[g.Name]; ok {
+			// A mark starts with the wide glyph it stands for.
+			names = g.Variants
+		}
+		for _, n := range names {
 			v, ok := id[n]
 			if !ok {
 				return nil, fmt.Errorf("mathfont: no glyph %s", n)
@@ -302,7 +320,7 @@ func Font(p design.Params, style design.Style, gs []Glyph, now time.Time) (*sfnt
 		FontMatrix: matrix.Matrix{scale, 0, 0, scale, 0, 0},
 
 		UnderlinePosition:  -120,
-		UnderlineThickness: 46,
+		UnderlineThickness: funit.Float64(build.UnderlineThickness(p, style.Bold)),
 
 		Ascent:      funit.Int16(p.TypoAscender),
 		Descent:     funit.Int16(p.TypoDescender),
@@ -346,6 +364,7 @@ func Font(p design.Params, style design.Style, gs []Glyph, now time.Time) (*sfnt
 	font.UnicodeRange.Set(os2.UnicodeRangeBit(38))
 	font.UnicodeRange.Set(os2.UnicodeRangeBit(39))
 	font.Gsub = gsubInfo(id)
+	font.Gdef = markClasses(gs, marks)
 	return font, nil
 }
 

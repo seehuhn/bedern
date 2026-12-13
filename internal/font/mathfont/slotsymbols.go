@@ -467,7 +467,7 @@ func halfRingRight(r *roman) (outline.Path, float64) {
 
 // backprime draws ‵: the prime mirrored, with its side spaces exchanged.
 func backprime(r *roman) (outline.Path, float64) {
-	path, adv := r.get("minute")
+	path, adv := primes(1)(r)
 	x0, _, x1, _ := path.BBox()
 	return withSides(mirroredX(path, 0), adv-x1, x0)
 }

@@ -12,7 +12,7 @@ import (
 // stay circles: the dots and the heads of the comma and the quotes, and the
 // ball of the question mark.
 func punctDots(rp design.Params) []float64 {
-	return []float64{rp.Punct.CommaHead, rp.BallDiameter}
+	return []float64{rp.DotDiameter, rp.Punct.CommaHead, rp.BallDiameter}
 }
 
 // The signs.  Sloped from the roman, their rounds turned and their dots
@@ -58,14 +58,6 @@ func init() {
 	for _, g := range upright {
 		sources[g.name] = source{r: g.r, upright: true}
 	}
-}
-
-// signDots returns the diameters of the round parts of the further
-// punctuation which stay circles: the dot of the full stop, which the
-// inverted marks, the ellipsis and the middle dot use, the heads of the low
-// quotes and the ball of the inverted question mark.
-func signDots(rp design.Params) []float64 {
-	return append([]float64{rp.DotDiameter}, punctDots(rp)...)
 }
 
 // bulletDots returns the diameter of the bullet, which is one circle.
@@ -163,7 +155,7 @@ func init() {
 		{"quotesinglbase", '‚'}, {"quotedblbase", '„'}, {"ellipsis", '…'}, {"periodcentered", '·'},
 		{"exclamdown", '¡'}, {"questiondown", '¿'},
 	} {
-		sources[g.name] = source{r: g.r, dots: signDots}
+		sources[g.name] = source{r: g.r, dots: punctDots}
 	}
 	sources["bullet"] = source{r: '•', dots: bulletDots}
 	for _, g := range []struct {
@@ -183,8 +175,8 @@ func init() {
 		sources[n] = src
 	}
 	sources["perthousand"] = source{r: '‰', rounds: allCounters("perthousand")}
-	sources["copyright"] = source{r: '©'}
-	sources["registered"] = source{r: '®', rounds: letterCounters("registered")}
+	sources["copyright"] = source{r: '©', rings: true}
+	sources["registered"] = source{r: '®', rounds: letterCounters("registered"), rings: true}
 	sources["currency"] = source{r: '¤'}
 	sources["cent"] = source{r: '¢', rounds: centRound(50, 310)}
 }

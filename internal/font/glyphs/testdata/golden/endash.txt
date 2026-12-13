@@ -27,4 +27,4 @@ caps-up endash 490 M 40 224 L 450 224 L 450 276 L 40 276 Z
 caps-down endash 490 M 40 224 L 450 224 L 450 276 L 40 276 Z
 punct-up endash 490 M 40 223 L 450 223 L 450 277 L 40 277 Z
 punct-down endash 490 M 40 230 L 450 230 L 450 270 L 40 270 Z
-bold endash 490 M 40 215 L 450 215 L 450 285 L 40 285 Z
+bold endash 490 M 40 209 L 450 209 L 450 291 L 40 291 Z

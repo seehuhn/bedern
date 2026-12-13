@@ -6,6 +6,7 @@ package mathfont
 import (
 	"math"
 
+	"seehuhn.de/go/bedern/internal/font/design"
 	"seehuhn.de/go/bedern/internal/font/glyphs"
 	"seehuhn.de/go/bedern/internal/outline"
 )
@@ -54,9 +55,6 @@ const (
 	// vertNegOver is how far the upright stroke of the second forms of ≨ ≩ ⊊
 	// ⊋ reaches beyond the ink, over the white between the bars.
 	vertNegOver = 0.75
-	// slashedZero is the diameter of the zero of ∅ in its second form over
-	// the height of the figures.
-	slashedZero = 1.0
 	// squareDot is the side of ⬝ over the ink width of the full stop.
 	squareDot = 1.15
 	// smallIntegral is the height of the small integral.
@@ -91,9 +89,9 @@ var extraDerivations = append([]derivation{
 	{"uni2257", 0x2257, Rel, "plus", onBars(aboveEquals('c'))},
 	{"uni225C", 0x225C, Rel, "plus", onBars(aboveEquals('t'))},
 	{"uni2272", 0x2272, Rel, "plus", sign(over(gapPM, lessPart, lowWave, false))},
-	{"uni2273", 0x2273, Rel, "plus", mirroredSign(over(gapPM, lessPart, lowWave, false))},
+	{"uni2273", 0x2273, Rel, "plus", sign(over(gapPM, mirroredDraw(lessPart), lowWave, false))},
 	{"uni2AB7", 0x2AB7, Rel, "plus", sign(over(gapPM, precPart, lowApprox, false))},
-	{"uni2AB8", 0x2AB8, Rel, "plus", mirroredSign(over(gapPM, precPart, lowApprox, false))},
+	{"uni2AB8", 0x2AB8, Rel, "plus", sign(over(gapPM, mirroredDraw(precPart), lowApprox, false))},
 	{"uni228B", 0x228B, Rel, "plus", supsetNeqSign},
 	{"uni228E", 0x228E, Bin, "plus", sign(uplus)},
 	{"uni2294", 0x2294, Bin, "plus", sign(sqcup)},
@@ -320,12 +318,36 @@ func angleSign(r *roman) outline.Path {
 func existsNegated(r *roman) (outline.Path, float64) {
 	e, adv := exists(r)
 	x0, y0, x1, y1 := e.BBox()
-	var neg outline.Path
-	for over := negOver; over >= 4; over-- {
-		neg = crossedBy(e, solidus(r, (x0+x1)/2, (y0+y1)/2, y1-y0+2*over))
-		if n0, _, n1, _ := neg.BBox(); n1-n0 <= x1-x0+0.5 {
+	floor := math.Max(design.ClearanceFloor(r.p)+1, r.p.Punct.MathThick-1)
+	// The solidus moves to the left, the least number of units which leaves no
+	// white narrower than the stroke of the rule, as the regular has none:
+	// where it runs along the stem within a few degrees it would fill the
+	// counters.  Where that makes the ink wider than that of ∃ for every
+	// length of the solidus, the clear one of the greatest length stands.
+	var neg, wide outline.Path
+	for over := negOver; over >= 4; over -= 4 {
+		n := solidus(r, (x0+x1)/2, (y0+y1)/2, y1-y0+2*over)
+		var u outline.Path
+		for dx := 0.0; dx >= -80; dx-- {
+			c := crossedBy(e, shifted(n, dx, 0))
+			if d, _, _ := c.Round().MinDistance(design.SlitRatio); d >= floor {
+				u = c
+				break
+			}
+		}
+		if u == nil {
+			continue
+		}
+		if wide == nil {
+			wide = u
+		}
+		if n0, _, n1, _ := u.BBox(); n1-n0 <= x1-x0+0.5 {
+			neg = u
 			break
 		}
+	}
+	if neg == nil {
+		neg = wide
 	}
 	n0, _, n1, _ := neg.BBox()
 	return shifted(neg, math.Round((x0+x1-n0-n1)/2), 0), adv

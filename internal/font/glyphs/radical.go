@@ -18,7 +18,7 @@ import (
 // from the foot up to the top; and the bar, whose top is the top of the sign.
 // The thick stroke has the weight of the parentheses (Punct.ParenThick), the
 // tick that of the bars of the capitals (Caps.Bar), and the long stroke and
-// the bar the stroke of the mathematical signs (Punct.MathThick).  The sign
+// the bar the stroke of the light signs (Punct.LightThick).  The sign
 // reaches from radicalDepth below the baseline to the top of the parentheses.
 // It has the side space of the mathematical signs on the left, and the bar
 // ends at the advance.
@@ -39,7 +39,7 @@ const (
 // abscissa 0, and the right end of its bar.
 func radicalPath(p design.Params) (outline.Path, float64) {
 	q := p.Punct
-	rule, thick, tick := q.MathThick, q.ParenThick, p.Caps.Bar
+	rule, thick, tick := q.LightThick, q.ParenThick, p.Caps.Bar
 	bottom, top := -radicalDepth, p.BracketTop()
 	h := top - bottom
 	end := math.Round(radicalWidth * h)

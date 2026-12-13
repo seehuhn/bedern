@@ -305,20 +305,44 @@ func parseHBShape(out string) ([]glyphAdvance, error) {
 	return res, nil
 }
 
-// needTool returns the path of the named external tool.  If the tool is
-// missing, the test is skipped, unless the environment variable
-// BEDERN_REQUIRE_TOOLS is 1, in which case the test fails.
+// needTool returns the path of the tool name, or skips the test if the tool
+// cannot be run: it is not found, or it fails when asked for its version, as a shim of
+// an uninstalled interpreter does.  If the environment variable
+// BEDERN_REQUIRE_TOOLS is 1, the test fails instead of being skipped.
 func needTool(t *testing.T, name string) string {
 	t.Helper()
 	path, err := exec.LookPath(name)
+	if err == nil {
+		toolMu.Lock()
+		runErr, seen := toolRun[name]
+		if !seen {
+			var out []byte
+			arg := "--version"
+			if strings.HasPrefix(name, "pdf") && name != "pdflatex" && name != "pdftex" {
+				arg = "-v" // the programs of poppler
+			}
+			out, runErr = exec.Command(path, arg).CombinedOutput()
+			if runErr != nil {
+				runErr = fmt.Errorf("%v: %s", runErr, strings.TrimSpace(string(out)))
+			}
+			toolRun[name] = runErr
+		}
+		toolMu.Unlock()
+		err = runErr
+	}
 	if err != nil {
 		if os.Getenv("BEDERN_REQUIRE_TOOLS") == "1" {
-			t.Fatalf("required tool %s not found (BEDERN_REQUIRE_TOOLS=1): %v", name, err)
+			t.Fatalf("required tool %s unusable (BEDERN_REQUIRE_TOOLS=1): %v", name, err)
 		}
-		t.Skipf("%s not found", name)
+		t.Skipf("%s unusable: %v", name, err)
 	}
 	return path
 }
+
+var (
+	toolMu  sync.Mutex
+	toolRun = map[string]error{}
+)
 
 // TestHarfBuzz checks the advance widths as HarfBuzz sees them.
 func TestHarfBuzz(t *testing.T) {
@@ -450,7 +474,11 @@ func TestLicenceNames(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	defer r.Close()
+	defer func() {
+		if err := r.Close(); err != nil {
+			t.Error(err)
+		}
+	}()
 	h, err := header.Read(r)
 	if err != nil {
 		t.Fatal(err)

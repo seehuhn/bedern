@@ -17,19 +17,34 @@ import (
 func footA(c *ctx, sx, ey0, d float64) []stroke.Node {
 	yb := -c.o + penWidth(c.pen, 180)/2
 	eb := ey0 - yb
+	d = c.inner(d)
 	ex0 := sx + d
 	nodes := []stroke.Node{
 		stroke.EllipseAt(ex0, ey0, d, eb, 200, true),
 		stroke.EllipseNode(ex0, ey0, d, eb, -40, true),
-		stroke.EllipseNode(ex0, ey0, d, eb, 55, true),
+		stroke.EllipseNode(ex0, ey0, d, eb, exitDir, true),
 	}
-	nodes[len(nodes)-1].DW = 0
+	exitNode(c, &nodes[len(nodes)-1])
 	return nodes
 }
 
 // advA returns the advance of a letter whose ink ends with the exit node ex.
 func advA(c *ctx, ex stroke.Node) float64 {
-	return ex.P.X + penWidth(c.pen, 55)/2 + 30
+	return ex.P.X + penWidth(c.pen, exitDir)/2 + 30
+}
+
+// exitDir is the direction in which the exits of α ι κ μ π τ end, and
+// exitEnd cuts them along a near-vertical line.
+const exitDir = 38.0
+
+var exitEnd = stroke.End{Kind: stroke.Cut, Line: true, Angle: 90}
+
+// exitNode makes nd the end of an exit: straight, of steady width, and
+// thinner than the pen gives, so that the cut stays short.
+func exitNode(c *ctx, nd *stroke.Node) {
+	nd.K = 0
+	nd.DW = 0
+	nd.W = c.width(42)
 }
 
 // leadA returns a straight node t before the node nd along its tangent.

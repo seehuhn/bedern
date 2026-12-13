@@ -23,7 +23,11 @@ func lambda(c *ctx) letter {
 	nodes := dgStemTo(c, c.asc+14-penWidth(pen, 0)/2, p1.X, p1.Y, -70, 0)
 	dl := nodes[len(nodes)-1].Dir
 	nodes = nodes[:len(nodes)-1]
-	a2, b2 := 95.0, 110.0
+	// the backbone leaves the hook with half its curvature and keeps the
+	// width it has there
+	nodes[len(nodes)-1].K *= 0.5
+	nodes[len(nodes)-1].DW = 0
+	a2, b2 := 110.0, 110.0
 	yb := -c.o + penWidth(pen, 0)/2
 	cy2 := yb + b2
 	cx2 := 0.0
@@ -36,9 +40,10 @@ func lambda(c *ctx) letter {
 	nodes = append(nodes,
 		s(qx, qy, dl, auto),
 		stroke.EllipseNode(cx2, cy2, a2, b2, 0, true),
-		stroke.EllipseNode(cx2, cy2, a2, b2, 45, true),
+		stroke.EllipseNode(cx2, cy2, a2, b2, exitDir, true),
 	)
 	nodes[len(nodes)-1].DW = 0
+	nodes[len(nodes)-1].K = 0
 	ex := nodes[len(nodes)-1].P
 	// the leg: its foot is cut flat
 	jy := 395.0
@@ -50,8 +55,8 @@ func lambda(c *ctx) letter {
 		e(jx, jy, dleg, auto),
 	}
 	leg[0].Skew = -penWidth(pen, dleg) / 2 / math.Tan(dleg*math.Pi/180)
-	return letter{adv: ex.X + penWidth(pen, 45)/2 + 25, strokes: []stroke.Stroke{
-		{Nodes: nodes, Start: cut, End: cut},
+	return letter{adv: ex.X + penWidth(pen, exitDir)/2 + 25, strokes: []stroke.Stroke{
+		{Nodes: nodes, Start: cut, End: exitEnd},
 		{Nodes: leg, Start: cut, End: hidden},
 	}}
 }

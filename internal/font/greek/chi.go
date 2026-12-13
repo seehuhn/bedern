@@ -24,7 +24,7 @@ func chi(c *ctx) letter {
 	cx0 := dgLineX(p1.X, p1.Y, dl, cy0)
 	// the exit turn, anticlockwise
 	a2, b2 := 90.0, 110.0
-	yb := c.desc + penWidth(pen, 0)/2 + 4
+	yb := c.desc + penWidth(pen, 0)/2
 	cy2 := yb + b2
 	cx2 := 0.0
 	for range 50 {

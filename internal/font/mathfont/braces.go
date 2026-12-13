@@ -109,6 +109,7 @@ func braceConstruction(p design.Params, d delimiter) (outline.Path, float64, flo
 	s := 2*endRun - connector
 	q := sized(p, largest-2*s, grow(p, largest), math.Sqrt(largest/baseHeight(p)))
 	path, adv := d.draw(newRomanNominal(q, largest))
+	path, adv = widenedInside(p, d.base, path, adv, largest)
 	lo, hi, err := braceCuts(path, p.Punct.MathAxis)
 	if err != nil {
 		return nil, 0, 0, 0, err
@@ -197,25 +198,21 @@ func cutBrace(path outline.Path, adv, lo, hi float64, base, like string, run, co
 	return gs, ps, nil
 }
 
-// The brace of the maths font: each half is one stroke through four
-// stations, as the brace of the regular is, but with proportions which hold
-// at every size.  The arm is BraceArm thick; the end of the hook is braceEnd
-// of that; the hook turns from the end into the arm over braceHook of the
+// The brace of the sizes: each half is one stroke through four stations,
+// as the brace of the regular is, with its weights (BraceArm, BraceEnd and
+// BraceTip, which sized grows) but with proportions which hold at every
+// size: the hook turns from the end into the arm over braceHook of the
 // height and the arm turns into the point over braceTurn of the height, so
 // the curls keep their share of the height as the brace grows (but at least
-// as long as the reach requires, see braceHookMin); at the point the stroke
-// is braceTipWide times BraceTip across the horizontal cut, which makes it
-// 0.8 of the arm thick across its direction, which leans BraceTipAngle
-// degrees from the horizontal.  The two halves are one contour, joined along
-// the cut at the middle, where the outer edges meet in the point.  A brace
-// drawn for a
-// construction whose weight and width are those of a larger delimiter takes
-// the proportions of that one (roman.nominal).
+// as long as the reach requires, see braceHookMin).  The two halves are one
+// contour, joined along the cut at the middle, where the outer edges meet in
+// the point.  A brace drawn for a construction whose weight and width are
+// those of a larger delimiter takes the proportions of that one
+// (roman.nominal).  The arm and the advance are whole numbers of units, so
+// that the arms of the left and the right brace round alike.
 const (
-	braceHook    = 0.16
-	braceTurn    = 0.14
-	braceEnd     = 0.70
-	braceTipWide = 2.0
+	braceHook = 0.16
+	braceTurn = 0.14
 	// braceHookMin is the least distance of the centre line of the hook,
 	// from the middle of its end to the start of the arm, over its reach;
 	// the turn into the point is at least as long as its reach.
@@ -237,20 +234,17 @@ func mathBrace(p design.Params, nominal float64, right bool) (outline.Path, floa
 	if nominal == 0 {
 		nominal = h
 	}
-	t := s.BraceArm
+	t := math.Round(s.BraceArm)
 	x0, x1 := s.BraceSide, s.BraceSide+s.BraceInk
-	xa := x0 + braceArmAt*s.BraceInk
-	tip := braceTipWide * s.BraceTip
-	e := braceEnd * t
+	xa := math.Round(x0+braceArmAt*s.BraceInk-t/2) + t/2
+	tip := s.BraceTip
+	e := s.BraceEnd
 	half := braceHalf(top, mid, x0, x1, xa, t, e, tip, s.BraceTipAngle, math.Max(braceHook*nominal, braceHookMin*(x1-xa)+e/2), math.Max(braceTurn*nominal, x1-xa))
 	if half == nil {
 		return nil, 0, false
 	}
 	// The cut at the middle of the half: the segment which lies on y = mid.
-	c := half[0]
-	if n := len(c.Segs); n > 0 && c.Segs[n-1].P3 != c.Start {
-		c.Segs = append(c.Segs[:n:n], outline.Segment{P3: c.Start})
-	}
+	c := withoutSlivers(closed(half[0]))
 	cut := -1
 	for i := range c.Segs {
 		a, b := node(c, i), c.Segs[i].P3
@@ -284,11 +278,49 @@ func mathBrace(p design.Params, nominal float64, right bool) (outline.Path, floa
 	}
 	out.Segs[len(out.Segs)-1].P3 = out.Start
 	path := outline.Path{out}
-	adv := 2*s.BraceSide + s.BraceInk
+	adv := math.Round(2*s.BraceSide + s.BraceInk)
 	if right {
 		path = mirroredX(path, adv/2)
 	}
 	return path, adv, true
+}
+
+// sliverLen and sliverDev are the length and the deviation of a sliver
+// (withoutSlivers).
+const (
+	sliverLen = 8.0
+	sliverDev = 0.01
+)
+
+// withoutSlivers returns the contour with each sliver joined to the straight
+// segment before it: a piece of curve shorter than sliverLen whose handles
+// lie within sliverDev of its chord, which runs on in the direction of that
+// segment.  The stroke cuts its edges at their extremes, and where the hook
+// of a large brace leaves the arm, an extreme a hair's breadth beside the arm
+// leaves such a piece, which rounding makes a short straight segment.
+func withoutSlivers(c outline.Contour) outline.Contour {
+	c.Segs = append([]outline.Segment(nil), c.Segs...)
+	off := func(a, b, q outline.Point) float64 {
+		return math.Abs((b.X-a.X)*(q.Y-a.Y)-(b.Y-a.Y)*(q.X-a.X)) / math.Hypot(b.X-a.X, b.Y-a.Y)
+	}
+	for i := 0; i < len(c.Segs); i++ {
+		n := len(c.Segs)
+		s, a := c.Segs[i], node(c, i)
+		prev := (i - 1 + n) % n
+		l, la := c.Segs[prev], node(c, prev)
+		if !s.IsCurve || l.IsCurve || math.Hypot(s.P3.X-a.X, s.P3.Y-a.Y) >= sliverLen ||
+			off(a, s.P3, s.P1) > sliverDev || off(a, s.P3, s.P2) > sliverDev || off(la, a, s.P3) > sliverDev ||
+			(a.X-la.X)*(s.P3.X-a.X)+(a.Y-la.Y)*(s.P3.Y-a.Y) <= 0 {
+			continue
+		}
+		c.Segs[prev].P3 = s.P3
+		if i == 0 {
+			c.Start = s.P3
+		}
+		c.Segs = append(c.Segs[:i:i], c.Segs[i+1:]...)
+		i--
+	}
+	return c
 }
 
 // braceHalf returns the upper half of the brace: the stroke from the end of the

@@ -176,8 +176,9 @@ const (
 // file, which registers it here in an init function.
 var draw = map[rune]func(c *ctx) letter{}
 
-// ctx holds the measures of Bedern Regular which the letters are drawn to,
-// in font units with y up and the baseline at 0.
+// ctx holds the measures which the letters are drawn to: those of the
+// regular, grown with the pen of the weight (BuildFor), in font units with
+// y up and the baseline at 0.
 type ctx struct {
 	p    design.Params
 	pen  *stroke.Nib // the broad pen of the Greek

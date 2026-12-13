@@ -116,11 +116,7 @@ func (p Params) addCaseMarks(gs []glyphs.Glyph) []glyphs.Glyph {
 			Advance: math.Ceil(x1 + dx + acc.MarkSide - 1e-6), Path: moved(mk, dx, frame).Round()})
 	}
 	for _, m := range glyphs.MarkGlyphs() {
-		switch m.Mark {
-		case "cedilla", "ogonek", "commabelow", "dotbelow", "commaabove", "apostrophe":
-			continue
-		}
-		if !m.Combining {
+		if m.Below || m.Mark == "commaabove" || m.Mark == "apostrophe" || !m.Combining {
 			continue
 		}
 		mk := p.sloped(m.Mark, "cap")

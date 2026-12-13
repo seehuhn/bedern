@@ -5,6 +5,7 @@ package mathfont
 
 import (
 	"math"
+	"strings"
 
 	"seehuhn.de/go/bedern/internal/font/glyphs"
 	"seehuhn.de/go/bedern/internal/outline"
@@ -48,10 +49,8 @@ const (
 	curlyLength = 0.92
 	curlyBend   = 56.0
 	// precNegShift moves the solidus of ⊀ off the middle of ≺, towards its
-	// open end, clear of the meeting of the inner edges; congNegShift moves
-	// that of ≇ off the middle.
+	// open end, clear of the meeting of the inner edges.
 	precNegShift = 40.0
-	congNegShift = 8.0
 )
 
 // lessPart returns the < of ≤: the construction of < flattened to leave
@@ -120,14 +119,6 @@ func lowBars(n int) func(r *roman, top outline.Path) outline.Path {
 func lowWave(r *roman, _ outline.Path) outline.Path   { return wave(r) }
 func lowApprox(r *roman, _ outline.Path) outline.Path { return approx(r) }
 
-// lowOf returns a lower part which is the construction draw.
-func lowOf(draw func(r *roman) outline.Path) func(r *roman, top outline.Path) outline.Path {
-	return func(r *roman, _ outline.Path) outline.Path { return draw(r) }
-}
-
-// greaterSmall returns the > of ≶.
-func greaterSmall(r *roman) outline.Path { return mirroredX(lessSmall(r), 0) }
-
 // lessGtr draws ≶ (bars 0), ⋚ (one bar) or ⪋ (two bars): the < of ≶ over
 // the bars over its mirror image, the white of ± between the parts.
 func lessGtr(bars int) func(r *roman) outline.Path {
@@ -149,6 +140,9 @@ func waveBars(kinds string) func(r *roman) outline.Path {
 	return func(r *roman) outline.Path {
 		p := r.p.Punct
 		pitch := p.EqualsGap + p.MathThick
+		if strings.Contains(kinds, "ww") {
+			pitch = wavePitch(r)
+		}
 		n := len(kinds)
 		var path outline.Path
 		for i, k := range kinds {
@@ -310,11 +304,38 @@ func pitchfork(r *roman) outline.Path {
 	return glyphs.Union(cap, outline.Path{box(xm-t/2, y0, xm+t/2, y1+fork*(y1-y0))})
 }
 
+// lessDotWhite is the white between the dot of ⋖ and each arm, in strokes of
+// the rule.
+const lessDotWhite = 0.7
+
 // lessDot draws ⋖: < with the full stop in its opening, on its middle line.
+// The dot moves toward the opening, and shrinks if it must, until its white to
+// the arms is lessDotWhite of the stroke; its right edge stays within the ends
+// of the arms.
 func lessDot(r *roman) outline.Path {
 	less, _ := r.get("less")
 	x0, y0, x1, y1 := less.BBox()
-	return join(less, dotAt(r, x0+0.62*(x1-x0), (y0+y1)/2))
+	want := lessDotWhite * r.p.Punct.MathThick
+	ym := (y0 + y1) / 2
+	dot, _ := r.get("period")
+	cx0, cy0, cx1, cy1 := bbox(dot)
+	for s := 1.0; s > 0.5; s -= 0.02 {
+		d := mapPoints(dot, func(q outline.Point) outline.Point {
+			return outline.Point{X: (q.X-(cx0+cx1)/2)*s + (cx0+cx1)/2, Y: (q.Y-(cy0+cy1)/2)*s + (cy0+cy1)/2}
+		})
+		for x := x0 + 0.62*(x1-x0); x+s*(cx1-cx0)/2 <= x1; x++ {
+			if p := dotCentred(d, x, ym); inkDistance(p, less) >= want {
+				return joinMerged(less, p)
+			}
+		}
+	}
+	return joinMerged(less, dotAt(r, x0+0.62*(x1-x0), ym))
+}
+
+// dotCentred returns the path centred on (x, y).
+func dotCentred(path outline.Path, x, y float64) outline.Path {
+	x0, y0, x1, y1 := bbox(path)
+	return shifted(path, math.Round(x-(x0+x1)/2), math.Round(y-(y0+y1)/2))
 }
 
 // lll draws ⋘: three of <, llPitch of its width apart.
@@ -590,7 +611,7 @@ var slotRelationDerivations = []derivation{
 	{"uni2281", 0x2281, Rel, "plus", sign(negatedShift(mirroredDraw(prec), -precNegShift))},
 	{"uni2242", 0x2242, Rel, "plus", onBars(waveBars("bw"))},
 	{"uni224A", 0x224A, Rel, "plus", onBars(waveBars("wwb"))},
-	{"uni2247", 0x2247, Rel, "plus", onBars(negatedShift(withWaveCentred, congNegShift))},
+	{"uni2247", 0x2247, Rel, "plus", onBars(negated(withWaveCentred))},
 	{"uni223D", 0x223D, Rel, "plus", mirroredSign(wave)},
 	{"uni22CD", 0x22CD, Rel, "plus", onBars(mirroredDraw(withWaveHalf))},
 	{"uni2240", 0x2240, Bin, "plus", sign(func(r *roman) outline.Path { return turnedBy(wave(r), math.Pi/2) })},

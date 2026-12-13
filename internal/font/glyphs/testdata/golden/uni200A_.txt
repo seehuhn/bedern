@@ -27,4 +27,4 @@ caps-up uni200A 40
 caps-down uni200A 40
 punct-up uni200A 40
 punct-down uni200A 40
-bold uni200A 40
+bold uni200A 45
