@@ -21,6 +21,39 @@ type GreekParams struct {
 	ZetaTurnDir      float64 // the direction of the strands at the start and the end of the turn
 	ZetaLoopW        float64 // the thickness of a loop at its turn, over that of the pen across a horizontal stroke
 	ZetaLoopTaper    float64 // the change of that thickness from one node of a loop to the next
+	HookRunX         float64 // the start of the straight run of the hook right of the middle of the round
+	HookRunY         float64 // its height
+	HookRunDir       float64 // its direction
+	HookRun          float64 // its length
+	HookSide         float64 // the right extreme of the hook right of the middle of the round
+	HookSideY        float64 // its height
+	HookLow          float64 // the lowest node of the hook right of the middle of the round
+	HookEnd          float64 // the end of the hook right of the middle of the round
+	HookEndUp        float64 // the end of the hook above the depth of the tails
+	HookEndDir       float64 // the direction of the end, up from the horizontal to the left
+	ZetaWidth        float64 // the round of ζ and ξ
+	ZetaSide         float64 // the height of the node of the back of ζ, over the x-height
+	ZetaSideX        float64 // the node of the back right of the left extreme of a round
+	ZetaSideDir      float64 // its direction
+	ZetaSideW        float64 // the thickness of the back there, over that of the pen across a vertical stroke
+	ZetaRunW         float64 // the thickness of the run of the hook of ζ and ξ, over that of the pen across a vertical stroke
+	ZetaCross        float64 // the crossing of the loop of ζ right of the node of the back, after the shear
+	ZetaLoopY        float64 // the height of the lower strand of the loop of ζ at the turn
+	ZetaStart        float64 // the start of ζ right of the crossing, after the shear
+	ZetaStartRise    float64 // its height above the ascender less half the thickness of the end of the exit
+	ZetaStartDir     float64 // its direction, after the shear
+	ZetaStartW       float64 // its thickness, over that of the pen across a horizontal stroke
+	ZetaOver         float64 // the advance of ζ and ξ beyond the right side space of the round
+	XiHead           float64 // the crossing of the upper loop of ξ right of that of ζ
+	XiSide           float64 // the height of the node of the back of ξ, over the x-height
+	XiBowX           float64 // the left extreme of the bow of ξ right of that of a round
+	XiBowY           float64 // its height
+	XiBowDir         float64 // its direction
+	XiBowW           float64 // the thickness of the bow there, over that of the pen across a vertical stroke
+	XiWaist          float64 // the height of the crossing of the lower loop of ξ
+	XiCross          float64 // that crossing right of the crossing of the upper loop, after the shear
+	XiCrossShift     float64 // the nodes of both strands of the lower loop along them from the crossing
+	XiLoop           float64 // the length of the lower loop of ξ from the crossing to the turn
 	ThetaVarLeft     float64 // the stem under the entry of ϑ left of that of n
 	ThetaVarTopK     float64 // the curvature of the centre line at the top node of the entry of ϑ, turning right
 	ThetaVarIn       float64 // the left extreme of ϑ left of the centre line of the stem under its entry
@@ -254,6 +287,39 @@ func defaultGreek() GreekParams {
 		ZetaTurnDir:      16.0,
 		ZetaLoopW:        1.0033,
 		ZetaLoopTaper:    0.1003,
+		HookRunX:         -26.0,
+		HookRunY:         43.0,
+		HookRunDir:       -21.0,
+		HookRun:          70.0,
+		HookSide:         151.0,
+		HookSideY:        -90.0,
+		HookLow:          50.0,
+		HookEnd:          -80.0,
+		HookEndUp:        64.0,
+		HookEndDir:       35.0,
+		ZetaWidth:        340.0,
+		ZetaSide:         0.45,
+		ZetaSideX:        -15.0,
+		ZetaSideDir:      275.0,
+		ZetaSideW:        0.7149,
+		ZetaRunW:         0.7539,
+		ZetaCross:        230.0,
+		ZetaLoopY:        582.0,
+		ZetaStart:        -55.0,
+		ZetaStartRise:    30.0,
+		ZetaStartDir:     -115.0,
+		ZetaStartW:       0.7358,
+		ZetaOver:         40.0,
+		XiHead:           -24.0,
+		XiSide:           0.44,
+		XiBowX:           5.0,
+		XiBowY:           495.0,
+		XiBowDir:         265.0,
+		XiBowW:           0.7539,
+		XiWaist:          380.0,
+		XiCross:          -80.0,
+		XiCrossShift:     -10.0,
+		XiLoop:           200.0,
 		ThetaVarLeft:     20.0,
 		ThetaVarTopK:     -0.02,
 		ThetaVarIn:       -5.0,

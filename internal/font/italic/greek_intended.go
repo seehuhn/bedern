@@ -16,10 +16,12 @@ func init() {
 		{Kind: fair.Inflection, X: 303, Y: 137, Dir: -107.1, Reason: leg},
 		{Kind: fair.Inflection, X: 373, Y: 121, Dir: 73.1, Reason: leg},
 	}
-	bar := "the top of ξ flattens as it falls and then turns into the upper round: both its edges change the sense of their turn"
+	start := "the inner edge of the start of ζ and ξ, which turns to the left, runs into the half circle of the round end"
+	intendedFindings["zeta"] = []intended{
+		{Kind: fair.Inflection, X: 240, Y: 707, Dir: 69.7, Reason: start},
+	}
 	intendedFindings["xi"] = []intended{
-		{Kind: fair.Inflection, X: 281, Y: 644, Dir: -148.4, Reason: bar},
-		{Kind: fair.Inflection, X: 307, Y: 606, Dir: 31.3, Reason: bar},
+		{Kind: fair.Inflection, X: 216, Y: 707, Dir: 69.7, Reason: start},
 	}
 	waist := "the stroke of β turns back at the waist: it leaves the upper bowl and enters the lower one turning against the bowls, and both edges change the sense of their turn"
 	intendedFindings["beta"] = []intended{

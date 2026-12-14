@@ -419,7 +419,11 @@ func (c *composite) place(p design.Params, base outline.Path) (dx, dy float64, f
 		}
 		return math.Round(x), math.Round(lowestInk(base, x)), formLower
 	case markCommaBelow, markDotBelow, markLowLine:
-		return math.Round(bottomX(p, c.base, base)), 0, formLower
+		x := bottomX(p, c.base, base)
+		if c.base == "t" && c.mark == markCommaBelow {
+			x = CurlX(base)
+		}
+		return math.Round(x), 0, formLower
 	}
 	x := topX(p, c.base, base)
 	top, gap := p.XHeight, a.Gap
@@ -592,6 +596,27 @@ func bottomX(p design.Params, name string, base outline.Path) float64 {
 	}
 	lo, hi := inkSpan(base, 0, h)
 	return (lo + hi) / 2
+}
+
+// CurlX returns the abscissa of the middle of the bottom of the curl of t:
+// the middle of the ink of the curl where it reaches the baseline (or, if it
+// stays above it, its lowest point), kept right of the stem.  The comma below
+// of t stands there.
+func CurlX(base outline.Path) float64 {
+	low := math.Inf(1)
+	for _, ct := range base {
+		for _, q := range ct.Flatten() {
+			low = math.Min(low, q.Y)
+		}
+	}
+	y := math.Max(0, low+1)
+	lo, hi := inkSpan(base, y, y)
+	_, _, _, top := base.BBox()
+	_, stem := stemAt(base, 0.4*top)
+	if !(stem < hi) {
+		return lowestX(base)
+	}
+	return (math.Max(lo, stem) + hi) / 2
 }
 
 // stemAt returns the edges of the leftmost stroke of the outline at the

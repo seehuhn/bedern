@@ -65,9 +65,9 @@ func Bold(b BoldFactors) Params {
 		*v += math.Round(ds)
 	}
 	p.FSideLeft += h
-	// The heavier pen needs wider turns in the Greek as well: the heavy
-	// stroke of χ runs straight from lower down, and the hook of ζ, ξ and ς
-	// turns lower on its right side, and the exit of α is wider.
+	// The heavier pen needs wider turns in the Greek as well: the hook of ζ
+	// and ξ turns lower on its right side, and the exit of α is wider.
+	p.Gk.HookSideY -= h / 4
 	p.Gk.AlphaExit += h / 4
 	// The free ends of r, s, x and z reach into the white beside them: these
 	// letters widen by half the weight added to one stem.

@@ -333,80 +333,80 @@ func sampleCentre(nodes []stroke.Node) []Point {
 	return out
 }
 
-// zEar returns the ear at the top left of ζ and ξ, in the italic: a hook
-// which starts in a cut at the height earTop and curls down to the left and
-// round into the diagonal, whose nodes are given, where it ends travelling
-// to the right on the centre line of the diagonal.  The radius of its curl
-// grows with the pen, whose contrast it lowers.
-func (f greekFrame) zEar(diag []stroke.Node) stroke.Stroke {
-	k := 1 / (earR + f.p.Curve/2)
-	l := -earStart * math.Pi / 180 / k
-	nodes, _ := spiral(pt(0, 0), earStart, k, []cknot{{l, k}}, f.penTurns()...)
-	e := nodes[len(nodes)-1].P
-	y := earTop - (nodes[0].P.Y - e.Y)
-	c := sampleCentre(diag)
-	i := slices.IndexFunc(c, func(q Point) bool { return q.Y < y })
-	if i < 1 {
-		panic("italic: ζ: the ear does not meet the diagonal")
-	}
-	a, b := c[i-1], c[i]
-	t := (y - a.Y) / (b.Y - a.Y)
-	dx, dy := a.X+t*(b.X-a.X)-e.X, y-e.Y
-	for i := range nodes {
-		nodes[i].P = pt(nodes[i].P.X+dx, nodes[i].P.Y+dy)
-	}
-	return f.finStroke(nodes, nil, soft{0, f.thin(earPen), earSoft}, gcut, ghidden)
-}
-
-// The ear of ζ and ξ: the direction of its start, the radius of its curl
-// less half the thick of the pen, the pen: the thickness in thins about
-// which its contrast is lowered, and the share of the contrast which it
-// keeps, and the height of the centre line of its start.
-const (
-	earStart = -140.0
-	earR     = 19.2
-	earPen   = 1.4
-	earSoft  = 0.34
-	earTop   = 687.0
-)
-
-// The top of ζ and ξ: the start of the diagonal, its direction and
-// curvature.
-var zTop = pt(480, 680)
-
-const (
-	zDir = -142.0
-	zK   = 0.0010
-)
-
-// zetaC draws ζ: the diagonal, which starts at the top right and falls,
-// turning ever more to the left, into the belly and on into the tail, and
-// the ear at the top left, which runs into the diagonal.
-func zetaC(f greekFrame) []stroke.Stroke {
-	knots := []cknot{{300, zK}, {250, 0.0020}, {110, 0.0085}}
-	nodes, _ := spiral(zTop, zDir, zK, append(knots, easeTo(zDir, zK, knots, tailDir)), f.penTurns()...)
-	run := len(nodes) - 1
-	nodes = append(nodes, f.tail(nodes[run])...)
-	return []stroke.Stroke{
-		f.finStroke(nodes, nil, f.tailPen(run), gcut, gcut),
-		f.zEar(nodes),
+// hookNodes returns the nodes of the hook below the baseline in which ς, ζ
+// and ξ end, after the left side of their round about cx: the round turns
+// into a straight run down to the right across the baseline, where the
+// stroke turns the other way, and the hook turns down at p.Gk.HookSide right
+// of cx and curls back to the left at the depth of the tails, where it ends
+// in a cut.
+func (p Params) hookNodes(cx float64) []stroke.Node {
+	wh := p.nibWidth(0)
+	a := pt(cx+p.Gk.HookRunX, p.Gk.HookRunY)
+	b := pt(a.X+p.Gk.HookRun*cosd(p.Gk.HookRunDir), a.Y+p.Gk.HookRun*sind(p.Gk.HookRunDir))
+	return []stroke.Node{
+		{P: a, Dir: p.Gk.HookRunDir, K: 0, W: auto, DW: 0},
+		{P: b, Dir: p.Gk.HookRunDir, K: 0, W: auto, DW: 0},
+		{P: pt(cx+p.Gk.HookSide, p.Gk.HookSideY), Dir: -90, K: auto, W: auto, DW: 0},
+		{P: pt(cx+p.Gk.HookLow, -p.TailDepth+wh/2), Dir: 180, K: auto, W: auto, DW: 0},
+		{P: pt(cx+p.Gk.HookEnd, -p.TailDepth+p.Gk.HookEndUp), Dir: 180 - p.Gk.HookEndDir, K: auto, W: p.ExitEndW, DW: 0},
 	}
 }
 
-// xiC draws ξ: the top of ζ, whose diagonal turns into the upper round and
-// ends to the right in the middle tip, and the lower round, which starts
-// inside the upper one, runs round to the left and on into the tail.
-func xiC(f greekFrame) []stroke.Stroke {
-	upper, _ := spiralBy(xiTurn, zTop, zDir, xiK, append(xiUpper, easeTo(zDir, xiK, xiUpper, 0)), f.penTurns()...)
-	knots := xiLower
-	nodes, _ := spiralBy(xiTurn, xiLowStart, xiLowDir, knots[0].k, append(knots, easeTo(xiLowDir, knots[0].k, knots, tailDir+360)), f.penTurns()...)
-	run := len(nodes) - 1
-	nodes = append(nodes, f.tail(nodes[run])...)
-	return []stroke.Stroke{
-		f.finStroke(upper, nil, soft{0, penWidth(f.p.nib(), zDir), xiSoft}, gcut, gcut),
-		f.finStroke(nodes, nil, f.tailPen(run), ghidden, gcut),
-		f.zEar(upper),
+// zeta draws ζ: one stroke of the pen which starts in a round end at the
+// top, runs down into a long, low loop which it crosses at its left end,
+// turns back at the right end of the loop, leaves it at the crossing down to
+// the left in the back and runs round the bottom into the hook.  The centre
+// line turns to the left from the start to the hook.
+func zeta(p Params) letter { return p.zetaXi(false) }
+
+// xi draws ξ: the start and the loop of ζ, then a bow down to the left and
+// back to the right into a second loop at the waist, made as the first, and
+// from it the back of ζ round the bottom into the hook.
+func xi(p Params) letter { return p.zetaXi(true) }
+
+// zetaXi draws ζ, or ξ if xi is set.
+func (p Params) zetaXi(xi bool) letter {
+	g := p.Gk
+	l := p.SideRoundLeft
+	cx := l + g.ZetaWidth/2
+	k := p.slant()
+	// node returns a node whose abscissa and direction are given after the
+	// shear.
+	node := func(x, y, dir, w float64, hairpin bool) stroke.Node {
+		d := math.Atan2(sind(dir), cosd(dir)-k*sind(dir)) * 180 / math.Pi
+		return stroke.Node{P: pt(x-k*y, y), Dir: d, K: auto, W: w, DW: auto, Hairpin: hairpin}
 	}
+	wh, wv := p.nibWidth(0), p.nibWidth(90)
+	d := wh + g.ZetaEye // the distance of the strands of a loop
+	loop := func(xc, yc, length, in, out float64) []stroke.Node {
+		return p.loopNodes(pt(xc, yc), 0, length, g.ZetaEye, g.ZetaTurnIn, wh, g.ZetaLoopW, g.ZetaLoopTaper,
+			g.ZetaTurnDir, g.ZetaCrossIn, g.ZetaCrossOut, in, out)
+	}
+	sx := l + wv/2 + oSide[0]
+	xc := sx + k*g.ZetaSide*p.XHeight + g.ZetaCross
+	side := g.ZetaSide
+	if xi {
+		xc += g.XiHead
+		side = g.XiSide
+	}
+	start := node(xc+g.ZetaStart, p.Ascender-p.ExitEndW/2+g.ZetaStartRise, g.ZetaStartDir, wh*g.ZetaStartW, false)
+	start.DW = 0
+	nodes := append([]stroke.Node{start}, loop(xc, g.ZetaLoopY+d/2, g.ZetaLoop, g.ZetaCrossShift, 0)...)
+	if xi {
+		nodes = append(nodes, stroke.Node{P: pt(sx+g.XiBowX, g.XiBowY), Dir: g.XiBowDir, K: auto, W: wv * g.XiBowW, DW: auto})
+		nodes = append(nodes, loop(xc+g.XiCross, g.XiWaist, g.XiLoop, g.XiCrossShift, g.XiCrossShift)...)
+	}
+	nodes = append(nodes, stroke.Node{P: pt(sx+g.ZetaSideX, side*p.XHeight), Dir: g.ZetaSideDir, K: auto, W: wv * g.ZetaSideW, DW: auto})
+	hook := p.hookNodes(cx)
+	hook[0].W, hook[1].W = wv*g.ZetaRunW, wv*g.ZetaRunW
+	hook[1].DW, hook[2].DW = auto, auto
+	s := stroke.Stroke{
+		Nib:   p.nib(),
+		Nodes: append(nodes, hook...),
+		Start: stroke.End{Kind: stroke.Round},
+		End:   stroke.End{Kind: stroke.Cut},
+	}
+	return letter{strokes: []stroke.Stroke{s}, advance: l + g.ZetaWidth + p.SideRoundRight + g.ZetaOver}
 }
 
 // finalsigmaC draws ς: the round, which starts at the upper right in a cut
@@ -460,22 +460,6 @@ var (
 const (
 	lunateBarY = 225.0
 	lunateBar  = 200.0
-)
-
-// The curvature of the start of ξ and the knots of its upper stroke, the
-// thickness of the middle tip, and the start, direction and knots of the
-// lower round.
-const (
-	xiK      = -0.002
-	xiTurn   = 45.0
-	xiSoft   = 0.4
-	xiLowDir = 190.0
-)
-
-var (
-	xiUpper    = []cknot{{110, 0}, {230, 0.0105}, {110, 0.0095}}
-	xiLowStart = pt(322, 371)
-	xiLower    = []cknot{{1, 0.0055}, {120, 0.0055}, {100, 0.0055}, {70, 0.009}}
 )
 
 // betaC draws β in one movement, in the upright Greek frame: from the foot

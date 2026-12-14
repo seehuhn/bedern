@@ -32,7 +32,7 @@ func init() {
 	// Open rounds, whose round runs on below the baseline into a hook.
 	addGreek("epsilonLunate", 'ϵ', greekC(epsilonLunateC, "round", "open"))
 	addGreek("sigmaFinal", 'ς', greekC(finalsigmaC, "round", "terminal"))
-	addGreek("zeta", 'ζ', greekC(zetaC, "round", "terminal"))
-	addGreek("xi", 'ξ', greekC(xiC, "round", "terminal"))
+	addGreek("zeta", 'ζ', zeta)
+	addGreek("xi", 'ξ', xi)
 	addGreek("rhoVar", 'ϱ', greekC(rhoVarC, "round", "round"))
 }

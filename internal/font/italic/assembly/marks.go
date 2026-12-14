@@ -154,6 +154,19 @@ func lowestInk(path outline.Path, x float64) float64 {
 	return low
 }
 
+// lowestPoint returns the lowest point of the outline.
+func lowestPoint(path outline.Path) (x, y float64) {
+	y = math.Inf(1)
+	for _, ct := range path {
+		for _, q := range ct.Flatten() {
+			if q.Y < y {
+				x, y = q.X, q.Y
+			}
+		}
+	}
+	return x, y
+}
+
 // leftStroke returns the edges of the leftmost stroke at the height y.
 func leftStroke(path outline.Path, y float64) (lo, hi float64) {
 	xs := path.CrossingsX(y)
@@ -311,13 +324,24 @@ func (a *anchorer) place(c glyphs.Composition, base outline.Path) (dx, dy float6
 			x = a.ogonekU(c.Base, u)
 		}
 		y := lowestInk(base, x)
+		if c.Base == "t" && c.Mark == "cedilla" {
+			// The cedilla leaves the curl of t a quarter of the span of its
+			// bottom left of the lowest point, at the height of that point.
+			bx, by := lowestPoint(base)
+			lo, hi := inkSpan(base, 0, 0)
+			return math.Round(bx - (hi-lo)/4), math.Round(by)
+		}
 		if !c.Joined {
 			_, y0, _, _ := base.BBox()
 			y = math.Min(y, y0) - acc.CedOverlap - acc.CedApart
 		}
 		return math.Round(x + a.k*y), math.Round(y)
 	case "commabelow", "dotbelow":
-		return math.Round(a.bottomU(c.Base, u)), 0
+		x := a.bottomU(c.Base, u)
+		if c.Base == "t" && c.Mark == "commabelow" {
+			x = glyphs.CurlX(u)
+		}
+		return math.Round(x), 0
 	}
 	y, _ := a.topLine(c.Base)
 	return math.Round(a.topU(c.Base, u) + a.k*y), math.Round(y)
