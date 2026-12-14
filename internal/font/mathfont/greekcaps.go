@@ -82,20 +82,27 @@ const (
 	// of a capital stem on an arm reaches below its bracket.
 	psiTurn = 0.61
 	psiNeck = 30
-	// upsilonInk: Υ over H; upsilonCrotch: the crotch over the cap height;
-	// upsilonEnd: the lowest ink of the ends of the arms over the cap
-	// height.
-	upsilonInk    = 0.931
-	upsilonCrotch = 0.623
-	upsilonEnd    = 0.895
+	// upsilonInk: Υ over H; upsilonEnd: the lowest ink of the ends of the
+	// arms over the cap height.
+	upsilonInk = 0.931
+	upsilonEnd = 0.895
 	// upsilonTip: the thickness of the blunt ends of the arms of Υ over the
-	// stem;
-	// upsilonCrest: the thickness at the crest of an arm over the thin of O;
+	// stem, and upsilonTipCrest the least thickness there over that at the
+	// crest;
+	// upsilonCrest: the thickness at the crest of an arm over the thin of O,
+	// and upsilonCrestStem the most over the stem, unless that is less than
+	// the thin of O;
+	// upsilonHang: how far the lowest ink of the ends lies at least below the
+	// crest, over the excess of the thickness of the crest over upsilonTip of
+	// the stem;
 	// upsilonCrestAt: the crest of the left arm from the left of the ink, as
 	// a share of the ink width.
-	upsilonTip     = 0.5
-	upsilonCrest   = 1.3
-	upsilonCrestAt = 0.22
+	upsilonTip       = 0.5
+	upsilonTipCrest  = 0.8
+	upsilonCrest     = 1.3
+	upsilonCrestStem = 0.9
+	upsilonCrestAt   = 0.22
+	upsilonHang      = 0.5
 	// upsilonStem: the top of the stem of Υ, where both arms begin with the
 	// width of the stem, over the cap height.
 	upsilonStem = 0.2
@@ -571,22 +578,40 @@ func withHead(c outline.Contour, p design.Params, x, y, jut float64) outline.Con
 }
 
 // capUpsilon draws Υ: the stem of H with its foot serifs from the baseline to
-// the crotch at upsilonCrotch of the cap height, and two arms which leave the
-// stem there, rise and curve outwards over the cap height and curl down into
-// a ball of the figures, its lowest ink at upsilonEnd of the cap height.  It
-// is upsilonInk of H wide, with the side spaces of Y.
+// upsilonStem of the cap height, and two arms which leave the stem there with
+// its width, rise and curve outwards over the cap height and end blunt, their
+// lowest ink at upsilonEnd of the cap height or upsilonHang below the crest,
+// whichever is lower.  It is upsilonInk of H wide, with the side spaces of Y.
+// A cell may give the ink width (UpsilonInk) and the top of the stem
+// (UpsilonFork).
 func capUpsilon(r *roman) (outline.Path, float64) {
 	p := r.p
+	w := math.Round(upsilonInk * hInk(p))
+	y1 := upsilonStem * p.CapHeight
+	if r.cell != nil && r.cell.UpsilonFork > 0 {
+		y1 = r.cell.UpsilonFork * p.CapHeight
+	}
+	if r.cell != nil && r.cell.UpsilonInk > 0 {
+		// The ends of the arms reach a little inside the width w.
+		x0, _, x1, _ := upsilonPath(p, r.cell.UpsilonInk, y1).BBox()
+		w = math.Round(2*r.cell.UpsilonInk - (x1 - x0))
+	}
+	path := upsilonPath(p, w, y1)
+	return withSides(path, p.CapDiag.SideY.Left, p.CapDiag.SideY.Right)
+}
+
+// upsilonPath returns the outline of Υ (capUpsilon) drawn over the width w
+// from x = 0, its arms beginning at the height y1.
+func upsilonPath(p design.Params, w, y1 float64) outline.Path {
 	c := p.Caps
 	cap := p.CapHeight
 	j := c.SerifJut
 	s := c.Stem
-	w := math.Round(upsilonInk * hInk(p))
 	cx := w / 2
-	tip := upsilonTip * s
-	thin := upsilonCrest * c.RoundThin
-	y1 := upsilonStem * cap
-	end := pt(tip/2, upsilonEnd*cap+tip/4)
+	thin := math.Max(c.RoundThin, math.Min(upsilonCrest*c.RoundThin, upsilonCrestStem*s))
+	tip := math.Max(upsilonTip*s, upsilonTipCrest*thin)
+	low := math.Min(upsilonEnd*cap, cap-thin-upsilonHang*(thin-upsilonTip*s))
+	end := pt(tip/2, low+tip/4)
 	crest := pt(upsilonCrestAt*w, cap-thin/2)
 	// The left arm.
 	stations := []glyphs.Station{
@@ -621,8 +646,7 @@ func capUpsilon(r *roman) (outline.Path, float64) {
 	// left edge.
 	st := startAt(glyphs.CapStemOutline(p, cx-s/2, y1, j, j, 0, 0)[0], rt)
 	segs := append(append(right.Segs, top...), st.Segs[1:]...)
-	path := outline.Path{merged(outline.Contour{Start: rt, Segs: segs})}
-	return withSides(path, p.CapDiag.SideY.Left, p.CapDiag.SideY.Right)
+	return outline.Path{merged(outline.Contour{Start: rt, Segs: segs})}
 }
 
 // greekBarOf returns the thickness of the bars of Θ, Ξ, Σ and Ω.

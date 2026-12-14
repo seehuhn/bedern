@@ -82,13 +82,15 @@ func greekGlyph(g glyphs.Glyph) Glyph {
 
 // A Cell gives the sizes of the glyphs drawn for a cell narrower than the
 // glyphs of the maths font: the ink widths of the arrows and of the long
-// arrows, the height and the length of the heads, and the line and the white
-// of the double-struck letters.  A size which is zero is that of the maths
-// font.  The other glyphs take their widths from the parameters.
+// arrows, the height and the length of the heads, the line and the white
+// of the double-struck letters, and the ink width of Υ and the top of its
+// straight stem as a share of the cap height.  A size which is zero is that of
+// the maths font.  The other glyphs take their widths from the parameters.
 type Cell struct {
-	Arrow, LongArrow       float64
-	HeadHeight, HeadLength float64
-	DSLine, DSGap          float64
+	Arrow, LongArrow        float64
+	HeadHeight, HeadLength  float64
+	DSLine, DSGap           float64
+	UpsilonInk, UpsilonFork float64
 }
 
 // Upright draws single upright glyphs of the maths font for one set of
