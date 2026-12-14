@@ -78,7 +78,7 @@ type WinMetrics struct{ Ascent, Descent uint16 }
 var FamilyWinMetrics = map[string]WinMetrics{
 	"Bedern":            {930, 350},
 	"Bedern Math":       {2230, 1260},
-	"Bedern Mono Trial": {920, 320},
+	"Bedern Mono Trial": {906, 294},
 }
 
 // prepare sets the fields of f which Write derives: the ranges of the OS/2
@@ -139,8 +139,8 @@ func sortedFeatures(info *gtab.Info) *gtab.Info {
 }
 
 // patchOS2 returns the font file data with the panose, strikeout, subscript
-// and superscript fields of the OS/2 table set, which the library does not
-// write.  The panose numbers give the family type (Latin text), the weight
+// and superscript fields, the break character and the maximal context of the
+// OS/2 table set, which the library does not write.  The panose numbers give the family type (Latin text), the weight
 // and, for a fixed pitch font, the proportion.  The strikeout is the minus
 // (or else the hyphen) of the font: its thickness and the height of its
 // middle.  The sizes of the subscripts and superscripts are subSuperSize of
@@ -173,6 +173,12 @@ func patchOS2(data []byte, f *sfnt.Font) ([]byte, error) {
 		panose[3] = 9
 	}
 	copy(os2[32:], panose[:])
+	if len(os2) >= 96 {
+		// The break character is the space, and the largest context is
+		// that of the rules of the layout tables.
+		binary.BigEndian.PutUint16(os2[92:], ' ')
+		binary.BigEndian.PutUint16(os2[94:], maxContext(f.Gsub, f.Gpos))
+	}
 	if cm, _ := f.CMapTable.GetBest(); cm != nil && len(os2) >= 30 {
 		gid := cm.Lookup('\u2212')
 		if gid == 0 {
@@ -199,6 +205,38 @@ func patchOS2(data []byte, f *sfnt.Font) ([]byte, error) {
 		return nil, err
 	}
 	return buf.Bytes(), nil
+}
+
+// maxContext returns the length of the longest context of the lookups of the
+// layout tables: the glyphs which a ligature replaces, the glyphs of the
+// input and of the lookahead of a chained context, and two for a pair of
+// glyphs.  A lookup of any other kind has the context 1.
+func maxContext(infos ...*gtab.Info) uint16 {
+	longest := 0
+	for _, info := range infos {
+		if info == nil {
+			continue
+		}
+		for _, l := range info.LookupList {
+			for _, st := range l.Subtables {
+				n := 1
+				switch t := st.(type) {
+				case *gtab.Gpos2_1, *gtab.Gpos2_2:
+					n = 2
+				case *gtab.Gsub4_1:
+					for _, rules := range t.Repl {
+						for _, lig := range rules {
+							n = max(n, 1+len(lig.In))
+						}
+					}
+				case *gtab.ChainedSeqContext3:
+					n = max(n, len(t.Input)+len(t.Lookahead))
+				}
+				longest = max(longest, n)
+			}
+		}
+	}
+	return uint16(longest)
 }
 
 // The subscripts and superscripts of the OS/2 table, as fractions of the em.

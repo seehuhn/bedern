@@ -86,9 +86,16 @@ func kernInfo(t *kern.Table) *gtab.Info {
 // their mark class numbers.
 var markClasses = []string{"top", "bottom", "ogonek"}
 
+// markMarkClasses are the anchor classes of a combining mark on which a
+// second mark is set, after the anchor of the mark itself: above the mark
+// and below it.  They stand for the classes top and bottom, in this order.
+var markMarkClasses = []string{"mktop", "mkbottom"}
+
 // gposInfo returns the GPOS table with the feature kern of the kerns, if there
-// are any, and the feature mark, which sets the combining marks on the anchors
-// of the letters (lookup type 4), or nil if there is neither.
+// are any, the feature mark, which sets the combining marks on the anchors
+// of the letters (lookup type 4), and the feature mkmk, which sets a mark on
+// a mark before it (lookup type 6) if a mark has an anchor of markMarkClasses,
+// or nil if there is none of them.
 func gposInfo(t *kern.Table, gs []glyphs.Glyph) *gtab.Info {
 	info := kernInfo(t)
 	mark := markLookup(gs)
@@ -102,6 +109,12 @@ func gposInfo(t *kern.Table, gs []glyphs.Glyph) *gtab.Info {
 	info.FeatureList = append(info.FeatureList, &gtab.Feature{
 		Tag: "mark", Lookups: []gtab.LookupIndex{gtab.LookupIndex(len(info.LookupList) - 1)},
 	})
+	if l := markMarkLookup(gs); l != nil {
+		info.LookupList = append(info.LookupList, l)
+		info.FeatureList = append(info.FeatureList, &gtab.Feature{
+			Tag: "mkmk", Lookups: []gtab.LookupIndex{gtab.LookupIndex(len(info.LookupList) - 1)},
+		})
+	}
 	var optional []gtab.FeatureIndex
 	for i := range info.FeatureList {
 		optional = append(optional, gtab.FeatureIndex(i))
@@ -123,6 +136,11 @@ func markLookup(gs []glyphs.Glyph) *gtab.LookupTable {
 			continue
 		}
 		a := g.Anchors[0]
+		if !slices.Contains(markClasses, a.Class) {
+			// A mark whose anchor is of another class is a mark which
+			// stays where its advance puts it.
+			continue
+		}
 		sub.MarkCov[glyph.ID(i)] = len(sub.MarkArray)
 		sub.MarkArray = append(sub.MarkArray, markarray.Record{
 			Class: uint16(slices.Index(markClasses, a.Class)),
@@ -151,9 +169,61 @@ func markLookup(gs []glyphs.Glyph) *gtab.LookupTable {
 	}
 }
 
+// markMarkLookup returns the mark-to-mark lookup, which sets a combining mark
+// above or below on the mark before it, or nil if no mark has an anchor of
+// markMarkClasses.  The marks of the classes top and bottom are set; the
+// anchor of mark class i of a mark before them is that of markMarkClasses[i].
+func markMarkLookup(gs []glyphs.Glyph) *gtab.LookupTable {
+	sub := &gtab.Gpos6_1{Mark1Cov: coverage.Table{}, Mark2Cov: coverage.Table{}}
+	for i, g := range gs {
+		if !isMark(g) {
+			continue
+		}
+		a := g.Anchors[0]
+		if c := slices.Index(markClasses, a.Class); c >= 0 && c < len(markMarkClasses) {
+			sub.Mark1Cov[glyph.ID(i)] = len(sub.Mark1Array)
+			sub.Mark1Array = append(sub.Mark1Array, markarray.Record{
+				Class: uint16(c),
+				Table: anchor.Table{X: funit.Int16(a.X), Y: funit.Int16(a.Y)},
+			})
+		}
+	}
+	for i, g := range gs {
+		if !isMark(g) || len(g.Anchors) < 2 {
+			continue
+		}
+		row := make([]*anchor.Table, len(markMarkClasses))
+		for _, a := range g.Anchors[1:] {
+			if c := slices.Index(markMarkClasses, a.Class); c >= 0 {
+				row[c] = &anchor.Table{X: funit.Int16(a.X), Y: funit.Int16(a.Y)}
+			}
+		}
+		sub.Mark2Cov[glyph.ID(i)] = len(sub.Mark2Array)
+		sub.Mark2Array = append(sub.Mark2Array, row)
+	}
+	if len(sub.Mark2Array) == 0 || len(sub.Mark1Array) == 0 {
+		return nil
+	}
+	return &gtab.LookupTable{
+		Meta:      &gtab.LookupMetaInfo{LookupType: 6},
+		Subtables: []gtab.Subtable{sub},
+	}
+}
+
 // isMark says whether the glyph is a combining mark: a glyph without advance
-// with one anchor.
-func isMark(g glyphs.Glyph) bool { return g.Advance == 0 && len(g.Anchors) == 1 }
+// with one anchor, the anchor of the mark, or with further anchors of
+// markMarkClasses after it.
+func isMark(g glyphs.Glyph) bool {
+	if g.Advance != 0 || len(g.Anchors) == 0 {
+		return false
+	}
+	for _, a := range g.Anchors[1:] {
+		if !slices.Contains(markMarkClasses, a.Class) {
+			return false
+		}
+	}
+	return len(g.Anchors) == 1 || slices.Contains(markClasses, g.Anchors[0].Class)
+}
 
 // gdefInfo returns the GDEF table which says which glyphs are combining marks,
 // which are ligatures and which are base glyphs, with the carets of the

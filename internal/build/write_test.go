@@ -95,6 +95,12 @@ func TestOS2Fields(t *testing.T) {
 		if ur := binary.BigEndian.Uint32(os2[42:]); ur&3 != 3 || ur>>31 != 1 {
 			t.Errorf("%s: ulUnicodeRange1 is %#x", name, ur)
 		}
+		if got := binary.BigEndian.Uint16(os2[92:]); got != ' ' {
+			t.Errorf("%s: usBreakChar is %d, want 32", name, got)
+		}
+		if got, want := binary.BigEndian.Uint16(os2[94:]), maxContext(f.Gsub, f.Gpos); got != want || got < 2 {
+			t.Errorf("%s: usMaxContext is %d, want %d (at least 2)", name, got, want)
+		}
 		m := FamilyWinMetrics["Bedern"]
 		if a, d := binary.BigEndian.Uint16(os2[74:]), binary.BigEndian.Uint16(os2[76:]); a != m.Ascent || d != m.Descent {
 			t.Errorf("%s: Windows metrics %d, %d, want %d, %d", name, a, d, m.Ascent, m.Descent)
