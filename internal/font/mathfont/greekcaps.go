@@ -73,6 +73,9 @@ const (
 	omegaGap   = 0.175
 	// omegaLegWeight: the weight of each leg at its foot over the thin of O.
 	omegaLegWeight = 1.3
+	// phiCounter: the least width of the counters of Φ in a cell, over the
+	// thin of O.
+	phiCounter = 0.6
 	// psiInk: Ψ over H; psiCup: the lowest ink of the arms a third of the
 	// ink from the middle, over the cap height.
 	psiInk = 1.006
@@ -371,11 +374,21 @@ func lineMeet(a, b, c, d outline.Point) outline.Point {
 // thick, thetaBar of the width of the counter of O long and centred at
 // thetaBarHeight of the cap height, with the vertical serifs of the middle arm
 // of E at both ends, thetaReach of theirs; the side spaces of O.
+//
+// In a cell the bar is the bar of the arms thick and runs from side to side
+// of the counter, joined to the round at both ends.
 func capTheta(r *roman) (outline.Path, float64) {
 	p := r.p
 	c := p.Caps
 	o, adv := r.get("O")
 	cx := c.SideRoundLeft + c.OWidth/2
+	if r.cell != nil {
+		t := c.Bar
+		y := math.Round(thetaBarHeight*p.CapHeight - t/2)
+		half := c.OWidth/2 - c.Round/2
+		bar := outline.Path{box(cx-half, y, cx+half, y+t)}
+		return glyphs.Union(o, bar), adv
+	}
 	half := math.Round(thetaBar*(c.OWidth-2*c.Round)) / 2
 	t := greekBarOf(p)
 	y := math.Round(thetaBarHeight*p.CapHeight - t/2)
@@ -390,19 +403,44 @@ func capTheta(r *roman) (outline.Path, float64) {
 // and the middle one, xiMiddle of the ink long, at the height of the bar of
 // H with those of the middle arm; xiInk of H wide, with the left side space
 // of H on both sides.
+//
+// In a cell the bars are the bar of the arms thick, and the serifs of the
+// middle bar reach as far as keeps them the clearance floor of the design
+// from the other bars and their serifs.
 func capXi(r *roman) (outline.Path, float64) {
 	p := r.p
 	c := p.Caps
 	cap := p.CapHeight
 	w := math.Round(xiInk * hInk(p))
 	t := greekBarOf(p)
+	if r.cell != nil {
+		t = c.Bar
+	}
 	m := math.Round(xiMiddle*w) / 2
 	y := c.HBarHeight - t/2
-	path := outline.Path{
+	outer := outline.Path{
 		barOutline(p, 0, w, 0, t, 0, c.BottomRise),
-		barOutline(p, w/2-m, w/2+m, y, y+t, c.MiddleReach, c.MiddleReach),
 		barOutline(p, 0, w, cap-t, cap, c.TopDrop, 0),
 	}
+	middle := func(reach float64) outline.Contour {
+		return barOutline(p, w/2-m, w/2+m, y, y+t, reach, reach)
+	}
+	reach := c.MiddleReach
+	if r.cell != nil {
+		floor := design.ClearanceFloor(p)
+		if inkDistance(outline.Path{middle(reach)}, outer) < floor {
+			lo, hi := 0.0, reach
+			for range 20 {
+				if mid := (lo + hi) / 2; inkDistance(outline.Path{middle(mid)}, outer) >= floor {
+					lo = mid
+				} else {
+					hi = mid
+				}
+			}
+			reach = math.Floor(lo)
+		}
+	}
+	path := outline.Path{outer[0], middle(reach), outer[1]}
 	side, _ := stemSides(p)
 	side = math.Max(side, c.SideArmE)
 	return withSides(path, side, side)
@@ -474,6 +512,10 @@ func capSigma(r *roman) (outline.Path, float64) {
 // of the squareness of O, phiInk of H wide, from the baseline mirrored up to
 // phiTop of the cap height, its sides phiSide stems and its top and bottom
 // the thin of O thick; the side spaces of O.
+//
+// In a cell each counter is at least phiCounter times the thin of O wide:
+// where the oval and the stem leave less, the sides of the oval and the
+// stem are thinner by one factor.
 func capPhi(r *roman) (outline.Path, float64) {
 	p := r.p
 	c := p.Caps
@@ -483,7 +525,13 @@ func capPhi(r *roman) (outline.Path, float64) {
 	side := math.Round(phiSide * c.Stem)
 	y1 := math.Round(phiTop * cap)
 	y0 := cap - y1
-	stem := glyphs.CapStemOutline(p, (w-c.Stem)/2, cap, j, j, j, j)
+	q := p
+	if room := w - 2*phiCounter*c.RoundThin; r.cell != nil && 2*side+c.Stem > room {
+		k := room / (2*side + c.Stem)
+		side = math.Round(k * side)
+		q.Caps.Stem = math.Round(k * c.Stem)
+	}
+	stem := glyphs.CapStemOutline(q, (w-q.Caps.Stem)/2, cap, j, j, j, j)
 	oval := append(glyphs.SuperEllipseOutline(0, y0, w, y1, p.SupernessOuter, true),
 		glyphs.SuperEllipseOutline(side, y0+c.RoundThin, w-side, y1-c.RoundThin, p.SupernessInner, false)...)
 	path := glyphs.Union(stem, oval)
@@ -518,7 +566,13 @@ func capOmega(r *roman) (outline.Path, float64) {
 		{X: cx + round/2 - c.Round/2, Y: mid, Dir: -90, W: c.Round},
 		{X: cx + legX, Y: t / 2, Dir: -100, W: omegaLegWeight * thin},
 	})
-	right := glyphs.CapArmOutline(p, math.Min(w-foot, cx+legX-thin), w, 0, t, 0, c.BottomRise)
+	start := math.Min(w-foot, cx+legX-thin)
+	if r.cell != nil {
+		// In a cell the feet begin inside the legs, at their middle, and
+		// leave the white between the legs open.
+		start = math.Min(w-foot, cx+legX)
+	}
+	right := glyphs.CapArmOutline(p, start, w, 0, t, 0, c.BottomRise)
 	left := mirroredX(right, cx)
 	path := glyphs.Union(stroke, left, right)
 	return withSides(path, c.SideRoundLeft, c.SideRoundRight)
@@ -549,8 +603,20 @@ func capPsi(r *roman) (outline.Path, float64) {
 		{X: cx + arm, Y: turn, Dir: 90, W: s, Flat: true},
 		{X: cx + arm, Y: yt, Dir: 90, W: s},
 	})
-	cup = outline.Path{withHead(withHead(cup[0], p, cx-arm, yt, jut), p, cx+arm, yt, jut)}
-	stem := glyphs.CapStemOutline(p, cx-s/2, cap, j, j, jut, jut)
+	inner := jut
+	if r.cell != nil {
+		// In a cell the inner head serifs of the arms and the head serifs
+		// of the stem share the room between the heads so that they keep
+		// the clearance floor of the design apart; heads which stand
+		// closer without serifs are refused.
+		room := arm - s - design.ClearanceFloor(p)
+		if room < 0 {
+			panic("mathfont: the arms of Ψ stand closer to the stem than the clearance floor")
+		}
+		inner = math.Min(jut, math.Floor(room/2))
+	}
+	cup = outline.Path{withHead(withHead(cup[0], p, cx-arm, yt, jut, inner), p, cx+arm, yt, inner, jut)}
+	stem := glyphs.CapStemOutline(p, cx-s/2, cap, j, j, inner, inner)
 	path := glyphs.Union(cup, stem)
 	left, right := stemSides(p)
 	return withSides(path, left, right)
@@ -558,12 +624,12 @@ func capPsi(r *roman) (outline.Path, float64) {
 
 // withHead returns the contour of a stroke whose end is cut straight across
 // a vertical stroke of the capital stem at the height y, centred at x, with
-// that cut replaced by the head of a capital stem with serifs of the length
-// jut on both sides at the cap height.
-func withHead(c outline.Contour, p design.Params, x, y, jut float64) outline.Contour {
+// that cut replaced by the head of a capital stem with serifs of the lengths
+// left and right at the cap height.
+func withHead(c outline.Contour, p design.Params, x, y, left, right float64) outline.Contour {
 	s := p.Caps.Stem
 	l, r := pt(x-s/2, y), pt(x+s/2, y)
-	head := startAt(shifted(glyphs.CapStemOutline(p, l.X, p.CapHeight-y, 0, 0, jut, jut), 0, y)[0], r)
+	head := startAt(shifted(glyphs.CapStemOutline(p, l.X, p.CapHeight-y, 0, 0, left, right), 0, y)[0], r)
 	head.Segs = head.Segs[:len(head.Segs)-1]
 	c = closed(c)
 	q := c.Start
