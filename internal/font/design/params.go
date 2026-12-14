@@ -280,8 +280,12 @@ type Params struct {
 	// The letter m: three stems and two arches of n.  MCounter is the width of
 	// each of the two counters, between the inner edges of neighbouring stems.
 	// The inner foot serifs are those of n (SerifJutInner) and keep the
-	// distance MCounter - 2 SerifJutInner between their tips.
-	MCounter float64
+	// distance MCounter - 2 SerifJutInner between their tips.  MArchWidth, if
+	// positive, is the width of the counter of the arch of n from which each
+	// arch of m is made by compressing it in x to MCounter; zero draws the arch
+	// of n between the stems of m.
+	MCounter   float64
+	MArchWidth float64
 
 	// EszettInk is the ink width of ß, in ink widths of n.
 	EszettInk float64
