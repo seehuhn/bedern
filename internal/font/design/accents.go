@@ -91,8 +91,10 @@ type Accents struct {
 
 	// The comma below and the comma above of g: the comma scaled by
 	// CommaScale, its top CommaGap below the baseline, or its lowest ink
-	// CommaGap above the x-height.
-	CommaScale, CommaGap float64
+	// CommaGap above the x-height.  With CommaTail positive, the tail of
+	// these commas reaches, before the scaling, CommaTail below the baseline
+	// of the comma in place of Punct.CommaDepth.
+	CommaScale, CommaGap, CommaTail float64
 
 	// The dot below: the dot above, its top DotBelowGap below the baseline.
 	DotBelowGap float64

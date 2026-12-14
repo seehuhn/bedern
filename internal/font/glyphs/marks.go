@@ -395,6 +395,9 @@ func ogonekChain(a design.Accents) chain {
 // with above set, turned through half a turn with its lowest ink at the
 // height 0.
 func scaledComma(p design.Params, s float64, above bool) chain {
+	if p.Acc.CommaTail > 0 {
+		p.Punct.CommaDepth = p.Acc.CommaTail
+	}
 	c := commaAt(p, 0, 0).mapPoints(func(q outline.Point) outline.Point {
 		return outline.Point{X: s * q.X, Y: s * q.Y}
 	})
