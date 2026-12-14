@@ -60,8 +60,8 @@ func x(p design.Params) (outline.Path, float64) {
 	sThick := diagSerif{Over: p.XOverThick, Thick: p.SerifThick, Bracket: design.LowerDiagBracket(p), Fair: true}
 	sThin := diagSerif{Over: p.XOverThin, Thick: p.SerifThick, Bracket: design.LowerDiagBracket(p), Fair: true}
 	outL := thick.headServif(edgeLeft, top, sThick)
-	inL := thick.headServif(edgeRight, top, sThick)
-	inR := thinU.headServif(edgeLeft, top, sThin)
+	inL := thick.headServif(edgeRight, top, innerSerif(p, sThick))
+	inR := thinU.headServif(edgeLeft, top, innerSerif(p, sThin))
 	outR := thinU.headServif(edgeRight, top, sThin)
 	blOut := thinL.footServif(edgeLeft, 0, sThin)
 	blIn := thinL.footServif(edgeRight, 0, sThin).reversed()

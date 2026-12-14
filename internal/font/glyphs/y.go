@@ -120,8 +120,8 @@ func yOutline(p design.Params) outline.Path {
 	thick, thin := diagSerifs(p)
 	outL := l.headServif(edgeLeft, top, thick)
 	outR := r.headServif(edgeRight, top, thin)
-	inR := r.headServif(edgeLeft, top, thin)
-	inL := l.headServif(edgeRight, top, thick)
+	inR := r.headServif(edgeLeft, top, innerSerif(p, thin))
+	inL := l.headServif(edgeRight, top, innerSerif(p, thick))
 	tail := yTail(p, yTerminal(p))
 	foot := edgeMeet(l, edgeLeft, r, edgeLeft)
 	c := join(

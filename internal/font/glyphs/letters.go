@@ -377,6 +377,9 @@ func eth(p design.Params) (outline.Path, float64) {
 	// The bar crosses the centre line of the arm, midway between its edges,
 	// at the height ethBarY.
 	by := top + ethBarY*(p.Ascender-top)
+	if p.EthBarLength > 0 && p.EthBarHeight > 0 {
+		by = p.EthBarHeight
+	}
 	xr, okR := chainXAt(right, by)
 	xl, okL := chainXAt(left, by)
 	if !okR || !okL {
@@ -385,6 +388,12 @@ func eth(p design.Params) (outline.Path, float64) {
 	bx := (xl + xr) / 2
 	dx := (ethBarRight - ethBarLeft) * wb / 2
 	bar := slantBar(bx+dx, by+dx*math.Tan(ethBarAngle*math.Pi/180), (ethBarLeft+ethBarRight)*wb, ethBarAngle, p.ThinLower)
+	if p.EthBarLength > 0 {
+		// The bar keeps the share of its length on each side of the arm.
+		a := p.EthBarAngle * math.Pi / 180
+		d := (ethBarRight - ethBarLeft) / (ethBarLeft + ethBarRight) * p.EthBarLength / 2
+		bar = squareBar(bx+d*math.Cos(a), by+d*math.Sin(a), p.EthBarLength, p.EthBarAngle, p.ThinLower)
+	}
 	return chainsPath(union(bowl, counter, bar)...), design.OAdvance(p)
 }
 

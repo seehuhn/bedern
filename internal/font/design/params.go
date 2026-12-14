@@ -287,6 +287,13 @@ type Params struct {
 	MCounter   float64
 	MArchWidth float64
 
+	// The bar of ð.  EthBarLength, if positive, is the length of the middle
+	// line of the bar, which rises at EthBarAngle degrees above the
+	// horizontal, crosses the middle of the arm at the height EthBarHeight,
+	// if that is positive, and has its ends cut at right angles to it; zero
+	// draws the bar of the shape constants of ð, with vertical ends.
+	EthBarLength, EthBarAngle, EthBarHeight float64
+
 	// EszettInk is the ink width of ß, in ink widths of n.
 	EszettInk float64
 
@@ -442,7 +449,11 @@ type Params struct {
 	// of the diagonals follow from them (VLean, WLean in diag.go).
 	// DiagSideLeft and DiagSideRight are the distances from the edge of the
 	// advance to the tips of the serifs.  The middle apex of w is cut flat,
-	// WApexFlat wide, at the height WApexHeight.
+	// WApexFlat wide, at the height WApexHeight.  InnerOver, if positive, is
+	// the overhang of the inner head serifs of v, x and y, those which face
+	// each other, in place of the overhangs above and those of x; zero gives
+	// them the overhangs of the outer ones.
+	InnerOver      float64
 	DiagOvershoot  float64
 	DiagVertexFlat float64
 	DiagOverThick  float64
@@ -476,7 +487,8 @@ type Params struct {
 	// (XLeanSum).  XOverThick and XOverThin are the overhangs of the serifs of the
 	// thick and of the thin diagonal beyond the edge on each side, measured at the
 	// level of the face of the serif which carries the bracket; their thickness is
-	// SerifThick.  The side spaces are DiagSideLeft and DiagSideRight.
+	// SerifThick.  The inner head serifs overhang by InnerOver where it is
+	// positive.  The side spaces are DiagSideLeft and DiagSideRight.
 	XThick      float64
 	XInk        float64
 	XCross      float64

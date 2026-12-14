@@ -37,6 +37,15 @@ func diagSerifs(p design.Params) (thick, thin diagSerif) {
 	return thick, thin
 }
 
+// innerSerif returns the serif s as an inner head serif: with the overhang
+// InnerOver, if that is positive.
+func innerSerif(p design.Params, s diagSerif) diagSerif {
+	if p.InnerOver > 0 {
+		s.Over = p.InnerOver
+	}
+	return s
+}
+
 // vVertex returns the vertex of v, in the middle of the ink.
 func vVertex(p design.Params) vertex {
 	cx := design.VCentre(p)
@@ -59,8 +68,8 @@ func v(p design.Params) (outline.Path, float64) {
 	thick, thin := diagSerifs(p)
 	outL := l.headServif(edgeLeft, top, thick)
 	outR := r.headServif(edgeRight, top, thin)
-	inR := r.headServif(edgeLeft, top, thin)
-	inL := l.headServif(edgeRight, top, thick)
+	inR := r.headServif(edgeLeft, top, innerSerif(p, thin))
+	inL := l.headServif(edgeRight, top, innerSerif(p, thick))
 	c := join(
 		outL,
 		lineChain(outL.end(), vx.outerLeft()),

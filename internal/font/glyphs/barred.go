@@ -67,6 +67,18 @@ func slantBar(cx, cy, w, angle, thick float64) chain {
 	return polygonChain(pts)
 }
 
+// squareBar returns a bar whose middle line runs through (cx, cy) at the
+// angle (degrees above the horizontal), length long, thick at right angles
+// to it, with ends cut at right angles to it.
+func squareBar(cx, cy, length, angle, thick float64) chain {
+	a := angle * math.Pi / 180
+	ux, uy := math.Cos(a)*length/2, math.Sin(a)*length/2
+	nx, ny := -math.Sin(a)*thick/2, math.Cos(a)*thick/2
+	pts := []outline.Point{{X: cx - ux - nx, Y: cy - uy - ny}, {X: cx + ux - nx, Y: cy + uy - ny},
+		{X: cx + ux + nx, Y: cy + uy + ny}, {X: cx - ux + nx, Y: cy - uy + ny}}
+	return polygonChain(pts)
+}
+
 // slashStroke returns a straight stroke from the height y0 to the height y1,
 // whose middle line runs through (cx, cy) at the angle (degrees above the
 // horizontal), thick at right angles to it, with horizontal ends.
