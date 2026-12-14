@@ -6,6 +6,8 @@ package mathfont
 import (
 	"fmt"
 	"math"
+	"os"
+	"runtime"
 	"slices"
 	"sync"
 
@@ -332,22 +334,82 @@ var integralShapes sync.Map
 // ball and the turn where the heavier or the lighter strokes of an extreme
 // parameter set meet the reach and the ball of the regular, and the shape
 // gives the values of the stroke for those sets.
+//
+// The shapes of the regular and the bold are recorded (recordedShapes): a
+// recorded shape without findings is taken without the search, and one with
+// findings is searched again, which is reported on the standard error.
 func integralShape(p design.Params) intShape {
-	key := fmt.Sprint(p.CapHeight, p.Caps.Stem, p.Caps.Bar, p.BallDiameter, p.Figures.CurlNeck, p.Punct.MathAxis)
+	key := integralKey(p)
 	if v, ok := integralShapes.Load(key); ok {
 		return v.(intShape)
 	}
-	best, bestN := intShapes[0], -1
-	for _, sh := range intShapes {
-		n := integralFindings(p, sh)
-		if bestN < 0 || n < bestN {
-			best, bestN = sh, n
-		}
-		if n == 0 {
-			break
+	sh, ok := recordedShape(p)
+	if ok && integralFindings(p, sh) != 0 {
+		fmt.Fprintf(os.Stderr, "mathfont: the recorded shape %v of the integral has findings; searching\n", sh)
+		ok = false
+	}
+	if !ok {
+		sh = searchIntegralShape(p)
+	}
+	integralShapes.Store(key, sh)
+	return sh
+}
+
+// integralKey returns the values of the parameters on which the shape of the
+// integral depends.
+func integralKey(p design.Params) string {
+	return fmt.Sprint(p.CapHeight, p.Caps.Stem, p.Caps.Bar, p.BallDiameter, p.Figures.CurlNeck, p.Punct.MathAxis)
+}
+
+// recordedShapes are the shapes which searchIntegralShape chooses for the
+// regular and the bold.
+var recordedShapes = []struct {
+	params func() design.Params
+	shape  intShape
+}{
+	{design.Regular, intShape{1, intBallX, intBallUp, ballOpen, 1, 1}},
+	{design.Bold, intShape{1.08, 0.8, intBallUp, ballOpen, 1.1, 1}},
+}
+
+// recordedShape returns the recorded shape for the parameters p, if there is
+// one.
+func recordedShape(p design.Params) (intShape, bool) {
+	key := integralKey(p)
+	for _, r := range recordedShapes {
+		if integralKey(r.params()) == key {
+			return r.shape, true
 		}
 	}
-	integralShapes.Store(key, best)
+	return intShape{}, false
+}
+
+// searchIntegralShape is integralShape without the recorded shapes.
+func searchIntegralShape(p design.Params) intShape {
+	// The shapes are counted side by side, a batch at a time, and read in
+	// order, so that the choice is that of counting them one by one.
+	best, bestN := intShapes[0], -1
+	batch := runtime.GOMAXPROCS(0)
+	for start := 0; start < len(intShapes) && bestN != 0; start += batch {
+		shapes := intShapes[start:min(start+batch, len(intShapes))]
+		counts := make([]int, len(shapes))
+		var wg sync.WaitGroup
+		for i, sh := range shapes {
+			wg.Add(1)
+			go func() {
+				defer wg.Done()
+				counts[i] = integralFindings(p, sh)
+			}()
+		}
+		wg.Wait()
+		for i, n := range counts {
+			if bestN < 0 || n < bestN {
+				best, bestN = shapes[i], n
+			}
+			if n == 0 {
+				break
+			}
+		}
+	}
 	return best
 }
 

@@ -56,3 +56,26 @@ func TestIntegralIsFair(t *testing.T) {
 		}
 	}
 }
+
+// TestRecordedShapesAreFair checks that the recorded shapes of the integral
+// have no findings, so that the build takes them without the search.
+func TestRecordedShapesAreFair(t *testing.T) {
+	for _, r := range recordedShapes {
+		if n := integralFindings(r.params(), r.shape); n != 0 {
+			t.Errorf("the recorded shape %v has %d findings", r.shape, n)
+		}
+	}
+}
+
+// TestRecordedShapesAreSearched checks that the search chooses the recorded
+// shapes.
+func TestRecordedShapesAreSearched(t *testing.T) {
+	if testing.Short() {
+		t.Skip("searches the shapes of the bold")
+	}
+	for _, r := range recordedShapes {
+		if sh := searchIntegralShape(r.params()); sh != r.shape {
+			t.Errorf("the search chooses %v, the recorded shape is %v", sh, r.shape)
+		}
+	}
+}
