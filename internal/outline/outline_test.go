@@ -343,3 +343,28 @@ func TestCubicExtremaTinyLeadingCoefficient(t *testing.T) {
 		t.Errorf("got %v, want [%v]", got, want)
 	}
 }
+
+// TestRoundStraightShortHandle rounds a straight curve whose handle at a
+// corner is a unit long: the direction in which it arrives at the corner
+// turns by at most a degree.
+func TestRoundStraightShortHandle(t *testing.T) {
+	var p Path
+	p.MoveTo(365, 0)
+	p.CurveTo(433.246, 272.983, 433.492, 273.967, 433.737, 274.951)
+	p.CurveTo(478.474, 350.784, 532.462, 437.907, 590.013, 437.907)
+	p.LineTo(600, 0)
+	p.LineTo(365, 0)
+	exact := p[0]
+	r := p.Round()[0]
+	if len(r.Segs) != len(exact.Segs) {
+		t.Fatalf("got %d segments, want %d", len(r.Segs), len(exact.Segs))
+	}
+	din, _ := arriving(&exact.Segs[0], exact.Start)
+	rin, _ := arriving(&r.Segs[0], r.Start)
+	if a := math.Abs(turnAngle(din, rin)); a > 1 {
+		t.Errorf("the curve arrives at the corner turned by %.1f degrees", a)
+	}
+	if a, b := exact.NodeTurn(0), r.NodeTurn(0); math.Abs(a-b) > 1 {
+		t.Errorf("the corner turns by %.1f degrees, want %.1f", b, a)
+	}
+}

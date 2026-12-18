@@ -52,6 +52,17 @@ const (
 	distWeight     = 0.5
 )
 
+// A curve whose handles lie within straightTolerance (in units) of its chord
+// is straight, and a handle shorter than shortHandle (in units) is short.  At
+// a node which turns by kinkTurn degrees or more, Round draws a straight
+// curve with a short handle there with long handles along its chord
+// (evenStraight).
+const (
+	straightTolerance = 0.05
+	shortHandle       = 4.0
+	kinkTurn          = 15.0
+)
+
 // curvatureFloor is the curvature below which Round does not tell
 // curvatures apart by their ratio.
 const curvatureFloor = 0.002
@@ -74,7 +85,9 @@ const curvatureGood = 0.5
 // is merged only if it is the short segment, and a straight short segment only
 // between two smooth nodes and not where a straight segment lies beyond it.
 //
-// Then the points are rounded to the nearest integers, halves away from zero.
+// Then a straight curve with a short handle at a corner is drawn with even
+// handles (evenStraight), and the points are rounded to the nearest
+// integers, halves away from zero.
 // At a smooth node the node and its two handles are chosen together.  The
 // candidates for the node are the integer points next to it where both of its
 // segments are curves and the edge there is neither horizontal nor vertical
@@ -209,6 +222,7 @@ func (c Contour) NodeTurn(j int) float64 {
 
 // round rounds the contour as Round says.
 func (c Contour) round() Contour {
+	c = c.evenStraight()
 	out := Contour{Start: roundPoint(c.Start), Segs: make([]Segment, len(c.Segs))}
 	for j, s := range c.Segs {
 		out.Segs[j] = Segment{IsCurve: s.IsCurve, P1: roundPoint(s.P1), P2: roundPoint(s.P2), P3: roundPoint(s.P3)}
@@ -397,6 +411,65 @@ func (c Contour) smoothNode(r *Contour, j, k int) {
 	if hout != nil {
 		rk.P1 = best.out.q
 	}
+}
+
+// evenStraight returns the contour with every straight curve which has a
+// short handle at a node turning by kinkTurn or more drawn with its handles
+// on integer points between a quarter and a half of its chord from its
+// rounded ends, in the directions closest to that of the chord (evenHandle),
+// so that the rounding keeps its direction at both ends.
+func (c Contour) evenStraight() Contour {
+	n := len(c.Segs)
+	var segs []Segment
+	for j, s := range c.Segs {
+		if !s.IsCurve {
+			continue
+		}
+		p0 := c.startOf(j)
+		d := sub(s.P3, p0)
+		l := math.Hypot(d.X, d.Y)
+		if l < 3*shortHandle {
+			continue
+		}
+		atStart := math.Hypot(s.P1.X-p0.X, s.P1.Y-p0.Y) < shortHandle && math.Abs(c.NodeTurn((j+n-1)%n)) >= kinkTurn
+		atEnd := math.Hypot(s.P3.X-s.P2.X, s.P3.Y-s.P2.Y) < shortHandle && math.Abs(c.NodeTurn(j)) >= kinkTurn
+		if !atStart && !atEnd {
+			continue
+		}
+		straight := true
+		for _, q := range []Point{s.P1, s.P2} {
+			e := sub(q, p0)
+			u := (d.X*e.X + d.Y*e.Y) / (l * l)
+			straight = straight && math.Abs(d.X*e.Y-d.Y*e.X)/l <= straightTolerance && u >= 0 && u <= 1
+		}
+		if !straight {
+			continue
+		}
+		if segs == nil {
+			segs = append([]Segment(nil), c.Segs...)
+		}
+		u := Point{d.X / l, d.Y / l}
+		segs[j].P1 = evenHandle(roundPoint(p0), u, l)
+		segs[j].P2 = evenHandle(roundPoint(s.P3), neg(u), l)
+	}
+	if segs == nil {
+		return c
+	}
+	return Contour{Start: c.Start, Segs: segs}
+}
+
+// evenHandle returns the integer point at a distance between a quarter and
+// a half of l from the integer point q, in the direction u, whose direction
+// from q is closest to u.
+func evenHandle(q, u Point, l float64) Point {
+	best, bestErr := Point{}, math.Inf(1)
+	for t := l / 4; t <= l/2; t += 0.5 {
+		h := roundPoint(Point{q.X + u.X*t, q.Y + u.Y*t})
+		if e := math.Abs(turnAngle(u, sub(h, q))); e < bestErr-1e-9 {
+			best, bestErr = h, e
+		}
+	}
+	return best
 }
 
 // nextIntegers returns the integers next to x: the two on either side, or

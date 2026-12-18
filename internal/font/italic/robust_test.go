@@ -27,17 +27,14 @@ func robustSets() map[string]Params {
 // sweep reports them by name without failing.
 var notRobust = map[string]string{
 	"micro": "short pieces and a spike where the right stem of μ turns into its exit, and where the bowl enters the stem, at the stems of 72 to 78",
-	"m":     "short pieces where the outer edge of an arch meets the shoulder before it below its vertical node, at the stem of 72, and kinks at the branch of the second arch, where the stem edge cut a few units above its straight part keeps handles of a unit, which the rounding turns",
+	"m":     "short pieces where the outer edge of an arch meets the shoulder before it below its vertical node, at the stem of 72",
 	"k":     "a dip of the curvature of the right edge of the leg above its lowest node and a wiggle of its left edge, at the stems of 72 and 76, and an inflection of the arm at the x-height 10 lower: the leg has no stem whose edge places its lowest node",
 	"z":     "a jump of the curvature of the inner edge of the top stroke at its crest, from the stem of 76: the edge between the start and the crest is drawn as two curves, the second with a handle of a few units, which the rounding turns",
 	"o":     "wiggles and short pieces next to the top and the bottom of the bowl, where the extremes of the edges fall a few units off the nodes, at the stem of 78",
-	"c":     "the counter under the stalk of the ball and the lower end, from the stem of 76",
 	"s":     "wiggles of the upper end and a spike of the spine, at the stems of 72 and 78",
 	"e":     "kinks where the bar turns into the right side of the eye, and a jump at the inner lower left",
 	"a":     "inflections of the bowl at the x-height 10 higher and wiggles at its top join from the stem of 76",
 	"d":     "the bowl as on a",
-	"q":     "the bowl, wiggles at its top join and its bottom",
-	"g":     "the bowl as on q; the tail holds",
 	"b":     "the turn into the bowl, corners of 23 to 24 degrees at the branch, and the free side",
 	"p":     "wiggles of the free side of the bowl",
 	"v":     "wiggles at the turn at the foot of the stem and at the ball of the free side",
