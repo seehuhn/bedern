@@ -14,7 +14,7 @@ import "seehuhn.de/go/bedern/internal/stroke"
 func y(p Params) letter {
 	w := p
 	p = p.WithStem(p.Stem * p.YStem)
-	p.EntryTopW, p.EndW = w.EntryTopW, w.EndW
+	p.EntryTopW, p.EndW, p.YTurnW = w.EntryTopW, w.EndW, w.YTurnW
 	if p.YEntryVert != 0 {
 		p.EntryVert = p.YEntryVert
 	}

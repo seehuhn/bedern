@@ -317,5 +317,6 @@ func (p Params) WithStem(w float64) Params {
 	p.RoundLowW *= f
 	p.ShoulderW *= f
 	p.ExitLowW *= f
+	p.YTurnW *= f
 	return p
 }
