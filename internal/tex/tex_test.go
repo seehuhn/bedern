@@ -589,7 +589,7 @@ func TestLicence(t *testing.T) {
 	listed := strings.Join(workFiles(), ", ")
 	count := 0
 	for name, data := range files {
-		if strings.HasSuffix(name, ".tfm") {
+		if strings.HasSuffix(name, ".tfm") || strings.HasSuffix(name, ".pfb") {
 			continue
 		}
 		count++
@@ -610,8 +610,8 @@ func TestLicence(t *testing.T) {
 			t.Errorf("%s names the licence of the fonts as its own", name)
 		}
 	}
-	if count != 29 {
-		t.Errorf("%d text files, want 29", count)
+	if count != 33 {
+		t.Errorf("%d text files, want 33", count)
 	}
 	for _, f := range strings.Split(listed, ", ") {
 		if f == MathRangesFile {
@@ -674,7 +674,7 @@ func TestSlantedFiles(t *testing.T) {
 		`\font\bedernbf=bedern-bold-t1`, `\let\tenbf=\bedernbf`,
 		`\font\bedernsl=bedern-regular-sl-t1`, `\let\tensl=\bedernsl`, `\let\tenit=\bedernsl`,
 		`\def\sl{\fam\slfam\bedernsl}`, `\def\it{\fam\itfam\bedernsl}`,
-		`\font\bedernttfont=ectt1000`, `\let\tentt=\bedernttfont`,
+		`\font\bedernttfont=bedernmono-regular-t1`, `\let\tentt=\bedernttfont`,
 	} {
 		if !strings.Contains(plain, want+"\n") {
 			t.Errorf("the macro file lacks %s", want)

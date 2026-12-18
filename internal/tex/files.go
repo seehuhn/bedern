@@ -177,6 +177,7 @@ func workFiles() []string {
 	for _, e := range FigureEncodings {
 		files = append(files, e.EncFile())
 	}
+	files = append(files, monoWorkFiles()...)
 	return append(files, OT1Italic.EncFile(), MapFile)
 }
 
@@ -399,6 +400,10 @@ func privateUseCommands(gs []glyphs.Glyph) []puCommand {
 // shape is the italic font if there is one, else the slanted regular, which
 // fontspec makes by slanting the outlines; the bold italic is the bold italic font if there is one, else the slanted bold.
 //
+// The monospaced fonts are the family bedernmono for \texttt under pdfTeX
+// (\ttdefault) and the font of \setmonofont under LuaTeX and XeTeX, unless
+// the option nomono is given.
+//
 // Under pdfTeX the symbol fonts operators, letters, symbols and largesymbols
 // are the fonts of mathematics, unless the option nomath is given; if there
 // is a bold font, the four are the bold fonts of mathematics in the
@@ -427,6 +432,8 @@ func Package(fonts []*Font, now time.Time) []byte {
 	}
 	b.WriteString("\\newif\\ifbedern@math\\bedern@mathtrue\n")
 	b.WriteString("\\DeclareOption{nomath}{\\bedern@mathfalse}\n")
+	b.WriteString("\\newif\\ifbedern@mono\\bedern@monotrue\n")
+	b.WriteString("\\DeclareOption{nomono}{\\bedern@monofalse}\n")
 	fmt.Fprintf(&b, "\\DeclareOption*{\\PackageWarning{%s}{Unknown option `\\CurrentOption'}}\n", Family)
 	b.WriteString("\\ProcessOptions\\relax\n")
 	b.WriteString("\\ifdefined\\directlua\\bedern@opentypetrue\\fi\n")
@@ -478,6 +485,10 @@ func Package(fonts []*Font, now time.Time) []byte {
 		fmt.Fprintf(&b, ",BoldSlantedFont=%s,BoldSlantedFeatures=%s", bold, slant)
 	}
 	b.WriteString("\\bedern@itlc\\bedern@bitlc\\bedern@numbers]}\\bedern@do\n")
+	b.WriteString("  \\ifbedern@mono\n")
+	fmt.Fprintf(&b, "    \\setmonofont{%s}[Extension=.otf,UprightFont=*,BoldFont=%s,ItalicFont=%s,BoldItalicFont=%s,SlantedFont=%s,BoldSlantedFont=%s]\n",
+		MonoRegular, MonoBold, MonoOblique, MonoBoldOblique, MonoOblique, MonoBoldOblique)
+	b.WriteString("  \\fi\n")
 	for _, c := range commands {
 		fmt.Fprintf(&b, "  \\DeclareTextSymbol{%s}{TU}{\"%04X}\n", c.cmd, c.r)
 	}
@@ -538,6 +549,7 @@ func Package(fonts []*Font, now time.Time) []byte {
 	// period, as the dots of the ellipsis of the font, without the space of
 	// the kernel.
 	b.WriteString("  \\DeclareTextCommand{\\textellipsis}{T1}{.\\kern\\z@.\\kern\\z@.}\n")
+	fmt.Fprintf(&b, "  \\ifbedern@mono\\renewcommand{\\ttdefault}{%s}\\fi\n", MonoFamily)
 	b.WriteString("  \\ifbedern@old\n")
 	fmt.Fprintf(&b, "    \\ifbedern@prop\\renewcommand{\\rmdefault}{%s}\\else\\renewcommand{\\rmdefault}{%s}\\fi\n", Family+"OsF", Family+"TOsF")
 	b.WriteString("  \\else\n")
@@ -809,15 +821,10 @@ func t1Case(slotOf map[rune]int, c int) (lower, upper int, ok bool) {
 // PlainFile is the name of the macro file for plain TeX.
 const PlainFile = Family + ".tex"
 
-// TypewriterFont is the metric file of the typewriter font of plain TeX, a
-// font of T1 of the EC fonts, which the file of macros names and which the
-// fonts of the TeX installation provide.
-const TypewriterFont = "ectt1000"
-
 // Plain returns the macro file for plain TeX.  The file reads the map file
 // and the mappings to Unicode when pdfTeX writes a PDF file, loads the fonts
 // in the encoding T1 at 10 pt as the fonts of \rm, \bf, \sl, \it and \tt (the
-// typewriter font; the slanted font stands for the italic if there is no
+// regular monospaced font; the slanted font stands for the italic if there is no
 // italic font), makes
 // them the fonts \tenrm, \tenbf, \tensl, \tenit and \tentt, so that the
 // footline and every other command of plain TeX which names them uses them,

@@ -310,7 +310,7 @@ $\mathbf{x}+\mathit{diff}$ {\boldmath $a+b=\sum_{i=1}^n \alpha_i+\mathbf{x}+\mat
 			}
 			cmd := exec.Command(engine, "-interaction=nonstopmode", "-halt-on-error", "doc.tex")
 			cmd.Dir = dir
-			cmd.Env = append(os.Environ(), "TEXMFHOME="+tree)
+			cmd.Env = append(os.Environ(), "TEXMFHOME="+tree, "TEXMFAUXTREES=") // an installed tree must not shadow the generated one
 			if out, err := cmd.CombinedOutput(); err != nil {
 				t.Fatalf("%v\n%s", err, out)
 			}
@@ -469,7 +469,7 @@ $\widehat{AAAAAAAAAA}+\widetilde{AAAAAAAAAA}$
 			}
 			cmd := exec.Command(engine, "-interaction=nonstopmode", "-halt-on-error", "doc.tex")
 			cmd.Dir = dir
-			cmd.Env = append(os.Environ(), "TEXMFHOME="+tree)
+			cmd.Env = append(os.Environ(), "TEXMFHOME="+tree, "TEXMFAUXTREES=") // an installed tree must not shadow the generated one
 			if out, err := cmd.CombinedOutput(); err != nil {
 				t.Fatalf("%v\n%s", err, out)
 			}
@@ -526,7 +526,7 @@ func typeset(t *testing.T, engine, preamble, body string) string {
 	}
 	cmd := exec.Command(tool, "-interaction=nonstopmode", "-halt-on-error", "doc.tex")
 	cmd.Dir = dir
-	cmd.Env = append(os.Environ(), "TEXMFHOME="+tree)
+	cmd.Env = append(os.Environ(), "TEXMFHOME="+tree, "TEXMFAUXTREES=") // an installed tree must not shadow the generated one
 	if out, err := cmd.CombinedOutput(); err != nil {
 		t.Fatalf("%v\n%s", err, out)
 	}

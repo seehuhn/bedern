@@ -25,6 +25,7 @@ import (
 	"seehuhn.de/go/bedern/internal/font/glyphs/glyphstest"
 	"seehuhn.de/go/bedern/internal/font/italic/assembly"
 	"seehuhn.de/go/bedern/internal/font/mathfont"
+	"seehuhn.de/go/bedern/internal/font/mono"
 	"seehuhn.de/go/bedern/internal/outline"
 	"seehuhn.de/go/bedern/internal/tex"
 	"seehuhn.de/go/bedern/internal/tfm"
@@ -55,6 +56,10 @@ type runResult struct {
 	tree  map[string][]byte
 	fonts []*rendered
 	math  *renderedMath
+
+	// monos are the monospaced fonts with their files for TeX.  The routine
+	// tier has stand-ins (see standInMonos).
+	monos []*renderedMono
 }
 
 var (
@@ -77,6 +82,18 @@ func ran(t *testing.T) runResult {
 		}
 		dir, tree := filepath.Join(base, "fonts"), filepath.Join(base, "tree")
 		now := time.Unix(runTime, 0).UTC()
+		// The routine tier does not place the glyphs of the monospaced
+		// fonts, which costs about 45 seconds of processor time each
+		// without a store.
+		var monoErr error
+		var monoWG sync.WaitGroup
+		if !testing.Short() {
+			monoWG.Add(1)
+			go func() {
+				defer monoWG.Done()
+				runOut.monos, monoErr = renderMonos(monoStore(), now, true, true)
+			}()
+		}
 		if runOut.fonts, runFailed = renderAll(now, true, true); runFailed != nil {
 			return
 		}
@@ -89,7 +106,16 @@ func ran(t *testing.T) runResult {
 				return
 			}
 		}
-		if runFailed = writeTeX(tree, runOut.fonts, runOut.math, now); runFailed != nil {
+		if monoWG.Wait(); monoErr != nil {
+			runFailed = monoErr
+			return
+		}
+		if testing.Short() {
+			if runOut.monos, runFailed = standInMonos(runOut.fonts, now); runFailed != nil {
+				return
+			}
+		}
+		if runFailed = writeTeX(tree, runOut.fonts, runOut.math, runOut.monos, now); runFailed != nil {
 			return
 		}
 		if runFailed = writeOTF(dir, runOut.fonts, runOut.math); runFailed != nil {
@@ -142,7 +168,7 @@ func texOf(t *testing.T) (map[string][]byte, []tex.Report) {
 	t.Helper()
 	r := ran(t)
 	texOnce.Do(func() {
-		texFilesOf, texReports, texErr = texFiles(r.fonts, r.math, time.Unix(runTime, 0).UTC())
+		texFilesOf, texReports, texErr = texFiles(r.fonts, r.math, r.monos, time.Unix(runTime, 0).UTC())
 	})
 	if texErr != nil {
 		t.Fatal(texErr)
@@ -172,6 +198,45 @@ func sharedTree(t *testing.T) string {
 	return treeDir
 }
 
+// standInMonos returns the monospaced fonts for the routine tier, without
+// their OpenType files: the glyphs of the regular font in place of the placed
+// glyphs, so that the metric files, the map file and the font definition
+// files of the tree exist.
+func standInMonos(out []*rendered, now time.Time) ([]*renderedMono, error) {
+	var monos []*renderedMono
+	for _, m := range monoFonts {
+		r := m.rules()
+		f := &tex.MonoFont{Style: mono.Style(r), Params: mono.Params(r), Glyphs: out[0].tex}
+		if r.Oblique {
+			f.Slant = r.Slant
+		}
+		var err error
+		if f.PFB, err = build.PFB(f.Params, f.Style, f.Glyphs, now); err != nil {
+			return nil, err
+		}
+		monos = append(monos, &renderedMono{spec: m, tex: f})
+	}
+	return monos, nil
+}
+
+var (
+	monoStoreOnce sync.Once
+	monoStoreDir  string
+)
+
+// monoStore returns the directory of the store of the placed glyphs of the
+// monospaced fonts, which the tests share: the builds of the full tier, also
+// those of the command, place each glyph once.  TestMain removes it.
+func monoStore() string {
+	monoStoreOnce.Do(func() {
+		var err error
+		if monoStoreDir, err = os.MkdirTemp("", "bedern-store-"); err != nil {
+			panic(err)
+		}
+	})
+	return monoStoreDir
+}
+
 func TestMain(m *testing.M) {
 	flag.Parse()
 	if testing.Short() {
@@ -183,6 +248,9 @@ func TestMain(m *testing.M) {
 	code := m.Run()
 	if treeDir != "" {
 		os.RemoveAll(treeDir)
+	}
+	if monoStoreDir != "" {
+		os.RemoveAll(monoStoreDir)
 	}
 	os.Exit(code)
 }
@@ -235,11 +303,11 @@ func TestCommandLine(t *testing.T) {
 		status     int
 		out, noOut string // in the output on stdout or on stderr
 	}{
-		{nil, 2, "bedern tex DIR", ""},
+		{nil, 2, "bedern tex [-store DIR] DIR", ""},
 		{[]string{"help"}, 0, "bedern otf [-font NAME] [-nokern] [-store DIR] DIR", ""},
 		{[]string{"-h"}, 0, "bedern private-use", ""},
 		{[]string{"help", "otf"}, 0, "-nokern", ""},
-		{[]string{"help", "tex"}, 0, "usage: bedern tex DIR", "-font"},
+		{[]string{"help", "tex"}, 0, "usage: bedern tex [-store DIR] DIR", "-font"},
 		{[]string{"help", "nosuch"}, 2, "The commands are", ""},
 		{[]string{"nosuch"}, 2, `unknown command "nosuch"`, ""},
 		{[]string{"otf"}, 2, "usage: bedern otf", ""},
@@ -279,7 +347,7 @@ func TestTeXCommand(t *testing.T) {
 	t.Chdir(work)
 	t.Setenv("SOURCE_DATE_EPOCH", fmt.Sprint(runTime))
 	var stdout, stderr bytes.Buffer
-	if status := dispatch([]string{"tex", "texmf"}, &stdout, &stderr); status != 0 {
+	if status := dispatch([]string{"tex", "-store", monoStore(), "texmf"}, &stdout, &stderr); status != 0 {
 		t.Fatalf("exit status %d: %s", status, stderr.String())
 	}
 	got := map[string][]byte{}
@@ -614,6 +682,9 @@ func TestTree(t *testing.T) {
 			"fonts/type1/public/bedern/BedernMath-Regular.pfb",
 			"fonts/type1/public/bedern/"+tex.BoldMathPFB,
 			"tex/latex/bedern/bedern-math-ranges.tex")
+		for _, m := range monoFonts {
+			want = append(want, tex.DirOpenType+"/"+m.file)
+		}
 		for _, e := range tex.BoldMathEncodings {
 			want = append(want, tex.DirTFM+"/"+tex.BoldMathTFM(e)+".tfm")
 		}
@@ -651,6 +722,18 @@ func TestTree(t *testing.T) {
 	}
 	for _, e := range tex.FigureEncodings {
 		want = append(want, tex.DirEnc+"/"+e.EncFile())
+	}
+	// the monospaced fonts, whose OpenType files the routine tier lacks
+	for _, f := range r.monos {
+		want = append(want, tex.DirPFB+"/"+f.tex.PFBName())
+		for _, e := range tex.Encodings {
+			want = append(want, tex.DirTFM+"/"+f.tex.TFM(e)+".tfm")
+		}
+	}
+	for _, e := range tex.Encodings {
+		want = append(want,
+			tex.DirEnc+"/"+tex.MonoEncFile(e),
+			tex.DirLaTeX+"/"+tex.MonoFDFile(e))
 	}
 	slices.Sort(want)
 	var got []string
@@ -1068,7 +1151,7 @@ func TestShapes(t *testing.T) {
 			t.Errorf("LaTeX: the italic font is in the PDF file: %t, want %t", got, hasItalic)
 		}
 	}
-	// one document for the four fonts: only the typewriter font is not Bedern
+	// one document for the four fonts: the typewriter font is Bedern Mono Regular
 	var plain strings.Builder
 	plain.WriteString("\\tracinglostchars=1 \\input bedern\n")
 	for _, switches := range []string{"\\rm", "\\it", "\\sl", "\\tt"} {
@@ -1079,9 +1162,12 @@ func TestShapes(t *testing.T) {
 		if bytes.Contains(log, []byte("Missing character")) {
 			t.Error("plain: the log reports a missing character")
 		}
-		other, italic := 0, false
+		other, monos, italic := 0, 0, false
 		for _, name := range pdfFonts(t, filepath.Join(dir, "plain.pdf")) {
-			if !strings.Contains(name, "+Bedern-") {
+			switch {
+			case strings.HasSuffix(name, "+BedernMono-Regular"):
+				monos++
+			case !strings.Contains(name, "+Bedern-"):
 				other++
 			}
 			italic = italic || strings.HasSuffix(name, "+Bedern-Italic")
@@ -1089,8 +1175,11 @@ func TestShapes(t *testing.T) {
 		if italic != hasItalic {
 			t.Errorf("plain: the italic font is in the PDF file: %t, want %t", italic, hasItalic)
 		}
-		if other != 1 {
-			t.Errorf("plain: %d fonts other than Bedern, want 1 (the typewriter font)", other)
+		if other != 0 {
+			t.Errorf("plain: %d fonts other than Bedern", other)
+		}
+		if monos != 1 {
+			t.Errorf("plain: %d typewriter fonts, want 1", monos)
 		}
 	}
 }

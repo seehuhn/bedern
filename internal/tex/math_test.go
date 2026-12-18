@@ -423,7 +423,8 @@ func syntheticMath() []mathfont.Glyph {
 
 // syntheticFiles returns the files of Files for three fonts of rectangles,
 // a regular, a bold and an italic, with the files of AddMath for the regular
-// and the bold fonts of mathematics of syntheticMath.
+// and the bold fonts of mathematics of syntheticMath and the files of AddMono
+// for the four monospaced fonts of syntheticMono.
 func syntheticFiles(t *testing.T) map[string][]byte {
 	t.Helper()
 	p := design.Regular()
@@ -447,6 +448,9 @@ func syntheticFiles(t *testing.T) map[string][]byte {
 		t.Fatal(err)
 	}
 	if err := AddMath(files, fonts, []*MathFonts{m, bold}, testNow); err != nil {
+		t.Fatal(err)
+	}
+	if err := AddMono(files, syntheticMono(), testNow); err != nil {
 		t.Fatal(err)
 	}
 	return files
