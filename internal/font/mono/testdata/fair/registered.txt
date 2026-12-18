@@ -1,0 +1,10 @@
+# Fairness findings of registered in the monospace which are known: kind x y direction status: reason.
+short 230 194 180 defect: in the monospace only: the capital of the monospace scaled to the ring: the short pieces are the serif brackets and the ends of the strokes at 0.45 of their size
+short 295 205 288 defect: in the monospace only: the capital of the monospace scaled to the ring: the short pieces are the serif brackets and the ends of the strokes at 0.45 of their size
+short 296 196 253 defect: in the monospace only: the capital of the monospace scaled to the ring: the short pieces are the serif brackets and the ends of the strokes at 0.45 of their size
+short 289 194 180 defect: in the monospace only: the capital of the monospace scaled to the ring: the short pieces are the serif brackets and the ends of the strokes at 0.45 of their size
+short 355 194 180 defect: in the monospace only: the capital of the monospace scaled to the ring: the short pieces are the serif brackets and the ends of the strokes at 0.45 of their size
+short 345 196 146 defect: in the monospace only: the capital of the monospace scaled to the ring: the short pieces are the serif brackets and the ends of the strokes at 0.45 of their size
+kink 319 231 119 defect: in the monospace only: the capital of the monospace scaled to the ring: the short pieces are the serif brackets and the ends of the strokes at 0.45 of their size
+short 158 428 0 defect: in the monospace only: the capital of the monospace scaled to the ring: the short pieces are the serif brackets and the ends of the strokes at 0.45 of their size
+short 167 194 180 defect: in the monospace only: the capital of the monospace scaled to the ring: the short pieces are the serif brackets and the ends of the strokes at 0.45 of their size

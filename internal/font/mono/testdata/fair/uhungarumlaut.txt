@@ -1,0 +1,11 @@
+# Fairness findings of uhungarumlaut in the monospace which are known: kind x y direction status: reason.
+kink 329 448 180 defect: in the monospace only: the edge turns at a node where the narrowed or thickened parts of the monospace meet
+spike 226 46 180 defect: in the monospace only: the curvature peaks sharply where the construction runs at the thin strokes or the narrowed width of the monospace
+kink 104 448 180 defect: in the monospace only: the edge turns at a node where the narrowed or thickened parts of the monospace meet
+inflection 104 259 270 defect: in the monospace only: the edge changes the sense of its curvature where the construction runs at the thin strokes or the narrowed width of the monospace
+flat 142 592 242 defect: in the monospace only: a nearly straight run inside a curve where the construction runs at the thin strokes or the narrowed width of the monospace
+wiggle 136 508 11 defect: in the monospace only: one cubic runs from the extreme of the circle over the lead spiral to the end of the straight edge, so that the curvature rises by about half above that of the circle before it falls to zero
+flat 187 551 42 defect: in the monospace only: a nearly straight run inside a curve where the construction runs at the thin strokes or the narrowed width of the monospace
+flat 287 592 242 defect: in the monospace only: a nearly straight run inside a curve where the construction runs at the thin strokes or the narrowed width of the monospace
+wiggle 281 508 11 defect: in the monospace only: one cubic runs from the extreme of the circle over the lead spiral to the end of the straight edge, so that the curvature rises by about half above that of the circle before it falls to zero
+flat 332 551 42 defect: in the monospace only: a nearly straight run inside a curve where the construction runs at the thin strokes or the narrowed width of the monospace

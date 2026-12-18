@@ -1,0 +1,5 @@
+# Fairness findings of uni222B in the monospace which are known: kind x y direction status: reason.
+inflection 138 -188 180 defect: in the monospace only: the glyph of the maths font condensed to the cell and emboldened to the weight of its drawing (letterFit): its own findings, and the corners and short pieces of the offset outline at its joins
+inflection 291 249 85 defect: in the monospace only: the glyph of the maths font condensed to the cell and emboldened to the weight of its drawing (letterFit): its own findings, and the corners and short pieces of the offset outline at its joins
+inflection 373 688 0 defect: in the monospace only: the glyph of the maths font condensed to the cell and emboldened to the weight of its drawing (letterFit): its own findings, and the corners and short pieces of the offset outline at its joins
+inflection 219 253 265 defect: in the monospace only: the glyph of the maths font condensed to the cell and emboldened to the weight of its drawing (letterFit): its own findings, and the corners and short pieces of the offset outline at its joins

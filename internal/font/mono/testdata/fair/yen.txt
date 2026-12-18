@@ -1,0 +1,2 @@
+# Fairness findings of yen in the monospace which are known: kind x y direction status: reason.
+short 164 554 64 defect: in the monospace only: the Y of the regular at 450 with two bars: short pieces at the serif brackets

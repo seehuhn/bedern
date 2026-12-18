@@ -1,0 +1,5 @@
+# Fairness findings of scircumflex in the monospace which are known: kind x y direction status: reason.
+inflection 238 199 340 defect: in the monospace only: the edge changes the sense of its curvature where the construction runs at the thin strokes or the narrowed width of the monospace
+inflection 102 48 318 defect: in the monospace only: the edge changes the sense of its curvature where the construction runs at the thin strokes or the narrowed width of the monospace
+inflection 261 269 160 defect: in the monospace only: the edge changes the sense of its curvature where the construction runs at the thin strokes or the narrowed width of the monospace
+inflection 385 400 134 defect: in the monospace only: the edge changes the sense of its curvature where the construction runs at the thin strokes or the narrowed width of the monospace

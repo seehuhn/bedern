@@ -1,0 +1,5 @@
+# Fairness findings of Racute in the monospace which are known: kind x y direction status: reason.
+short 346 54 251 defect: in the monospace only: the bracket of a serif shortened for the cell is a short curve
+flat 248 752 221 defect: in the monospace only: a nearly straight run inside a curve where the construction runs at the thin strokes or the narrowed width of the monospace
+wiggle 221 672 0 defect: in the monospace only: the curvature rises and falls within a short run where the construction runs at the thin strokes or the narrowed width of the monospace
+flat 271 689 21 defect: in the monospace only: a nearly straight run inside a curve where the construction runs at the thin strokes or the narrowed width of the monospace

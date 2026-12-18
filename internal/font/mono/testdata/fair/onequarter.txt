@@ -1,0 +1,6 @@
+# Fairness findings of onequarter in the monospace which are known: kind x y direction status: reason.
+short 183 357 180 defect: in the monospace only: a figure of the regular scaled to about 0.5 with its ball and serif constructions: the short pieces and turns are those of the curls and serifs at that size
+inflection 84 583 199 defect: in the monospace only: a figure of the regular scaled to about 0.5 with its ball and serif constructions: the short pieces and turns are those of the curls and serifs at that size
+short 109 550 328 defect: in the monospace only: a figure of the regular scaled to about 0.5 with its ball and serif constructions: the short pieces and turns are those of the curls and serifs at that size
+jump 111 545 270 defect: in the monospace only: a figure of the regular scaled to about 0.5 with its ball and serif constructions: the short pieces and turns are those of the curls and serifs at that size
+short 83 357 180 defect: in the monospace only: a figure of the regular scaled to about 0.5 with its ball and serif constructions: the short pieces and turns are those of the curls and serifs at that size

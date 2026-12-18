@@ -1,0 +1,9 @@
+# Fairness findings of uni02F7 in the monospace which are known: kind x y direction status: reason.
+inflection 142 -111 47 defect: the low tilde is the tilde moved down; in the monospace only: the edge changes the sense of its curvature where the construction runs at the thin strokes or the narrowed width of the monospace
+inflection 233 -106 314 defect: the low tilde is the tilde moved down; in the monospace only: the edge changes the sense of its curvature where the construction runs at the thin strokes or the narrowed width of the monospace
+jump 235 -108 315 defect: the low tilde is the tilde moved down; in the monospace only: the curvature jumps at a node where the construction runs at the thin strokes or the narrowed width of the monospace
+spike 336 -135 18 defect: the low tilde is the tilde moved down; in the monospace only: the curvature peaks sharply where the construction runs at the thin strokes or the narrowed width of the monospace
+inflection 368 -59 228 defect: the low tilde is the tilde moved down; in the monospace only: the edge changes the sense of its curvature where the construction runs at the thin strokes or the narrowed width of the monospace
+inflection 277 -64 134 defect: the low tilde is the tilde moved down; in the monospace only: the edge changes the sense of its curvature where the construction runs at the thin strokes or the narrowed width of the monospace
+jump 275 -62 135 defect: the low tilde is the tilde moved down; in the monospace only: the curvature jumps at a node where the construction runs at the thin strokes or the narrowed width of the monospace
+spike 174 -35 198 defect: the low tilde is the tilde moved down; in the monospace only: the curvature peaks sharply where the construction runs at the thin strokes or the narrowed width of the monospace

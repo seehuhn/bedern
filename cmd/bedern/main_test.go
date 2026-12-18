@@ -236,7 +236,7 @@ func TestCommandLine(t *testing.T) {
 		out, noOut string // in the output on stdout or on stderr
 	}{
 		{nil, 2, "bedern tex DIR", ""},
-		{[]string{"help"}, 0, "bedern otf [-font NAME] [-nokern] DIR", ""},
+		{[]string{"help"}, 0, "bedern otf [-font NAME] [-nokern] [-store DIR] DIR", ""},
 		{[]string{"-h"}, 0, "bedern private-use", ""},
 		{[]string{"help", "otf"}, 0, "-nokern", ""},
 		{[]string{"help", "tex"}, 0, "usage: bedern tex DIR", "-font"},

@@ -1,0 +1,5 @@
+# Fairness findings of aacute in the monospace which are known: kind x y direction status: reason.
+kink 399 64 249 defect: in the monospace only: the edge turns at a node where the narrowed or thickened parts of the monospace meet
+inflection 399 64 252 defect: in the monospace only: the edge changes the sense of its curvature where the construction runs at the thin strokes or the narrowed width of the monospace
+inflection 365 179 90 defect: in the monospace only: the edge changes the sense of its curvature where the construction runs at the thin strokes or the narrowed width of the monospace
+wiggle 161 536 259 defect: in the monospace only: the curvature rises and falls within a short run where the construction runs at the thin strokes or the narrowed width of the monospace

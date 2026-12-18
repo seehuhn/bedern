@@ -1,0 +1,7 @@
+# Fairness findings of IJ in the monospace which are known: kind x y direction status: reason.
+short 147 50 180 defect: in the monospace only: the glyph of the regular narrowed to the cell with its stems made heavier (squeezes): the short pieces and turns of its joins at the narrowed width
+short 147 572 0 defect: in the monospace only: the glyph of the regular narrowed to the cell with its stems made heavier (squeezes): the short pieces and turns of its joins at the narrowed width
+short 30 572 0 defect: in the monospace only: the glyph of the regular narrowed to the cell with its stems made heavier (squeezes): the short pieces and turns of its joins at the narrowed width
+short 30 50 180 defect: in the monospace only: the glyph of the regular narrowed to the cell with its stems made heavier (squeezes): the short pieces and turns of its joins at the narrowed width
+inflection 448 377 90 defect: in the monospace only: the glyph of the regular narrowed to the cell with its stems made heavier (squeezes): the short pieces and turns of its joins at the narrowed width
+short 350 572 0 defect: in the monospace only: the glyph of the regular narrowed to the cell with its stems made heavier (squeezes): the short pieces and turns of its joins at the narrowed width

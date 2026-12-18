@@ -1,0 +1,5 @@
+# Fairness findings of Scaron in the monospace which are known: kind x y direction status: reason.
+inflection 235 284 340 defect: in the monospace only: the edge changes the sense of its curvature where the construction runs at the thin strokes or the narrowed width of the monospace
+inflection 88 69 306 defect: in the monospace only: the edge changes the sense of its curvature where the construction runs at the thin strokes or the narrowed width of the monospace
+inflection 262 359 160 defect: in the monospace only: the edge changes the sense of its curvature where the construction runs at the thin strokes or the narrowed width of the monospace
+inflection 395 568 130 defect: in the monospace only: the edge changes the sense of its curvature where the construction runs at the thin strokes or the narrowed width of the monospace

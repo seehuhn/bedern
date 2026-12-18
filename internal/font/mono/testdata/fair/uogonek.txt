@@ -1,0 +1,9 @@
+# Fairness findings of uogonek in the monospace which are known: kind x y direction status: reason.
+short 456 -152 208 defect: in the monospace only: the glyph of the regular narrowed to the cell with its stems made heavier (squeezes): the short pieces and turns of its joins at the narrowed width
+inflection 439 -153 175 defect: in the monospace only: the glyph of the regular narrowed to the cell with its stems made heavier (squeezes): the short pieces and turns of its joins at the narrowed width
+wiggle 425 -152 176 defect: in the monospace only: the glyph of the regular narrowed to the cell with its stems made heavier (squeezes): the short pieces and turns of its joins at the narrowed width
+inflection 378 -151 180 defect: in the monospace only: the glyph of the regular narrowed to the cell with its stems made heavier (squeezes): the short pieces and turns of its joins at the narrowed width
+kink 323 448 180 defect: in the monospace only: the glyph of the regular narrowed to the cell with its stems made heavier (squeezes): the short pieces and turns of its joins at the narrowed width
+spike 220 46 180 defect: in the monospace only: the glyph of the regular narrowed to the cell with its stems made heavier (squeezes): the short pieces and turns of its joins at the narrowed width
+kink 98 448 180 defect: in the monospace only: the glyph of the regular narrowed to the cell with its stems made heavier (squeezes): the short pieces and turns of its joins at the narrowed width
+inflection 98 259 270 defect: in the monospace only: the glyph of the regular narrowed to the cell with its stems made heavier (squeezes): the short pieces and turns of its joins at the narrowed width

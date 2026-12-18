@@ -1,0 +1,16 @@
+# Fairness findings of u1D4D8 in the monospace which are known: kind x y direction status: reason.
+inflection 317 503 260 intended: the join of two strokes of the maths font, moved outwards (letterFit): the edges of the strokes meet at a corner
+kink 118 61 153 intended: the neck of the ball of the curl, as the maths font draws it, moved outwards (letterFit): the edge runs from the ball into the stroke
+kink 411 499 94 intended: the join of two strokes of the maths font, moved outwards (letterFit): the edges of the strokes meet at a corner
+inflection 432 542 35 intended: the square end of the thin stroke, as the maths font draws it, moved outwards (letterFit)
+inflection 431 614 205 intended: the square end of the thin stroke, as the maths font draws it, moved outwards (letterFit)
+wiggle 354 596 176 intended: the edge of the stroke of the maths font, condensed to the cell and moved outwards (letterFit): its slight changes of curve and turns, which do not show at 900 pt
+inflection 305 605 166 intended: the edge of the stroke of the maths font, condensed to the cell and moved outwards (letterFit): its slight changes of curve and turns, which do not show at 900 pt
+wiggle 235 618 181 intended: the edge of the stroke of the maths font, condensed to the cell and moved outwards (letterFit): its slight changes of curve and turns, which do not show at 900 pt
+kink 167 602 216 intended: the edge of the stroke of the maths font, condensed to the cell and moved outwards (letterFit): its slight changes of curve and turns, which do not show at 900 pt
+short 191 540 56 intended: the neck of the ball of the curl, as the maths font draws it, moved outwards (letterFit): the edge runs from the ball into the stroke
+inflection 192 541 27 intended: the neck of the ball of the curl, as the maths font draws it, moved outwards (letterFit): the edge runs from the ball into the stroke
+kink 222 547 5 intended: the neck of the ball of the curl, as the maths font draws it, moved outwards (letterFit): the edge runs from the ball into the stroke
+short 227 547 0 intended: the neck of the ball of the curl, as the maths font draws it, moved outwards (letterFit): the edge runs from the ball into the stroke
+jump 235 547 0 intended: the neck of the ball of the curl, as the maths font draws it, moved outwards (letterFit): the edge runs from the ball into the stroke
+inflection 292 536 343 intended: the join of two strokes of the maths font, moved outwards (letterFit): the edges of the strokes meet at a corner

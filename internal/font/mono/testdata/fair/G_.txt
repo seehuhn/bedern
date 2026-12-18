@@ -1,0 +1,6 @@
+# Fairness findings of G in the monospace which are known: kind x y direction status: reason.
+jump 399 182 90 defect: in the monospace only: the curvature jumps at a node where the construction runs at the thin strokes or the narrowed width of the monospace
+inflection 399 199 90 defect: in the monospace only: the edge changes the sense of its curvature where the construction runs at the thin strokes or the narrowed width of the monospace
+wiggle 314 109 248 defect: in the monospace only: the curvature rises and falls within a short run where the construction runs at the thin strokes or the narrowed width of the monospace
+jump 314 109 249 defect: in the monospace only: the curvature jumps at a node where the construction runs at the thin strokes or the narrowed width of the monospace
+inflection 375 568 129 defect: in the monospace only: the edge changes the sense of its curvature where the construction runs at the thin strokes or the narrowed width of the monospace

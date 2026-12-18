@@ -5,22 +5,30 @@
 //
 // Usage:
 //
-//	bedern otf [-font NAME] [-nokern] DIR
+//	bedern otf [-font NAME] [-nokern] [-store DIR] DIR
 //	bedern tex DIR
 //	bedern private-use
 //	bedern help [COMMAND]
 //
 // The command otf writes the font files Bedern-Regular.otf, Bedern-Bold.otf,
 // Bedern-BoldItalic.otf, Bedern-Italic.otf, BedernMath-Regular.otf and
-// BedernMath-Bold.otf, the file bedern-math-ranges.tex and the licence OFL.txt
-// into the directory DIR.  BedernMath-Regular.otf is the mathematics font for
+// BedernMath-Bold.otf, the monospaced fonts BedernMono-Regular.otf,
+// BedernMono-Bold.otf, BedernMono-Oblique.otf and BedernMono-BoldOblique.otf,
+// the file bedern-math-ranges.tex and the licence OFL.txt into the directory
+// DIR.  BedernMath-Regular.otf is the mathematics font for
 // unicode-math, BedernMath-Bold.otf its bold, and bedern-math-ranges.tex
 // defines the list of the code points of the regular for the option range of
 // \setmathfont and the command \setBedernMath, which loads the font with that
 // list.  With -font the command builds only the font NAME, which is regular,
-// bold, italic, bolditalic, math or mathbold, and writes only its file (with
-// math, also bedern-math-ranges.tex); the default is all, which builds
-// everything.  With -nokern the text fonts are built without the feature kern.
+// bold, italic, bolditalic, math, mathbold, mono, monobold, monooblique or
+// monoboldoblique, and writes only its file (with math, also
+// bedern-math-ranges.tex); the default is all, which builds everything.  With
+// -nokern the text fonts are built without the feature kern.  The glyphs of the
+// monospaced fonts are placed by a search which takes about a minute for each
+// font; with -store the command keeps the placed glyphs in the directory DIR
+// and reuses them as long as the program is unchanged, and without -store it
+// keeps nothing.  If a glyph of a monospaced font fails to build, the command
+// fails and names the glyph.
 //
 // The command tex writes the files with which TeX uses the fonts below the
 // directory DIR, in the layout of the TeX Directory Structure, and nothing
@@ -35,7 +43,8 @@
 // BedernMath-Bold.pfb, with their
 // metric, encoding and font definition files, and the metric files of Bedern
 // Italic and Bedern Bold Italic in the variant of OT1 for \mathit, whose PFB
-// files then hold the italic Greek capitals of Bedern Math.
+// files then hold the italic Greek capitals of Bedern Math.  It does not write
+// the monospaced fonts.
 //
 // If the environment variable SOURCE_DATE_EPOCH holds a time in seconds since
 // 1970, the fonts carry that time instead of the time of the run, and the
@@ -68,6 +77,7 @@ import (
 	"seehuhn.de/go/bedern/internal/font/glyphs"
 	"seehuhn.de/go/bedern/internal/font/italic/assembly"
 	"seehuhn.de/go/bedern/internal/font/mathfont"
+	"seehuhn.de/go/bedern/internal/font/mono"
 	"seehuhn.de/go/bedern/internal/kern"
 	"seehuhn.de/go/bedern/internal/tex"
 	"seehuhn.de/go/sfnt"
@@ -97,6 +107,22 @@ var fonts = []fontSpec{
 	{"bolditalic", assembly.BoldFile, assembly.BoldKerning, assembly.BoldStyle, "b", assembly.Bold},
 }
 
+// A monoSpec is one monospaced font: the name of its file, its rules and the
+// name for the option -font.
+type monoSpec struct {
+	name  string
+	file  string
+	rules func() mono.Rules
+}
+
+// monoFonts lists the monospaced fonts which the command otf writes.
+var monoFonts = []monoSpec{
+	{"mono", "BedernMono-Regular.otf", mono.Default},
+	{"monobold", "BedernMono-Bold.otf", mono.BoldDefault},
+	{"monooblique", "BedernMono-Oblique.otf", func() mono.Rules { r := mono.Default(); r.Oblique = true; return r }},
+	{"monoboldoblique", "BedernMono-BoldOblique.otf", func() mono.Rules { r := mono.BoldDefault(); r.Oblique = true; return r }},
+}
+
 // A command is one of the commands of bedern.
 type command struct {
 	name  string
@@ -114,7 +140,7 @@ type command struct {
 var commands = []*command{
 	{
 		name:  "otf",
-		args:  "[-font NAME] [-nokern] DIR",
+		args:  "[-font NAME] [-nokern] [-store DIR] DIR",
 		short: "write the OpenType fonts, the ranges of Bedern Math and the licence into DIR",
 		nargs: 1,
 		setup: setupOTF,
@@ -149,10 +175,13 @@ var errUsage = errors.New("usage")
 
 // setupOTF declares the options of the command otf.
 func setupOTF(fs *flag.FlagSet) func([]string) error {
-	only := fs.String("font", "all", "build only the font `NAME`: regular, bold, italic, bolditalic, math or mathbold; all builds every font")
+	only := fs.String("font", "all", "build only the font `NAME`: regular, bold, italic, bolditalic, math, mathbold, mono, monobold, monooblique or monoboldoblique; all builds every font")
 	nokern := fs.Bool("nokern", false, "build the text fonts without the feature kern")
+	store := fs.String("store", "", "keep the placed glyphs of the monospaced fonts in `DIR` and reuse them while the program is unchanged")
 	return func(args []string) error {
-		if *only != "all" && *only != "math" && *only != "mathbold" && !slices.ContainsFunc(fonts, func(f fontSpec) bool { return f.name == *only }) {
+		if *only != "all" && *only != "math" && *only != "mathbold" &&
+			!slices.ContainsFunc(fonts, func(f fontSpec) bool { return f.name == *only }) &&
+			!slices.ContainsFunc(monoFonts, func(f monoSpec) bool { return f.name == *only }) {
 			fmt.Fprintf(fs.Output(), "bedern: unknown font %q\n", *only)
 			return errUsage
 		}
@@ -160,7 +189,7 @@ func setupOTF(fs *flag.FlagSet) func([]string) error {
 		if err != nil {
 			return err
 		}
-		return runOTF(args[0], *only, *nokern, now, dated)
+		return runOTF(args[0], *only, *nokern, *store, now, dated)
 	}
 }
 
@@ -259,28 +288,89 @@ func main() {
 // runOTF writes the font files and the licence into dir, or with only other
 // than all the file of that font alone.  If dated is false, the unique
 // identifiers carry no date.  If noKern is set, the text fonts have no
-// kerning.
-func runOTF(dir, only string, noKern bool, now time.Time, dated bool) error {
+// kerning.  The placed glyphs of the monospaced fonts are kept in the
+// directory store, unless it is empty.
+func runOTF(dir, only string, noKern bool, store string, now time.Time, dated bool) error {
 	if only != "all" {
-		return runOne(dir, only, noKern, now, dated)
+		return runOne(dir, only, noKern, store, now, dated)
 	}
+	var (
+		monos   map[string][]byte
+		monoErr error
+		wg      sync.WaitGroup
+	)
+	wg.Add(1)
+	go func() {
+		defer wg.Done()
+		monos, monoErr = renderMonos(store, now, dated)
+	}()
+	var err error
 	if noKern {
 		names := []string{"math", "mathbold"}
 		for _, f := range fonts {
 			names = append(names, f.name)
 		}
 		for _, name := range names {
-			if err := runOne(dir, name, true, now, dated); err != nil {
-				return err
+			if err = runOne(dir, name, true, store, now, dated); err != nil {
+				break
 			}
 		}
-		return writeFiles(dir, map[string][]byte{bedern.LicenseFile: []byte(bedern.OFL)})
+	} else {
+		var (
+			out  []*rendered
+			math *renderedMath
+		)
+		if out, math, err = renderFamily(now, dated, false); err == nil {
+			err = writeOTF(dir, out, math)
+		}
 	}
-	out, math, err := renderFamily(now, dated, false)
+	wg.Wait()
 	if err != nil {
 		return err
 	}
-	return writeOTF(dir, out, math)
+	if monoErr != nil {
+		return monoErr
+	}
+	if noKern {
+		monos[bedern.LicenseFile] = []byte(bedern.OFL)
+	}
+	return writeFiles(dir, monos)
+}
+
+// renderMonos builds the four monospaced fonts one after the other (the
+// store admits only one build at a time) and returns the files by name.
+func renderMonos(store string, now time.Time, dated bool) (map[string][]byte, error) {
+	files := map[string][]byte{}
+	for _, m := range monoFonts {
+		otf, err := renderMono(m, store, now, dated)
+		if err != nil {
+			return nil, fmt.Errorf("%s: %w", m.file, err)
+		}
+		files[m.file] = otf
+	}
+	return files, nil
+}
+
+// renderMono builds the monospaced font m.  If dated is false, the unique
+// identifier carries no date.
+func renderMono(m monoSpec, store string, now time.Time, dated bool) ([]byte, error) {
+	r := m.rules()
+	gs, err := mono.Build(r, store)
+	if err != nil {
+		return nil, err
+	}
+	font, err := mono.Font(r, gs, now)
+	if err != nil {
+		return nil, err
+	}
+	var buf bytes.Buffer
+	if _, err := build.Write(&buf, font); err != nil {
+		return nil, err
+	}
+	if !dated {
+		return build.Undated(buf.Bytes())
+	}
+	return buf.Bytes(), nil
 }
 
 // runTeX writes the files for TeX below tree, and nothing outside it.  If
@@ -319,7 +409,17 @@ func renderFamily(now time.Time, dated, forTeX bool) ([]*rendered, *renderedMath
 
 // runOne writes the file of the single font named only, and for math also
 // the file of its ranges, into dir.
-func runOne(dir, only string, noKern bool, now time.Time, dated bool) error {
+func runOne(dir, only string, noKern bool, store string, now time.Time, dated bool) error {
+	for _, m := range monoFonts {
+		if m.name != only {
+			continue
+		}
+		otf, err := renderMono(m, store, now, dated)
+		if err != nil {
+			return fmt.Errorf("%s: %w", m.file, err)
+		}
+		return writeFiles(dir, map[string][]byte{m.file: otf})
+	}
 	if only == "math" || only == "mathbold" {
 		math, err := renderMath(now, dated, only == "math", only == "mathbold")
 		if err != nil {

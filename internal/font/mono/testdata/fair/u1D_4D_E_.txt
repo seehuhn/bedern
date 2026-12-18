@@ -1,0 +1,13 @@
+# Fairness findings of u1D4DE in the monospace which are known: kind x y direction status: reason.
+jump 265 -16 0 intended: the edge of the stroke of the maths font, condensed to the cell and moved outwards (letterFit): its slight changes of curve and turns, which do not show at 900 pt
+wiggle 265 -16 0 intended: the edge of the stroke of the maths font, condensed to the cell and moved outwards (letterFit): its slight changes of curve and turns, which do not show at 900 pt
+short 271 -16 0 intended: the edge of the stroke of the maths font, condensed to the cell and moved outwards (letterFit): its slight changes of curve and turns, which do not show at 900 pt
+kink 277 -16 0 intended: the edge of the stroke of the maths font, condensed to the cell and moved outwards (letterFit): its slight changes of curve and turns, which do not show at 900 pt
+wiggle 199 612 206 intended: the edge of the stroke of the maths font, condensed to the cell and moved outwards (letterFit): its slight changes of curve and turns, which do not show at 900 pt
+jump 186 605 211 defect: in the monospace only: the glyph of the maths font condensed to the cell and emboldened to the weight of its drawing (letterFit): its own findings, and the corners and short pieces of the offset outline at its joins
+spike 186 605 211 defect: in the monospace only: the glyph of the maths font condensed to the cell and emboldened to the weight of its drawing (letterFit): its own findings, and the corners and short pieces of the offset outline at its joins
+jump 162 578 240 intended: the edge of the stroke of the maths font, condensed to the cell and moved outwards (letterFit): its slight changes of curve and turns, which do not show at 900 pt
+wiggle 24 398 276 intended: the edge of the stroke of the maths font, condensed to the cell and moved outwards (letterFit): its slight changes of curve and turns, which do not show at 900 pt
+jump 28 381 287 intended: the edge of the stroke of the maths font, condensed to the cell and moved outwards (letterFit): its slight changes of curve and turns, which do not show at 900 pt
+wiggle 63 341 343 intended: the edge of the stroke of the maths font, condensed to the cell and moved outwards (letterFit): its slight changes of curve and turns, which do not show at 900 pt
+short 132 365 349 intended: the neck of the ball of the curl, as the maths font draws it, moved outwards (letterFit): the edge runs from the ball into the stroke

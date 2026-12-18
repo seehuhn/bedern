@@ -1,0 +1,7 @@
+# Fairness findings of asciitilde in the monospace which are known: kind x y direction status: reason.
+inflection 105 229 54 defect: in the monospace only: the edge changes the sense of its curvature where the construction runs at the thin strokes or the narrowed width of the monospace
+inflection 200 252 318 intended: the wave of the tilde
+inflection 437 223 49 defect: in the monospace only: the edge changes the sense of its curvature where the construction runs at the thin strokes or the narrowed width of the monospace
+inflection 404 271 234 defect: in the monospace only: the edge changes the sense of its curvature where the construction runs at the thin strokes or the narrowed width of the monospace
+inflection 308 249 138 intended: the wave of the tilde
+inflection 73 277 230 defect: in the monospace only: the edge changes the sense of its curvature where the construction runs at the thin strokes or the narrowed width of the monospace

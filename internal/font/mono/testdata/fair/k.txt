@@ -1,0 +1,4 @@
+# Fairness findings of k in the monospace which are known: kind x y direction status: reason.
+kink 384 371 43 defect: in the monospace only: the edge turns at a node where the narrowed or thickened parts of the monospace meet
+short 472 448 180 defect: in the monospace only: a curve shorter than the gate allows, where a part of the regular is shortened or narrowed for the cell (a serif, a bracket or a join)
+kink 104 694 180 intended: the concave underside of the head serif meets the stem at a slight angle, as specified (The Arch of n and the Head Serif)

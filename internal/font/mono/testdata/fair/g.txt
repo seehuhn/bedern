@@ -1,0 +1,8 @@
+# Fairness findings of g in the monospace which are known: kind x y direction status: reason.
+inflection 113 183 244 defect: an inflection which no rule of the design asks for, from concave to convex, peaks r 277 and r 59; the left edge of the link keeps its form, since an edge which leaves the bowl without curvature thins the link below the pocket by more than TestGLinkSwells allows (Smooth Joins of g)
+inflection 317 60 177 intended: the outer edge of the top of the loop turns from the round of the right end into the curl of the link, in one piece without a node (Smooth Joins of g)
+inflection 160 157 61 defect: an inflection which no rule of the design asks for, from concave to convex, peaks r 40 and r 95; the right edge of the link keeps its form, since an edge which turns one way to the pocket thins the link below it by more than TestGLinkSwells allows (Smooth Joins of g)
+inflection 401 407 338 defect: in the monospace only: the edge changes the sense of its curvature where the construction runs at the thin strokes or the narrowed width of the monospace
+inflection 330 -38 1 defect: in the monospace only: the edge changes the sense of its curvature where the construction runs at the thin strokes or the narrowed width of the monospace
+wiggle 334 -38 355 defect: in the monospace only: the curvature rises and falls within a short run where the construction runs at the thin strokes or the narrowed width of the monospace
+spike 106 -111 113 defect: in the monospace only: the loop of g held at GLoopDepthMax, shallower than its heavier strokes ask: the corner where its narrowed loop turns at the left

@@ -1,0 +1,5 @@
+# Fairness findings of AE in the monospace which are known: kind x y direction status: reason.
+short 307 289 0 defect: in the monospace only: the regular's construction narrowed in x to the cell: the short pieces and turns are those of the foot serifs and the arm brackets at the narrowed width
+short 307 357 180 defect: in the monospace only: the regular's construction narrowed in x to the cell: the short pieces and turns are those of the foot serifs and the arm brackets at the narrowed width
+short 32 50 180 defect: in the monospace only: the regular's construction narrowed in x to the cell: the short pieces and turns are those of the foot serifs and the arm brackets at the narrowed width
+short 217 50 180 defect: in the monospace only: the regular's construction narrowed in x to the cell: the short pieces and turns are those of the foot serifs and the arm brackets at the narrowed width

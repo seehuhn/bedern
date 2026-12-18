@@ -1,0 +1,19 @@
+# Fairness findings of u1D4E4 in the monospace which are known: kind x y direction status: reason.
+jump 378 -12 0 intended: the edge of the stroke of the maths font, condensed to the cell and moved outwards (letterFit): its slight changes of curve and turns, which do not show at 900 pt
+wiggle 378 -12 0 intended: the edge of the stroke of the maths font, condensed to the cell and moved outwards (letterFit): its slight changes of curve and turns, which do not show at 900 pt
+short 385 -12 3 intended: the edge of the stroke of the maths font, condensed to the cell and moved outwards (letterFit): its slight changes of curve and turns, which do not show at 900 pt
+jump 392 -11 11 intended: the edge of the stroke of the maths font, condensed to the cell and moved outwards (letterFit): its slight changes of curve and turns, which do not show at 900 pt
+inflection 484 135 80 defect: in the monospace only: the glyph of the maths font condensed to the cell and emboldened to the weight of its drawing (letterFit): its own findings, and the corners and short pieces of the offset outline at its joins
+jump 418 93 228 defect: in the monospace only: the glyph of the maths font condensed to the cell and emboldened to the weight of its drawing (letterFit): its own findings, and the corners and short pieces of the offset outline at its joins
+wiggle 418 93 228 intended: the join of two strokes of the maths font, moved outwards (letterFit): the edges of the strokes meet at a corner
+short 397 80 145 defect: in the monospace only: the glyph of the maths font condensed to the cell and emboldened to the weight of its drawing (letterFit): its own findings, and the corners and short pieces of the offset outline at its joins
+inflection 301 336 253 intended: the edge of the stroke of the maths font, condensed to the cell and moved outwards (letterFit): its slight changes of curve and turns, which do not show at 900 pt
+jump 291 303 253 defect: in the monospace only: the glyph of the maths font condensed to the cell and emboldened to the weight of its drawing (letterFit): its own findings, and the corners and short pieces of the offset outline at its joins
+jump 156 63 180 intended: the join of two strokes of the maths font, moved outwards (letterFit): the edges of the strokes meet at a corner
+short 150 64 149 defect: in the monospace only: the glyph of the maths font condensed to the cell and emboldened to the weight of its drawing (letterFit): its own findings, and the corners and short pieces of the offset outline at its joins
+inflection 149 80 80 defect: in the monospace only: the glyph of the maths font condensed to the cell and emboldened to the weight of its drawing (letterFit): its own findings, and the corners and short pieces of the offset outline at its joins
+wiggle 152 100 86 defect: in the monospace only: the glyph of the maths font condensed to the cell and emboldened to the weight of its drawing (letterFit): its own findings, and the corners and short pieces of the offset outline at its joins
+jump 152 100 86 intended: the join of two strokes of the maths font, moved outwards (letterFit): the edges of the strokes meet at a corner
+inflection 152 100 86 defect: in the monospace only: the glyph of the maths font condensed to the cell and emboldened to the weight of its drawing (letterFit): its own findings, and the corners and short pieces of the offset outline at its joins
+inflection 179 282 81 intended: the edge of the stroke of the maths font, condensed to the cell and moved outwards (letterFit): its slight changes of curve and turns, which do not show at 900 pt
+kink 204 476 94 intended: the edge of the stroke of the maths font, condensed to the cell and moved outwards (letterFit): its slight changes of curve and turns, which do not show at 900 pt

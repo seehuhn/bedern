@@ -1,0 +1,7 @@
+# Fairness findings of uni2127 in the monospace which are known: kind x y direction status: reason.
+inflection 344 367 292 defect: in the monospace only: the glyph is the uni03A9 of the monospace, whose outline has this finding
+inflection 166 360 69 defect: in the monospace only: the glyph is the uni03A9 of the monospace, whose outline has this finding
+kink 114 559 85 defect: in the monospace only: the glyph is the uni03A9 of the monospace, whose outline has this finding
+inflection 79 360 251 defect: in the monospace only: the glyph is the uni03A9 of the monospace, whose outline has this finding
+inflection 431 359 109 defect: in the monospace only: the glyph is the uni03A9 of the monospace, whose outline has this finding
+kink 396 559 270 defect: in the monospace only: the glyph is the uni03A9 of the monospace, whose outline has this finding

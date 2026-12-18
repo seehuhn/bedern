@@ -1,0 +1,8 @@
+# Fairness findings of gcircumflex in the monospace which are known: kind x y direction status: reason.
+inflection 113 183 244 defect: in the monospace only: the edge changes the sense of its curvature where the construction runs at the thin strokes or the narrowed width of the monospace
+inflection 317 60 177 defect: in the monospace only: the edge changes the sense of its curvature where the construction runs at the thin strokes or the narrowed width of the monospace
+inflection 160 157 61 defect: in the monospace only: the edge changes the sense of its curvature where the construction runs at the thin strokes or the narrowed width of the monospace
+inflection 401 407 338 defect: in the monospace only: the edge changes the sense of its curvature where the construction runs at the thin strokes or the narrowed width of the monospace
+inflection 330 -38 1 defect: in the monospace only: the edge changes the sense of its curvature where the construction runs at the thin strokes or the narrowed width of the monospace
+wiggle 334 -38 355 defect: in the monospace only: the curvature rises and falls within a short run where the construction runs at the thin strokes or the narrowed width of the monospace
+spike 106 -111 113 defect: in the monospace only: the loop of g held at GLoopDepthMax, shallower than its heavier strokes ask: the corner where its narrowed loop turns at the left

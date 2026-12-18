@@ -1,0 +1,12 @@
+# Fairness findings of atilde in the monospace which are known: kind x y direction status: reason.
+kink 399 64 249 defect: in the monospace only: the edge turns at a node where the narrowed or thickened parts of the monospace meet
+inflection 399 64 252 defect: in the monospace only: the edge changes the sense of its curvature where the construction runs at the thin strokes or the narrowed width of the monospace
+inflection 365 179 90 defect: in the monospace only: the edge changes the sense of its curvature where the construction runs at the thin strokes or the narrowed width of the monospace
+inflection 117 558 47 defect: in the monospace only: the edge changes the sense of its curvature where the construction runs at the thin strokes or the narrowed width of the monospace
+inflection 208 563 314 defect: in the monospace only: the edge changes the sense of its curvature where the construction runs at the thin strokes or the narrowed width of the monospace
+jump 210 561 315 defect: in the monospace only: the curvature jumps at a node where the construction runs at the thin strokes or the narrowed width of the monospace
+spike 311 534 18 defect: in the monospace only: the curvature peaks sharply where the construction runs at the thin strokes or the narrowed width of the monospace
+inflection 343 610 228 defect: in the monospace only: the edge changes the sense of its curvature where the construction runs at the thin strokes or the narrowed width of the monospace
+inflection 252 605 134 defect: in the monospace only: the edge changes the sense of its curvature where the construction runs at the thin strokes or the narrowed width of the monospace
+jump 250 607 135 defect: in the monospace only: the curvature jumps at a node where the construction runs at the thin strokes or the narrowed width of the monospace
+spike 149 634 198 defect: in the monospace only: the curvature peaks sharply where the construction runs at the thin strokes or the narrowed width of the monospace

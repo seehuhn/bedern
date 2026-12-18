@@ -1,0 +1,5 @@
+# Fairness findings of Ohungarumlaut in the monospace which are known: kind x y direction status: reason.
+flat 141 746 239 defect: in the monospace only: a nearly straight run inside a curve where the construction runs at the thin strokes or the narrowed width of the monospace
+flat 190 711 38 defect: in the monospace only: a nearly straight run inside a curve where the construction runs at the thin strokes or the narrowed width of the monospace
+flat 286 746 239 defect: in the monospace only: a nearly straight run inside a curve where the construction runs at the thin strokes or the narrowed width of the monospace
+flat 335 711 38 defect: in the monospace only: a nearly straight run inside a curve where the construction runs at the thin strokes or the narrowed width of the monospace

@@ -1,0 +1,8 @@
+# Fairness findings of u1D49E in the monospace which are known: kind x y direction status: reason.
+wiggle 422 565 315 intended: the edge of the stroke of the maths font, condensed to the cell and moved outwards (letterFit): its slight changes of curve and turns, which do not show at 900 pt
+wiggle 428 556 290 defect: in the monospace only: the glyph of the maths font condensed to the cell and emboldened to the weight of its drawing (letterFit): its own findings, and the corners and short pieces of the offset outline at its joins
+wiggle 426 531 255 defect: in the monospace only: the glyph of the maths font condensed to the cell and emboldened to the weight of its drawing (letterFit): its own findings, and the corners and short pieces of the offset outline at its joins
+kink 378 461 199 intended: the neck of the ball of the curl, as the maths font draws it, moved outwards (letterFit): the edge runs from the ball into the stroke
+short 376 461 188 defect: in the monospace only: the glyph of the maths font condensed to the cell and emboldened to the weight of its drawing (letterFit): its own findings, and the corners and short pieces of the offset outline at its joins
+jump 360 409 0 defect: in the monospace only: the glyph of the maths font condensed to the cell and emboldened to the weight of its drawing (letterFit): its own findings, and the corners and short pieces of the offset outline at its joins
+wiggle 365 409 3 defect: in the monospace only: the glyph of the maths font condensed to the cell and emboldened to the weight of its drawing (letterFit): its own findings, and the corners and short pieces of the offset outline at its joins

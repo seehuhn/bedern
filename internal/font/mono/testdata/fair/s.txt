@@ -1,0 +1,5 @@
+# Fairness findings of s in the monospace which are known: kind x y direction status: reason.
+inflection 238 199 340 intended: the inflection in the spine
+inflection 102 48 318 intended: the hollow before the tip of the beak
+inflection 261 269 160 intended: the inflection in the spine
+inflection 385 400 134 intended: the hollow before the tip of the beak

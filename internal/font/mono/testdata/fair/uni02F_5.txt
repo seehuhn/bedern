@@ -1,0 +1,5 @@
+# Fairness findings of uni02F5 in the monospace which are known: kind x y direction status: reason.
+flat 323 551 318 defect: the double grave is the mirror image of the double acute; in the monospace only: a nearly straight run inside a curve where the construction runs at the thin strokes or the narrowed width of the monospace
+flat 372 584 118 defect: the double grave is the mirror image of the double acute; in the monospace only: a nearly straight run inside a curve where the construction runs at the thin strokes or the narrowed width of the monospace
+flat 178 551 318 defect: the double grave is the mirror image of the double acute; in the monospace only: a nearly straight run inside a curve where the construction runs at the thin strokes or the narrowed width of the monospace
+flat 227 584 118 defect: the double grave is the mirror image of the double acute; in the monospace only: a nearly straight run inside a curve where the construction runs at the thin strokes or the narrowed width of the monospace

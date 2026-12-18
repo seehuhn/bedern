@@ -1,0 +1,8 @@
+# Fairness findings of aogonek in the monospace which are known: kind x y direction status: reason.
+short 421 -157 208 defect: in the monospace only: the mark or the ogonek of the regular, drawn at the weights of the monospace, has a short piece or a kink
+inflection 404 -158 175 defect: in the monospace only: the mark or the ogonek of the regular, drawn at the weights of the monospace, has a short piece or a kink
+wiggle 390 -157 176 defect: in the monospace only: the mark or the ogonek of the regular, drawn at the weights of the monospace, has a short piece or a kink
+inflection 343 -156 180 defect: in the monospace only: the mark or the ogonek of the regular, drawn at the weights of the monospace, has a short piece or a kink
+kink 399 64 249 defect: in the monospace only: the mark or the ogonek of the regular, drawn at the weights of the monospace, has a short piece or a kink
+inflection 399 64 252 defect: in the monospace only: the mark or the ogonek of the regular, drawn at the weights of the monospace, has a short piece or a kink
+inflection 365 179 90 defect: in the monospace only: the mark or the ogonek of the regular, drawn at the weights of the monospace, has a short piece or a kink

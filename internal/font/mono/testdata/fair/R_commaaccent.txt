@@ -1,0 +1,3 @@
+# Fairness findings of Rcommaaccent in the monospace which are known: kind x y direction status: reason.
+short 346 54 251 defect: in the monospace only: the bracket of a serif shortened for the cell is a short curve
+inflection 225 -182 209 intended: the comma below with its short tail (CommaMarkTail): the inner edge of the tail turns from the head into the tip, as that of the comma does

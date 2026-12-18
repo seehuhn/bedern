@@ -1,0 +1,6 @@
+# Fairness findings of uni03A5 in the monospace which are known: kind x y direction status: reason.
+jump 295 388 90 intended: the straight stem of Υ runs into the bend of an arm at the fork (UpsilonFork): a change of curve without a corner, as where a stem meets a bowl
+inflection 471 575 132 defect: in the monospace only: the end of an arm, turned down within the narrow cell: the upper edge changes from convex to concave just before the blunt end
+inflection 40 576 228 defect: in the monospace only: the end of an arm, turned down within the narrow cell: the upper edge changes from convex to concave just before the blunt end
+wiggle 215 388 270 intended: the straight stem of Υ runs into the bend of an arm at the fork (UpsilonFork): a change of curve without a corner, as where a stem meets a bowl
+jump 215 388 270 intended: the straight stem of Υ runs into the bend of an arm at the fork (UpsilonFork): a change of curve without a corner, as where a stem meets a bowl

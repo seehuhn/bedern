@@ -1,0 +1,20 @@
+# Fairness findings of uni212C in the monospace which are known: kind x y direction status: reason.
+inflection 234 319 260 intended: the edge of the stroke of the maths font, condensed to the cell and moved outwards (letterFit): its slight changes of curve and turns, which do not show at 900 pt
+short 127 39 180 intended: the end of the white between the ball of the foot and the stroke, which the move narrows and closeSlits fills: the level floor where the filled part ends
+inflection 120 42 126 intended: the end of the white between the ball of the foot and the stroke, which the move narrows and closeSlits fills: the level floor where the filled part ends
+wiggle 129 -15 0 intended: the edge of the stroke of the maths font, condensed to the cell and moved outwards (letterFit): its slight changes of curve and turns, which do not show at 900 pt
+jump 129 -15 0 intended: the edge of the stroke of the maths font, condensed to the cell and moved outwards (letterFit): its slight changes of curve and turns, which do not show at 900 pt
+inflection 369 302 183 intended: the join of two strokes of the maths font, moved outwards (letterFit): the edges of the strokes meet at a corner
+short 360 305 42 intended: the join of two strokes of the maths font, moved outwards (letterFit): the edges of the strokes meet at a corner
+short 343 582 6 intended: the join of two strokes of the maths font, moved outwards (letterFit): the edges of the strokes meet at a corner
+inflection 344 583 6 intended: the join of two strokes of the maths font, moved outwards (letterFit): the edges of the strokes meet at a corner
+jump 340 359 212 intended: the join of two strokes of the maths font, moved outwards (letterFit): the edges of the strokes meet at a corner
+short 242 46 65 intended: the join of two strokes of the maths font, moved outwards (letterFit): the edges of the strokes meet at a corner
+inflection 245 53 63 intended: the join of two strokes of the maths font, moved outwards (letterFit): the edges of the strokes meet at a corner
+jump 347 246 0 intended: the join of two strokes of the maths font, moved outwards (letterFit): the edges of the strokes meet at a corner
+inflection 368 247 6 intended: the edge of the stroke of the maths font, condensed to the cell and moved outwards (letterFit): its slight changes of curve and turns, which do not show at 900 pt
+jump 377 248 0 intended: the edge of the stroke of the maths font, condensed to the cell and moved outwards (letterFit): its slight changes of curve and turns, which do not show at 900 pt
+jump 393 229 294 intended: the join of two strokes of the maths font, moved outwards (letterFit): the edges of the strokes meet at a corner
+wiggle 397 220 288 intended: the edge of the stroke of the maths font, condensed to the cell and moved outwards (letterFit): its slight changes of curve and turns, which do not show at 900 pt
+jump 283 39 180 intended: the join of two strokes of the maths font, moved outwards (letterFit): the edges of the strokes meet at a corner
+inflection 279 39 174 intended: the join of two strokes of the maths font, moved outwards (letterFit): the edges of the strokes meet at a corner

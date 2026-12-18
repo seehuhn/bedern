@@ -1,0 +1,3 @@
+# Fairness findings of uni2422 in the monospace which are known: kind x y direction status: reason.
+kink 91 694 180 defect: in the monospace only: the glyph of the regular narrowed to the cell with its stems made heavier (squeezes): the short pieces and turns of its joins at the narrowed width
+jump 278 46 180 defect: in the monospace only: the glyph of the regular narrowed to the cell with its stems made heavier (squeezes): the short pieces and turns of its joins at the narrowed width

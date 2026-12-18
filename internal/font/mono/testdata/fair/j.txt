@@ -1,0 +1,4 @@
+# Fairness findings of j in the monospace which are known: kind x y direction status: reason.
+kink 354 448 180 intended: the concave underside of the head serif meets the stem at a slight angle, as specified (The Arch of n and the Head Serif)
+jump 354 376 270 defect: in the monospace only: the curvature jumps at a node where the construction runs at the thin strokes or the narrowed width of the monospace
+short 150 -171 160 defect: in the monospace only: the piece of 11.7 units between that join and the next node, which the thin strokes of the monospace leave short

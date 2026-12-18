@@ -1,0 +1,19 @@
+# Fairness findings of uni212F in the monospace which are known: kind x y direction status: reason.
+inflection 73 118 19 defect: in the monospace only: the script e drawn with the pen of the cell (scriptE): the turns of its stroke where the pen changes its width
+inflection 451 107 48 defect: in the monospace only: the script e drawn with the pen of the cell (scriptE): the turns of its stroke where the pen changes its width
+inflection 416 103 209 defect: in the monospace only: the script e drawn with the pen of the cell (scriptE): the turns of its stroke where the pen changes its width
+wiggle 407 98 211 defect: in the monospace only: the script e drawn with the pen of the cell (scriptE): the turns of its stroke where the pen changes its width
+jump 364 66 220 defect: in the monospace only: the script e drawn with the pen of the cell (scriptE): the turns of its stroke where the pen changes its width
+inflection 364 66 221 defect: in the monospace only: the script e drawn with the pen of the cell (scriptE): the turns of its stroke where the pen changes its width
+inflection 280 39 172 defect: in the monospace only: the script e drawn with the pen of the cell (scriptE): the turns of its stroke where the pen changes its width
+wiggle 250 42 179 defect: in the monospace only: the script e drawn with the pen of the cell (scriptE): the turns of its stroke where the pen changes its width
+jump 246 42 180 defect: in the monospace only: the script e drawn with the pen of the cell (scriptE): the turns of its stroke where the pen changes its width
+inflection 246 42 180 defect: in the monospace only: the script e drawn with the pen of the cell (scriptE): the turns of its stroke where the pen changes its width
+spike 246 42 180 defect: in the monospace only: the script e drawn with the pen of the cell (scriptE): the turns of its stroke where the pen changes its width
+jump 264 201 34 defect: in the monospace only: the script e drawn with the pen of the cell (scriptE): the turns of its stroke where the pen changes its width
+jump 416 353 90 defect: in the monospace only: the script e drawn with the pen of the cell (scriptE): the turns of its stroke where the pen changes its width
+wiggle 416 353 90 defect: in the monospace only: the script e drawn with the pen of the cell (scriptE): the turns of its stroke where the pen changes its width
+short 416 359 93 defect: in the monospace only: the script e drawn with the pen of the cell (scriptE): the turns of its stroke where the pen changes its width
+wiggle 415 364 98 defect: in the monospace only: the script e drawn with the pen of the cell (scriptE): the turns of its stroke where the pen changes its width
+jump 415 366 101 defect: in the monospace only: the script e drawn with the pen of the cell (scriptE): the turns of its stroke where the pen changes its width
+inflection 73 142 199 defect: in the monospace only: the script e drawn with the pen of the cell (scriptE): the turns of its stroke where the pen changes its width

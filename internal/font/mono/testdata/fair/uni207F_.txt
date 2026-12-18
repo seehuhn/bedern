@@ -1,0 +1,5 @@
+# Fairness findings of uni207F in the monospace which are known: kind x y direction status: reason.
+short 243 302 180 defect: in the monospace only: the glyph of the monospace drawn with heavier stems and scaled to the script size (smallGlyph): its own findings, and the turns and pieces which the scaling brings below the radii and lengths of the gate
+short 269 302 180 defect: in the monospace only: the glyph of the monospace drawn with heavier stems and scaled to the script size (smallGlyph): its own findings, and the turns and pieces which the scaling brings below the radii and lengths of the gate
+inflection 348 382 90 defect: in the monospace only: the glyph of the monospace drawn with heavier stems and scaled to the script size (smallGlyph): its own findings, and the turns and pieces which the scaling brings below the radii and lengths of the gate
+kink 163 544 180 defect: in the monospace only: the glyph of the monospace drawn with heavier stems and scaled to the script size (smallGlyph): its own findings, and the turns and pieces which the scaling brings below the radii and lengths of the gate

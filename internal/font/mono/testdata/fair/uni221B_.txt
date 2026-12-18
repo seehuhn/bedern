@@ -1,0 +1,9 @@
+# Fairness findings of uni221B in the monospace which are known: kind x y direction status: reason.
+short 58 645 34 defect: in the monospace only: the sign drawn for the cell from the glyphs of the monospace or the maths font at the weight of the cell: the joins and the tight turns of its parts at that size
+wiggle 113 644 319 defect: in the monospace only: the sign drawn for the cell from the glyphs of the monospace or the maths font at the weight of the cell: the joins and the tight turns of its parts at that size
+wiggle 127 605 270 defect: in the monospace only: the sign drawn for the cell from the glyphs of the monospace or the maths font at the weight of the cell: the joins and the tight turns of its parts at that size
+wiggle 113 566 221 defect: in the monospace only: the sign drawn for the cell from the glyphs of the monospace or the maths font at the weight of the cell: the joins and the tight turns of its parts at that size
+short 79 557 176 defect: in the monospace only: the sign drawn for the cell from the glyphs of the monospace or the maths font at the weight of the cell: the joins and the tight turns of its parts at that size
+short 75 541 0 defect: in the monospace only: the sign drawn for the cell from the glyphs of the monospace or the maths font at the weight of the cell: the joins and the tight turns of its parts at that size
+wiggle 135 488 270 defect: in the monospace only: the sign drawn for the cell from the glyphs of the monospace or the maths font at the weight of the cell: the joins and the tight turns of its parts at that size
+wiggle 122 450 227 defect: in the monospace only: the sign drawn for the cell from the glyphs of the monospace or the maths font at the weight of the cell: the joins and the tight turns of its parts at that size

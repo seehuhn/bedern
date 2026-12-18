@@ -1,0 +1,5 @@
+# Fairness findings of Eng in the monospace which are known: kind x y direction status: reason.
+jump 356 50 270 defect: in the monospace only: the curvature jumps at a node where the construction runs at the thin strokes or the narrowed width of the monospace
+kink 217 -127 182 defect: in the monospace only: the edge turns at a node where the narrowed or thickened parts of the monospace meet
+short 211 -127 171 defect: in the monospace only: a curve shorter than the gate allows, where a part of the regular is shortened or narrowed for the cell (a serif, a bracket or a join)
+inflection 436 322 90 defect: in the monospace only: the edge changes the sense of its curvature where the construction runs at the thin strokes or the narrowed width of the monospace

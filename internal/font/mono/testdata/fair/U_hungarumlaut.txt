@@ -1,0 +1,7 @@
+# Fairness findings of Uhungarumlaut in the monospace which are known: kind x y direction status: reason.
+inflection 436 390 90 defect: in the monospace only: the edge changes the sense of its curvature where the construction runs at the thin strokes or the narrowed width of the monospace
+inflection 74 381 270 defect: in the monospace only: the edge changes the sense of its curvature where the construction runs at the thin strokes or the narrowed width of the monospace
+flat 141 746 239 defect: in the monospace only: a nearly straight run inside a curve where the construction runs at the thin strokes or the narrowed width of the monospace
+flat 190 711 38 defect: in the monospace only: a nearly straight run inside a curve where the construction runs at the thin strokes or the narrowed width of the monospace
+flat 286 746 239 defect: in the monospace only: a nearly straight run inside a curve where the construction runs at the thin strokes or the narrowed width of the monospace
+flat 335 711 38 defect: in the monospace only: a nearly straight run inside a curve where the construction runs at the thin strokes or the narrowed width of the monospace

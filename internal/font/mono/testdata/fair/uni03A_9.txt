@@ -1,0 +1,7 @@
+# Fairness findings of uni03A9 in the monospace which are known: kind x y direction status: reason.
+inflection 166 271 112 defect: in the monospace only: the Greek capital of the maths font drawn with the parameters of the cell, whose bars and thin strokes are almost as heavy as its stems: the joins of the thin strokes with the bars and the stems
+inflection 344 278 249 defect: in the monospace only: the Greek capital of the maths font drawn with the parameters of the cell, whose bars and thin strokes are almost as heavy as its stems: the joins of the thin strokes with the bars and the stems
+kink 396 79 265 defect: in the monospace only: the Greek capital of the maths font drawn with the parameters of the cell, whose bars and thin strokes are almost as heavy as its stems: the joins of the thin strokes with the bars and the stems
+inflection 431 278 71 defect: in the monospace only: the Greek capital of the maths font drawn with the parameters of the cell, whose bars and thin strokes are almost as heavy as its stems: the joins of the thin strokes with the bars and the stems
+inflection 79 279 289 defect: in the monospace only: the Greek capital of the maths font drawn with the parameters of the cell, whose bars and thin strokes are almost as heavy as its stems: the joins of the thin strokes with the bars and the stems
+kink 114 79 90 defect: in the monospace only: the Greek capital of the maths font drawn with the parameters of the cell, whose bars and thin strokes are almost as heavy as its stems: the joins of the thin strokes with the bars and the stems

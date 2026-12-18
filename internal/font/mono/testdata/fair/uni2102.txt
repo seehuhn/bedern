@@ -1,0 +1,5 @@
+# Fairness findings of uni2102 in the monospace which are known: kind x y direction status: reason.
+spike 277 28 181 defect: in the monospace only: the double-struck letter drawn from the capital of the monospace with the line of the cell, narrowed across where its capital cannot be: the joins of its lines
+jump 277 28 180 defect: in the monospace only: the double-struck letter drawn from the capital of the monospace with the line of the cell, narrowed across where its capital cannot be: the joins of its lines
+jump 277 594 0 defect: in the monospace only: the double-struck letter drawn from the capital of the monospace with the line of the cell, narrowed across where its capital cannot be: the joins of its lines
+spike 277 594 0 defect: in the monospace only: the double-struck letter drawn from the capital of the monospace with the line of the cell, narrowed across where its capital cannot be: the joins of its lines

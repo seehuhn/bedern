@@ -1,0 +1,7 @@
+# Fairness findings of ycircumflex in the monospace which are known: kind x y direction status: reason.
+wiggle 189 -127 233 defect: in the monospace only: the curvature rises and falls within a short run where the construction runs at the thin strokes or the narrowed width of the monospace
+jump 269 -100 73 defect: in the monospace only: the curvature jumps at a node where the construction runs at the thin strokes or the narrowed width of the monospace
+inflection 341 134 73 defect: in the monospace only: the edge changes the sense of its curvature where the construction runs at the thin strokes or the narrowed width of the monospace
+short 348 382 253 defect: in the monospace only: a curve shorter than the gate allows, where a part of the regular is shortened or narrowed for the cell (a serif, a bracket or a join)
+kink 215 374 107 defect: in the monospace only: the edge turns at a node where the narrowed or thickened parts of the monospace meet
+short 213 379 108 defect: in the monospace only: a curve shorter than the gate allows, where a part of the regular is shortened or narrowed for the cell (a serif, a bracket or a join)

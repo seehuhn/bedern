@@ -1,0 +1,3 @@
+# Fairness findings of acutecomb.case in the monospace which are known: kind x y direction status: reason.
+flat -273 752 221 defect: in the monospace only: the mark or the ogonek of the regular, drawn at the weights of the monospace, has a short piece or a kink
+flat -250 689 21 defect: in the monospace only: the mark or the ogonek of the regular, drawn at the weights of the monospace, has a short piece or a kink

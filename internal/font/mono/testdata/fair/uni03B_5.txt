@@ -1,0 +1,4 @@
+# Fairness findings of uni03B5 in the monospace which are known: kind x y direction status: reason.
+kink 130 145 96 defect: in the monospace only: the Greek of the maths font drawn with the parameters of the monospace (the pen weighted to its stems, narrowed to the cell): the turns of the pen strokes at the weights and the width of the cell
+kink 223 248 171 defect: in the monospace only: the Greek of the maths font drawn with the parameters of the monospace (the pen weighted to its stems, narrowed to the cell): the turns of the pen strokes at the weights and the width of the cell
+spike 223 248 180 defect: in the monospace only: the Greek of the maths font drawn with the parameters of the monospace (the pen weighted to its stems, narrowed to the cell): the turns of the pen strokes at the weights and the width of the cell

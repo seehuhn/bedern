@@ -1,0 +1,2 @@
+# Fairness findings of leaf in the monospace which are known: kind x y direction status: reason.
+inflection 441 409 266 defect: in the monospace only: the leaf drawn for the cell with a steeper midrib (leafGlyph): the turn of its edge towards the tip

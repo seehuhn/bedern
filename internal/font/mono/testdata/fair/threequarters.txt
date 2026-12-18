@@ -1,0 +1,13 @@
+# Fairness findings of threequarters in the monospace which are known: kind x y direction status: reason.
+short 80 595 39 defect: in the monospace only: a figure of the regular scaled to about 0.5 with its ball and serif constructions: the short pieces and turns are those of the curls and serifs at that size
+short 87 598 22 defect: in the monospace only: a figure of the regular scaled to about 0.5 with its ball and serif constructions: the short pieces and turns are those of the curls and serifs at that size
+kink 92 600 18 defect: in the monospace only: a figure of the regular scaled to about 0.5 with its ball and serif constructions: the short pieces and turns are those of the curls and serifs at that size
+jump 108 602 0 defect: in the monospace only: a figure of the regular scaled to about 0.5 with its ball and serif constructions: the short pieces and turns are those of the curls and serifs at that size
+wiggle 108 602 0 defect: in the monospace only: a figure of the regular scaled to about 0.5 with its ball and serif constructions: the short pieces and turns are those of the curls and serifs at that size
+wiggle 137 592 317 defect: in the monospace only: a figure of the regular scaled to about 0.5 with its ball and serif constructions: the short pieces and turns are those of the curls and serifs at that size
+wiggle 150 555 270 defect: in the monospace only: a figure of the regular scaled to about 0.5 with its ball and serif constructions: the short pieces and turns are those of the curls and serifs at that size
+wiggle 137 518 223 defect: in the monospace only: a figure of the regular scaled to about 0.5 with its ball and serif constructions: the short pieces and turns are those of the curls and serifs at that size
+short 102 508 178 defect: in the monospace only: a figure of the regular scaled to about 0.5 with its ball and serif constructions: the short pieces and turns are those of the curls and serifs at that size
+short 97 492 0 defect: in the monospace only: a figure of the regular scaled to about 0.5 with its ball and serif constructions: the short pieces and turns are those of the curls and serifs at that size
+wiggle 159 440 270 defect: in the monospace only: a figure of the regular scaled to about 0.5 with its ball and serif constructions: the short pieces and turns are those of the curls and serifs at that size
+wiggle 147 403 228 defect: in the monospace only: a figure of the regular scaled to about 0.5 with its ball and serif constructions: the short pieces and turns are those of the curls and serifs at that size

@@ -1,0 +1,23 @@
+# Fairness findings of u1D4DF in the monospace which are known: kind x y direction status: reason.
+kink 126 63 180 intended: the neck of the ball of the curl, as the maths font draws it, moved outwards (letterFit): the edge runs from the ball into the stroke
+short 121 65 156 intended: the neck of the ball of the curl, as the maths font draws it, moved outwards (letterFit): the edge runs from the ball into the stroke
+kink 115 68 150 intended: the neck of the ball of the curl, as the maths font draws it, moved outwards (letterFit): the edge runs from the ball into the stroke
+inflection 111 70 148 intended: the neck of the ball of the curl, as the maths font draws it, moved outwards (letterFit): the edge runs from the ball into the stroke
+short 110 71 148 intended: the neck of the ball of the curl, as the maths font draws it, moved outwards (letterFit): the edge runs from the ball into the stroke
+jump 348 637 180 intended: the edge of the stroke of the maths font, condensed to the cell and moved outwards (letterFit): its slight changes of curve and turns, which do not show at 900 pt
+short 343 637 180 intended: the edge of the stroke of the maths font, condensed to the cell and moved outwards (letterFit): its slight changes of curve and turns, which do not show at 900 pt
+kink 335 637 180 intended: the edge of the stroke of the maths font, condensed to the cell and moved outwards (letterFit): its slight changes of curve and turns, which do not show at 900 pt
+jump 115 514 241 intended: the edge of the stroke of the maths font, condensed to the cell and moved outwards (letterFit): its slight changes of curve and turns, which do not show at 900 pt
+spike 115 514 241 intended: the edge of the stroke of the maths font, condensed to the cell and moved outwards (letterFit): its slight changes of curve and turns, which do not show at 900 pt
+jump 170 378 90 intended: the edge of the stroke of the maths font, condensed to the cell and moved outwards (letterFit): its slight changes of curve and turns, which do not show at 900 pt
+wiggle 170 378 90 intended: the edge of the stroke of the maths font, condensed to the cell and moved outwards (letterFit): its slight changes of curve and turns, which do not show at 900 pt
+inflection 152 441 68 intended: the neck of the ball of the curl, as the maths font draws it, moved outwards (letterFit): the edge runs from the ball into the stroke
+jump 163 466 60 intended: the join of two strokes of the maths font, moved outwards (letterFit): the edges of the strokes meet at a corner
+jump 242 543 24 intended: the join of two strokes of the maths font, moved outwards (letterFit): the edges of the strokes meet at a corner
+inflection 271 553 17 intended: the join of two strokes of the maths font, moved outwards (letterFit): the edges of the strokes meet at a corner
+inflection 386 468 273 intended: the flat which cuts the notch that the move makes sharper than a slit, where its sides are far enough apart (flatNotches): its corners
+jump 387 448 270 intended: the flat which cuts the notch that the move makes sharper than a slit, where its sides are far enough apart (flatNotches): its corners
+wiggle 387 448 270 intended: the flat which cuts the notch that the move makes sharper than a slit, where its sides are far enough apart (flatNotches): its corners
+kink 386 433 259 intended: the flat which cuts the notch that the move makes sharper than a slit, where its sides are far enough apart (flatNotches): its corners
+short 357 340 168 intended: the flat which cuts the notch that the move makes sharper than a slit, where its sides are far enough apart (flatNotches): its corners
+short 377 487 0 intended: the flat which cuts the notch that the move makes sharper than a slit, where its sides are far enough apart (flatNotches): its corners

@@ -1,0 +1,7 @@
+# Fairness findings of uni20B2 in the monospace which are known: kind x y direction status: reason.
+short 440 184 90 defect: in the monospace only: the glyph of the regular narrowed to the cell with its stems made heavier (squeezes): the short pieces and turns of its joins at the narrowed width
+inflection 440 184 90 defect: in the monospace only: the glyph of the regular narrowed to the cell with its stems made heavier (squeezes): the short pieces and turns of its joins at the narrowed width
+short 481 219 0 defect: in the monospace only: the glyph of the regular narrowed to the cell with its stems made heavier (squeezes): the short pieces and turns of its joins at the narrowed width
+flat 359 168 270 defect: in the monospace only: the glyph of the regular narrowed to the cell with its stems made heavier (squeezes): the short pieces and turns of its joins at the narrowed width
+jump 387 507 285 defect: in the monospace only: the glyph of the regular narrowed to the cell with its stems made heavier (squeezes): the short pieces and turns of its joins at the narrowed width
+inflection 408 570 139 defect: in the monospace only: the glyph of the regular narrowed to the cell with its stems made heavier (squeezes): the short pieces and turns of its joins at the narrowed width

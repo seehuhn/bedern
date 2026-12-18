@@ -1,0 +1,5 @@
+# Fairness findings of uni1D38 in the monospace which are known: kind x y direction status: reason.
+kink 330 330 266 defect: in the monospace only: the glyph of the monospace drawn with heavier stems and scaled to the script size (smallGlyph): its own findings, and the turns and pieces which the scaling brings below the radii and lengths of the gate
+short 236 620 0 defect: in the monospace only: the glyph of the monospace drawn with heavier stems and scaled to the script size (smallGlyph): its own findings, and the turns and pieces which the scaling brings below the radii and lengths of the gate
+short 142 620 0 defect: in the monospace only: the glyph of the monospace drawn with heavier stems and scaled to the script size (smallGlyph): its own findings, and the turns and pieces which the scaling brings below the radii and lengths of the gate
+short 142 302 180 defect: in the monospace only: the glyph of the monospace drawn with heavier stems and scaled to the script size (smallGlyph): its own findings, and the turns and pieces which the scaling brings below the radii and lengths of the gate

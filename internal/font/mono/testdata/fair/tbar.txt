@@ -1,0 +1,6 @@
+# Fairness findings of tbar in the monospace which are known: kind x y direction status: reason.
+spike 424 78 90 defect: in the monospace only: the curvature peaks sharply where the construction runs at the thin strokes or the narrowed width of the monospace
+wiggle 400 103 153 defect: in the monospace only: the curvature rises and falls within a short run where the construction runs at the thin strokes or the narrowed width of the monospace
+spike 373 109 202 defect: in the monospace only: the curvature peaks sharply where the construction runs at the thin strokes or the narrowed width of the monospace
+jump 356 86 243 defect: in the monospace only: the curvature jumps at a node where the construction runs at the thin strokes or the narrowed width of the monospace
+inflection 356 86 243 defect: in the monospace only: the edge changes the sense of its curvature where the construction runs at the thin strokes or the narrowed width of the monospace

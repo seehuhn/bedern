@@ -1,0 +1,6 @@
+# Fairness findings of uni03C7 in the monospace which are known: kind x y direction status: reason.
+inflection 136 319 282 defect: in the monospace only: the Greek of the maths font drawn with the parameters of the monospace (the pen weighted to its stems, narrowed to the cell): the turns of the pen strokes at the weights and the width of the cell
+jump 312 -117 297 defect: in the monospace only: the Greek of the maths font drawn with the parameters of the monospace (the pen weighted to its stems, narrowed to the cell): the turns of the pen strokes at the weights and the width of the cell
+inflection 366 -76 114 defect: in the monospace only: the Greek of the maths font drawn with the parameters of the monospace (the pen weighted to its stems, narrowed to the cell): the turns of the pen strokes at the weights and the width of the cell
+jump 193 348 99 defect: in the monospace only: the Greek of the maths font drawn with the parameters of the monospace (the pen weighted to its stems, narrowed to the cell): the turns of the pen strokes at the weights and the width of the cell
+inflection 193 348 99 defect: in the monospace only: the Greek of the maths font drawn with the parameters of the monospace (the pen weighted to its stems, narrowed to the cell): the turns of the pen strokes at the weights and the width of the cell

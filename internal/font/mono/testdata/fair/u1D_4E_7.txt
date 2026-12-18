@@ -1,0 +1,36 @@
+# Fairness findings of u1D4E7 in the monospace which are known: kind x y direction status: reason.
+inflection 173 137 262 intended: the edge of the stroke of the maths font, condensed to the cell and moved outwards (letterFit): its slight changes of curve and turns, which do not show at 900 pt
+jump 158 88 229 intended: the join of two strokes of the maths font, moved outwards (letterFit): the edges of the strokes meet at a corner
+kink 133 75 180 intended: the neck of the ball of the curl, as the maths font draws it, moved outwards (letterFit): the edge runs from the ball into the stroke
+short 101 80 140 intended: the neck of the ball of the curl, as the maths font draws it, moved outwards (letterFit): the edge runs from the ball into the stroke
+wiggle 51 122 199 intended: the neck of the ball of the curl, as the maths font draws it, moved outwards (letterFit): the edge runs from the ball into the stroke
+wiggle 94 3 351 intended: the edge of the stroke of the maths font, condensed to the cell and moved outwards (letterFit): its slight changes of curve and turns, which do not show at 900 pt
+jump 94 3 351 intended: the edge of the stroke of the maths font, condensed to the cell and moved outwards (letterFit): its slight changes of curve and turns, which do not show at 900 pt
+spike 94 3 351 intended: the edge of the stroke of the maths font, condensed to the cell and moved outwards (letterFit): its slight changes of curve and turns, which do not show at 900 pt
+inflection 223 94 83 intended: the edge of the stroke of the maths font, condensed to the cell and moved outwards (letterFit): its slight changes of curve and turns, which do not show at 900 pt
+short 241 175 0 intended: the flat which cuts the notch that the move makes sharper than a slit, where its sides are far enough apart (flatNotches): its corners
+inflection 253 107 280 intended: the edge of the stroke of the maths font, condensed to the cell and moved outwards (letterFit): its slight changes of curve and turns, which do not show at 900 pt
+wiggle 253 105 279 intended: the edge of the stroke of the maths font, condensed to the cell and moved outwards (letterFit): its slight changes of curve and turns, which do not show at 900 pt
+flat 257 80 279 intended: the join of two strokes of the maths font, moved outwards (letterFit): the edges of the strokes meet at a corner
+inflection 257 80 279 intended: the join of two strokes of the maths font, moved outwards (letterFit): the edges of the strokes meet at a corner
+kink 260 60 279 intended: the join of two strokes of the maths font, moved outwards (letterFit): the edges of the strokes meet at a corner
+wiggle 266 46 294 intended: the edge of the stroke of the maths font, condensed to the cell and moved outwards (letterFit): its slight changes of curve and turns, which do not show at 900 pt
+wiggle 274 29 299 intended: the edge of the stroke of the maths font, condensed to the cell and moved outwards (letterFit): its slight changes of curve and turns, which do not show at 900 pt
+jump 274 29 298 intended: the edge of the stroke of the maths font, condensed to the cell and moved outwards (letterFit): its slight changes of curve and turns, which do not show at 900 pt
+inflection 274 29 299 intended: the edge of the stroke of the maths font, condensed to the cell and moved outwards (letterFit): its slight changes of curve and turns, which do not show at 900 pt
+short 336 104 180 intended: the flat which cuts the notch that the move makes sharper than a slit, where its sides are far enough apart (flatNotches): its corners
+inflection 311 256 94 intended: the edge of the stroke of the maths font, condensed to the cell and moved outwards (letterFit): its slight changes of curve and turns, which do not show at 900 pt
+inflection 319 373 73 intended: the join of two strokes of the maths font, moved outwards (letterFit): the edges of the strokes meet at a corner
+jump 328 401 73 intended: the join of two strokes of the maths font, moved outwards (letterFit): the edges of the strokes meet at a corner
+kink 399 526 288 intended: the join of two strokes of the maths font, moved outwards (letterFit): the edges of the strokes meet at a corner
+wiggle 449 456 0 intended: the edge of the stroke of the maths font, condensed to the cell and moved outwards (letterFit): its slight changes of curve and turns, which do not show at 900 pt
+wiggle 472 463 39 intended: the edge of the stroke of the maths font, condensed to the cell and moved outwards (letterFit): its slight changes of curve and turns, which do not show at 900 pt
+jump 486 507 90 intended: the edge of the stroke of the maths font, condensed to the cell and moved outwards (letterFit): its slight changes of curve and turns, which do not show at 900 pt
+inflection 389 618 183 intended: the square end of the thin stroke, as the maths font draws it, moved outwards (letterFit)
+short 387 618 184 intended: the square end of the thin stroke, as the maths font draws it, moved outwards (letterFit)
+short 285 482 180 intended: the flat which cuts the notch that the move makes sharper than a slit, where its sides are far enough apart (flatNotches): its corners
+jump 225 614 180 intended: the edge of the stroke of the maths font, condensed to the cell and moved outwards (letterFit): its slight changes of curve and turns, which do not show at 900 pt
+short 222 614 180 intended: the edge of the stroke of the maths font, condensed to the cell and moved outwards (letterFit): its slight changes of curve and turns, which do not show at 900 pt
+kink 219 614 180 intended: the edge of the stroke of the maths font, condensed to the cell and moved outwards (letterFit): its slight changes of curve and turns, which do not show at 900 pt
+jump 143 519 270 intended: the edge of the stroke of the maths font, condensed to the cell and moved outwards (letterFit): its slight changes of curve and turns, which do not show at 900 pt
+wiggle 159 467 323 intended: the neck of the ball of the curl, as the maths font draws it, moved outwards (letterFit): the edge runs from the ball into the stroke

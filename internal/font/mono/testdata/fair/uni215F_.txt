@@ -1,0 +1,6 @@
+# Fairness findings of uni215F in the monospace which are known: kind x y direction status: reason.
+short 271 338 180 defect: in the monospace only: the figure one and the bar of the fractions of the monospace, drawn small: the short pieces and turns of the small figure
+inflection 166 579 201 defect: in the monospace only: the figure one and the bar of the fractions of the monospace, drawn small: the short pieces and turns of the small figure
+short 194 547 330 defect: in the monospace only: the figure one and the bar of the fractions of the monospace, drawn small: the short pieces and turns of the small figure
+jump 197 541 270 defect: in the monospace only: the figure one and the bar of the fractions of the monospace, drawn small: the short pieces and turns of the small figure
+short 167 338 180 defect: in the monospace only: the figure one and the bar of the fractions of the monospace, drawn small: the short pieces and turns of the small figure

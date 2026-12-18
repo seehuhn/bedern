@@ -1,0 +1,13 @@
+# Fairness findings of ampersand in the monospace which are known: kind x y direction status: reason.
+kink 331 263 263 defect: in the monospace only: the edge turns at a node where the narrowed or thickened parts of the monospace meet
+kink 326 224 263 defect: in the monospace only: the edge turns at a node where the narrowed or thickened parts of the monospace meet
+inflection 322 200 260 defect: in the monospace only: the edge changes the sense of its curvature where the construction runs at the thin strokes or the narrowed width of the monospace
+inflection 232 328 123 defect: in the monospace only: the edge changes the sense of its curvature where the construction runs at the thin strokes or the narrowed width of the monospace
+short 382 92 73 defect: in the monospace only: a curve shorter than the gate allows, where a part of the regular is shortened or narrowed for the cell (a serif, a bracket or a join)
+inflection 384 97 72 defect: in the monospace only: the edge changes the sense of its curvature where the construction runs at the thin strokes or the narrowed width of the monospace
+inflection 407 199 78 defect: in the monospace only: the edge changes the sense of its curvature where the construction runs at the thin strokes or the narrowed width of the monospace
+short 457 310 0 defect: in the monospace only: a curve shorter than the gate allows, where a part of the regular is shortened or narrowed for the cell (a serif, a bracket or a join)
+short 312 310 0 defect: in the monospace only: a curve shorter than the gate allows, where a part of the regular is shortened or narrowed for the cell (a serif, a bracket or a join)
+short 332 269 266 defect: in the monospace only: a curve shorter than the gate allows, where a part of the regular is shortened or narrowed for the cell (a serif, a bracket or a join)
+inflection 218 203 297 defect: in the monospace only: the edge changes the sense of its curvature where the construction runs at the thin strokes or the narrowed width of the monospace
+inflection 136 471 126 defect: in the monospace only: the edge changes the sense of its curvature where the construction runs at the thin strokes or the narrowed width of the monospace

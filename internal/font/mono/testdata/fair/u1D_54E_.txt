@@ -1,0 +1,9 @@
+# Fairness findings of u1D54E in the monospace which are known: kind x y direction status: reason.
+short 29 572 0 defect: in the monospace only: the double-struck letter drawn from the capital of the monospace with the line of the cell, narrowed across where its capital cannot be: the joins of its lines
+kink 55 539 270 defect: in the monospace only: the double-struck letter drawn from the capital of the monospace with the line of the cell, narrowed across where its capital cannot be: the joins of its lines
+kink 453 539 78 defect: in the monospace only: the double-struck letter drawn from the capital of the monospace with the line of the cell, narrowed across where its capital cannot be: the joins of its lines
+short 477 572 0 defect: in the monospace only: the double-struck letter drawn from the capital of the monospace with the line of the cell, narrowed across where its capital cannot be: the joins of its lines
+short 390 572 0 defect: in the monospace only: the double-struck letter drawn from the capital of the monospace with the line of the cell, narrowed across where its capital cannot be: the joins of its lines
+kink 415 539 270 defect: in the monospace only: the double-struck letter drawn from the capital of the monospace with the line of the cell, narrowed across where its capital cannot be: the joins of its lines
+kink 187 539 102 defect: in the monospace only: the double-struck letter drawn from the capital of the monospace with the line of the cell, narrowed across where its capital cannot be: the joins of its lines
+short 211 572 0 defect: in the monospace only: the double-struck letter drawn from the capital of the monospace with the line of the cell, narrowed across where its capital cannot be: the joins of its lines

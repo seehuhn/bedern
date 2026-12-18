@@ -1,0 +1,11 @@
+# Fairness findings of ordfeminine in the monospace which are known: kind x y direction status: reason.
+wiggle 383 445 14 defect: in the monospace only: the curvature rises and falls within a short run where the construction runs at the thin strokes or the narrowed width of the monospace
+inflection 366 498 252 defect: in the monospace only: the edge changes the sense of its curvature where the construction runs at the thin strokes or the narrowed width of the monospace
+short 364 493 251 defect: in the monospace only: a curve shorter than the gate allows, where a part of the regular is shortened or narrowed for the cell (a serif, a bracket or a join)
+jump 360 488 180 defect: in the monospace only: the curvature jumps at a node where the construction runs at the thin strokes or the narrowed width of the monospace
+short 355 489 163 defect: in the monospace only: a curve shorter than the gate allows, where a part of the regular is shortened or narrowed for the cell (a serif, a bracket or a join)
+short 346 498 97 defect: in the monospace only: a curve shorter than the gate allows, where a part of the regular is shortened or narrowed for the cell (a serif, a bracket or a join)
+inflection 346 577 90 defect: in the monospace only: the edge changes the sense of its curvature where the construction runs at the thin strokes or the narrowed width of the monospace
+short 288 657 270 defect: in the monospace only: a curve shorter than the gate allows, where a part of the regular is shortened or narrowed for the cell (a serif, a bracket or a join)
+jump 146 521 90 defect: in the monospace only: the curvature jumps at a node where the construction runs at the thin strokes or the narrowed width of the monospace
+spike 146 521 90 defect: in the monospace only: the curvature peaks sharply where the construction runs at the thin strokes or the narrowed width of the monospace

@@ -1,0 +1,5 @@
+# Fairness findings of uni00B3 in the monospace which are known: kind x y direction status: reason.
+wiggle 236 624 0 defect: in the monospace only: the superior 3 at the thin strokes at which its curl builds: the curvature changes at the ball
+jump 236 624 0 defect: in the monospace only: the superior 3 at the thin strokes at which its curl builds: the curvature changes at the ball
+spike 236 624 0 defect: in the monospace only: the superior 3 at the thin strokes at which its curl builds: the curvature changes at the ball
+inflection 220 451 5 defect: in the monospace only: the superior 3 at the thin strokes at which its curl builds: the curvature changes at the ball

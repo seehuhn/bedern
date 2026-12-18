@@ -1,0 +1,6 @@
+# Fairness findings of Scedilla in the monospace which are known: kind x y direction status: reason.
+inflection 235 284 340 defect: in the monospace only: the edge changes the sense of its curvature where the construction runs at the thin strokes or the narrowed width of the monospace
+inflection 88 69 306 defect: in the monospace only: the edge changes the sense of its curvature where the construction runs at the thin strokes or the narrowed width of the monospace
+spike 263 -200 202 defect: in the monospace only: the thinner strokes of the mark turn tighter on the inner edge of the hook, with a jump of curvature at its stations
+inflection 262 359 160 defect: in the monospace only: the edge changes the sense of its curvature where the construction runs at the thin strokes or the narrowed width of the monospace
+inflection 395 568 130 defect: in the monospace only: the edge changes the sense of its curvature where the construction runs at the thin strokes or the narrowed width of the monospace

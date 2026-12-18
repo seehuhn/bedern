@@ -1,0 +1,8 @@
+# Fairness findings of lira in the monospace which are known: kind x y direction status: reason.
+kink 170 420 266 defect: the finding of the sterling, of which the sign is made: in the monospace only: the edge turns at a node where the narrowed or thickened parts of the monospace meet
+inflection 151 228 267 defect: the finding of the sterling, of which the sign is made: in the monospace only: the edge changes the sense of its curvature where the construction runs at the thin strokes or the narrowed width of the monospace
+wiggle 151 224 267 defect: the finding of the sterling, of which the sign is made: in the monospace only: the curvature rises and falls within a short run where the construction runs at the thin strokes or the narrowed width of the monospace
+flat 148 182 265 defect: the finding of the sterling, of which the sign is made: in the monospace only: a nearly straight run inside a curve where the construction runs at the thin strokes or the narrowed width of the monospace
+inflection 148 182 265 defect: the finding of the sterling, of which the sign is made: in the monospace only: the edge changes the sense of its curvature where the construction runs at the thin strokes or the narrowed width of the monospace
+inflection 237 205 87 defect: the finding of the sterling, of which the sign is made: in the monospace only: the edge changes the sense of its curvature where the construction runs at the thin strokes or the narrowed width of the monospace
+short 423 498 168 defect: the finding of the sterling, of which the sign is made: in the monospace only: a curve shorter than the gate allows, where a part of the regular is shortened or narrowed for the cell (a serif, a bracket or a join)

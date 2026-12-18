@@ -1,0 +1,5 @@
+# Fairness findings of Ugrave in the monospace which are known: kind x y direction status: reason.
+inflection 436 390 90 defect: in the monospace only: the edge changes the sense of its curvature where the construction runs at the thin strokes or the narrowed width of the monospace
+inflection 74 381 270 defect: in the monospace only: the edge changes the sense of its curvature where the construction runs at the thin strokes or the narrowed width of the monospace
+flat 247 690 339 defect: in the monospace only: a nearly straight run inside a curve where the construction runs at the thin strokes or the narrowed width of the monospace
+flat 275 750 139 defect: in the monospace only: a nearly straight run inside a curve where the construction runs at the thin strokes or the narrowed width of the monospace

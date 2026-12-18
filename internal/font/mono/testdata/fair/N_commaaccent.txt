@@ -1,0 +1,2 @@
+# Fairness findings of Ncommaaccent in the monospace which are known: kind x y direction status: reason.
+inflection 214 -182 209 intended: the comma below with its short tail (CommaMarkTail): the inner edge of the tail turns from the head into the tip, as that of the comma does

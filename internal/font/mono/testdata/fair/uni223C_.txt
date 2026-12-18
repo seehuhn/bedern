@@ -1,0 +1,3 @@
+# Fairness findings of uni223C in the monospace which are known: kind x y direction status: reason.
+inflection 238 220 327 defect: in the monospace only: the sign drawn for the cell from the glyphs of the monospace or the maths font at the weight of the cell: the joins and the tight turns of its parts at that size
+inflection 272 280 147 defect: in the monospace only: the sign drawn for the cell from the glyphs of the monospace or the maths font at the weight of the cell: the joins and the tight turns of its parts at that size

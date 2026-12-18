@@ -1,0 +1,7 @@
+# Fairness findings of uni2933 in the monospace which are known: kind x y direction status: reason.
+inflection 207 262 132 defect: in the monospace only: the arrow drawn for the cell: the join of the wave or the hook with the shaft
+kink 113 258 42 defect: in the monospace only: the arrow drawn for the cell: the join of the wave or the hook with the shaft
+short 114 259 39 defect: in the monospace only: the arrow drawn for the cell: the join of the wave or the hook with the shaft
+inflection 136 240 312 defect: in the monospace only: the arrow drawn for the cell: the join of the wave or the hook with the shaft
+jump 232 174 0 defect: in the monospace only: the arrow drawn for the cell: the join of the wave or the hook with the shaft
+spike 232 174 0 defect: in the monospace only: the arrow drawn for the cell: the join of the wave or the hook with the shaft

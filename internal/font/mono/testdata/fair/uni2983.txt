@@ -1,0 +1,9 @@
+# Fairness findings of uni2983 in the monospace which are known: kind x y direction status: reason.
+inflection 164 510 270 defect: in the monospace only: the sign drawn for the cell from the glyphs of the monospace or the maths font at the weight of the cell: the joins and the tight turns of its parts at that size
+inflection 164 91 270 defect: in the monospace only: the sign drawn for the cell from the glyphs of the monospace or the maths font at the weight of the cell: the joins and the tight turns of its parts at that size
+inflection 241 91 90 defect: in the monospace only: the sign drawn for the cell from the glyphs of the monospace or the maths font at the weight of the cell: the joins and the tight turns of its parts at that size
+inflection 241 507 90 defect: in the monospace only: the sign drawn for the cell from the glyphs of the monospace or the maths font at the weight of the cell: the joins and the tight turns of its parts at that size
+inflection 283 454 270 defect: in the monospace only: the sign drawn for the cell from the glyphs of the monospace or the maths font at the weight of the cell: the joins and the tight turns of its parts at that size
+inflection 283 145 270 defect: in the monospace only: the sign drawn for the cell from the glyphs of the monospace or the maths font at the weight of the cell: the joins and the tight turns of its parts at that size
+inflection 360 145 90 defect: in the monospace only: the sign drawn for the cell from the glyphs of the monospace or the maths font at the weight of the cell: the joins and the tight turns of its parts at that size
+inflection 360 454 90 defect: in the monospace only: the sign drawn for the cell from the glyphs of the monospace or the maths font at the weight of the cell: the joins and the tight turns of its parts at that size

@@ -1,0 +1,12 @@
+# Fairness findings of u1D4DD in the monospace which are known: kind x y direction status: reason.
+short 348 -7 0 intended: the point, cut square EmboldenMiter times the move beyond its corner (embolden)
+inflection 413 197 71 intended: the edge of the stroke of the maths font, condensed to the cell and moved outwards (letterFit): its slight changes of curve and turns, which do not show at 900 pt
+kink 479 459 79 intended: the edge of the stroke of the maths font, condensed to the cell and moved outwards (letterFit): its slight changes of curve and turns, which do not show at 900 pt
+short 424 558 0 intended: the neck of the ball of the curl, as the maths font draws it, moved outwards (letterFit): the edge runs from the ball into the stroke
+kink 421 509 265 intended: the edge of the stroke of the maths font, condensed to the cell and moved outwards (letterFit): its slight changes of curve and turns, which do not show at 900 pt
+wiggle 421 505 269 intended: the join of two strokes of the maths font, moved outwards (letterFit): the edges of the strokes meet at a corner
+short 274 666 180 intended: the point, cut square EmboldenMiter times the move beyond its corner (embolden)
+kink 118 154 254 intended: the neck of the ball of the curl, as the maths font draws it, moved outwards (letterFit): the edge runs from the ball into the stroke
+inflection 114 143 246 intended: the neck of the ball of the curl, as the maths font draws it, moved outwards (letterFit): the edge runs from the ball into the stroke
+inflection 174 118 76 intended: the edge of the stroke of the maths font, condensed to the cell and moved outwards (letterFit): its slight changes of curve and turns, which do not show at 900 pt
+jump 176 124 73 intended: the edge of the stroke of the maths font, condensed to the cell and moved outwards (letterFit): its slight changes of curve and turns, which do not show at 900 pt

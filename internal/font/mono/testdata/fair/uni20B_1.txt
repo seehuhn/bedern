@@ -1,0 +1,4 @@
+# Fairness findings of uni20B1 in the monospace which are known: kind x y direction status: reason.
+short 100 533 270 defect: in the monospace only: the bar of the currency sign, cut at the ink of its letter and a small overhang: the short pieces where it leaves the bowl
+short 392 453 273 defect: in the monospace only: the bar of the currency sign, cut at the ink of its letter and a small overhang: the short pieces where it leaves the bowl
+short 392 439 267 defect: in the monospace only: the bar of the currency sign, cut at the ink of its letter and a small overhang: the short pieces where it leaves the bowl

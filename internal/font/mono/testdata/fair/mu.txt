@@ -1,0 +1,5 @@
+# Fairness findings of mu in the monospace which are known: kind x y direction status: reason.
+kink 329 448 180 defect: in the monospace only: the edge turns at a node where the narrowed or thickened parts of the monospace meet
+spike 226 46 180 defect: in the monospace only: the curvature peaks sharply where the construction runs at the thin strokes or the narrowed width of the monospace
+kink 104 448 180 defect: in the monospace only: the edge turns at a node where the narrowed or thickened parts of the monospace meet
+inflection 104 125 270 defect: in the monospace only: the edge changes the sense of its curvature where the construction runs at the thin strokes or the narrowed width of the monospace
