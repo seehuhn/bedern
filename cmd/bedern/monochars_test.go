@@ -360,10 +360,13 @@ func TestMathtt(t *testing.T) {
 	}{
 		{"pdflatex", `\mathtt{A\Gamma 1}`, false, "AΓ1"},
 		{"pdflatex", `\mathtt{A\Gamma 1}`, true, "AΓ1"},
-		{"lualatex", `\mathtt{Ax1}`, false, "Ax1"},
-		{"lualatex", `\mathtt{Ax1}`, true, "Ax1"},
-		{"xelatex", `\mathtt{Ax1}`, false, "Ax1"},
-		{"xelatex", `\mathtt{Ax1}`, true, "Ax1"},
+		{"pdflatex", `\mathtt{\Gamma\Delta\Theta\Lambda\Xi\Pi\Sigma\Upsilon\Phi\Psi\Omega}`, false, "ΓΔΘΛΞΠΣΥΦΨΩ"},
+		{"lualatex", `\mathtt{A\Gamma 1}`, false, "AΓ1"},
+		{"lualatex", `\mathtt{A\Gamma 1}`, true, "AΓ1"},
+		{"lualatex", `\mathtt{\Gamma\Delta\Theta\Lambda\Xi\Pi\Sigma\Upsilon\Phi\Psi\Omega}`, false, "ΓΔΘΛΞΠΣΥΦΨΩ"},
+		{"lualatex", `\mathtt{\Gamma\Delta\Theta\Lambda\Xi\Pi\Sigma\Upsilon\Phi\Psi\Omega}`, true, "ΓΔΘΛΞΠΣΥΦΨΩ"},
+		{"xelatex", `\mathtt{A\Gamma 1}`, false, "AΓ1"},
+		{"xelatex", `\mathtt{A\Gamma 1}`, true, "AΓ1"},
 	} {
 		name := c.engine + "/" + c.formula
 		want := []string{tex.MonoRegular}
@@ -409,4 +412,49 @@ func TestMathtt(t *testing.T) {
 			t.Error("the output does not name BedernMono-Regular.pfb")
 		}
 	})
+}
+
+// TestMathAlphabets typesets \mathrm and \mathsf with capital Greek letters
+// under LuaLaTeX and XeLaTeX, in the regular and the bold version of
+// mathematics: no character is missing, the text is the text of the formulas,
+// and \mathrm sets no font other than Bedern.
+func TestMathAlphabets(t *testing.T) {
+	t.Parallel()
+	needMonos(t)
+	pdftotext := needTool(t, "pdftotext")
+	pdffonts := needTool(t, "pdffonts")
+	const greek = `\Gamma\Delta\Theta\Lambda\Xi\Pi\Sigma\Upsilon\Phi\Psi\Omega`
+	for _, engine := range []string{"lualatex", "xelatex"} {
+		for _, bold := range []bool{false, true} {
+			name := engine
+			version := ""
+			if bold {
+				name += "/bold"
+				version = `\boldmath`
+			}
+			t.Run(name, func(t *testing.T) {
+				t.Parallel()
+				dir := typesetRuns(t, engine, `\documentclass{article}\usepackage{bedern}\pagestyle{empty}`+"\n"+
+					`\begin{document}\tracinglostchars=1 `+version+`$\mathrm{A`+greek+`1}$\par$\mathsf{A`+greek+`1}$\end{document}`+"\n", 1)
+				if log := logOf(t, dir); strings.Contains(log, "Missing character") || strings.Contains(log, "\n! ") {
+					t.Error("the log reports an error or a missing character")
+				}
+				out, err := exec.Command(pdftotext, "-enc", "UTF-8", filepath.Join(dir, "doc.pdf"), "-").Output()
+				if err != nil {
+					t.Fatal(err)
+				}
+				want := "A" + "ΓΔΘΛΞΠΣΥΦΨΩ" + "1"
+				if got := strings.Join(strings.Fields(string(out)), ""); got != want+want {
+					t.Errorf("the text is %q, want %q", got, want+want)
+				}
+				fonts, err := exec.Command(pdffonts, filepath.Join(dir, "doc.pdf")).Output()
+				if err != nil {
+					t.Fatal(err)
+				}
+				if bytes.Contains(fonts, []byte("CMR")) || bytes.Contains(fonts, []byte("LMRoman")) {
+					t.Errorf("\\mathrm sets a font other than Bedern:\n%s", fonts)
+				}
+			})
+		}
+	}
 }

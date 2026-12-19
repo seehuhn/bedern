@@ -524,6 +524,39 @@ func Package(fonts []*Font, now time.Time) []byte {
 	}
 	b.WriteString("      }}\n")
 	b.WriteString("      \\let\\boldsymbol\\bm\n")
+	// \mathrm, \mathsf and \mathtt set their argument in a text font.  The
+	// capital Greek letters of unicode-math are the italic letters of the
+	// Mathematical Alphanumeric Symbols, which these fonts lack: inside the
+	// commands they are the letters at their own code points, those of \mathsf
+	// and \mathtt in the font of the alphabet and those of \mathrm, whose font
+	// has none, upright from Bedern Math.
+	b.WriteString("      \\AddToHook{begindocument/end}{%\n")
+	b.WriteString("        \\protected\\def\\bedern@mathgreek#1#2#3{#1{#2#3}}\n")
+	for _, a := range []struct{ name, greek string }{{"rm", "up"}, {"sf", "text"}, {"tt", "text"}} {
+		if a.name == "tt" {
+			b.WriteString("        \\ifbedern@mono\n")
+		}
+		fmt.Fprintf(&b, "        \\let\\bedern@math%[1]s\\math%[1]s\n", a.name)
+		fmt.Fprintf(&b, "        \\protected\\def\\math%[1]s{\\bedern@mathgreek\\bedern@math%[1]s\\bedern@%[2]sgreek}\n", a.name, a.greek)
+		if a.name == "tt" {
+			b.WriteString("        \\fi\n")
+		}
+	}
+	for _, g := range []struct{ name, spec string }{
+		{"up", `\Umathchar"0 \BedernMathFamily `}, {"text", `\Umathchar"7 0 `},
+	} {
+		fmt.Fprintf(&b, "        \\def\\bedern@%sgreek{%%\n", g.name)
+		for i, name := range ot1CapitalGreek {
+			fmt.Fprintf(&b, "          \\protected\\def\\%s{%s\"%04X }%%\n", name, g.spec, OT1Mono.Slots[i].Rune)
+		}
+		b.WriteString("        }\n")
+	}
+	// \mathrm of the version bold is the bold font of the text, where the
+	// kernel has set it in another font.
+	if bold != "" {
+		b.WriteString("        \\SetMathAlphabet\\mathrm{bold}{TU}{\\rmdefault}{b}{n}\n")
+	}
+	b.WriteString("      }\n")
 	// amsmath asks for the sizes of \big to \Bigg by a box whose height
 	// follows the parenthesis of the font; the delimiter test is made exact,
 	// as under pdfTeX (see mathCommands).
@@ -992,3 +1025,7 @@ func Plain(fonts []*Font) []byte {
 	b.WriteString("\\endinput\n")
 	return []byte(b.String())
 }
+
+// ot1CapitalGreek names the commands of the capital Greek letters in the
+// order of the positions 0 to 10 of OT1.
+var ot1CapitalGreek = [...]string{"Gamma", "Delta", "Theta", "Lambda", "Xi", "Pi", "Sigma", "Upsilon", "Phi", "Psi", "Omega"}
