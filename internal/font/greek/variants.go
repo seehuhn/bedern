@@ -51,38 +51,114 @@ func epsilonLunate(c *ctx) letter {
 	}}
 }
 
-// ϑ: one stroke, from the entry hook of ν at the left, below the x-height,
-// down the left side and round the bottom, up the tall right side to the top,
-// over it and down the left side of a narrow loop, and across the right side
-// into a short level end.
+// ϑ: θ in one stroke.  A curl at the left below the x-height turns down
+// into the arm, which joins the oval of θ on its left side a little below
+// the middle; the stroke runs round the oval of θ down, round the bottom and
+// up the right side to its top, and over the top into the loop, an oval
+// narrower than θ whose top is that of θ, down its left side to its lowest
+// point at the height of the bar of θ; from there the tail rises a little to
+// the right across the right side into the end.  The thickness grows evenly
+// from the start of the curl to the join, and on round the oval from the pen.
 func thetaVar(c *ctx) letter {
 	pen := c.pen
-	yb := -c.o + penWidth(pen, 180)/2
-	yt := c.asc + c.o - penWidth(pen, 0)/2
-	lx := 20 + penWidth(pen, 90)/2 + 90 // the hook lies to the left of the bowl
-	a1 := c.inner(150)
-	b1 := 210.0
-	rx := lx + 2*a1
-	cx1, cy1 := lx+a1, yb+b1
-	a2 := c.inner(115) // the bottom of the loop stays wider than the pen
-	cx2 := rx - a2
-	b2 := 190.0
-	by2 := yt - b2
-	// the hook: from its top, travelling right, it turns down into the left
-	// side of the bowl
-	nodes := []stroke.Node{n(lx-100, 0.85*c.x, 0, auto), stroke.EllipseNode(cx1, cy1, a1, b1, -90, true)}
-	nodes = append(nodes,
-		stroke.EllipseNode(cx1, cy1, a1, b1, 0, true),
-		stroke.EllipseNode(cx1, cy1, a1, b1, 90, true),
-		stroke.EllipseNode(cx2, by2, a2, b2, 90, true),
-		stroke.EllipseNode(cx2, by2, a2, b2, 180, true),
-		stroke.EllipseNode(cx2, by2, a2, b2, -90, true),
-		stroke.EllipseNode(cx2, by2, a2, b2, 0, true),
-		ne(rx+40+c.drop(90), by2-b2, 0, c.width(56)), // past the right side
-	)
-	return letter{adv: rx + 70, strokes: []stroke.Stroke{
-		{Nodes: nodes, Start: stroke.End{Kind: stroke.Cut, Line: true, Angle: 90}, End: cut},
+	ink := c.ink(360)
+	left := 20 + thetaVarHook
+	a := (ink - penWidth(pen, 90)) / 2
+	b := (c.asc + 2*c.o - penWidth(pen, 180)) / 2
+	cx, cy := left+ink/2, c.asc/2
+	const th = -3.0
+	ov := func(dir float64) stroke.Node { return tiltDir(cx, cy, a, b, th, dir) }
+	// the loop: an ellipse turned as the oval, whose top is that of the
+	// oval and whose lowest point lies on the centre line of the bar
+	tp := ov(180)
+	yb := cy - 2
+	la := (c.ink(thetaVarLoop) - penWidth(pen, 90)) / 2
+	lb := (tp.P.Y - yb) / 2
+	var lcx, lcy float64
+	for range 20 {
+		t, u := tiltDir(0, 0, la, lb, th, 180).P, tiltDir(0, 0, la, lb, th, 0).P
+		lb *= (tp.P.Y - yb) / (t.Y - u.Y)
+		t = tiltDir(0, 0, la, lb, th, 180).P
+		lcx, lcy = tp.P.X-t.X, tp.P.Y-t.Y
+	}
+	loop := func(dir float64) stroke.Node { return tiltDir(lcx, lcy, la, lb, th, dir) }
+	tp.K = (tp.K + loop(180).K) / 2
+	// the curl and the arm: the thickness grows linearly along the chords
+	// from the start of the curl to the join, where it is that of the pen
+	join := tiltAt(cx, cy, a, b, th, thetaVarJoin, true)
+	join.W = penWidth(pen, join.Dir)
+	// the curl: a clockwise turn of an upright ellipse from its left side
+	// over its top into its right side, which lies left of the join
+	ra, rb := c.inner(thetaVarCurlA), c.inner(thetaVarCurlB)
+	kx := join.P.X - thetaVarHookIn - ra
+	ky := c.x - thetaVarHookDown - rb
+	arm := []stroke.Node{
+		stroke.EllipseNode(kx, ky, ra, rb, 88, false),
+		stroke.EllipseNode(kx, ky, ra, rb, 0, false),
+		stroke.EllipseNode(kx, ky, ra, rb, -75, false),
+		join,
+	}
+	arm[2].K = auto
+	var ls []float64
+	var l float64
+	for i := range arm {
+		if i > 0 {
+			l += math.Hypot(arm[i].P.X-arm[i-1].P.X, arm[i].P.Y-arm[i-1].P.Y)
+		}
+		ls = append(ls, l)
+	}
+	w0 := c.width(thetaVarHookW)
+	slope := (join.W - w0) / l
+	for i := range arm {
+		arm[i].W = w0 + slope*ls[i]
+		arm[i].DW = slope
+	}
+	r := cx + ink/2 // the outer right of the oval
+	// the stroke thins from the lowest point of the loop to the tail
+	bottom := loop(0)
+	bottom.DW = 0
+	nodes := []stroke.Node{
+		arm[0], arm[1], arm[2], arm[3],
+		ov(-60), ov(0), ov(45), ov(90), ov(120), tp,
+		loop(225), loop(270), loop(315), bottom,
+		n(lcx+thetaVarTail, yb+26, 10, c.width(thetaVarTailW)),
+		ne(r+30, yb+38, 8, c.width(thetaVarEndW)),
+	}
+	return letter{adv: r + 50, strokes: []stroke.Stroke{
+		{Nodes: nodes, Start: cut, End: cut},
 	}}
+}
+
+// The measures of ϑ: the room for the curl left of the oval; the top of the
+// curl below the x-height, and its right side left of the join; the half
+// axes of the ellipse of the curl; the angle of the parameter of the oval at
+// the join; the thickness at the start of the curl; the width of the ink of
+// the loop; the node of the tail right of the lowest point of the loop, where
+// the stroke has thinned from that point to the thickness of the bar of θ;
+// the thickness at the end.
+const (
+	thetaVarHook     = 80.0
+	thetaVarHookDown = 40.0
+	thetaVarHookIn   = 10.0
+	thetaVarCurlA    = 44.0
+	thetaVarCurlB    = 55.0
+	thetaVarJoin     = 205.0
+	thetaVarHookW    = 34.0
+	thetaVarLoop     = 310.0
+	thetaVarTail     = 110.0
+	thetaVarTailW    = 46.0
+	thetaVarEndW     = 42.0
+)
+
+// tiltDir returns the node of the centre line on the ellipse about (cx, cy)
+// with the half axes a and b, turned by th degrees, at which the stroke
+// travels anticlockwise in the direction dir.
+func tiltDir(cx, cy, a, b, th, dir float64) stroke.Node {
+	nd := stroke.EllipseNode(0, 0, a, b, dir-th, true)
+	s, co := math.Sin(th*math.Pi/180), math.Cos(th*math.Pi/180)
+	nd.P = pt(cx+nd.P.X*co-nd.P.Y*s, cy+nd.P.X*s+nd.P.Y*co)
+	nd.Dir = dir
+	return nd
 }
 
 // ϰ: the arm and the leg of κ, narrowed, on a stem which leans a little to
