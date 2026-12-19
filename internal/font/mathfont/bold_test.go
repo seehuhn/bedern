@@ -37,6 +37,9 @@ func byRune(gs []Glyph) map[rune]Glyph {
 // italic, which is the letter of the maths italic of the bold (the italic
 // letters of Bedern Math Bold are those of the bold italic).
 func TestBoldAlphabets(t *testing.T) {
+	if testing.Short() {
+		t.Skip("the bold alphabets are built in the full tier")
+	}
 	reg, err := regularGlyphs()
 	if err != nil {
 		t.Fatal(err)
@@ -124,7 +127,7 @@ func TestUprightItalicCorrection(t *testing.T) {
 // out of the range of the font and asks them to be the glyphs of the
 // regular, as the other base delimiters are.
 func TestUnsizedDelimitersStayOutOfTheRange(t *testing.T) {
-	gs, err := regularGlyphs()
+	gs, err := tierGlyphs()
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -183,7 +186,7 @@ func TestEncodedGlyphsHaveInk(t *testing.T) {
 // mathWeights returns the builds of the glyphs of the weights which the tier
 // tests.
 func mathWeights() map[string]func() ([]Glyph, error) {
-	m := map[string]func() ([]Glyph, error){"regular": regularGlyphs}
+	m := map[string]func() ([]Glyph, error){"regular": tierGlyphs}
 	if boldInRoutine() {
 		m["bold"] = boldFontGlyphs
 	}

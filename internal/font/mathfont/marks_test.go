@@ -23,6 +23,9 @@ func TestCombiningMarks(t *testing.T) {
 		style  design.Style
 		glyphs func() ([]Glyph, error)
 	}{{"regular", design.Regular(), Style(), regularGlyphs}, {"bold", design.Bold(), BoldStyle(), boldFontGlyphs}} {
+		if testing.Short() {
+			t.Skip("the fonts are built in the full tier")
+		}
 		if tc.name == "bold" && !boldInRoutine() {
 			continue
 		}

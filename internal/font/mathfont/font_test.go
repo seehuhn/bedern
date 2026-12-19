@@ -62,6 +62,16 @@ var firstSteps = func() []rune {
 // built once.
 var regularGlyphs = sync.OnceValues(func() ([]Glyph, error) { return Glyphs(design.Regular()) })
 
+// tierGlyphs returns the glyphs of the font of the regular parameters: in the
+// full tier all of them, in the routine tier the derived signs, which cost a
+// tenth of the whole font.
+func tierGlyphs() ([]Glyph, error) {
+	if !testing.Short() {
+		return regularGlyphs()
+	}
+	return derivedSigns(derivedSets(0)[0]), nil
+}
+
 // written builds the font, writes it and reads it back.
 func written(t *testing.T) (*sfnt.Font, []Glyph) {
 	t.Helper()

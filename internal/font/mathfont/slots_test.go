@@ -129,7 +129,7 @@ func TestLoopArrowHasAnOpenLoop(t *testing.T) {
 // white to each arm, in both weights.
 func TestLessDotIsClearOfTheArms(t *testing.T) {
 	for name, p := range map[string]design.Params{"regular": design.Regular(), "bold": design.Bold()} {
-		build := regularGlyphs
+		build := tierGlyphs
 		if name == "bold" {
 			if !boldInRoutine() {
 				continue
