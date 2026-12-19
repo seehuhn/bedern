@@ -49,4 +49,7 @@ func init() {
 	intendedFindings["mu"] = []intended{
 		{Kind: fair.Inflection, X: 75, Y: -35, Dir: -101, Reason: "the left edge of the tail of μ turns at the end of the sway of the stem, at a radius of nearly 400 on both sides"},
 	}
+	cross := "the outer edge of the arm of ϰ, which runs straight from the foot a little steeper than the diagonal, leaves the straight upper left edge of the diagonal at that small angle"
+	intendedFindings["kappaVar"] = []intended{{Kind: fair.Kink, X: 54, Y: 33, Dir: -128.2, Reason: cross}}
+	intendedFindings["bold kappaVar"] = []intended{{Kind: fair.Kink, X: 54, Y: 33, Dir: -128.2, Reason: cross}}
 }

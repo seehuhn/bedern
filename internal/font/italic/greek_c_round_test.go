@@ -6,6 +6,8 @@ package italic
 import (
 	"math"
 	"testing"
+
+	"seehuhn.de/go/bedern/internal/stroke"
 )
 
 // TestVarkappaForm checks the form of ϰ: its diagonal is the heaviest of
@@ -101,5 +103,35 @@ func TestVarkappaForm(t *testing.T) {
 	}
 	if closeY > 0.40*p.XHeight {
 		t.Errorf("the white between the arm and the diagonal of ϰ closes at %.0f, want below %.0f", closeY, 0.40*p.XHeight)
+	}
+}
+
+// TestVarkappaRobust asks ϰ for a clean build, no warning and no finding
+// beyond the intended ones, when the place of the crossing of the arm and the
+// diagonal (footRun), the weight of the arm at its end, the height of its end
+// cut, the foot of the diagonal or the radius of the curl changes by one
+// unit.  It belongs to the full tier.
+func TestVarkappaRobust(t *testing.T) {
+	if testing.Short() {
+		t.Skip("the variations of the proportions belong to the full tier")
+	}
+	p := Default()
+	for _, field := range []string{"footRun", "armFootW", "footY", "foot", "curlR"} {
+		for _, d := range []float64{-1, 1} {
+			v := varkappaShape
+			*map[string]*float64{"footRun": &v.footRun, "armFootW": &v.armFootW, "footY": &v.footY, "foot": &v.foot, "curlR": &v.curlR}[field] += d
+			l := greekC(func(f greekFrame) []stroke.Stroke { return kappaVarWith(f, v) }, "round", v.right)(p)
+			g, err := buildLetter(p, "kappaVar", 'ϰ', l)
+			if err != nil {
+				t.Errorf("%s%+v: %v", field, d, err)
+				continue
+			}
+			for _, w := range g.Warnings {
+				t.Errorf("%s%+v: %s", field, d, w)
+			}
+			for _, f := range g.Findings {
+				t.Errorf("%s%+v: %s at %.0f,%.0f: %s", field, d, f.Kind, f.X, f.Y, f.Detail)
+			}
+		}
 	}
 }
