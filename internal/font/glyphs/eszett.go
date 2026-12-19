@@ -55,7 +55,6 @@ const (
 	eszettOverlap    = 10.0 // ThreeOverlap of the bowls of ß
 	eszettOpen       = 50.0 // ThreeOpen of the lower bowl of ß
 	capEszettOpen    = 60.0 // ThreeOpen of the lower bowl of ẞ
-	eszettBallGap    = 24.0 // the white between the stem and the ball of ß
 	eszettLowerLeft  = 40.0 // how far the left extreme of the lower bowl lies left of the ball
 	eszettCutSlope   = 40.0 // the edge of the lower counter at the cut of the middle stroke, degrees from the horizontal
 	eszettCutRun     = 20.0 // the least distance of the cut of the middle stroke from the bottom of the upper counter
@@ -77,7 +76,7 @@ func newEszettFrame(p design.Params) eszettFrame {
 		overlap: eszettOverlap, open: eszettOpen,
 		ball: newBallPart(p),
 	}
-	f.ballLeft = s + p.Stem + eszettBallGap
+	f.ballLeft = s + p.Stem + p.EszettBallGap
 	f.lowerLeft = f.ballLeft - eszettLowerLeft
 	f.advance = math.Round(f.right + p.SideRoundRight)
 	return f

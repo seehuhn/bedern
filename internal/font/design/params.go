@@ -296,6 +296,8 @@ type Params struct {
 
 	// EszettInk is the ink width of ß, in ink widths of n.
 	EszettInk float64
+	// EszettBallGap is the white between the stem and the ball of ß and ẞ.
+	EszettBallGap float64
 
 	// The letter u: the arch of n turned through half a turn between two stems.
 	// UCounter is the width of its counter.  The heights are measured from the
@@ -699,7 +701,8 @@ func Regular() Params {
 
 		MCounter: 189,
 
-		EszettInk: 0.956,
+		EszettInk:     0.956,
+		EszettBallGap: 24,
 
 		UCounter:       189,
 		UJoin:          126,

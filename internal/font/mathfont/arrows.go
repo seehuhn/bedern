@@ -297,13 +297,16 @@ func mapstochar(r *roman) (outline.Path, float64) {
 
 // hookArrow draws ↪: the arrow whose tail turns up through half a turn to
 // the left and runs back to the right above the shaft, the top of its ink
-// hookTop above the axis; the hook is a stroke of the rule (glyphs.Stroke)
-// whose two quarters are hookStretch times as long as they are high and leave
-// the straight runs without a jump of curvature.
+// hookTop above the axis, or the HookTop of the cell; the hook is a stroke of
+// the rule (glyphs.Stroke) whose two quarters are hookStretch times as long
+// as they are high and leave the straight runs without a jump of curvature.
 func hookArrow(a arrowParts, r *roman) outline.Path {
 	t := a.t
 	ch := a.single
 	top, width := hookTop*ch.h/(headHeight/2), a.length(arrowWidth)
+	if a.cell != nil && a.cell.HookTop > 0 {
+		top = a.cell.HookTop
+	}
 	rad := (top - t/2) / 2     // half the height of the centre line of the hook
 	x := t/2 + hookStretch*rad // the abscissa of the ends of the bend
 	end := width + ch.shaftEnd(0, t/2)

@@ -75,7 +75,7 @@ func newCapEszettFrame(p design.Params) eszettFrame {
 		open: capEszettOpen,
 		ball: newBallPart(p),
 	}
-	f.ballLeft = s + c.Stem + eszettBallGap
+	f.ballLeft = s + c.Stem + p.EszettBallGap
 	f.lowerLeft = f.ballLeft - eszettLowerLeft
 	f.advance = math.Round(f.right + c.SideRoundRight)
 	return f

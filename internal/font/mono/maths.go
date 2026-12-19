@@ -318,6 +318,7 @@ func cellOf(b design.Params, r Rules) *cellMaths {
 			Arrow: ArrowInk, LongArrow: LongArrowInk, HeadHeight: ArrowHead, HeadLength: ArrowHeadLength,
 			DSLine: dsLine(c.p), DSGap: DSGap, UpsilonFork: UpsilonFork}
 		c.u = mathfont.NewUpright(c.p, &c.cell)
+		c.cell.HookTop = hookTop(c.u, c.p)
 		c.psi = psiStemmed(c, r)
 		c.cell.UpsilonInk = psiInk(c.psi, r)
 		up, slant, both := c.cell, c.cell, c.cell
@@ -328,6 +329,28 @@ func cellOf(b design.Params, r Rules) *cellMaths {
 		c.both = mathfont.NewUpright(c.p, &both)
 	})
 	return c
+}
+
+// hookTop returns the top of the hook of ↪ above the axis which leaves the
+// white between the end of the hook and the head of → the clearance floor,
+// and RoundSlack beyond it, where the hook of the maths font leaves less;
+// zero keeps the hook of the maths font.
+func hookTop(u *mathfont.Upright, p design.Params) float64 {
+	arrow, err := u.Glyph(0x2192)
+	if err != nil {
+		return 0
+	}
+	hook, err := u.Glyph(0x21AA)
+	if err != nil {
+		return 0
+	}
+	_, _, _, head := arrow.Path.BBox()
+	_, _, _, top := hook.Path.BBox()
+	want := head + design.ClearanceFloor(p) + RoundSlack + p.Punct.MathThick
+	if top >= want {
+		return 0
+	}
+	return math.Ceil(want - p.Punct.MathAxis)
 }
 
 // psiInk returns the ink width of Ψ drawn by u for the rules r, or, where

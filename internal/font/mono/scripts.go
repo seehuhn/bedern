@@ -165,7 +165,11 @@ func smallGlyph(src string, k float64, b design.Params, r Rules) (outline.Path, 
 	return best, nil
 }
 
-// smallGlyphAt is smallGlyph at the weights of the rules r.
+// smallGlyphAt is smallGlyph at the weights of the rules r.  The ball of a
+// small a of the bold keeps the clearance floor from its bowl, and
+// RoundSlack beyond it, at the small size: where it would come closer, it
+// moves further to the left, by ABallStep at a time, as far as its
+// diameter (as the ball of a does at the full size, fitOnce).
 func smallGlyphAt(src string, k float64, b design.Params, r Rules) (outline.Path, error) {
 	if w := (b.Figures.SupWeight + ScriptExtraWeight) / k; w > 1 {
 		heavier(&b, r, 1/w)
@@ -174,7 +178,19 @@ func smallGlyphAt(src string, k float64, b design.Params, r Rules) (outline.Path
 	if err != nil {
 		return nil, err
 	}
-	return scaleXY(path, k), nil
+	path = scaleXY(path, k)
+	if src != "a" || !r.Bold {
+		return path, nil
+	}
+	want := design.ClearanceFloor(b) + RoundSlack
+	reach := b.AArcReach
+	for move := ABallStep; minWhite(path) < want && move <= b.BallDiameter; move += ABallStep {
+		b.AArcReach = reach - move
+		if p, err := scriptSource(src, b, r); err == nil {
+			path = scaleXY(p, k)
+		}
+	}
+	return path, nil
 }
 
 // centred returns the path moved sideways to stand in the middle of the cell.

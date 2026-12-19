@@ -25,7 +25,7 @@ var squeezes = map[string]squeeze{
 	"uni2034":   {CellInk, noTweak, ""},
 
 	"OE": {CellInk, lightCapSqueeze, ""}, "IJ": {CellInk, capSqueeze, ""}, "S_S": {CellInk, capSqueeze, ""},
-	"uni1E9E": {CellInk, capSqueeze, ""}, "uni2116": {CellInk, numeroSqueeze, "N"},
+	"uni1E9E": {CellInk, eszettSqueeze, ""}, "uni2116": {CellInk, numeroSqueeze, "N"},
 	"oe": {CellInk, aeSqueeze, ""}, "dcaron": {CellInk, apoSqueeze, ""},
 	"uogonek": {CellInk, heavier, ""},
 
@@ -245,6 +245,16 @@ func capSqueeze(p *design.Params, r Rules, k float64) {
 	heavier(p, r, k)
 }
 
+// eszettSqueeze is capSqueeze for ẞ.  In the bold the white between the
+// stem and the ball is drawn wider where the narrowing k would leave it
+// narrower than the clearance floor and RoundSlack beyond it.
+func eszettSqueeze(p *design.Params, r Rules, k float64) {
+	capSqueeze(p, r, k)
+	if r.Bold {
+		p.EszettBallGap = math.Max(p.EszettBallGap, math.Ceil((design.ClearanceFloor(*p)+RoundSlack)/k))
+	}
+}
+
 // lightCapSqueeze is capSqueeze with the stems, rounds and thin diagonal
 // lighter by CapPairLight, for Æ and Œ, whose two letters in one
 // cell are darker than the other capitals.
@@ -303,6 +313,61 @@ const AEBowls = 0.85
 // the narrowing leaves a white narrower than the clearance floor and than
 // the drawing has it, less SlitSlack, the glyph is Narrow.
 func fitSqueeze(name string, s squeeze, b design.Params, r Rules) Glyph {
+	g := fitSqueezeOnce(name, s, b, r)
+	gv, ok := gives[name]
+	if !r.Bold || !ok {
+		return g
+	}
+	want := design.ClearanceFloor(b) + RoundSlack
+	if g.Err == nil && minWhite(g.Path) >= want {
+		return g
+	}
+	for cut := GiveStep; cut < gv.most(b); cut += GiveStep {
+		c, tweak := cut, s.tweak
+		s.tweak = func(p *design.Params, r Rules, k float64) {
+			tweak(p, r, k)
+			gv.cut(p, c)
+		}
+		h := fitSqueezeOnce(name, s, b, r)
+		s.tweak = tweak
+		if h.Err == nil && minWhite(h.Path) >= want {
+			return h
+		}
+	}
+	return g
+}
+
+// A give is a part of a squeezed glyph of the bold which gives way where
+// the glyph would have a white narrower than the clearance floor and
+// RoundSlack beyond it: it is cut by GiveStep at a time, short of most of
+// the parameters (fitSqueeze).
+type give struct {
+	cut  func(p *design.Params, c float64)
+	most func(b design.Params) float64
+}
+
+// gives lists the parts which give way: the serifs of the middle arm of E
+// in Æ and Œ, which come close to the serifs of the top and the bottom
+// arm, get shorter, and the strokes of ₡, which come close to each other,
+// get thinner, to at most half their weight.
+var gives = map[string]give{
+	"AE": middleSerifs, "OE": middleSerifs,
+	"colonmonetary": {
+		func(p *design.Params, c float64) { p.Sym.DollarStroke -= c },
+		func(b design.Params) float64 { return b.Sym.DollarStroke / 2 },
+	},
+}
+
+var middleSerifs = give{
+	func(p *design.Params, c float64) { p.Caps.MiddleReach -= c },
+	func(b design.Params) float64 { return b.Caps.MiddleReach },
+}
+
+// GiveStep is the step by which a part gives way (fitSqueeze).
+const GiveStep = 2.0
+
+// fitSqueezeOnce is fitSqueeze without the gives.
+func fitSqueezeOnce(name string, s squeeze, b design.Params, r Rules) Glyph {
 	out := Glyph{Glyph: glyphs.Glyph{Name: name, Rune: runeOf(name), Advance: r.Advance}, Target: s.ink}
 	if f, ok := fits[name]; ok && f.tweak != nil {
 		f.tweak(&b, r)

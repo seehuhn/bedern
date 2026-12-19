@@ -218,11 +218,14 @@ func TestHalfBeak(t *testing.T) {
 }
 
 // boldWhites names glyphs of the bold whose whites are kept by rules: the
-// ball of a (fitOnce), the small glyphs (smallGlyph), the dot of ⋖
-// (lessDot), the chevrons (chevrons), the bars of ₱ (crossed) and æ, which
-// takes a lighter step where the squeeze leaves it Narrow.
+// ball of a (fitOnce) and of the small a (smallGlyphAt), the small glyphs
+// (smallGlyph), the dot of ⋖ (lessDot), the chevrons (chevrons), the bars
+// of ₱ (crossed), æ, which takes a lighter step where the squeeze leaves it
+// Narrow, the gives of Æ, Œ and ₡ (fitSqueeze), the ball of ẞ
+// (eszettSqueeze) and the hook of ↪ (hookTop).
 var boldWhites = []string{"a", "ae", "uni02E2", "uni209B", "uni2070", "uni2080", "uni225F",
-	"uni22D6", "uni22D9", "uni226A", "uni226B", "uni20B1"}
+	"uni22D6", "uni22D9", "uni226A", "uni226B", "uni20B1", "uni1D43", "uni2090",
+	"AE", "OE", "colonmonetary", "uni1E9E", "uni21AA"}
 
 // TestBoldWhites checks that the glyphs of boldWhites keep in the bold the
 // clearance floor, or the narrowest white of the regular where that is
@@ -266,14 +269,15 @@ func TestBoldGreekHeight(t *testing.T) {
 // height in both weights: the dots which stand on the baseline or the
 // x-height and the quotes and the degree sign which hang from the cap
 // height grow from there, as do the low line, the cedilla and the ogonek
-// from their tops; ⊽ is ∨ with a bar at its own white above it.
+// from their tops; ⊽ is ∨ with a bar at its own white above it; the hook
+// of ↪, whose shaft keeps the axis, rises higher in the bold (hookTop).
 var centreExceptions = map[string]bool{
 	"period": true, "comma": true, "colon": true, "semicolon": true, "ellipsis": true,
 	"exclam": true, "exclamdown": true, "question": true, "questiondown": true,
 	"quoteleft": true, "quoteright": true, "quotedblleft": true, "quotedblright": true,
 	"quotesinglbase": true, "quotedblbase": true, "degree": true,
 	"underscore": true, "uni0332": true, "cedilla": true, "uni0327": true,
-	"ogonek": true, "uni0328": true, "uni22BD": true,
+	"ogonek": true, "uni0328": true, "uni22BD": true, "uni21AA": true,
 }
 
 // TestSignCentres checks that every sign and mark which is not a letter,
