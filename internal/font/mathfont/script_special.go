@@ -18,7 +18,7 @@ import (
 var scriptSpecials = []scriptLetter{
 	{0x211C, "", blackR, 60, 40},
 	{0x2111, "", blackI, 60, 40},
-	{0x2135, "", alef, 60, 40},
+	{0x2135, "", alef, 60, 62},
 	{0x2118, "", weierstrassP, 60, 40},
 	{0x03DD, "", digamma, 60, 40},
 }
@@ -96,22 +96,40 @@ func blackI(f scriptPen) []stroke.Stroke {
 }
 
 // alef draws ℵ, upright, in the three strokes of the Hebrew letter: the
-// heavy diagonal, which starts at the upper left in a small round head
-// turned down and runs straight to the lower right, where it stands on the
-// baseline; the arm at the upper right, a head which curls from a round
-// tip at the cap height down to a point, with a thin stroke from its foot
-// down to the diagonal below its middle; and the leg, which leaves the
-// diagonal above its middle, swings out to the left and back and runs out
-// to the left in a flat foot on the baseline.
+// diagonal, which starts at the upper left in a round tip turned up,
+// swells in a bend to its full weight, keeps it with parallel edges along
+// its straight middle almost to the baseline, and there bends down and
+// narrows into a round tip turned down; the arm, a short stroke drawn in
+// the same way, which starts at the cap height in a round tip turned up,
+// runs parallel to the diagonal with a short straight body of constant
+// weight and narrows into a tail which turns down and back, with a stem
+// from the body down into the diagonal below its middle which widens on
+// its way down; and the leg, which leaves the diagonal above its middle,
+// swings out to the left and back and runs out to the left on the
+// baseline, narrowing to a cut end.
 func alef(f scriptPen) []stroke.Stroke {
 	H := f.H
-	dw := alefDiagonal * f.stem // the diagonal
-	aw := alefArm * dw          // the stroke of the arm
+	dw := alefDiagonal * f.stem // the weight from which the others follow
+	bw := alefBar * dw          // the diagonal
+	nib := alefNib * f.hair     // the round tips of the diagonal and the arm
+	aw := alefArm * dw          // the stem of the arm, at its lower end
 	lw := alefLeg * dw          // the thickest part of the leg
 	fw := alefFoot * dw         // the foot of the leg
+	hw := alefPoint * f.hair    // the end of the foot
 	nd := func(x, y, dir, w float64) stroke.Node {
 		return stroke.Node{P: pt(x, y), Dir: dir, K: stroke.Auto, W: w, DW: stroke.Auto}
 	}
+	// a node where the thickness does not change: along the foot of the
+	// leg, whose underside then stays on the baseline, and where the
+	// diagonal begins to narrow
+	nf := func(x, y, dir, w float64) stroke.Node {
+		n := nd(x, y, dir, w)
+		n.DW = 0
+		return n
+	}
+	// a round tip
+	tip := func(x, y, dir float64) stroke.Node { return nd(x, y, dir, nib) }
+	// a node of a straight part of constant thickness
 	ns := func(x, y, dir, w float64) stroke.Node {
 		n := nd(x, y, dir, w)
 		n.K, n.DW = 0, 0
@@ -124,47 +142,72 @@ func alef(f scriptPen) []stroke.Stroke {
 	x0, y0, x1, y1 := 110.0*s, H-170, 340.0*s, 160.0
 	dd := math.Atan2(y1-y0, x1-x0) * 180 / math.Pi
 	at := func(s float64) (float64, float64) { return x0 + s*(x1-x0), y0 + s*(y1-y0) }
-	ax, ay := at(0.64)
+	qx, qy := at(alefSwellFrom)
+	sx, sy := at(alefStemAt)
+	rx, ry := at(alefToeFrom)
+	// chord returns how far across a curve runs which falls by dy and turns
+	// from the direction a to the direction b
+	chord := func(dy, a, b float64) float64 {
+		c := (a + b) / 2 * math.Pi / 180
+		return dy * math.Cos(c) / -math.Sin(c)
+	}
+	// the tip of the toe, on the baseline, and the tip at the top
+	ex := rx + chord(ry-nib/2, dd, alefToeDir)
+	topx := qx - chord(H-nib/2-qy, alefTipDir, dd)
 	// the leg grows sideways with the pen, and its middle rises with it
 	e, g := lw-alefLegRef, lw/alefLegRef
 	gx := g * s
 	lx, ly := at(0.22 - 0.0015*e)
-	head := 0.4 * dw
-	hx, hy := 385.0*s, H-120
-	da := math.Atan2(ay-hy, ax-hx) * 180 / math.Pi
+	// the arm: its start, its head and the end of its tail; a heavier head
+	// makes the arm longer
+	ah := alefArmHead * bw
+	as := math.Max(1, alefArmHead*dw/alefArmRef)
+	ax := 285.0 * s
+	ux, uy := ax+60*s*as, H-95*as
+	// the body of the arm, straight and of constant thickness, parallel to
+	// the diagonal and centred on (ux, uy)
+	bl := alefArmBody * as / 2
+	cd, sd := math.Cos(dd*math.Pi/180), math.Sin(dd*math.Pi/180)
+	vx, vy := ax+100*s*as, H-200*as
+	// the tip of the arm at the top
+	b0x, b0y := ux-bl*cd, uy-bl*sd
+	tx, ty := b0x-chord(H-nib/2-b0y, alefTipDir, dd), H-nib/2
+	ds := math.Atan2(sy-uy, sx-ux) * 180 / math.Pi
 	return []stroke.Stroke{
-		{Start: scRound, End: stroke.End{Kind: stroke.Cut, Line: true},
+		{Start: scRound, End: scRound,
 			Nodes: []stroke.Node{
-				nd(35, H-head/2, -75, head),
-				nd(x0, y0, dd, dw),
-				ns(x1, y1, dd, dw),
-				nd(x1+45*s, 0, dd-3, dw),
+				tip(topx, H-nib/2, alefTipDir),
+				ns(qx, qy, dd, bw),
+				nf(rx, ry, dd, bw),
+				tip(ex, nib/2, alefToeDir),
 			}},
-		{Start: scRound, End: stroke.End{Kind: stroke.Wedge, Length: 0.35 * dw},
+		{Start: scRound, End: scRound,
 			Nodes: []stroke.Node{
-				nd(330*s, H-head/2, -35, head),
-				nd(390*s, H-125, -86, 0.7*dw),
+				tip(tx, ty, alefTipDir),
+				ns(b0x, b0y, dd, ah),
+				ns(ux+bl*cd, uy+bl*sd, dd, ah),
+				tip(vx, vy, alefTailDir),
 			}},
 		{Start: scHidden, End: scHidden,
 			Nodes: []stroke.Node{
-				ns(hx, hy, da, aw),
-				ns(ax, ay, da, aw),
+				nd(ux, uy, ds, alefStemTop*aw),
+				nd(sx+alefStemPast*dw*math.Cos(ds*math.Pi/180), sy+alefStemPast*dw*math.Sin(ds*math.Pi/180), ds, aw),
 			}},
-		{Start: scHidden, End: stroke.End{Kind: stroke.Cut},
+		{Start: scHidden, End: scCut,
 			Nodes: []stroke.Node{
 				nd(lx, ly, stretch(235, g, 1), 0.6*lw),
 				nd(lx-97*gx, H*0.42+1.2*e, stretch(265, g, 1), lw),
 				nd(lx-48*gx, 1.5*lw, stretch(-55, g, 1), 0.85*lw),
-				nd(lx-78*gx, fw/2, 180, fw),
-				nd(lx-78*gx-alefFootLength*s, fw/2, 180, fw),
+				nf(lx-78*gx, fw/2, 180, fw),
+				nf(lx-78*gx-alefFootLength*s, hw/2, 180, hw),
 			}},
 	}
 }
 
 // The strokes of ℵ: the thickness of the diagonal over the stem, and those
-// of the arm, of the thickest part of the leg and of its foot over the
-// diagonal; alefLegRef is the thickness of the leg for which its shape is
-// drawn.
+// of the stem of the arm, of the thickest part of the leg and of its foot
+// over the diagonal; alefLegRef is the thickness of the leg for which its
+// shape is drawn.
 const (
 	// the thickness of the leg from which the letter narrows
 	alefNarrowFrom = 80.0
@@ -173,8 +216,39 @@ const (
 	alefArm        = 0.35
 	alefLeg        = 0.8
 	alefFoot       = 0.45
-	// the length of the flat foot beyond the curve of the leg
+	// the length of the foot beyond the curve of the leg
 	alefFootLength = 94.0
+	// the thickness of the end of the foot over the hairline
+	alefPoint = 0.5
+	// where the diagonal reaches its full weight, as a fraction of its
+	// straight part from the top
+	alefSwellFrom = 0.08
+	// where the diagonal begins to narrow into its toe, as a fraction of
+	// its straight part from the top
+	alefToeFrom = 1.08
+	// the weight of the diagonal over the weight from which the others
+	// follow, the width of the round tips of the diagonal and the arm over
+	// the hairline, the direction of the centre line at the tips at the top
+	// and at the toe, and at the tail of the arm
+	alefBar     = 0.93
+	alefNib     = 1.0
+	alefTipDir  = -88.0
+	alefToeDir  = -78.0
+	alefTailDir = -100.0
+	// the head of the arm over the diagonal, the thickness of the head for
+	// which the arm is drawn, and the stem at the head over the stem at the
+	// diagonal
+	alefArmHead = 0.8
+	alefArmRef  = 70.0
+	// the length of the straight body of the arm
+	alefArmBody = 50.0
+	alefStemTop = 0.75
+	// where the stem of the arm meets the centre line of the diagonal, as
+	// a fraction of its length from the top
+	alefStemAt = 0.72
+	// how far the stem runs on past the centre line of the diagonal, over
+	// the diagonal
+	alefStemPast = 0.2
 )
 
 // weierstrassP draws ℘ at the size of a lowercase letter, in one stroke:
