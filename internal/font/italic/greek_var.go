@@ -3,7 +3,11 @@
 
 package italic
 
-import "seehuhn.de/go/bedern/internal/stroke"
+import (
+	"math"
+
+	"seehuhn.de/go/bedern/internal/stroke"
+)
 
 // The variant forms ϖ and ϑ.
 
@@ -12,31 +16,56 @@ func init() {
 	addGreek("thetaVar", 'ϑ', thetaVar)
 }
 
-// thetaVar draws ϑ, the cursive theta: one stroke of the pen which begins
-// with the entry at the x-height, runs down the left side and round the
-// bottom as the turn of u, up the tall right side to the height of the
-// ascender, over the top of the loop and down its left side, and back to the
-// right across the right side into a level end at p.Gk.ThetaVarEndY.
+// thetaVar draws ϑ, θ in one stroke of the pen: a hook, the entry of n
+// lowered to the middle of the oval of θ, which joins the oval on its left
+// side; the oval of θ (ovalNode) down the left side, round the bottom and up
+// the right side; the loop, an oval from the bar of θ to the top of θ whose
+// top is the top of θ, over the top, down its left side and round to its
+// lowest point at the bar; and the tail, which rises a little to the right
+// across the right side into the end.
 func thetaVar(p Params) letter {
-	e := p.SideStemLeft - p.Gk.ThetaVarLeft
-	c := e + p.Stem/2
+	g := p.Gk
+	l := p.SideRoundLeft + g.ThetaVarLeft
+	r := l + g.ThetaWidth
+	top, bottom := p.Ascender+p.Overshoot, -p.Overshoot
 	wv, wh := p.nibWidth(90), p.nibWidth(0)
-	node := func(x, y, dir float64) stroke.Node {
-		return stroke.Node{P: pt(x, y), Dir: dir, K: auto, W: auto, DW: 0}
+	cx := (l + r) / 2
+	y := g.ThetaBar * p.XHeight
+	ov := func(dir float64) stroke.Node { return p.ovalNode(l, r, bottom, top, wv, wh, dir) }
+	loop := func(dir float64) stroke.Node {
+		return p.ovalNode(cx-g.ThetaVarLoop/2, cx+g.ThetaVarLoop/2, y-wh/2, top, wv, wh, dir)
 	}
-	r := c + p.Gk.ThetaVarWidth
-	lx := r - p.Gk.ThetaVarLoop
-	s := stroke.Stroke{Nib: p.nib(), Nodes: p.entry(e, p.XHeight)[:2], Start: round, End: stroke.End{Kind: stroke.Cut}}
-	// The next node lies low on the left side; the top takes the curvature
-	// of the hook.
-	s.Nodes[1].K = p.Gk.ThetaVarTopK
-	s.Nodes = append(s.Nodes,
-		node(c-p.Gk.ThetaVarIn, p.Gk.ThetaVarLowSide, 270),
-		node((c+r)/2, -p.Overshoot+wh/2, 0),
-		node(r-wv/2, p.Gk.ThetaVarSide, 90),
-		node((lx+r)/2, p.Ascender+p.Overshoot-wh/2, 180),
-		node(lx+wv/2, p.Gk.ThetaVarLoopSide, 270),
-		stroke.Node{P: pt(r+p.Gk.ThetaVarEnd, p.Gk.ThetaVarEndY), Dir: p.Gk.ThetaVarEndDir, K: auto, W: p.ExitEndW + p.Gk.ThetaVarEndW, DW: 0},
-	)
-	return letter{strokes: []stroke.Stroke{s}, advance: r + p.Gk.ThetaVarEnd + p.SideRoundRight}
+	// The top is the top of both ovals; the curvatures of its edges lie
+	// between theirs.
+	tp, lt := ov(180), loop(180)
+	tp.Edge = &stroke.EdgeK{Right: (tp.Edge.Right + lt.Edge.Right) / 2, Left: (tp.Edge.Left + lt.Edge.Left) / 2}
+	k := p.slant()
+	// The arm: the curl of the entry of n, whose top lies left of the line
+	// which runs straight down in the italic through the join with the oval.
+	join := ov(g.ThetaVarJoin)
+	hy := (top+bottom)/2 + g.ThetaVarHookUp
+	hx := join.P.X - k*(hy-join.P.Y) - g.ThetaVarHookIn
+	hook := p.entry(hx-p.EntryTopShift, hy-p.EntryTop+p.EntryTopW/2+p.XHeight)
+	hook[1].K = g.ThetaVarTopK
+	s := stroke.Stroke{Nib: p.nib(), Start: round, End: stroke.End{Kind: stroke.Cut}}
+	s.Nodes = []stroke.Node{
+		hook[0], hook[1],
+		join, ov(315), ov(0), ov(45), ov(90), ov(135), tp,
+		loop(225), loop(270), loop(315), loop(0),
+		{P: pt(cx+g.ThetaVarTail, y+g.ThetaVarTailRise), Dir: g.ThetaVarTailDir, K: auto, W: auto, DW: auto},
+		{P: pt(r+g.ThetaVarEnd, y+g.ThetaVarEndY), Dir: g.ThetaVarEndDir, K: auto, W: p.ExitEndW + g.ThetaVarEndW, DW: 0},
+	}
+	// The thickness grows evenly from the start of the curl to that of the
+	// oval at the join, with its rate of change and its second derivative.
+	ease := easeWidth(g.ThetaVarHookW, join.W, 0, 1, g.ThetaVarHookEase)
+	widthAlong(s.Nodes[:3], ease)
+	ls := centreLengths(s.Nodes[:3])
+	for i := range 2 {
+		const h = 1e-4
+		u := ls[i] / ls[2]
+		_, d0 := ease(math.Max(u-h, 0))
+		_, d1 := ease(u + h)
+		s.Nodes[i].DDW = (d1 - d0) / (u + h - math.Max(u-h, 0)) / (ls[2] * ls[2])
+	}
+	return letter{strokes: []stroke.Stroke{s}, advance: r + g.ThetaVarEnd + p.SideRoundRight}
 }

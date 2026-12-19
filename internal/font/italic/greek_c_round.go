@@ -24,24 +24,20 @@ func init() {
 		{Kind: fair.Inflection, X: 91, Y: 267, Dir: -111, Reason: arm},
 		{Kind: fair.Inflection, X: 162, Y: 245, Dir: 69, Reason: arm},
 	}
-	intendedFindings["kappaVar"] = []intended{
-		{Kind: fair.Wiggle, X: 249, Y: 366, Dir: -96, Reason: "the entry of ϰ is that of η and turns into the stem as there"},
-		{Kind: fair.Jump, X: 552, Y: 453, Dir: -135, Reason: "the diagonal of ϰ ends round: its edge runs straight into the half circle"},
-	}
 	intendedFindings["phiLoop"] = []intended{
 		{Kind: fair.Inflection, X: 87, Y: 278, Dir: -116, Reason: arm},
 		{Kind: fair.Inflection, X: 154, Y: 255, Dir: 64, Reason: arm},
 	}
 }
 
-// The Greek letters ω, ϖ, υ, φ, ψ, σ and ϰ, drawn as α and η are (greekC):
+// The Greek letters ω, ϖ, υ, φ, ψ and σ, drawn as α and η are (greekC):
 // the centre lines of the upright Greek lowercase, narrowed, sheared and
 // stroked with the pen of the italic.  υ, φ, ψ and ω begin their left arm
 // with the entry of η.
 
-// roundC holds the proportions of ω, ϖ, υ, φ, ψ, σ and ϰ, in the upright
-// Greek frame (before the narrowing), those of σ and ϰ, which are drawn on
-// ο and k, in the upright description of the italic: lengths in units,
+// roundC holds the proportions of ω, ϖ, υ, φ, ψ and σ, in the upright
+// Greek frame (before the narrowing), those of σ, which is drawn on ο, in
+// the upright description of the italic: lengths in units,
 // directions in degrees.
 var roundC = struct {
 	OmegaA        float64 // the half-width of the left half-bowl of ω, less half the thickness of a side
@@ -89,13 +85,6 @@ var roundC = struct {
 	SigmaDip      float64 // and below the centre line of the bar
 	SigmaCloseDir float64 // its direction there
 	SigmaCloseW   float64 // its thickness there, in thins
-	KappaLow      float64 // the start of the diagonal of ϰ on the centre line of its left stroke
-	KappaCounter  float64 // the white between the left stroke of ϰ and the stem of its right stroke
-	KappaEndX     float64 // the round end of the diagonal right of the centre line of that stem
-	KappaEndW     float64 // its thickness, in thins
-	KappaBow      float64 // how far the ends of the diagonal turn from its chord, bowing down and to the right
-	KappaLegDir   float64 // the direction, in the italic, in which the right stroke leaves the round end
-	KappaLegW     float64 // its thickness there, as a share of the round end
 	VarpiOver     float64 // how far the bar of ϖ reaches beyond the sides of its ω
 	VarpiArmIn    float64 // the left arm of ϖ, in the bar, right of the left side of its half-bowl, in the italic
 	VarpiArmLean  float64 // its direction there, to the left of the vertical of the italic
@@ -149,13 +138,6 @@ var roundC = struct {
 	SigmaDip:      4,
 	SigmaCloseDir: 145,
 	SigmaCloseW:   1.4,
-	KappaLow:      130,
-	KappaCounter:  150,
-	KappaEndX:     30,
-	KappaEndW:     1.65,
-	KappaBow:      -6,
-	KappaLegDir:   -108,
-	KappaLegW:     0.85,
 	VarpiOver:     40,
 	VarpiArmIn:    100,
 	VarpiArmLean:  32,
@@ -337,44 +319,6 @@ func sigmaC(f greekFrame) []stroke.Stroke {
 		end,
 	}
 	return []stroke.Stroke{{Nib: p.nib(), Nodes: nodes, Start: gcut, End: ghidden}}
-}
-
-// kappaVarC draws ϰ in three strokes: the left stroke, which begins with
-// the entry at the x-height and runs down along the slant into the tail of
-// j, raised so that it stands on the baseline, a curl of the foot to the
-// left which ends in a ball; the diagonal from inside the left stroke,
-// KappaLow above the baseline, up to a round end at the upper right,
-// KappaEndX right of the centre line of the right stroke and touching the
-// x-height, which bows by KappaBow and thickens to KappaEndW thins; and the
-// right stroke, which leaves the round end down and to the left, in the
-// direction KappaLegDir and KappaLegW of its thickness, and runs into the
-// stem of an exit KappaCounter right of the left stroke.
-func kappaVarC(f greekFrame) []stroke.Stroke {
-	p, g := f.p, roundC
-	e := p.SideStemLeft - p.HLeftLess
-	c := e + p.Stem/2
-	tail, end := p.tail(e)
-	lift := p.TailDepth - p.Overshoot
-	for i := range tail {
-		tail[i].P.Y += lift
-	}
-	left := append(f.entry(e, p.vertical()), p.stemNode(c, p.XHeight+p.TopLift-p.EntryJoin))
-	left = append(left, tail...)
-	e2 := e + p.Stem + g.KappaCounter
-	w := f.thin(g.KappaEndW)
-	top := pt(e2+p.Stem/2+g.KappaEndX, p.XHeight+p.Overshoot-w/2)
-	s := pt(c, g.KappaLow)
-	ch := degrees(math.Atan2(top.Y-s.Y, top.X-s.X))
-	diag := []stroke.Node{
-		{P: s, Dir: ch - g.KappaBow, K: auto, W: p.nibWidth(ch - g.KappaBow), DW: auto},
-		{P: top, Dir: ch + g.KappaBow, K: auto, W: w, DW: 0},
-	}
-	leg := append([]stroke.Node{{P: top, Dir: f.upDir(g.KappaLegDir), K: auto, W: g.KappaLegW * w, DW: auto}}, p.exit(e2)...)
-	return []stroke.Stroke{
-		{Nodes: left, Start: round, End: end},
-		{Nodes: diag, Start: ghidden, End: stroke.End{Kind: stroke.Round}},
-		{Nib: p.nib(), Nodes: leg, Start: ghidden, End: round},
-	}
 }
 
 // omegaBody returns the nodes of ω in the upright description of the

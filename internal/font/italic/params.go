@@ -281,7 +281,6 @@ func (p Params) WithXHeight(x float64) Params {
 	p.ShoulderTop += e
 	p.AscenderEntryRise -= e
 	p.RoundParams = p.RoundParams.withXHeight(f)
-	p.Gk = p.Gk.withXHeight(x-d, x, p.Ascender)
 	p.YShoulder += e
 	return p
 }

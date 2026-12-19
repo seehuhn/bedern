@@ -14,7 +14,7 @@ func init() {
 	addGreek("pi", 'π', greekC(piC, piShape.left, piShape.right))
 	addGreek("kappa", 'κ', greekC(kappaC, kappaShape.left, kappaShape.right))
 	addGreek("upsilon", 'υ', greekC(upsilonC, "round", "round"))
-	addGreek("kappaVar", 'ϰ', greekC(kappaVarC, "round", "round"))
+	addGreek("kappaVar", 'ϰ', greekC(kappaVarC, "round", varkappaShape.right))
 
 	// Diagonals.
 	addGreek("lambda", 'λ', greekC(lambdaC, "open", "stemRight"))

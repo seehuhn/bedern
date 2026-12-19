@@ -54,16 +54,19 @@ type GreekParams struct {
 	XiCross          float64 // that crossing right of the crossing of the upper loop, after the shear
 	XiCrossShift     float64 // the nodes of both strands of the lower loop along them from the crossing
 	XiLoop           float64 // the length of the lower loop of ξ from the crossing to the turn
-	ThetaVarLeft     float64 // the stem under the entry of ϑ left of that of n
-	ThetaVarTopK     float64 // the curvature of the centre line at the top node of the entry of ϑ, turning right
-	ThetaVarIn       float64 // the left extreme of ϑ left of the centre line of the stem under its entry
-	ThetaVarLowSide  float64 // the height of the left extreme
-	ThetaVarWidth    float64 // the outer edge of the right side right of the centre line of the stem
-	ThetaVarSide     float64 // the height of the node of the right side
-	ThetaVarLoop     float64 // the left side of the loop left of the outer edge of the right side
-	ThetaVarLoopSide float64 // the height of the left side of the loop
-	ThetaVarEnd      float64 // the end right of the outer edge of the right side
-	ThetaVarEndY     float64 // its height
+	ThetaVarLeft     float64 // the outer left of the oval of ϑ right of that of θ, which leaves room for the hook
+	ThetaVarTopK     float64 // the curvature of the centre line at the top node of the hook of ϑ, turning right
+	ThetaVarHookIn   float64 // that node left of the line of the arm below it
+	ThetaVarHookUp   float64 // and above the middle of the oval
+	ThetaVarJoin     float64 // the direction, upright, at the node of the oval where the arm joins it
+	ThetaVarHookW    float64 // the thickness at the start of the hook
+	ThetaVarHookEase float64 // where the thickness grows fastest from the start of the hook to the join, as a share of the length
+	ThetaVarLoop     float64 // the loop between its outer extremes
+	ThetaVarTail     float64 // the node of the tail right of the lowest point of the loop
+	ThetaVarTailRise float64 // its height over the bar of θ
+	ThetaVarTailDir  float64 // its direction
+	ThetaVarEnd      float64 // the end right of the outer right of the oval
+	ThetaVarEndY     float64 // its height over the bar of θ
 	ThetaVarEndDir   float64 // its direction
 	ThetaVarEndW     float64 // its thickness over that of the end of the exit
 	EtaLowIn         float64 // the node of the right leg left of the right of the arch
@@ -320,35 +323,20 @@ func defaultGreek() GreekParams {
 		XiCross:          -80.0,
 		XiCrossShift:     -10.0,
 		XiLoop:           200.0,
-		ThetaVarLeft:     20.0,
+		ThetaVarLeft:     72.0,
 		ThetaVarTopK:     -0.02,
-		ThetaVarIn:       -5.0,
-		ThetaVarLowSide:  164.0,
-		ThetaVarWidth:    369.0,
-		ThetaVarSide:     340.0,
-		ThetaVarLoop:     220.0,
-		ThetaVarLoopSide: 566.0,
-		ThetaVarEnd:      40.0,
-		ThetaVarEndY:     307.0,
-		ThetaVarEndDir:   0.0,
+		ThetaVarHookIn:   36.0,
+		ThetaVarHookUp:   85.0,
+		ThetaVarJoin:     284.0,
+		ThetaVarHookW:    28.0,
+		ThetaVarHookEase: 0.5,
+		ThetaVarLoop:     340.0,
+		ThetaVarTail:     110.0,
+		ThetaVarTailRise: 12.0,
+		ThetaVarTailDir:  12.0,
+		ThetaVarEnd:      30.0,
+		ThetaVarEndY:     30.0,
+		ThetaVarEndDir:   12.0,
 		ThetaVarEndW:     10.0,
 	}
-}
-
-// withXHeight returns the proportions for the x-height x of a letter whose
-// x-height is x0 and whose ascender is asc, as WithXHeight moves the Latin
-// letters: a height inside the x-height grows with it in proportion, a
-// height between the x-height and the ascender keeps its share of the
-// distance between them, and the depths below the baseline, the heights of
-// the turns at the baseline (the start of the turn of μ), as those of the
-// exit, and the heights given as shares of the x-height stay.
-func (g GreekParams) withXHeight(x0, x, asc float64) GreekParams {
-	f := x / x0
-	in := func(v *float64) { *v *= f }
-	above := func(v *float64) { *v = x + (*v-x0)*(asc-x)/(asc-x0) }
-	for _, v := range []*float64{&g.ThetaVarLowSide, &g.ThetaVarSide, &g.ThetaVarEndY} {
-		in(v)
-	}
-	above(&g.ThetaVarLoopSide)
-	return g
 }

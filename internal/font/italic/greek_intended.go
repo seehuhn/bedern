@@ -39,9 +39,9 @@ func init() {
 		{Kind: fair.Inflection, X: 185, Y: 492, Dir: -91.2, Reason: flare},
 	}
 	intendedFindings["thetaVar"] = []intended{
-		{Kind: fair.Inflection, X: 84, Y: 240, Dir: -108.3, Reason: "the loop of ϑ turns from the bowl into the loop: the sense of its turn changes"},
-		{Kind: fair.Inflection, X: 559, Y: 490, Dir: 69.3, Reason: "the right side of ϑ turns into the loop"},
-		{Kind: fair.Inflection, X: 137, Y: 155, Dir: 75.9, Reason: "the loop of ϑ crosses the bowl: the edge turns the other way"},
+		{Kind: fair.Inflection, X: 119, Y: 327, Dir: -99.3, Reason: "the hook of ϑ turns into the oval: the sense of its turn changes"},
+		{Kind: fair.Inflection, X: 180, Y: 203, Dir: 85.2, Reason: "the hook of ϑ turns into the oval: the sense of its turn changes"},
+		{Kind: fair.Inflection, X: 436, Y: 376, Dir: -168.3, Reason: "the tail of ϑ crosses the oval: the edge turns the other way"},
 	}
 	intendedFindings["iota"] = []intended{
 		{Kind: fair.Inflection, X: 63, Y: 189, Dir: -113.2, Reason: "the left edge of ι leaves the straight stem into the foot: the sense of its turn changes once"},
