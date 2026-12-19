@@ -42,7 +42,14 @@
 // and bedernmono-ts1.enc, lines of the map file and the font definition files
 // t1bedernmono.fd and ts1bedernmono.fd of the family bedernmono, whose shapes
 // sl and it are the oblique fonts and whose series b and bx are the bold
-// fonts; and for
+// fonts; metric files of the upright fonts in the encoding OT1 for \mathtt
+// (bedernmono-regular-ot1 and bedernmono-bold-ot1, the encoding file
+// bedernmono-ot1.enc and the font definition file ot1bedernmono.fd); metric
+// files in the encoding U for the glyphs from U+0250 upwards which T1 and TS1
+// do not hold, in the families bedernmonou1, bedernmonou2 and so on with 256
+// glyphs each, with the encoding files bedernmono-u1.enc and so on, the font
+// definition files ubedernmonou1.fd and so on and the file
+// bedernmono-setup.tex of their code points; and for
 // mathematics BedernMath-Regular.otf, BedernMath-Bold.otf,
 // bedern-math-ranges.tex, the fonts of the encodings OT1, OML, OMS and OMX
 // over each of the font programs BedernMath-Regular.pfb and
@@ -52,8 +59,10 @@
 // files then hold the italic Greek capitals of Bedern Math.  The package
 // bedern makes the monospaced family the family of \texttt under pdfLaTeX, and
 // sets the fonts of BedernMono-Regular.otf with \setmonofont under LuaLaTeX and
-// XeLaTeX, unless the option nomono is given; the macro file bedern.tex makes
-// it the font of \tt.  The placed glyphs of the monospaced fonts take about a
+// XeLaTeX, unless the option nomono is given; under pdfLaTeX the package also
+// makes the further characters print in the monospaced family and sets
+// \mathtt in the monospaced font; the macro file bedern.tex makes it the font
+// of \tt.  The placed glyphs of the monospaced fonts take about a
 // minute for each font; the option -store has the meaning which it has for
 // otf.
 //

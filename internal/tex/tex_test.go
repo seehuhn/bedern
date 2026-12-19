@@ -8,6 +8,7 @@ import (
 	"fmt"
 	"math"
 	"math/rand/v2"
+	"path"
 	"regexp"
 	"slices"
 	"strings"
@@ -610,8 +611,8 @@ func TestLicence(t *testing.T) {
 			t.Errorf("%s names the licence of the fonts as its own", name)
 		}
 	}
-	if count != 33 {
-		t.Errorf("%d text files, want 33", count)
+	if count != 40 {
+		t.Errorf("%d text files, want 40", count)
 	}
 	for _, f := range strings.Split(listed, ", ") {
 		if f == MathRangesFile {
@@ -619,7 +620,8 @@ func TestLicence(t *testing.T) {
 		}
 		found := false
 		for name := range files {
-			found = found || strings.HasSuffix(name, "/"+f)
+			ok, _ := path.Match(f, name[strings.LastIndex(name, "/")+1:])
+			found = found || ok
 		}
 		if !found {
 			t.Errorf("the notice lists %s, which is not generated", f)

@@ -675,7 +675,7 @@ func TestPackageMathCommands(t *testing.T) {
 	start := strings.Index(pdf, "  \\ifbedern@math\n")
 	end := strings.Index(pdf, "\n  \\fi\n\\fi\n")
 	first := strings.Index(pdf, `\DeclareSymbolFont{symbols}`)
-	for _, want := range []string{`\DeclareMathSymbol{\bedern@neq}`, `\AddToHook{begindocument/end}`} {
+	for _, want := range []string{`\DeclareMathSymbol{\bedern@neq}`, `\AddToHook{begindocument/end}{\bedern@mathcommands}`} {
 		i := strings.Index(pdf, want)
 		if start < 0 || i < start || i > end || i < first {
 			t.Errorf("%s is not among the declarations of the fonts of mathematics for pdfTeX", want)

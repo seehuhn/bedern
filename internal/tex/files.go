@@ -550,6 +550,9 @@ func Package(fonts []*Font, now time.Time) []byte {
 	// the kernel.
 	b.WriteString("  \\DeclareTextCommand{\\textellipsis}{T1}{.\\kern\\z@.\\kern\\z@.}\n")
 	fmt.Fprintf(&b, "  \\ifbedern@mono\\renewcommand{\\ttdefault}{%s}\\fi\n", MonoFamily)
+	b.WriteString("  \\ifbedern@mono\n")
+	b.WriteString(monoCharacters("    "))
+	b.WriteString("  \\fi\n")
 	b.WriteString("  \\ifbedern@old\n")
 	fmt.Fprintf(&b, "    \\ifbedern@prop\\renewcommand{\\rmdefault}{%s}\\else\\renewcommand{\\rmdefault}{%s}\\fi\n", Family+"OsF", Family+"TOsF")
 	b.WriteString("  \\else\n")
@@ -597,6 +600,14 @@ func Package(fonts []*Font, now time.Time) []byte {
 		b.WriteString("    \\@ifundefined{bm@setup}{}{\\let\\bedern@bmgeneral\\bm@general\\bm@setup{bold}\\bmmax\\let\\bm@general\\bedern@bmgeneral}\n")
 		fmt.Fprintf(&b, "    \\DeclareMathAlphabet{\\mathbf}{OT1}{%s}{b}{n}\n", Family)
 	}
+	// \mathtt is the monospaced font in the encoding OT1, which has the
+	// capital Greek letters at the positions 0 to 10.
+	b.WriteString("    \\ifbedern@mono\n")
+	fmt.Fprintf(&b, "      \\DeclareMathAlphabet{\\mathtt}{OT1}{%s}{m}{n}\n", MonoFamily)
+	if hasBold {
+		fmt.Fprintf(&b, "      \\SetMathAlphabet{\\mathtt}{bold}{OT1}{%s}{b}{n}\n", MonoFamily)
+	}
+	b.WriteString("    \\fi\n")
 	if hasItalic {
 		fmt.Fprintf(&b, "    \\DeclareMathAlphabet{\\mathit}{OT1}{%s}{m}{it}\n", Family)
 		if hasBoldItalic {
@@ -829,7 +840,8 @@ const PlainFile = Family + ".tex"
 // them the fonts \tenrm, \tenbf, \tensl, \tenit and \tentt, so that the
 // footline and every other command of plain TeX which names them uses them,
 // sets the families 0 to 3 of mathematics to the fonts of mathematics of
-// Bedern, and defines the commands of the accents and of the special letters, the
+// Bedern and the family \ttfam to the regular monospaced font in OT1Mono, and
+// defines the commands of the accents and of the special letters, the
 // lowercase codes and the uppercase codes for T1.
 // An accent command with a letter which T1 holds with that accent gives the
 // character of T1, and the accent is set over the letter otherwise.
@@ -894,6 +906,8 @@ func Plain(fonts []*Font) []byte {
 	}
 	fmt.Fprintf(&b, "\\font\\bedernttfont=%s\n", TypewriterFont)
 	b.WriteString("\\let\\tentt=\\bedernttfont\n")
+	fmt.Fprintf(&b, "\\font\\bedernmathtt=%s\n", TypewriterMathFont)
+	b.WriteString("\\textfont\\ttfam=\\bedernmathtt \\scriptfont\\ttfam=\\bedernmathtt \\scriptscriptfont\\ttfam=\\bedernmathtt\n")
 	b.WriteString("\\def\\tt{\\fam\\ttfam\\bedernttfont}\n")
 	for _, l := range plainLetters {
 		fmt.Fprintf(&b, "\\chardef\\%s=\"%02X\n", l.cmd, l.slot)

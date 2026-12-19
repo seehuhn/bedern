@@ -723,18 +723,24 @@ func TestTree(t *testing.T) {
 	for _, e := range tex.FigureEncodings {
 		want = append(want, tex.DirEnc+"/"+e.EncFile())
 	}
-	// the monospaced fonts, whose OpenType files the routine tier lacks
+	// the monospaced fonts, whose OpenType files the routine tier lacks: the
+	// metric files in T1, TS1 and the further characters, and in OT1 for the
+	// upright fonts
+	monoEncodings := slices.Concat(tex.Encodings, []*tex.Encoding{tex.OT1Mono}, tex.MonoFurther(r.monos[0].tex.Glyphs))
 	for _, f := range r.monos {
 		want = append(want, tex.DirPFB+"/"+f.tex.PFBName())
-		for _, e := range tex.Encodings {
-			want = append(want, tex.DirTFM+"/"+f.tex.TFM(e)+".tfm")
+		for _, e := range monoEncodings {
+			if e != tex.OT1Mono || !f.tex.Style.Italic {
+				want = append(want, tex.DirTFM+"/"+f.tex.TFM(e)+".tfm")
+			}
 		}
 	}
-	for _, e := range tex.Encodings {
+	for _, e := range monoEncodings {
 		want = append(want,
 			tex.DirEnc+"/"+tex.MonoEncFile(e),
 			tex.DirLaTeX+"/"+tex.MonoFDFile(e))
 	}
+	want = append(want, tex.DirLaTeX+"/"+tex.MonoSetupFile)
 	slices.Sort(want)
 	var got []string
 	for path := range r.tree {

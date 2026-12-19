@@ -44,6 +44,11 @@ type Encoding struct {
 	// Variant, if it is not empty, tells the files of a second encoding of
 	// the same name from those of the first (OT1Italic).
 	Variant string
+
+	// Part, if it is not empty, is the number of the part of an encoding
+	// which is spread over several fonts, each holding up to 256 glyphs
+	// (the encoding U of the further characters of the monospaced fonts).
+	Part string
 }
 
 // A FigureStyle is a style of figures other than the default one, which is
@@ -103,6 +108,8 @@ func (e *Encoding) fileTag() string {
 		return e.Tag() + "-" + e.Figures
 	case e.Variant != "":
 		return e.Tag() + "-" + e.Variant
+	case e.Part != "":
+		return e.Tag() + e.Part
 	}
 	return e.Tag()
 }
@@ -113,7 +120,7 @@ func (e *Encoding) Tag() string { return strings.ToLower(e.Name) }
 
 // VectorName returns the name of the encoding vector in the encoding file.
 func (e *Encoding) VectorName() string {
-	return "Bedern" + e.Name + e.Style + e.Variant + "Encoding"
+	return "Bedern" + e.Name + e.Style + e.Variant + e.Part + "Encoding"
 }
 
 // EncFile returns the name of the encoding file.
