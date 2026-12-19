@@ -35,7 +35,7 @@ var extraMath = map[rune]struct {
 	0x1D49C: {from: 0x1D49C}, 0x1D49E: {from: 0x1D49E}, 0x1D4A2: {from: 0x1D4A2},
 	0x1D4AA: {from: 0x1D4AA}, 0x1D4AB: {from: 0x1D4AB}, 0x1D4AE: {from: 0x1D4AE, light: true},
 	0x1D4B0: {from: 0x1D4B0}, 0x1D4B1: {from: 0x1D4B1}, 0x2112: {from: 0x2112, eyes: 1},
-	0x212C: {from: 0x212C}, 0x2131: {from: 0x2131}, 0x2135: {from: 0x2135},
+	0x212C: {from: 0x212C}, 0x2131: {from: 0x2131}, 0x2135: {from: 0x2135, light: true},
 	0x1D4D5: {from: 0x2131, bold: true}, 0x1D4D8: {from: 0x2110, bold: true}, 0x1D4DD: {from: 0x1D4A9, bold: true},
 	0x1D4DE: {from: 0x1D4AA, bold: true}, 0x1D4DF: {from: 0x1D4AB, bold: true}, 0x1D4E4: {from: 0x1D4B0, bold: true},
 	0x1D4E7: {from: 0x1D4B3, bold: true, light: true},
@@ -318,7 +318,8 @@ func scaledTo(path outline.Path, limit float64, upright bool) outline.Path {
 }
 
 // lighterFit is letterFit at the weight w, or, where the weight closes a
-// counter to specks of white, leaves a slit or a pocket, at a weight lighter
+// counter to specks of white, leaves a slit or a pocket, or leaves the ink
+// wider than the cell, at a weight lighter
 // by steps of ScriptLighter of it, down to ScriptLightest.  It returns the
 // step and the failure at the weight w which made it step.  The move may
 // close eyes curls to counters.
@@ -330,6 +331,9 @@ func lighterFit(path outline.Path, height, fromHeight, w float64, eyes int, r Ru
 			return nil, 0, nil, fmt.Errorf("%w; and at every weight down to %v of it", first, ScriptLightest)
 		}
 		p, err := letterFit(path, height, fromHeight, w*k, eyes, 0, r)
+		if err == nil && inkWidth(p) > r.Advance-2*r.MinSide {
+			err = fmt.Errorf("mono: the ink is %.0f wide, wider than the cell", inkWidth(p))
+		}
 		if err == nil {
 			if i == 0 {
 				return p, 0, nil, nil

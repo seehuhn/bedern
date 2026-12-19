@@ -47,8 +47,50 @@ var fractionForms = map[string]fractionForm{
 
 // scaledFigure returns the figure of the regular with the strokes of the
 // monospace's figures times weight over s, scaled by s, with its ink's left
-// edge at 0 and its baseline at 0.
+// edge at 0 and its baseline at 0.  The beak of 2 keeps the clearance floor
+// from the diagonal (beakWhite), and RoundSlack beyond it: where it would
+// come closer, it rises less, down to the rise at which the white is within
+// BeakSlack of that of a beak which does not rise.
 func scaledFigure(fig string, b design.Params, weight, s float64) (outline.Path, error) {
+	path, err := scaledFigureAt(fig, b, weight, s)
+	if fig != "two" || err != nil {
+		return path, err
+	}
+	want := design.ClearanceFloor(b) + RoundSlack
+	if beakWhite(path) >= want {
+		return path, nil
+	}
+	q := b
+	q.Figures.TwoRise = 0
+	if p, err := scaledFigureAt(fig, q, weight, s); err == nil {
+		want = math.Min(want, beakWhite(p)-BeakSlack)
+	}
+	lo, hi := 0.0, b.Figures.TwoRise
+	for range 20 {
+		q.Figures.TwoRise = (lo + hi) / 2
+		if p, err := scaledFigureAt(fig, q, weight, s); err == nil && beakWhite(p) >= want {
+			lo = q.Figures.TwoRise
+		} else {
+			hi = q.Figures.TwoRise
+		}
+	}
+	q.Figures.TwoRise = whole(math.Floor(lo))
+	return scaledFigureAt(fig, q, weight, s)
+}
+
+// beakWhite returns the narrowest white of the right half of the figure 2:
+// that between its beak and its diagonal.
+func beakWhite(two outline.Path) float64 {
+	x0, _, x1, _ := two.BBox()
+	mid := (x0 + x1) / 2
+	d, _, _ := two.MinDistanceExcept(design.SlitRatio, func(a0, a1, b0, b1 outline.Point) bool {
+		return math.Min(a0.X, a1.X) < mid || math.Min(b0.X, b1.X) < mid
+	})
+	return d
+}
+
+// scaledFigureAt is scaledFigure without the limit of the beak of 2.
+func scaledFigureAt(fig string, b design.Params, weight, s float64) (outline.Path, error) {
 	q := b
 	f := &q.Figures
 	k := weight / s
@@ -71,6 +113,14 @@ func scaledFigure(fig string, b design.Params, weight, s float64) (outline.Path,
 	x0, _, _, _ := path.BBox()
 	return moveXY(path, -x0, 0), nil
 }
+
+// BeakSlack is how much narrower the white beside the beak of 2 may be
+// than beside a beak which does not rise (scaledFigure).
+const BeakSlack = 0.1
+
+// RoundSlack is the white which a construction which keeps the clearance
+// floor adds to it for the rounding of the outline to whole units.
+const RoundSlack = 1.0
 
 // fraction draws the glyph name of the form f at the scale s, returning
 // the path before it is centred.

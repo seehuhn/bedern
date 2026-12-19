@@ -309,7 +309,10 @@ func rectPath(x0, y0, x1, y1 float64) outline.Path {
 
 // crossed draws the capital letter of the monospace with horizontal bars
 // across it, as long as the cell allows ink, at the heights which bars
-// gives from the letter.
+// gives from the letter and the bar of its capitals.  The bars keep the
+// clearance floor, and RoundSlack beyond it, from the letter, or the
+// narrowest white of the letter where that is narrower: where they would
+// come closer, they are thinner.
 func crossed(name, letter string, bars func(l Glyph, t float64) []float64) func(b design.Params, r Rules) Glyph {
 	return func(b design.Params, r Rules) Glyph {
 		out := Glyph{Glyph: glyphs.Glyph{Name: name, Rune: runeOf(name), Advance: r.Advance}}
@@ -318,19 +321,36 @@ func crossed(name, letter string, bars func(l Glyph, t float64) []float64) func(
 			out.Err = l.Err
 			return out
 		}
-		t := l.Params.Caps.Bar
-		x0, _, _, _ := l.Path.BBox()
-		x0 = math.Min(x0, r.MinSide+(r.Advance-2*r.MinSide-inkWidth(l.Path))/2)
-		parts := []outline.Path{l.Path}
-		for _, y := range bars(l, t) {
-			parts = append(parts, rectPath(r.MinSide, math.Round(y-t/2), r.Advance-r.MinSide, math.Round(y+t/2)))
+		at := func(t float64) (outline.Path, error) {
+			parts := []outline.Path{l.Path}
+			for _, y := range bars(l, t) {
+				parts = append(parts, rectPath(r.MinSide, math.Round(y-t/2), r.Advance-r.MinSide, math.Round(y+t/2)))
+			}
+			path, err := unionSafe(parts...)
+			return path.Round(), err
 		}
-		path, err := unionSafe(parts...)
+		t := l.Params.Caps.Bar
+		path, err := at(t)
 		if err != nil {
 			out.Err = err
 			return out
 		}
-		out.Path = path.Round()
+		want := math.Min(design.ClearanceFloor(l.Params)+RoundSlack, minWhite(l.Path))
+		if minWhite(path) < want {
+			lo, hi := 0.0, t
+			for range 20 {
+				m := (lo + hi) / 2
+				if p, err := at(m); err == nil && minWhite(p) >= want {
+					lo = m
+				} else {
+					hi = m
+				}
+			}
+			if p, err := at(math.Floor(lo)); err == nil && lo > 0 {
+				path = p
+			}
+		}
+		out.Path = path
 		out.Ink = inkWidth(out.Path)
 		out.Params = l.Params
 		return out

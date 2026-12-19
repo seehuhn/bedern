@@ -339,6 +339,19 @@ func placeWith(m *memo, name string, b design.Params, r Rules) Glyph {
 			}
 		}
 	}
+	if g.Err == nil && g.Narrow != nil && g.Step > 0 {
+		// A glyph which takes a lighter step takes the heaviest at
+		// which it is not Narrow, where there is one.
+		ls := r.lighter()
+		for i := g.Step; i < len(ls); i++ {
+			if lg := drawn(nil, name, paramsOf(ls[i]), ls[i]); lg.Err == nil && lg.Narrow == nil {
+				narrow := g.Narrow
+				g = lg
+				g.Step, g.StepErr = i+1, narrow
+				break
+			}
+		}
+	}
 	switch {
 	case r.Draft && checkOnly(g):
 		// A draft shows the drawn glyph whose only fault is a structural

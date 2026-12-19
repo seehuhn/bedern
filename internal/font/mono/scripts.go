@@ -135,8 +135,38 @@ func scriptGlyph(name string, f scriptForm, b design.Params, r Rules) Glyph {
 // smallGlyph returns the glyph src of the monospace scaled by k, drawn
 // before the scaling with its stems heavier, so that they have the weight of
 // the superior figures (Figures.SupWeight stems, and ScriptExtraWeight
-// more), as the figures of the fractions are drawn.
+// more), as the figures of the fractions are drawn.  In the bold, where its
+// narrowest white is narrower than the clearance floor and than that of the
+// small glyph of the regular, less SlitSlack, it is drawn at the heaviest of
+// the lighter steps of the rules at which it is not, or else at the step
+// which leaves the widest white.
 func smallGlyph(src string, k float64, b design.Params, r Rules) (outline.Path, error) {
+	path, err := smallGlyphAt(src, k, b, r)
+	if err != nil || !r.Bold {
+		return path, err
+	}
+	q := regularOf(r)
+	reg, err := smallGlyphAt(src, k, paramsOf(q), q)
+	if err != nil {
+		return path, nil
+	}
+	least := math.Min(design.ClearanceFloor(b), minWhite(reg)) - SlitSlack
+	best, bestWhite := path, minWhite(path)
+	for _, l := range r.lighter() {
+		if bestWhite >= least {
+			break
+		}
+		if p, err := smallGlyphAt(src, k, paramsOf(l), l); err == nil {
+			if w := minWhite(p); w > bestWhite {
+				best, bestWhite = p, w
+			}
+		}
+	}
+	return best, nil
+}
+
+// smallGlyphAt is smallGlyph at the weights of the rules r.
+func smallGlyphAt(src string, k float64, b design.Params, r Rules) (outline.Path, error) {
 	if w := (b.Figures.SupWeight + ScriptExtraWeight) / k; w > 1 {
 		heavier(&b, r, 1/w)
 	}

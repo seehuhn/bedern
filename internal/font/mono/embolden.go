@@ -134,6 +134,24 @@ func inkArea(path outline.Path) float64 {
 	return math.Abs(a)
 }
 
+// inkGap returns the least distance between the points of the flattened
+// outlines of a and b.
+func inkGap(a, b outline.Path) float64 {
+	d := math.Inf(1)
+	for _, ca := range a {
+		pa := densePoints(ca.Flatten(), 2)
+		for _, cb := range b {
+			pb := cb.Flatten()
+			for _, p := range pa {
+				for i, q := range pb {
+					d = math.Min(d, segDist(p, q, pb[(i+1)%len(pb)]))
+				}
+			}
+		}
+	}
+	return d
+}
+
 // minWhite returns the narrowest white of the path: the least distance of
 // two parts of its outline which are not neighbours (design.SlitRatio).
 func minWhite(path outline.Path) float64 {

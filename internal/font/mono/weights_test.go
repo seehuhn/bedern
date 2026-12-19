@@ -122,24 +122,6 @@ func TestGreekCapitalsOpen(t *testing.T) {
 	}
 }
 
-// inkGap returns the least distance between the points of the flattened
-// outlines of a and b.
-func inkGap(a, b outline.Path) float64 {
-	d := math.Inf(1)
-	for _, ca := range a {
-		pa := densePoints(ca.Flatten(), 2)
-		for _, cb := range b {
-			pb := cb.Flatten()
-			for _, p := range pa {
-				for i, q := range pb {
-					d = math.Min(d, segDist(p, q, pb[(i+1)%len(pb)]))
-				}
-			}
-		}
-	}
-	return d
-}
-
 // TestZeroDot checks that the dot of the zero, in both weights, has at
 // least the area of a round dot ZeroDotLeast across and keeps the
 // clearance floor from the ring.
@@ -156,6 +138,112 @@ func TestZeroDot(t *testing.T) {
 		if d := inkGap(outline.Path{dot}, outline.Path{g.Path[1]}); d < design.ClearanceFloor(g.Params)-0.5 {
 			t.Errorf("zero (stem %v): the dot %.1f from the ring", g.Params.Stem, d)
 		}
+	}
+}
+
+// TestPsiWhites checks that Ψ is drawn at the weights of the rules in both
+// weights and that the whites between its stems, at PsiWhiteAt of the cap
+// height, keep in the bold at least the share of the counter of H which they
+// have in the regular.
+func TestPsiWhites(t *testing.T) {
+	reg, bold := both(t)
+	white := func(g Glyph) float64 {
+		xs := g.Path.CrossingsX(PsiWhiteAt * g.Params.CapHeight)
+		if len(xs) != 6 {
+			t.Fatalf("Ψ (stem %v): crossed %d times, want 6", g.Params.Stem, len(xs))
+		}
+		return math.Min(xs[2]-xs[1], xs[4]-xs[3])
+	}
+	r, b := reg["uni03A8"], bold["uni03A8"]
+	for _, g := range []Glyph{r, b} {
+		if g.Step != 0 {
+			t.Errorf("Ψ (stem %v) takes the lighter step %d: %v", g.Params.Stem, g.Step, g.StepErr)
+		}
+	}
+	want := white(r) * b.Params.Caps.HCounter / r.Params.Caps.HCounter
+	if got := white(b); got < want-1 {
+		t.Errorf("the whites of the bold Ψ are %.0f, want at least %.0f", got, want)
+	}
+}
+
+// TestLdotWhite checks that the dot of Ŀ keeps the clearance floor from the
+// L in both weights.
+func TestLdotWhite(t *testing.T) {
+	reg, bold := both(t)
+	for _, g := range []Glyph{reg["Ldot"], bold["Ldot"]} {
+		if len(g.Path) != 2 {
+			t.Fatalf("Ŀ (stem %v): %d contours, want the L and the dot", g.Params.Stem, len(g.Path))
+		}
+		if d := inkGap(outline.Path{g.Path[1]}, outline.Path{g.Path[0]}); d < design.ClearanceFloor(g.Params) {
+			t.Errorf("Ŀ (stem %v): the dot %.1f from the L", g.Params.Stem, d)
+		}
+	}
+}
+
+// TestHalfBeak checks that the beak of the 2 of ½ stands apart from its
+// diagonal in both weights as scaledFigure places it: by the clearance floor,
+// or, where the white at the foot of a beak which does not rise is
+// narrower, by that white less BeakSlack, and in either case less RoundSlack
+// for the rounding of the outline.  The scale of the 2 is that of its
+// height.
+func TestHalfBeak(t *testing.T) {
+	reg, bold := both(t)
+	f := fractionForms["onehalf"]
+	for _, g := range []Glyph{reg["onehalf"], bold["onehalf"]} {
+		var two outline.Path
+		right := math.Inf(-1)
+		for _, c := range g.Path {
+			if x0, _, _, _ := (outline.Path{c}).BBox(); c.SignedArea() > 0 && x0 > right {
+				right, two = x0, outline.Path{c}
+			}
+		}
+		natural, err := scaledFigureAt("two", g.Params, f.weight, 1)
+		if err != nil {
+			t.Fatal(err)
+		}
+		_, n0, _, n1 := natural.BBox()
+		_, y0, _, y1 := two.BBox()
+		s := (y1 - y0) / (n1 - n0)
+		q := g.Params
+		q.Figures.TwoRise = 0
+		flat, err := scaledFigureAt("two", q, f.weight, s)
+		if err != nil {
+			t.Fatal(err)
+		}
+		want := math.Min(design.ClearanceFloor(g.Params), beakWhite(flat)-BeakSlack) - RoundSlack
+		if d := beakWhite(two); d < want {
+			t.Errorf("½ (stem %v): the beak of 2 %.1f from the diagonal, want at least %.1f", g.Params.Stem, d, want)
+		}
+	}
+}
+
+// boldWhites names glyphs of the bold whose whites are kept by rules: the
+// ball of a (fitOnce), the small glyphs (smallGlyph), the dot of ⋖
+// (lessDot), the chevrons (chevrons), the bars of ₱ (crossed) and æ, which
+// takes a lighter step where the squeeze leaves it Narrow.
+var boldWhites = []string{"a", "ae", "uni02E2", "uni209B", "uni2070", "uni2080", "uni225F",
+	"uni22D6", "uni22D9", "uni226A", "uni226B", "uni20B1"}
+
+// TestBoldWhites checks that the glyphs of boldWhites keep in the bold the
+// clearance floor, or the narrowest white of the regular where that is
+// narrower, less SlitSlack.
+func TestBoldWhites(t *testing.T) {
+	reg, bold := both(t)
+	for _, n := range boldWhites {
+		g := bold[n]
+		want := math.Min(design.ClearanceFloor(g.Params), minWhite(reg[n].Path)) - SlitSlack
+		if w := minWhite(g.Path); w < want {
+			t.Errorf("%s: the bold has a white %.1f wide, want at least %.1f", n, w, want)
+		}
+	}
+}
+
+// TestBoldAlefInCell checks that the ℵ of the bold is no wider than the ink
+// of the cell.
+func TestBoldAlefInCell(t *testing.T) {
+	_, bold := both(t)
+	if w := inkWidth(bold["uni2135"].Path); w > CellInk {
+		t.Errorf("ℵ is %.0f wide, the ink of the cell %v", w, CellInk)
 	}
 }
 

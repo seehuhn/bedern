@@ -664,6 +664,10 @@ type Glyph struct {
 	// script capital, the steps of ScriptLighter (fitExtra).
 	Step    int
 	StepErr error
+	// Narrow says that the outline has a white narrower than its drawing
+	// lets it be: a glyph which takes a lighter step takes the heaviest
+	// of them at which it is not Narrow (placeWith).
+	Narrow error `json:"-"`
 
 	// Placeholder is true when the outline is the glyph of the regular,
 	// centred in the cell, in place of a glyph which does not build.
@@ -793,14 +797,39 @@ func fitOnce(name string, b design.Params, r Rules) Glyph {
 		// other capitals.
 		f.ink = math.Min(f.ink+CapHeadInk, CellInk)
 	}
-	return fitBy("fit", name, f, ok, b, r, func(q design.Params) (outline.Path, error) {
-		path, _, err := draw(name, q)
-		if err == nil && capHeads[name] {
-			path = headSerif(path, q, CapHead)
+	fitted := func(f fit) Glyph {
+		return fitBy("fit", name, f, ok, b, r, func(q design.Params) (outline.Path, error) {
+			path, _, err := draw(name, q)
+			if err == nil && capHeads[name] {
+				path = headSerif(path, q, CapHead)
+			}
+			return path, err
+		}, func(q design.Params) error { return checkGlyph(q, name) })
+	}
+	g := fitted(f)
+	if name != "a" || !r.Bold {
+		return g
+	}
+	// The ball of a keeps the clearance floor from the bowl, and RoundSlack
+	// beyond it: where it would come closer, it moves further to the left,
+	// by ABallStep at a time, as far as its diameter.
+	want := design.ClearanceFloor(b) + RoundSlack
+	for move := ABallStep; g.Err == nil && minWhite(g.Path) < want && move <= b.BallDiameter; move += ABallStep {
+		m := move
+		f.tweak = func(p *design.Params, r Rules) {
+			aTweak(p, r)
+			p.AArcReach -= m
 		}
-		return path, err
-	}, func(q design.Params) error { return checkGlyph(q, name) })
+		if h := fitted(f); h.Err == nil {
+			g = h
+		}
+	}
+	return g
 }
+
+// ABallStep is the step by which the ball of the bold a moves to the left
+// to keep its white (fitOnce).
+const ABallStep = 2.0
 
 // fitBy is Fit for the glyph which draw draws from the parameters, with
 // the fit f if ok; check, if not nil, runs the structural checks on the

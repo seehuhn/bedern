@@ -81,7 +81,6 @@ func withDot(name string, base Glyph, narrow bool, b design.Params, r Rules) Gly
 			})
 		}
 	}
-	cx := math.Min((right+next)/2, most)
 	// The dot of Ŀ keeps at least as much white to the rest of the L, the
 	// serif of its arm, as to the stem: where it would come closer, it moves
 	// towards the stem until the two whites are equal.
@@ -93,23 +92,48 @@ func withDot(name string, base Glyph, narrow bool, b design.Params, r Rules) Gly
 			}
 		}
 	}
-	excess := func(cx float64) float64 {
-		clear := math.Inf(1)
-		for _, q := range ink {
-			clear = math.Min(clear, math.Hypot(q.X-cx, q.Y-cy)-rad)
+	centre := func(rad float64) float64 {
+		cx := math.Min((right+next)/2, r.Advance-r.MinSide-rad)
+		if narrow {
+			return cx
 		}
-		return clear - (cx - rad - right)
+		excess := func(cx float64) float64 {
+			clear := math.Inf(1)
+			for _, q := range ink {
+				clear = math.Min(clear, math.Hypot(q.X-cx, q.Y-cy)-rad)
+			}
+			return clear - (cx - rad - right)
+		}
+		if excess(cx) < 0 {
+			lo, hi := right+rad, cx
+			for range 40 {
+				if m := (lo + hi) / 2; excess(m) < 0 {
+					hi = m
+				} else {
+					lo = m
+				}
+			}
+			cx = lo
+		}
+		return cx
 	}
-	if !narrow && excess(cx) < 0 {
-		lo, hi := right+rad, cx
+	cx := centre(rad)
+	// The dot of Ŀ keeps the clearance floor from the L, and RoundSlack
+	// beyond it: where it would come closer, it is smaller.
+	if floor := design.ClearanceFloor(base.Params) + RoundSlack; !narrow && cx-rad-right < floor {
+		lo, hi := 0.0, rad
 		for range 40 {
-			if m := (lo + hi) / 2; excess(m) < 0 {
-				hi = m
-			} else {
+			if m := (lo + hi) / 2; centre(m)-m-right >= floor {
 				lo = m
+			} else {
+				hi = m
 			}
 		}
-		cx = lo
+		k := lo / rad
+		dc := pt{X: (dx0 + dx1) / 2, Y: cy}
+		dot.Path = mapPath(dot.Path, func(q pt) pt { return pt{X: dc.X + (q.X-dc.X)*k, Y: dc.Y + (q.Y-dc.Y)*k} })
+		rad = lo
+		cx = centre(rad)
 	}
 	path = append(path, shift(dot.Path, cx-(dx0+dx1)/2)...)
 	out.Path = path.Round()

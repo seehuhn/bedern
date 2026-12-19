@@ -809,7 +809,9 @@ func scriptE(b design.Params, r Rules) (outline.Path, error) {
 var ChevronWidth = map[int]float64{2: 0.58, 3: 0.42}
 
 // chevrons draws ≪, ≫ or ⋙: n chevrons as high as the sign name of the
-// monospace, in the rule of the signs, set side by side.
+// monospace, in the rule of the signs, set side by side.  The chevrons keep
+// the clearance floor apart, and RoundSlack beyond it: where they would come
+// closer, they are narrower, down to ChevronNarrowest of their width.
 func chevrons(name string, n int, b design.Params, r Rules) (outline.Path, error) {
 	a, err := placed(name, b, r)
 	if err != nil {
@@ -817,18 +819,45 @@ func chevrons(name string, n int, b design.Params, r Rules) (outline.Path, error
 	}
 	_, y0, _, y1 := a.BBox()
 	room := r.Advance - 2*r.MinSide
+	at := func(w float64) outline.Path {
+		c := chevron(w, y1-y0, b.Punct.MathThick, b.Punct.MathVertexFlat)
+		if name == "greater" {
+			c = reflected(c, func(q pt) pt { return pt{X: w - q.X, Y: q.Y} })
+		}
+		pitch := math.Floor((room - w) / float64(n-1))
+		var out outline.Path
+		for i := range n {
+			out = append(out, moveXY(c, r.MinSide+float64(i)*pitch, math.Round((y0+y1)/2))...)
+		}
+		return out
+	}
+	apart := func(path outline.Path) float64 {
+		d := math.Inf(1)
+		for i := 1; i < len(path); i++ {
+			d = math.Min(d, inkGap(path[i-1:i], path[i:i+1]))
+		}
+		return d
+	}
 	w := math.Round(ChevronWidth[n] * room)
-	c := chevron(w, y1-y0, b.Punct.MathThick, b.Punct.MathVertexFlat)
-	if name == "greater" {
-		c = reflected(c, func(q pt) pt { return pt{X: w - q.X, Y: q.Y} })
+	if want := design.ClearanceFloor(b) + RoundSlack; apart(at(w)) < want {
+		lo, hi := ChevronNarrowest*w, w
+		if apart(at(lo)) >= want {
+			for range 30 {
+				if m := (lo + hi) / 2; apart(at(m)) >= want {
+					lo = m
+				} else {
+					hi = m
+				}
+			}
+			w = math.Floor(lo)
+		}
 	}
-	pitch := math.Floor((room - w) / float64(n-1))
-	var out outline.Path
-	for i := range n {
-		out = append(out, moveXY(c, r.MinSide+float64(i)*pitch, math.Round((y0+y1)/2))...)
-	}
-	return out, nil
+	return at(w), nil
 }
+
+// ChevronNarrowest is the share of their width down to which the chevrons
+// of ≪, ≫ and ⋙ are narrowed to keep their white (chevrons).
+const ChevronNarrowest = 0.5
 
 // chevron returns the outline of <, w wide and h high, with its tip on the
 // level 0 at the left: two arms of the rule t, the tip cut flat by f and the
@@ -846,7 +875,9 @@ func chevron(w, h, t, f float64) outline.Path {
 const LessDotAt = 0.8
 
 // lessDot draws ⋖: the less-than sign of the monospace with a dot as small as
-// those of the ellipsis in its opening.
+// those of the ellipsis in its opening.  The dot keeps the clearance floor
+// from the arms, and RoundSlack beyond it: where it would come closer, it is
+// smaller.
 func lessDot(b design.Params, r Rules) (outline.Path, error) {
 	a, err := placed("less", b, r)
 	if err != nil {
@@ -857,8 +888,22 @@ func lessDot(b design.Params, r Rules) (outline.Path, error) {
 		return nil, err
 	}
 	px0, py0, px1, py1 := p.BBox()
-	dot := scaleXY(moveXY(p, -(px0+px1)/2, -(py0+py1)/2), EllipsisDot)
 	x0, _, x1, _ := a.BBox()
-	cy := b.Punct.MathAxis
-	return append(append(outline.Path{}, a...), moveXY(dot, math.Round(x0+LessDotAt*(x1-x0)), cy)...), nil
+	cx, cy := math.Round(x0+LessDotAt*(x1-x0)), b.Punct.MathAxis
+	at := func(k float64) outline.Path {
+		return moveXY(scaleXY(moveXY(p, -(px0+px1)/2, -(py0+py1)/2), k), cx, cy)
+	}
+	k := EllipsisDot
+	if want := design.ClearanceFloor(b) + RoundSlack; inkGap(at(k), a) < want {
+		lo, hi := 0.0, k
+		for range 30 {
+			if m := (lo + hi) / 2; inkGap(at(m), a) >= want {
+				lo = m
+			} else {
+				hi = m
+			}
+		}
+		k = lo
+	}
+	return append(append(outline.Path{}, a...), at(k)...), nil
 }

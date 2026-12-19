@@ -37,7 +37,9 @@ import (
 //     counter of H, their stems thinned where the cell forces it, and ∑ has
 //     their stems (stemmedOps);
 //   - Υ has a straight stem up to UpsilonFork of the cap height and is as
-//     wide as Ψ;
+//     wide as Ψ; the whites between the stems of Ψ keep at least the share
+//     of the counter of H which they have in the regular, its stems thinned
+//     where the cell forces it (psiStemmed);
 //   - the double-struck letters are drawn from the capitals of the
 //     monospace, fitted to their ink (dsGlyph);
 //   - the Greek lowercase is drawn with the pen grown with the weights of
@@ -195,6 +197,8 @@ type cellMaths struct {
 	opsOnce sync.Once
 	ops     *mathfont.Upright
 	opsErr  error
+	// psi draws Ψ (psiStemmed).
+	psi *mathfont.Upright
 }
 
 // stemmed returns the drawing of ∑, ∏ and ∐ (stemmedOps).
@@ -228,9 +232,68 @@ func stemmedOps(cm *cellMaths, r Rules) (*mathfont.Upright, error) {
 	return mathfont.NewUpright(q, &cell), nil
 }
 
+// psiStemmed returns the drawing of Ψ: its whites between the stems keep
+// at least the share of the counter of H which they have in the regular, its
+// stems thinned where the cell forces it, with the ink width of H.  The
+// regular draws Ψ with u.
+func psiStemmed(cm *cellMaths, r Rules) *mathfont.Upright {
+	if !r.Bold {
+		return cm.u
+	}
+	q := regularOf(r)
+	reg := cellOf(paramsOf(q), q)
+	white := func(u *mathfont.Upright, p design.Params) (float64, bool) {
+		g, err := u.Glyph(0x03A8)
+		if err != nil {
+			return 0, false
+		}
+		xs := g.Path.CrossingsX(PsiWhiteAt * p.CapHeight)
+		if len(xs) != 6 {
+			return 0, false
+		}
+		return math.Min(xs[2]-xs[1], xs[4]-xs[3]), true
+	}
+	want, ok := white(reg.u, reg.p)
+	if !ok {
+		return cm.u
+	}
+	want *= cm.p.Caps.HCounter / reg.p.Caps.HCounter
+	if w, ok := white(cm.u, cm.p); ok && w >= want {
+		return cm.u
+	}
+	// The white is drawn at two stems, that of the regular's Ψ and the
+	// mean of the two, and follows the stem linearly between them.
+	at := func(stem float64) (*mathfont.Upright, float64, bool) {
+		p := cm.p
+		p.Caps.Stem = stem
+		p.Caps.HCounter += 2 * (cm.p.Caps.Stem - stem)
+		cell := cm.cell
+		u := mathfont.NewUpright(p, &cell)
+		w, ok := white(u, p)
+		return u, w, ok
+	}
+	s0, s1 := reg.p.Caps.Stem, (reg.p.Caps.Stem+cm.p.Caps.Stem)/2
+	_, w0, ok0 := at(s0)
+	_, w1, ok1 := at(s1)
+	if !ok0 || !ok1 || w0 == w1 {
+		return cm.u
+	}
+	stem := math.Min(cm.p.Caps.Stem, whole(s0+(want-w0)*(s1-s0)/(w1-w0)))
+	if u, _, ok := at(stem); ok {
+		return u
+	}
+	return cm.u
+}
+
+// PsiWhiteAt is the height, as a share of the cap height, at which the
+// whites between the stems of Ψ are measured (psiStemmed).
+const PsiWhiteAt = 0.75
+
 // upright returns the drawing of the sign c.
 func (cm *cellMaths) upright(c rune) *mathfont.Upright {
 	switch {
+	case c == 0x03A8:
+		return cm.psi
 	case uprightArrows[c]:
 		return cm.up
 	case slantArrows[c]:
@@ -255,7 +318,8 @@ func cellOf(b design.Params, r Rules) *cellMaths {
 			Arrow: ArrowInk, LongArrow: LongArrowInk, HeadHeight: ArrowHead, HeadLength: ArrowHeadLength,
 			DSLine: dsLine(c.p), DSGap: DSGap, UpsilonFork: UpsilonFork}
 		c.u = mathfont.NewUpright(c.p, &c.cell)
-		c.cell.UpsilonInk = psiInk(c.u, r)
+		c.psi = psiStemmed(c, r)
+		c.cell.UpsilonInk = psiInk(c.psi, r)
 		up, slant, both := c.cell, c.cell, c.cell
 		up.Arrow, slant.Arrow = UprightArrow, SlantArrow
 		both.HeadHeight = math.Round(SmallHead * ArrowHead)

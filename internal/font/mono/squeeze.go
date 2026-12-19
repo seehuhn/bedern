@@ -299,7 +299,9 @@ func aeSqueeze(p *design.Params, r Rules, k float64) {
 const AEBowls = 0.85
 
 // fitSqueeze draws the glyph name at the widths of the parameters b,
-// narrows it to the ink of the squeeze s and centres it in the cell.
+// narrows it to the ink of the squeeze s and centres it in the cell.  Where
+// the narrowing leaves a white narrower than the clearance floor and than
+// the drawing has it, less SlitSlack, the glyph is Narrow.
 func fitSqueeze(name string, s squeeze, b design.Params, r Rules) Glyph {
 	out := Glyph{Glyph: glyphs.Glyph{Name: name, Rune: runeOf(name), Advance: r.Advance}, Target: s.ink}
 	if f, ok := fits[name]; ok && f.tweak != nil {
@@ -329,12 +331,16 @@ func fitSqueeze(name string, s squeeze, b design.Params, r Rules) Glyph {
 	if err := checkGlyph(p, name); err != nil {
 		out.Err = err
 	}
+	wide := path
 	path = roundDots(scaleX(path, k), path, p).Round()
 	if w := inkWidth(path); w > s.ink {
 		// The rounding has widened the ink by a unit.
 		path = roundDots(scaleX(path, (s.ink-1)/w), path, p).Round()
 	}
 	out.Ink = inkWidth(path)
+	if w, least := minWhite(path), math.Min(design.ClearanceFloor(p), minWhite(wide))-SlitSlack; w < least {
+		out.Narrow = fmt.Errorf("mono: %s: the narrowing leaves a white %.1f wide, less than %.1f", name, w, least)
+	}
 	x0, _, x1, _ := path.BBox()
 	out.Path = shift(path, math.Round((r.Advance-x0-x1)/2))
 	out.Params = p
