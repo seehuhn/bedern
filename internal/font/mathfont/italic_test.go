@@ -147,7 +147,7 @@ func sideGlyph(f italicForm) glyphs.Glyph {
 // and ij, xj, fj and jj.
 func TestItalicNeighbours(t *testing.T) {
 	fs := textForms(forms(t))
-	gs, err := regularGlyphs()
+	gs, err := tierGlyphs()
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -286,13 +286,19 @@ func TestKernsLeaveTheGapToTheInk(t *testing.T) {
 			}
 		}
 	}
-	for _, s := range []italicSet{italicSets[0](), italicSets[1]()} {
-		fs, err := italicFormsOf(s)
-		if err != nil {
-			t.Fatal(err)
-		}
-		for _, f := range fs {
-			check(fmt.Sprintf("italic %s bold=%v", f.Name, s.bold), f.Glyph)
+	sets := []italicSet{italicSets[0]()}
+	if boldInRoutine() {
+		sets = append(sets, italicSets[1]())
+	}
+	for _, s := range sets {
+		if !testing.Short() { // the maths italic is built in the full tier
+			fs, err := italicFormsOf(s)
+			if err != nil {
+				t.Fatal(err)
+			}
+			for _, f := range fs {
+				check(fmt.Sprintf("italic %s bold=%v", f.Name, s.bold), f.Glyph)
+			}
 		}
 		gs, err := scriptGlyphs(s)
 		if err != nil {
