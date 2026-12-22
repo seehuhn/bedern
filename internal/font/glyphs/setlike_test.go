@@ -5,6 +5,7 @@ package glyphs
 
 import (
 	"math"
+	"slices"
 	"testing"
 
 	"seehuhn.de/go/bedern/internal/font/design"
@@ -75,7 +76,11 @@ func TestSetLike(t *testing.T) {
 	for name, err := range failed {
 		t.Errorf("%s with the regular set as its own model: %v", name, err)
 	}
+	set := Set(reg)
 	for i, g := range self {
+		if !slices.Equal(g.Anchors, set[i].Anchors) {
+			t.Errorf("%s with the regular set as its own model has the anchors %v, Set gives %v", g.Name, g.Anchors, set[i].Anchors)
+		}
 		if !segmentsMatch(g.Path, want[i].Path) {
 			t.Errorf("%s with the regular set as its own model has other segments than Set gives it", g.Name)
 			continue
