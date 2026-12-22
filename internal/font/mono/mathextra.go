@@ -217,23 +217,67 @@ func boldScript(c rune, r Rules) (outline.Path, error) {
 // drawing in the regular or leaves a white narrower than that drawing has
 // it, or than the clearance floor.
 func boldScriptAt(c rune, q float64, r Rules) (outline.Path, error) {
-	f := extraMath[c]
-	src, err := extraGlyph(f.from, BoldDefault())
-	if err != nil {
-		return nil, err
+	b := boldScriptBaseOf(c, r)
+	if b.err != nil {
+		return nil, b.err
 	}
-	reg, err := extraGlyph(f.from, Default())
-	if err != nil {
-		return nil, err
+	return letterFit(b.path, 1, 1, b.weight*(1+q*(b.heavy-1)), 0, b.least, r)
+}
+
+// A boldScriptBase holds what boldScriptAt takes from the drawings of a
+// bold script capital, the same for every share: the drawing of the regular
+// in the cell (shared, not to be changed), its stroke weight, how much
+// heavier the capital of the bold is than that of the regular, and the
+// least white of the move.
+type boldScriptBase struct {
+	once                 sync.Once
+	path                 outline.Path
+	weight, heavy, least float64
+	err                  error
+	panicVal             any
+}
+
+type boldScriptKey struct {
+	c rune
+	r Rules
+}
+
+// boldScriptBases holds the boldScriptBase of each capital and set of rules.
+var boldScriptBases sync.Map
+
+// boldScriptBaseOf returns the boldScriptBase of the capital c for the rules
+// r, made once.
+func boldScriptBaseOf(c rune, r Rules) *boldScriptBase {
+	v, _ := boldScriptBases.LoadOrStore(boldScriptKey{c, r}, &boldScriptBase{})
+	b := v.(*boldScriptBase)
+	b.once.Do(func() {
+		defer func() { b.panicVal = recover() }()
+		f := extraMath[c]
+		src, err := extraGlyph(f.from, BoldDefault())
+		if err != nil {
+			b.err = err
+			return
+		}
+		reg, err := extraGlyph(f.from, Default())
+		if err != nil {
+			b.err = err
+			return
+		}
+		drawn := fitExtra(mathName(c), c, f.from, f.bold, f.light, f.eyes, Params(Default()), Default())
+		if drawn.Err != nil {
+			b.err = drawn.Err
+			return
+		}
+		b.path = drawn.Path
+		b.weight = strokeWeight(drawn.Path)
+		b.heavy = strokeWeight(src.Path) / strokeWeight(reg.Path)
+		floor := design.ClearanceFloor(paramsOf(r))
+		b.least = math.Min(floor, minWhite(drawn.Path)) - SlitSlack
+	})
+	if b.panicVal != nil {
+		panic(b.panicVal)
 	}
-	drawn := fitExtra(mathName(c), c, f.from, f.bold, f.light, f.eyes, Params(Default()), Default())
-	if drawn.Err != nil {
-		return nil, drawn.Err
-	}
-	heavy := strokeWeight(src.Path) / strokeWeight(reg.Path)
-	floor := design.ClearanceFloor(paramsOf(r))
-	least := math.Min(floor, minWhite(drawn.Path)) - SlitSlack
-	return letterFit(drawn.Path, 1, 1, strokeWeight(drawn.Path)*(1+q*(heavy-1)), 0, least, r)
+	return b
 }
 
 // boldScriptShare returns the share of the extra weight of the bold which
@@ -244,22 +288,56 @@ func boldScriptShare(r Rules) (float64, error) {
 	v, _ := boldScriptShares.LoadOrStore(r, &shareSet{})
 	s := v.(*shareSet)
 	s.once.Do(func() {
-		s.q = 1
+		// The capitals are searched side by side; each stops where its next
+		// step would pass the least share found so far, which leaves the
+		// least share as it is.
+		var cs []rune
 		for c, f := range extraMath {
-			if !f.bold {
-				continue
+			if f.bold {
+				cs = append(cs, c)
 			}
+		}
+		var mu sync.Mutex
+		least := 1.0
+		bound := func() float64 {
+			mu.Lock()
+			defer mu.Unlock()
+			return least
+		}
+		sideBySide(len(cs), func(i int) {
 			q := 0.0
-			for q+ShareStep <= s.q+1e-9 {
-				if _, err := boldScriptAt(c, q+ShareStep, r); err != nil {
+			for q+ShareStep <= bound()+1e-9 {
+				if _, err := boldScriptAt(cs[i], q+ShareStep, r); err != nil {
 					break
 				}
 				q += ShareStep
 			}
-			s.q = math.Min(s.q, q)
-		}
+			mu.Lock()
+			least = math.Min(least, q)
+			mu.Unlock()
+		})
+		s.q = least
 	})
 	return s.q, s.err
+}
+
+// sideBySide calls f(0), ..., f(n-1) side by side and returns when all have
+// returned.  If calls panic, it panics with the value of the first of them.
+func sideBySide(n int, f func(i int)) {
+	panics := make([]any, n)
+	var wg sync.WaitGroup
+	for i := range n {
+		wg.Go(func() {
+			defer func() { panics[i] = recover() }()
+			f(i)
+		})
+	}
+	wg.Wait()
+	for _, v := range panics {
+		if v != nil {
+			panic(v)
+		}
+	}
 }
 
 // ShareStep is the step of the share of boldScriptShare.

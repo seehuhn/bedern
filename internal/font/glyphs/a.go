@@ -572,22 +572,51 @@ func aTerminal(p design.Params) placedBall {
 	if _, _, ok := aCrestNear(p, tb); ok {
 		return tb
 	}
-	best, bestE := tb, math.Inf(1)
-	for d := 0.0; d <= aBallTurn; d++ {
-		t := aTerminalAt(p, aBallAngle+d*math.Pi/180)
+	// The turns are tried side by side and compared in their order.
+	type try struct {
+		t  placedBall
+		c  chain
+		ok bool
+	}
+	tries := make([]try, int(aBallTurn)+1)
+	sideBySide(len(tries), func(i int) {
+		t := aTerminalAt(p, aBallAngle+float64(i)*math.Pi/180)
 		c, ok := aArcFor(p, t)
-		if !ok {
+		tries[i] = try{t, c, ok}
+	})
+	best, bestE := tb, math.Inf(1)
+	for _, tr := range tries {
+		if !tr.ok {
 			continue
 		}
 		e := 0.0
-		for _, pc := range c {
+		for _, pc := range tr.c {
 			e += bending(pc.cubic)
 		}
 		if e < bestE {
-			best, bestE = t, e
+			best, bestE = tr.t, e
 		}
 	}
 	return best
+}
+
+// sideBySide calls f(0), ..., f(n-1) side by side and returns when all have
+// returned.  If calls panic, it panics with the value of the first of them.
+func sideBySide(n int, f func(i int)) {
+	panics := make([]any, n)
+	var wg sync.WaitGroup
+	for i := range n {
+		wg.Go(func() {
+			defer func() { panics[i] = recover() }()
+			f(i)
+		})
+	}
+	wg.Wait()
+	for _, v := range panics {
+		if v != nil {
+			panic(v)
+		}
+	}
 }
 
 // aTerminalAt returns the ball terminal of a turned by the angle a (radians),
