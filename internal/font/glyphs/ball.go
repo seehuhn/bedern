@@ -276,6 +276,9 @@ func (w windSpiral) point(s float64) outline.Point {
 	const n = 400
 	h := s / n
 	q := w.P0
+	// The terms of heading which do not depend on the length, computed as
+	// heading computes them.
+	a, e := (w.K1-w.K0)*w.L/(w.M+1), w.M+1
 	for i := 0; i <= n; i++ {
 		c := 2.0
 		if i == 0 || i == n {
@@ -283,9 +286,10 @@ func (w windSpiral) point(s float64) outline.Point {
 		} else if i%2 == 1 {
 			c = 4
 		}
-		phi := w.heading(float64(i) * h)
-		q.X += c * h / 3 * math.Cos(phi)
-		q.Y += c * h / 3 * math.Sin(phi)
+		t := float64(i) * h
+		sin, cos := math.Sincos(w.Phi0 - w.K0*t - a*math.Pow(t/w.L, e))
+		q.X += c * h / 3 * cos
+		q.Y += c * h / 3 * sin
 	}
 	return q
 }
@@ -612,17 +616,20 @@ func g2Cubic(p0, t0 outline.Point, k0 float64, p3, t3 outline.Point, k3 float64)
 	f := func(a float64) float64 { return 1.5*k0*a*a - c1 + bOf(a)*s }
 	h := arcHandle(p0, t0, p3, t3)
 	best, bestDist := math.NaN(), math.Inf(1)
-	const n = 400
-	fnext := f(0)
-	for i := 0; i < n; i++ {
-		lo, hi := chord*float64(i)/n, chord*float64(i+1)/n
-		flo, fhi := fnext, f(hi)
-		fnext = fhi
+	// The roots are those of f in the cells of a grid of g2Grid cells across
+	// the chord whose ends have values of opposite signs, each narrowed by
+	// bisection.  Only the cells which g2Cells names are looked at; they
+	// include every such cell.
+	cell := func(i int, flo, fhi float64) {
+		lo, hi := chord*float64(i)/g2Grid, chord*float64(i+1)/g2Grid
 		if math.IsNaN(flo) || math.IsNaN(fhi) || (flo > 0) == (fhi > 0) {
-			continue
+			return
 		}
 		for k := 0; k < 60; k++ {
 			mid := (lo + hi) / 2
+			if mid == lo || mid == hi {
+				break // no number lies between: the rest changes nothing
+			}
 			if fm := f(mid); (fm > 0) == (flo > 0) {
 				lo, flo = mid, fm
 			} else {
@@ -631,6 +638,22 @@ func g2Cubic(p0, t0 outline.Point, k0 float64, p3, t3 outline.Point, k3 float64)
 		}
 		if r := (lo + hi) / 2; math.Abs(r-h) < bestDist {
 			best, bestDist = r, math.Abs(r-h)
+		}
+	}
+	if cells, ok := g2Cells(k0, k3, s, c1, c2, chord); ok {
+		for _, i := range cells {
+			lo := 0.0
+			if i > 0 {
+				lo = chord * float64(i) / g2Grid
+			}
+			cell(i, f(lo), f(chord*float64(i+1)/g2Grid))
+		}
+	} else {
+		fnext := f(0)
+		for i := 0; i < g2Grid; i++ {
+			flo, fhi := fnext, f(chord*float64(i+1)/g2Grid)
+			fnext = fhi
+			cell(i, flo, fhi)
 		}
 	}
 	a := best
