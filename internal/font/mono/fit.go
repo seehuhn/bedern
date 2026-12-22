@@ -846,11 +846,15 @@ func fitBy(tag, name string, f fit, ok bool, b design.Params, r Rules, draw func
 	out := Glyph{Glyph: glyphs.Glyph{Name: name}}
 	if ok && f.knob != nil {
 		out.Target = f.ink
-		key := fitsKey(tag, name, f.ink, tb)
+		t := fitStore.Load()
 		var (
+			key   string
 			bestK float64
 			found bool
 		)
+		if !r.Fresh || t != nil {
+			key = fitsKey(tag, name, f.ink, drawingHash(tb, f.knob, 1, draw))
+		}
 		if !r.Fresh {
 			if e, has := fitsTable[key]; has && e.holds(tb, f.knob, draw) {
 				bestK, found = e.K, true
@@ -858,7 +862,6 @@ func fitBy(tag, name string, f fit, ok bool, b design.Params, r Rules, draw func
 				missed.Store(name, true)
 			}
 		}
-		t := fitStore.Load()
 		if !found && t != nil {
 			bestK, found = t.valid(key, tb, f.knob, draw)
 		}

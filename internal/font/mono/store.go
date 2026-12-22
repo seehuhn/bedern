@@ -201,10 +201,11 @@ func (s *store) fail(err error) {
 // the factor found, across programs: when the program changes, the store of
 // the placed glyphs no longer holds, but most glyphs draw as they did.  An
 // entry is keyed by the caller of fitBy, the glyph, the ink aimed at and the
-// parameters before the knob (fitsKey), and holds the factor with the hashes
-// of the drawings before the knob (at the factor 1) and at the factor.  A
-// glyph whose two drawings hash as stored takes the stored factor; any other
-// is searched again.  A change which alters only the drawings between these
+// hash of the drawing before the knob, at the factor 1 (fitsKey), and holds
+// the factor with the hashes of that drawing and of the drawing at the
+// factor.  A glyph whose two drawings hash as stored takes the stored factor;
+// any other is searched again, so that a change of the parameters or of the
+// program searches only the glyphs whose drawings it changes.  A change which alters only the drawings between these
 // two could make a fresh search choose another factor; Rules.Fresh,
 // TestStoreAgrees and TestFitsTable show that.  The package carries one table
 // (fitstable.go), and a store has one of its own.
@@ -247,10 +248,10 @@ func openFitTable(dir string) (*fitTable, error) {
 }
 
 // fitsKey returns the key of the search of fitBy for tag, the glyph name,
-// the ink and the parameters tb.
-func fitsKey(tag, name string, ink float64, tb design.Params) string {
+// the ink and the hash start of the drawing before the knob (drawingHash).
+func fitsKey(tag, name string, ink float64, start string) string {
 	h := sha256.New()
-	fmt.Fprintf(h, "%s\n%s\n%v\n%v\n", tag, name, ink, tb)
+	fmt.Fprintf(h, "%s\n%s\n%v\n%s\n", tag, name, ink, start)
 	return hex.EncodeToString(h.Sum(nil)[:hashLen])
 }
 
