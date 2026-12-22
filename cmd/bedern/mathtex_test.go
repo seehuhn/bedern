@@ -659,3 +659,56 @@ func TestAMSLeftoverGlyphsShareTheirOrder(t *testing.T) {
 		}
 	}
 }
+
+// TestAMSSecondFormsUnderXeLaTeX requires the commands of amssymb which
+// \setBedernMath points at a glyph without a code point to be set from Bedern
+// Math under XeLaTeX, in their class, at the width of the glyph in every
+// style: no glyph of the symbol fonts of the AMS reaches the PDF file, a
+// relation takes the space of a relation, and a script is smaller.
+func TestAMSSecondFormsUnderXeLaTeX(t *testing.T) {
+	t.Parallel()
+	if testing.Short() {
+		t.Skip("Bedern Math is not built")
+	}
+	needTeXFile(t, "amssymb.sty")
+	pdffonts := needTool(t, "pdffonts")
+	var body strings.Builder
+	body.WriteString("\\begin{document}\n")
+	n := 0
+	for _, m := range mathfont.AMSLeftovers() {
+		if m.Name == "" {
+			continue
+		}
+		n++
+		fmt.Fprintf(&body, "$a\\%s b$ $x^{\\%s}$\n", m.Command, m.Command)
+	}
+	body.WriteString(`\setbox0\hbox{$a\varsubsetneq b$}\setbox2\hbox{$a\subsetneq b$}
+\message{[width \ifdim\wd0=\wd2 same\else differs\fi]}
+\setbox0\hbox{$x^{\varsubsetneq}$}\setbox2\hbox{$x\varsubsetneq$}
+\message{[script \ifdim\wd0<\wd2 smaller\else larger\fi]}
+\end{document}
+`)
+	if n == 0 {
+		t.Fatal("no second form in the table")
+	}
+	dir := typeset(t, "xelatex", `\usepackage{amssymb}\usepackage{bedern}`, body.String())
+	out, err := exec.Command(pdffonts, filepath.Join(dir, "doc.pdf")).Output()
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, bad := range []string{"MSAM", "MSBM"} {
+		if bytes.Contains(out, []byte(bad)) {
+			t.Errorf("the PDF file holds a glyph of %s\n%s", bad, out)
+		}
+	}
+	log, err := os.ReadFile(filepath.Join(dir, "doc.log"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !bytes.Contains(log, []byte("[width same]")) {
+		t.Error(`\varsubsetneq does not take the width of \subsetneq`)
+	}
+	if !bytes.Contains(log, []byte("[script smaller]")) {
+		t.Error("the second form is not smaller as a script")
+	}
+}

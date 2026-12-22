@@ -99,6 +99,10 @@ func runs(lo, hi rune) []rune {
 	return out
 }
 
+// mathClass names the command of TeX which sets its argument in the class
+// with the number.
+var mathClass = map[int]string{0: "mathord", 2: "mathbin", 3: "mathrel"}
+
 // amsLeftovers are the commands of amssymb which unicode-math does not take
 // from the maths font, since it has no command of that name or sets the
 // command from another font, with the class of the command in TeX and the
@@ -180,8 +184,11 @@ var amsTextSigns = []struct {
 // begindocument/end, after unicode-math has set its own commands, and which point the
 // commands of amsLeftovers and amsTextSigns, where amssymb has defined them,
 // at Bedern Math.  A second form of a sign has no code point; LuaTeX gives
-// the glyph one of its own, which \bedern@amsform asks luaotfload for by the
-// name of the glyph, and the other engines keep the command of amssymb.
+// the glyph one of its own, which luaotfload is asked for by the name of the
+// glyph; XeTeX has no character for it, and the command sets the glyph by its
+// name in the font of the family, in a box of the class of the command, in
+// the font of the style.  pdfTeX reaches the glyph through the metrics of
+// amsenc.go.
 func amsRedefinitions(has map[rune]bool) string {
 	var b strings.Builder
 	b.WriteString("  \\ifdefined\\directlua\\directlua{\n" +
@@ -193,9 +200,15 @@ func amsRedefinitions(has map[rune]bool) string {
 		"      end\n" +
 		"      return 0\n" +
 		"    end}\\fi\n")
+	b.WriteString("  \\ifdefined\\XeTeXglyphindex\n" +
+		"    \\protected\\def\\BedernAmsGlyph##1##2{\\hbox{\\the##1\\BedernMathFamily\\space\\XeTeXglyph\\XeTeXglyphindex\"##2\"\\relax}}\n" +
+		"    \\protected\\def\\BedernAmsForm##1##2{##1{\\mathchoice{\\BedernAmsGlyph\\textfont{##2}}{\\BedernAmsGlyph\\textfont{##2}}\n" +
+		"      {\\BedernAmsGlyph\\scriptfont{##2}}{\\BedernAmsGlyph\\scriptscriptfont{##2}}}}\\fi\n")
 	for _, m := range amsLeftovers {
 		switch {
 		case m.name != "":
+			fmt.Fprintf(&b, "  \\ifdefined\\XeTeXglyphindex\\ifdefined\\%s\\protected\\def\\%s{\\BedernAmsForm\\%s{%s}}\\fi\\fi\n",
+				m.cmd, m.cmd, mathClass[m.class], m.name)
 			fmt.Fprintf(&b, "  \\ifdefined\\directlua\\ifdefined\\%s\\edef\\BedernAmsCode{\\directlua{tex.sprint(bedern_ams('%s'))}}\\ifnum\\BedernAmsCode>0 \\Umathchardef\\%s=%d \\BedernMathFamily\\space\\BedernAmsCode\\relax\\fi\\fi\\fi\n",
 				m.cmd, m.name, m.cmd, m.class)
 		case has[m.r]:
