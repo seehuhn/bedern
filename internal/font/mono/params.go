@@ -296,6 +296,8 @@ const GLoopDepthMax = 215
 func Params(r Rules) design.Params {
 	reg := r.base()
 	p := reg
+	// The strokes of e and c are as thick as those of o.
+	p.ECurveExtra = 0
 	mul := func(k float64, fs ...*float64) {
 		for _, f := range fs {
 			*f = whole(*f * k)

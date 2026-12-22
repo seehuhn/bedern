@@ -297,7 +297,6 @@ uni0163 jump 1
 uni0163 kink 1
 uni0163 short 1
 uni0163 wiggle 3
-uni018F kink 1
 uni0237 wiggle 1
 uni02F5 jump 2
 uni02F5 wiggle 2

@@ -163,6 +163,8 @@ func boldDerive(reg Params, r BoldFactors) Params {
 	mul(r.Small, &p.ABowl.Thick, &p.GBowlThick)
 	mul(r.Round, &p.CurveLower, &p.OCurveCut, &p.SSpineThick, &p.SSideThick,
 		&p.GLoopLeftThick, &p.GLoopRightThick)
+	// The strokes of e and c are as thick as those of o.
+	p.ECurveExtra = 0
 	mul(r.Thin, &p.ThinLower, &p.Hair,
 		&p.ETerminalTip, &p.ATailTipThick, &p.TTipThick, &p.SArcThick, &p.SUpperArcThick,
 		&p.SBeakArc, &p.SSerifThick, &p.GLinkThick, &p.GLoopTopThick,

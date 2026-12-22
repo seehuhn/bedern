@@ -425,7 +425,7 @@ func (c Cubic) tAtY(y float64) float64 {
 const cTipInnerK = 0.006
 
 // romanC is the lower stroke of c with its terminal: from the left extreme,
-// where the stroke is CurveLower thick, round the bottom, ThinLower thick, to
+// where the stroke is CurveLower and ECurveExtra thick, round the bottom, ThinLower thick, to
 // the cut at right angles, ETerminalTip long, whose outer corner lies
 // CTipHeight above the baseline and CBowlWidth right of the left extreme.  The
 // edges have the curvatures of the super-ellipses of the o at the left and at
@@ -445,14 +445,15 @@ func romanC(p design.Params) Part {
 	}
 	cx := l + w/2
 	ao, bo := w/2, y-bot
-	ai, bi := ao-p.CurveLower, bo-p.ThinLower
+	thick := p.CurveLower + p.ECurveExtra
+	ai, bi := ao-thick, bo-p.ThinLower
 	oBot, oSide := SuperK(ao, bo, p.SupernessOuter)
 	iBot, iSide := SuperK(ai, bi, p.SupernessInner)
 	tc := outer.tAtY(p.CTipHeight)
 	tip, dir := outer.At(tc), outer.Tangent(tc)
 	return Part{Name: "lower stroke of c", Glyph: "c", Strokes: []Stroke{{
 		Nodes: []Node{
-			{P: Point{X: l + p.CurveLower/2, Y: y}, Dir: 270, W: p.CurveLower, Edge: &EdgeK{Right: oSide, Left: iSide}},
+			{P: Point{X: l + thick/2, Y: y}, Dir: 270, W: thick, Edge: &EdgeK{Right: oSide, Left: iSide}},
 			{P: Point{X: cx, Y: bot + p.ThinLower/2}, Dir: 0, W: p.ThinLower, Edge: &EdgeK{Right: oBot, Left: iBot}},
 			{P: add(tip, mul(rot90(dir), p.ETerminalTip/2)), Dir: angleOf(dir), W: p.ETerminalTip,
 				Edge: &EdgeK{Right: outer.Curvature(tc), Left: cTipInnerK}},

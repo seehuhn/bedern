@@ -178,8 +178,10 @@ type Params struct {
 	// lower terminal, and ETerminalTip the thickness of the terminal at the cut
 	// at its tip.  EEyeSuperness is the squareness of the eye above the bar, whose
 	// sides are vertical where they leave the upper edge of the bar.  The thin
-	// parts, the thickest part, the overshoot and the squareness of the outer
-	// edge are those of the o.  The underside of the bar lies at least 4
+	// parts, the overshoot and the squareness of the outer edge are those of
+	// the o.  The thickest part is ECurveExtra thicker than CurveLower, in e and
+	// in c: their inner edges lie that much further in than those of the o.
+	// The underside of the bar lies at least 4
 	// above the left extreme; if EBarSnap is positive, an underside less than
 	// EBarSnap above the left extreme lies on it.
 	EBarHeight    float64
@@ -190,6 +192,7 @@ type Params struct {
 	EAperture     float64
 	ETerminalTip  float64
 	EBarSnap      float64
+	ECurveExtra   float64
 
 	// The letter c is the curve of the o open on the right.  CBowlWidth is the
 	// width of its ink, from the left extreme to the tip of the lower terminal,
@@ -662,6 +665,7 @@ func Regular() Params {
 		EEyeSuperness: 0.76,
 		EAperture:     121,
 		ETerminalTip:  34,
+		ECurveExtra:   6,
 
 		CBowlWidth: 388,
 		CTipHeight: 98,

@@ -105,7 +105,7 @@ func TestCIsNotWiderThanE(t *testing.T) {
 }
 
 // The left side, the top and the bottom are the curves of the o as e has them:
-// the thickest part is 94 at the left extreme, at EThickPos of the height, the
+// the thickest part is 100 at the left extreme, at EThickPos of the height, the
 // thin parts at the top and the bottom are 32, the overshoots 12, and the
 // squareness is that of the o at the arc midpoints of both edges.
 func TestCFollowsTheCurvesOfO(t *testing.T) {
@@ -115,18 +115,19 @@ func TestCFollowsTheCurvesOfO(t *testing.T) {
 	bottom, top := -p.OvershootLower, p.XHeight+p.OvershootLower
 	thickY := bottom + p.EThickPos*(top-bottom)
 
-	// Thickest part: the left extreme is at EThickPos and the stroke is 94 thick
+	// Thickest part: the left extreme is at EThickPos and the stroke is 100 thick
 	// there and nowhere thicker on the left side.
 	xs := path.CrossingsX(thickY)
 	cWithin(t, "left extreme", xs[0], p.CSideLeft, 0.01)
-	cWithin(t, "thickest part", xs[1]-xs[0], p.CurveLower, 0.05)
-	cWithin(t, "thickest part, absolute", xs[1]-xs[0], 94, 0.05)
+	thick := p.CurveLower + p.ECurveExtra
+	cWithin(t, "thickest part", xs[1]-xs[0], thick, 0.05)
+	cWithin(t, "thickest part, absolute", xs[1]-xs[0], 100, 0.05)
 	for y := bottom + 40; y < top-40; y += 2.3 {
 		if len(path.CrossingsX(y)) < 2 {
 			continue
 		}
-		if x := path.CrossingsX(y); x[1]-x[0] > p.CurveLower+0.05 {
-			t.Errorf("at height %.1f the left stroke is %.2f thick, more than %v", y, x[1]-x[0], p.CurveLower)
+		if x := path.CrossingsX(y); x[1]-x[0] > thick+0.05 {
+			t.Errorf("at height %.1f the left stroke is %.2f thick, more than %v", y, x[1]-x[0], thick)
 		}
 	}
 
@@ -158,7 +159,7 @@ func TestCFollowsTheCurvesOfO(t *testing.T) {
 	so, si := p.SupernessOuter, p.SupernessInner
 	check("outer edge, upper left quarter", thickY+so*(top-thickY), cx-so*a, 0)
 	check("outer edge, lower left quarter", thickY-so*(thickY-bottom), cx-so*a, 0)
-	ai := cx - (left + p.CurveLower)
+	ai := cx - (left + thick)
 	ti, bi := top-p.ThinLower, bottom+p.ThinLower
 	check("inner edge, upper left quarter", thickY+si*(ti-thickY), cx-si*ai, 1)
 	check("inner edge, lower left quarter", thickY-si*(thickY-bi), cx-si*ai, 1)

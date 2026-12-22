@@ -159,9 +159,10 @@ func TestEEye(t *testing.T) {
 	barHigh := p.EBarHeight + p.EBarThick/2
 	near(t, "bottom of the eye", y0, barHigh)
 	near(t, "top of the eye", y1, p.XHeight+p.OvershootLower-p.ThinLower)
-	near(t, "right of the eye", x1, design.EBowlRight(p)-p.CurveLower)
-	if x0 < design.EBowlLeft(p)+p.CurveLower || x0 > design.EBowlLeft(p)+p.CurveLower+8 {
-		t.Errorf("left of the eye at %.1f, want just right of %v", x0, design.EBowlLeft(p)+p.CurveLower)
+	thick := p.CurveLower + p.ECurveExtra
+	near(t, "right of the eye", x1, design.EBowlRight(p)-thick)
+	if x0 < design.EBowlLeft(p)+thick || x0 > design.EBowlLeft(p)+thick+8 {
+		t.Errorf("left of the eye at %.1f, want just right of %v", x0, design.EBowlLeft(p)+thick)
 	}
 	// Its lower edge is the one straight segment at the height of the bar.
 	flat := 0
@@ -347,7 +348,7 @@ func TestELeftSideAndTopLikeO(t *testing.T) {
 	bottom, top := -p.OvershootLower, p.XHeight+p.OvershootLower
 
 	// The left extreme, an on-curve point, lies at EThickPos of the height, which
-	// is 0.48, and the stroke there is as thick as that of the o.
+	// is 0.48, and the stroke there is ECurveExtra thicker than that of the o.
 	ext := path[0].Start
 	for _, s := range path[0].Segs {
 		if s.P3.X < ext.X {
@@ -360,8 +361,9 @@ func TestELeftSideAndTopLikeO(t *testing.T) {
 	}
 	xs := path.CrossingsX(ext.Y + 0.01)
 	oxs := o.CrossingsX(p.XHeight / 2)
-	near(t, "thickest part", xs[1]-xs[0], p.CurveLower)
-	near(t, "thickest part against the o", xs[1]-xs[0], oxs[1]-oxs[0])
+	thick := p.CurveLower + p.ECurveExtra
+	near(t, "thickest part", xs[1]-xs[0], thick)
+	near(t, "thickest part against the o", xs[1]-xs[0], oxs[1]-oxs[0]+p.ECurveExtra)
 	// No other height has a thicker left stroke, outside the bar.
 	barLow, barHigh := p.EBarHeight-p.EBarThick/2, p.EBarHeight+p.EBarThick/2
 	for y := bottom + 60; y < top-60; y += 2.9 {
@@ -369,8 +371,8 @@ func TestELeftSideAndTopLikeO(t *testing.T) {
 			continue
 		}
 		xs := path.CrossingsX(y)
-		if w := xs[1] - xs[0]; w > p.CurveLower+0.1 {
-			t.Errorf("at height %.1f the left stroke is %.2f thick, more than the thickest part %v", y, w, p.CurveLower)
+		if w := xs[1] - xs[0]; w > thick+0.1 {
+			t.Errorf("at height %.1f the left stroke is %.2f thick, more than the thickest part %v", y, w, thick)
 		}
 	}
 
@@ -385,15 +387,15 @@ func TestELeftSideAndTopLikeO(t *testing.T) {
 	near(t, "thin part at the bottom", ys[1]-ys[0], oys[1]-oys[0])
 	near(t, "overshoot at the bottom", ys[0], oys[0])
 
-	// The right side above the bar is as thick as that of the o.
+	// The right side above the bar is as thick as the left side.
 	rx := path.CrossingsX(barHigh + 4)
 	if len(rx) != 4 {
 		t.Fatalf("crossings above the bar: %v", rx)
 	}
-	// A little above the bar it is 94 less the few units by which the inner edge
-	// has already left its extreme.
-	if w := rx[3] - rx[2]; w < p.CurveLower-5 || w > p.CurveLower+0.5 {
-		t.Errorf("the right stroke above the bar is %.1f thick, want 89 to 94.5", w)
+	// A little above the bar it is the thickest part less the few units by
+	// which the inner edge has already left its extreme.
+	if w := rx[3] - rx[2]; w < thick-5 || w > thick+0.5 {
+		t.Errorf("the right stroke above the bar is %.1f thick, want %v to %v", w, thick-5, thick+0.5)
 	}
 }
 

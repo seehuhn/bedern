@@ -74,12 +74,13 @@ func newEFrameAt(p design.Params, left, width float64) eFrame {
 	f.outerU = newSuperShape(f.left, y-(top-y), f.right, top, p.SupernessOuter)
 	f.outerD = newSuperShape(f.left, bottom, f.right, y+(y-bottom), p.SupernessOuter)
 	ti, bi := top-p.ThinLower, bottom+p.ThinLower
-	f.innerU = newSuperShape(f.left+p.CurveLower, y-(ti-y), f.right-p.CurveLower, ti, p.SupernessInner)
-	f.innerD = newSuperShape(f.left+p.CurveLower, bi, f.right-p.CurveLower, y+(y-bi), p.SupernessInner)
+	thick := p.CurveLower + p.ECurveExtra
+	f.innerU = newSuperShape(f.left+thick, y-(ti-y), f.right-thick, ti, p.SupernessInner)
+	f.innerD = newSuperShape(f.left+thick, bi, f.right-thick, y+(y-bi), p.SupernessInner)
 	// The eye has its own shape, whose vertical tangents at the left and the
 	// right extreme lie at the upper edge of the bar; its sides leave the bar
 	// vertically and its top is a round arch.
-	f.eye = newSuperShape(f.left+p.CurveLower, f.barHigh-(ti-f.barHigh), f.right-p.CurveLower, ti, p.EEyeSuperness)
+	f.eye = newSuperShape(f.left+thick, f.barHigh-(ti-f.barHigh), f.right-thick, ti, p.EEyeSuperness)
 	f.innerBottomY = bi
 	return f
 }
@@ -93,8 +94,7 @@ func newEFrameAt(p design.Params, left, width float64) eFrame {
 // bowl, on the right, is at the height of that underside.  There it turns the
 // corner and goes up the outer edge of the bowl, which is the upper right
 // quarter of the outer super-ellipse of the o, cut at the underside of the bar:
-// the stroke is as thick there as in the o and the
-// inner edge of the right side is that of the o.  Over the top and down the
+// the stroke is ECurveExtra thicker there than in the o.  Over the top and down the
 // left side the contour is the outer edge of the o, with its thin part at the
 // top, its thickest part at the left and its overshoot; the left extreme lies
 // at EThickPos of the height, a little below the middle.  Through the lower
@@ -105,7 +105,8 @@ func newEFrameAt(p design.Params, left, width float64) eFrame {
 // ETerminalTip long.  From its upper corner the upper edge of the terminal runs
 // back, in one curve (eShape), to the lowest point of the inner edge, where it
 // is horizontal and the stroke is as thin as the bottom of the o, and continues
-// as the inner edge of the o, round the lower left quarter and up the left side
+// as the inner edge of the bowl, ECurveExtra inside that of the o, round the
+// lower left quarter and up the left side
 // to the underside of the bar.  The inner edge of the left stroke between the
 // underside and the upper edge of the bar is hidden in the bar.  The right side
 // below the bar is open: no ink lies to the right of the left stroke between the
