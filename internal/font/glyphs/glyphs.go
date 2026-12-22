@@ -429,7 +429,7 @@ func Set(p design.Params) []Glyph {
 func Outline(name string, p design.Params) (path outline.Path, advance float64, ok bool) {
 	for _, e := range table {
 		if e.name == name {
-			path, advance = e.draw(p)
+			path, advance = drawRemembered(e, p)
 			return path, advance, true
 		}
 	}

@@ -171,7 +171,7 @@ func aWithoutTail(p design.Params) outline.Path {
 	path.MoveTo(notch.X, notch.Y)
 	path.LineTo(right, notch.Y+aeCut)
 	path.LineTo(right, p.ShoulderStart-aOuterDrop)
-	aArcChain(p, aTerminal(p)).appendTo(&path)
+	aArcOf(p).appendTo(&path)
 	path.LineTo(stem.Left, bowl.NotchUpper)
 	aBowlOuter(bowl).appendTo(&path)
 	aBowlCounter(bowl).addContour(&path)

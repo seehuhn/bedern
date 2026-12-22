@@ -618,6 +618,17 @@ func a(p design.Params) (outline.Path, float64) {
 	return aOutline(p), design.AAdvance(p)
 }
 
+// aArcMemo holds the arcs of aArcOf by the parameters.
+var aArcMemo memo[design.Params, chain]
+
+// aArcOf returns the arc of a with its terminal, aArcChain(p, aTerminal(p)),
+// computed once for each set of parameters: the letters built on a share it,
+// and the search of the monospaced fonts asks for it again.  The chain is
+// shared and must not be changed.
+func aArcOf(p design.Params) chain {
+	return aArcMemo.get(p, func() chain { return aArcChain(p, aTerminal(p)) })
+}
+
 // aOutline draws the letter a.
 func aOutline(p design.Params) outline.Path {
 	stem := stemSpec{
@@ -637,7 +648,7 @@ func aOutline(p design.Params) outline.Path {
 
 	// The arc: the outer edge from the stem, the ball and the underside, down
 	// into the left-hand edge of the stem.
-	aArcChain(p, aTerminal(p)).appendTo(&path)
+	aArcOf(p).appendTo(&path)
 
 	// The stem, with the bowl in its left-hand edge.
 	path.LineTo(stem.Left, bowl.NotchUpper)
