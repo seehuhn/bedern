@@ -495,9 +495,10 @@ func boldSigns(p *Params, reg Params, r BoldFactors) {
 		&a.CedReach, &a.CedTail, &a.CedDepth, &a.OgoReach, &a.OgoDepth, &a.OgoTail)
 	// The dot below grows about its centre.
 	a.DotBelowGap = math.Round(reg.Acc.DotBelowGap - a.DotAboveScale*(p.DotDiameter-reg.DotDiameter)/2)
-	// The reach of the hook of the ogonek grows by the weight added to its
-	// thick side as well.
+	// The reaches of the hooks of the ogonek and the cedilla grow by the
+	// weight added to their thick sides as well.
 	add(a.OgoThick-reg.Acc.OgoThick, &a.OgoReach)
+	add(a.CedThick-reg.Acc.CedThick, &a.CedReach)
 	// The tilde, the mark and the sign alike, grows by its own factors; the
 	// sign keeps its width.
 	a.TildeWidth = math.Round(reg.Acc.TildeWidth * r.TildeWidth)
