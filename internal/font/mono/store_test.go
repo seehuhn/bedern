@@ -22,6 +22,7 @@ func TestStoreAgrees(t *testing.T) {
 	only := map[string]bool{"r": true, "R": true, "eacute": true, "plusminus": true}
 	dir := t.TempDir()
 	r := Default()
+	r.Fresh = true // the table of the store, not that of the package
 	// The first run finds the store empty and places every glyph anew.
 	fresh, searched, err := GlyphsStored(r, only, dir)
 	if err != nil {

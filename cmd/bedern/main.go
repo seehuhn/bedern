@@ -24,11 +24,13 @@
 // monoboldoblique, and writes only its file (with math, also
 // bedern-math-ranges.tex); the default is all, which builds everything.  With
 // -nokern the text fonts are built without the feature kern.  The glyphs of the
-// monospaced fonts are placed by a search which takes about a minute for each
-// font; with -store the command keeps the placed glyphs in the directory DIR
-// and reuses them as long as the program is unchanged, and without -store it
-// keeps nothing.  If a glyph of a monospaced font fails to build, the command
-// fails and names the glyph.
+// monospaced fonts are placed by a search, which takes the factors of the
+// table of fits of the program where the glyphs still draw as they did when
+// it was written; at its end the command names the glyphs whose fits the
+// table lacks.  With -store the command keeps the placed glyphs in the
+// directory DIR and reuses them as long as the program is unchanged, and
+// without -store it keeps nothing.  If a glyph of a monospaced font fails to
+// build, the command fails and names the glyph.
 //
 // The command tex writes the files with which TeX uses the fonts below the
 // directory DIR, in the layout of the TeX Directory Structure, and nothing
@@ -62,9 +64,7 @@
 // XeLaTeX, unless the option nomono is given; under pdfLaTeX the package also
 // makes the further characters print in the monospaced family and sets
 // \mathtt in the monospaced font; the macro file bedern.tex makes it the font
-// of \tt.  The placed glyphs of the monospaced fonts take about a
-// minute for each font; the option -store has the meaning which it has for
-// otf.
+// of \tt.  The option -store has the meaning which it has for otf.
 //
 // If the environment variable SOURCE_DATE_EPOCH holds a time in seconds since
 // 1970, the fonts carry that time instead of the time of the run, and the
@@ -308,7 +308,12 @@ func dispatch(args []string, stdout, stderr io.Writer) int {
 }
 
 func main() {
-	os.Exit(dispatch(os.Args[1:], os.Stdout, os.Stderr))
+	code := dispatch(os.Args[1:], os.Stdout, os.Stderr)
+	if names := mono.Missed(); len(names) > 0 {
+		fmt.Fprintf(os.Stderr, "bedern: the table of fits of the monospaced fonts lacks the fits of %s;\n"+
+			"go test ./internal/font/mono -run TestFitsTable -update writes it anew\n", strings.Join(names, " "))
+	}
+	os.Exit(code)
 }
 
 // runOTF writes the font files and the licence into dir, or with only other

@@ -58,6 +58,9 @@ type Rules struct {
 	// Draft keeps the drawn outline of a letter which fails only a
 	// structural check, in place of the placeholder.
 	Draft bool
+	// Fresh searches the factor of every fit, without the table of fits of
+	// the package (fitstable.go).
+	Fresh bool
 
 	// Signs holds the weights of the mathematical signs drawn from Bedern
 	// Math (mathGlyph): the cell spreads them less than the narrow

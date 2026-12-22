@@ -197,16 +197,17 @@ func (s *store) fail(err error) {
 	}
 }
 
-// The table of fits keeps, for the searches of the factor of a knob in
-// fitBy, the factor found, across programs: when the program changes, the
-// store of the placed glyphs no longer holds, but most glyphs draw as they
-// did.  An entry is keyed by the caller of fitBy, the glyph, the ink aimed
-// at, the parameters before the knob and the variables BEDERN_*, and holds
-// the factor with the hashes of the drawings before the knob (at the
-// factor 1) and at the factor.  A glyph whose two drawings hash as stored
-// takes the stored factor; any other is searched again.  A change which
-// alters only the drawings between these two could make a fresh search
-// choose another factor; -fresh and TestStoreAgrees show that.
+// A table of fits keeps, for the searches of the factor of a knob in fitBy,
+// the factor found, across programs: when the program changes, the store of
+// the placed glyphs no longer holds, but most glyphs draw as they did.  An
+// entry is keyed by the caller of fitBy, the glyph, the ink aimed at and the
+// parameters before the knob (fitsKey), and holds the factor with the hashes
+// of the drawings before the knob (at the factor 1) and at the factor.  A
+// glyph whose two drawings hash as stored takes the stored factor; any other
+// is searched again.  A change which alters only the drawings between these
+// two could make a fresh search choose another factor; Rules.Fresh,
+// TestStoreAgrees and TestFitsTable show that.  The package carries one table
+// (fitstable.go), and a store has one of its own.
 
 // fitStore is the table of fits while GlyphsStored runs, nil otherwise.
 var fitStore atomic.Pointer[fitTable]
@@ -214,7 +215,6 @@ var fitStore atomic.Pointer[fitTable]
 // A fitTable is the table of fits, by key.
 type fitTable struct {
 	path     string
-	env      string
 	mu       sync.Mutex
 	entries  map[string]fitEntry
 	added    bool
@@ -222,22 +222,15 @@ type fitTable struct {
 }
 
 type fitEntry struct {
+	Name, Tag    string // the glyph and the caller of fitBy
 	K            float64
 	Start, Final string // the hashes of the drawings at the factors 1 and K
 }
 
 // openFitTable returns the table of fits in dir.
 func openFitTable(dir string) (*fitTable, error) {
-	var env []string
-	for _, kv := range os.Environ() {
-		if strings.HasPrefix(kv, "BEDERN_") {
-			env = append(env, kv)
-		}
-	}
-	slices.Sort(env)
 	t := &fitTable{
 		path:     filepath.Join(dir, "fits.table"),
-		env:      fmt.Sprintf("%q", env),
 		entries:  map[string]fitEntry{},
 		searched: map[string]bool{},
 	}
@@ -253,13 +246,16 @@ func openFitTable(dir string) (*fitTable, error) {
 	return t, nil
 }
 
-// key returns the key of the search of fitBy for tag, the glyph name, the
-// ink and the parameters tb.
-func (t *fitTable) key(tag, name string, ink float64, tb design.Params) string {
+// fitsKey returns the key of the search of fitBy for tag, the glyph name,
+// the ink and the parameters tb.
+func fitsKey(tag, name string, ink float64, tb design.Params) string {
 	h := sha256.New()
-	fmt.Fprintf(h, "%s\n%s\n%v\n%v\n%s\n", tag, name, ink, tb, t.env)
-	return hex.EncodeToString(h.Sum(nil))
+	fmt.Fprintf(h, "%s\n%s\n%v\n%v\n", tag, name, ink, tb)
+	return hex.EncodeToString(h.Sum(nil)[:hashLen])
 }
+
+// hashLen is the number of bytes of the hashes of a table of fits.
+const hashLen = 16
 
 // drawingHash returns the hash of the drawing which draw makes of tb with
 // the knob at the factor k.
@@ -294,7 +290,7 @@ func drawingHash(tb design.Params, knob knob, k float64, draw func(q design.Para
 			put(sg.P3.Y)
 		}
 	}
-	return hex.EncodeToString(h.Sum(nil))
+	return hex.EncodeToString(h.Sum(nil)[:hashLen])
 }
 
 // valid returns the stored factor of the key and true, if the glyph draws
@@ -303,15 +299,21 @@ func (t *fitTable) valid(key string, tb design.Params, knob knob, draw func(q de
 	t.mu.Lock()
 	e, ok := t.entries[key]
 	t.mu.Unlock()
-	if !ok || drawingHash(tb, knob, 1, draw) != e.Start || drawingHash(tb, knob, e.K, draw) != e.Final {
+	if !ok || !e.holds(tb, knob, draw) {
 		return 0, false
 	}
 	return e.K, true
 }
 
+// holds says whether the glyph draws before the knob and at the factor of e
+// as it did.
+func (e fitEntry) holds(tb design.Params, knob knob, draw func(q design.Params) (outline.Path, error)) bool {
+	return drawingHash(tb, knob, 1, draw) == e.Start && drawingHash(tb, knob, e.K, draw) == e.Final
+}
+
 // record enters the factor k which the search found for the key.
-func (t *fitTable) record(key, name string, k float64, tb design.Params, knob knob, draw func(q design.Params) (outline.Path, error)) {
-	e := fitEntry{K: k, Start: drawingHash(tb, knob, 1, draw), Final: drawingHash(tb, knob, k, draw)}
+func (t *fitTable) record(key, tag, name string, k float64, tb design.Params, knob knob, draw func(q design.Params) (outline.Path, error)) {
+	e := fitEntry{Name: name, Tag: tag, K: k, Start: drawingHash(tb, knob, 1, draw), Final: drawingHash(tb, knob, k, draw)}
 	t.mu.Lock()
 	defer t.mu.Unlock()
 	t.entries[key] = e

@@ -833,9 +833,10 @@ const ABallStep = 2.0
 
 // fitBy is Fit for the glyph which draw draws from the parameters, with
 // the fit f if ok; check, if not nil, runs the structural checks on the
-// parameters of the fit.  The search of the factor of the knob takes, while
-// GlyphsStored runs, the factor of the table of fits where the glyph still
-// draws as it did (fitTable); tag tells the callers of fitBy apart there.
+// parameters of the fit.  The search of the factor of the knob takes the
+// factor of the table of fits of the package, unless r.Fresh, or else,
+// while GlyphsStored runs, of that of the store, where the glyph still draws
+// as it did (fitTable); tag tells the callers of fitBy apart there.
 func fitBy(tag, name string, f fit, ok bool, b design.Params, r Rules, draw func(q design.Params) (outline.Path, error), check func(q design.Params) error) Glyph {
 	p := b
 	if ok && f.tweak != nil {
@@ -845,20 +846,26 @@ func fitBy(tag, name string, f fit, ok bool, b design.Params, r Rules, draw func
 	out := Glyph{Glyph: glyphs.Glyph{Name: name}}
 	if ok && f.knob != nil {
 		out.Target = f.ink
-		t := fitStore.Load()
+		key := fitsKey(tag, name, f.ink, tb)
 		var (
-			key   string
 			bestK float64
 			found bool
 		)
-		if t != nil {
-			key = t.key(tag, name, f.ink, tb)
+		if !r.Fresh {
+			if e, has := fitsTable[key]; has && e.holds(tb, f.knob, draw) {
+				bestK, found = e.K, true
+			} else {
+				missed.Store(name, true)
+			}
+		}
+		t := fitStore.Load()
+		if !found && t != nil {
 			bestK, found = t.valid(key, tb, f.knob, draw)
 		}
 		if !found {
 			bestK = searchK(f, tb, draw)
 			if t != nil {
-				t.record(key, name, bestK, tb, f.knob, draw)
+				t.record(key, tag, name, bestK, tb, f.knob, draw)
 			}
 		}
 		f.knob(&p, tb, bestK)
