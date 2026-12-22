@@ -197,6 +197,12 @@ func doublesBack(t0, t3, d Point, a, b float64) bool {
 // none, the curve has those handles of the arc, is only tangent-continuous at
 // its ends, and ok is false.
 func hermite(p0, t0 Point, k0 float64, p3, t3 Point, k3 float64) (Cubic, bool) {
+	return hermiteWith(p0, t0, k0, p3, t3, k3, false)
+}
+
+// hermiteWith is hermite; if full is set, the scan for the roots looks at
+// every step, not only at those which hermiteSteps names.
+func hermiteWith(p0, t0 Point, k0 float64, p3, t3 Point, k3 float64, full bool) (Cubic, bool) {
 	d := sub(p3, p0)
 	l := norm(d)
 	mk := func(a, b float64) Cubic {
@@ -238,14 +244,14 @@ func hermite(p0, t0 Point, k0 float64, p3, t3 Point, k3 float64) (Cubic, bool) {
 	}
 	bOf := func(a float64) float64 { return (A - 1.5*k0*a*a) / c }
 	f := func(a float64) float64 { b := bOf(a); return 1.5*k3*b*b - B + a*c }
-	const n = 600
+	const n = hermiteGrid
 	hi := 2 * l
 	best, bestA, bestB := math.Inf(1), 0.0, 0.0
-	prevA, prevF := 0.0, f(0)
-	prevF2 := prevF
-	for i := 1; i <= n; i++ {
+	// visit is the step i of the scan of the grid of n steps across [0, hi]
+	// for the roots of f, with the values of f at the steps i-2, i-1 and i.
+	visit := func(i int, prevF2, prevF, fa float64) {
 		a := hi * float64(i) / n
-		fa := f(a)
+		prevA := hi * float64(i-1) / n
 		if (fa > 0) != (prevF > 0) || fa == 0 {
 			lo, up, flo := prevA, a, prevF
 			for j := 0; j < 80; j++ {
@@ -284,8 +290,28 @@ func hermite(p0, t0 Point, k0 float64, p3, t3 Point, k3 float64) (Cubic, bool) {
 				}
 			}
 		}
-		prevF2 = prevF
-		prevA, prevF = a, fa
+	}
+	steps, cut := hermiteSteps(k0, k3, A, B, c, hi)
+	if full || !cut {
+		prevF := f(0)
+		prevF2 := prevF
+		for i := 1; i <= n; i++ {
+			fa := f(hi * float64(i) / n)
+			visit(i, prevF2, prevF, fa)
+			prevF2, prevF = prevF, fa
+		}
+	} else {
+		// Only the steps near the places where f can change its sign or
+		// touch zero do anything; f is pure, so its values there are those
+		// of the full scan.
+		for _, i := range steps {
+			prevF := f(hi * float64(i-1) / n)
+			prevF2 := prevF
+			if i >= 2 {
+				prevF2 = f(hi * float64(i-2) / n)
+			}
+			visit(i, prevF2, prevF, f(hi*float64(i)/n))
+		}
 	}
 	// Newton's method on both equations, from the solution of the equations
 	// without the coupling term and from the handles of the arc, finds the

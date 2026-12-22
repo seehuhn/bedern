@@ -457,13 +457,7 @@ func onLattice(p, t Point, d, den float64) (Point, float64) {
 // up to a factor of 3 either way, and zero.  Nodes are visited in order, twice.
 func feasibleAuto(es []edgeData, s Stroke, closed bool) {
 	n := len(es)
-	ok := func(a, b edgeData) bool {
-		if _, ok := hermite(a.P, a.T, a.K, b.P, b.T, b.K); ok {
-			return true
-		}
-		_, ok := edgeCurves(a, b)
-		return ok
-	}
+	ok := edgeExists
 	both := func(k int) bool {
 		good := true
 		if j := k - 1; j >= 0 || closed {
@@ -760,6 +754,31 @@ func (r *Result) edgeChain(es []edgeData, closed bool) (Chain, error) {
 // mean of the curvatures at the ends, twice the first.  It reports
 // false if the edge is only tangent-continuous.
 func edgeCurves(a, b edgeData) ([]Cubic, bool) {
+	return edgeCurvesWith(a, b, nil, false)
+}
+
+// edgeExists says whether edgeCurves reports true for a and b.  It looks
+// for the one cubic first and stops at the first pair of curves which
+// serves.
+func edgeExists(a, b edgeData) bool {
+	c, ok := hermite(a.P, a.T, a.K, b.P, b.T, b.K)
+	if ok {
+		return true
+	}
+	_, ok = edgeCurvesWith(a, b, &hermiteOf{c, ok}, true)
+	return ok
+}
+
+// hermiteOf is a result of hermite.
+type hermiteOf struct {
+	c  Cubic
+	ok bool
+}
+
+// edgeCurvesWith is edgeCurves with the result h of hermite for a and b, if
+// it is not nil.  If first is set, it returns the first pair of curves which
+// serves, not the closest.
+func edgeCurvesWith(a, b edgeData, h *hermiteOf, first bool) ([]Cubic, bool) {
 	// An edge which leaves a stem on the lattice runs out of it with its
 	// handles on the lattice.
 	if a.Lat != 0 && b.Lat == 0 && math.Abs(a.K) < 1e-9 {
@@ -772,7 +791,13 @@ func edgeCurves(a, b edgeData) ([]Cubic, bool) {
 			return []Cubic{cs[1].Reversed(), cs[0].Reversed()}, true
 		}
 	}
-	c, ok := hermite(a.P, a.T, a.K, b.P, b.T, b.K)
+	var c Cubic
+	var ok bool
+	if h != nil {
+		c, ok = h.c, h.ok
+	} else {
+		c, ok = hermite(a.P, a.T, a.K, b.P, b.T, b.K)
+	}
 	if ok && shortHandle(c) >= minHandle {
 		return []Cubic{c}, true
 	}
@@ -796,9 +821,15 @@ func edgeCurves(a, b edgeData) ([]Cubic, bool) {
 		m, mt, mc := c.At(tm), c.Tangent(tm), c.Curvature(tm)
 		for _, mk := range []float64{mc, (a.K + b.K) / 2, a.K, b.K, 0.5 * mc, 1.5 * mc, 2 * mc} {
 			c1, ok1 := hermite(a.P, a.T, a.K, m, mt, mk)
-			c2, ok2 := hermite(m, mt, mk, b.P, b.T, b.K)
-			if !ok1 || !ok2 || math.Min(shortHandle(c1), shortHandle(c2)) < math.Min(minHandle, shortHandle(c)) {
+			if !ok1 {
 				continue
+			}
+			c2, ok2 := hermite(m, mt, mk, b.P, b.T, b.K)
+			if !ok2 || math.Min(shortHandle(c1), shortHandle(c2)) < math.Min(minHandle, shortHandle(c)) {
+				continue
+			}
+			if first {
+				return []Cubic{c1, c2}, true
 			}
 			if d := math.Max(deviation(c1, []Cubic{c}), deviation(c2, []Cubic{c})); d < best {
 				best, bestCs = d, []Cubic{c1, c2}
