@@ -27,7 +27,6 @@ func robustSets() map[string]Params {
 // sweep reports them by name without failing.
 var notRobust = map[string]string{
 	"micro": "short pieces and a spike where the right stem of μ turns into its exit, and where the bowl enters the stem, at the stems of 72 to 78",
-	"m":     "short pieces where the outer edge of an arch meets the shoulder before it below its vertical node, at the stem of 72",
 	"k":     "a dip of the curvature of the right edge of the leg above its lowest node and a wiggle of its left edge, at the stems of 72 and 76, and an inflection of the arm at the x-height 10 lower: the leg has no stem whose edge places its lowest node",
 	"z":     "a jump of the curvature of the inner edge of the top stroke at its crest, from the stem of 76: the edge between the start and the crest is drawn as two curves, the second with a handle of a few units, which the rounding turns",
 	"o":     "wiggles and short pieces next to the top and the bottom of the bowl, where the extremes of the edges fall a few units off the nodes, at the stem of 78",

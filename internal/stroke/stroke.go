@@ -1037,10 +1037,10 @@ func (r *Result) merge(ch Chain, cornerStart, cornerEnd bool) Chain {
 			// So may an extreme next to a straight piece, which the edge
 			// leaves without a turn: under a slant the extreme of the round
 			// lies a little inside the curve.
-			if a == 0 && cornerStart || a > 0 && ch[a-1].C.IsStraight() {
+			if a == 0 && cornerStart || a > 0 && (ch[a-1].C.IsStraight() || cornerBetween(ch[a-1], ch[a])) {
 				lo = MinPiece
 			}
-			if b == len(ch)-1 && cornerEnd || b < len(ch)-1 && ch[b+1].C.IsStraight() {
+			if b == len(ch)-1 && cornerEnd || b < len(ch)-1 && (ch[b+1].C.IsStraight() || cornerBetween(ch[b], ch[b+1])) {
 				hi = MinPiece
 			}
 			if innerExtreme(m, lo, hi) {
@@ -1069,6 +1069,17 @@ func (r *Result) merge(ch Chain, cornerStart, cornerEnd bool) Chain {
 	}
 	return ch
 }
+
+// cornerBetween reports whether the pieces a and b, which meet at the end of
+// a and the start of b, meet at a corner: their directions there differ by
+// more than cornerAngle.
+func cornerBetween(a, b Piece) bool {
+	return math.Abs(angleBetween(a.C.Tangent(1), b.C.Tangent(0))) > cornerAngle
+}
+
+// cornerAngle is the angle in degrees above which two edge pieces meet at a
+// corner, as in the check of the smoothness.
+const cornerAngle = 15.0
 
 // gridReach is the distance along the edge, in font units, within which a
 // smooth node moves to the point nearest to the grid of whole units.
