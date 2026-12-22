@@ -70,73 +70,86 @@ func BoldStyle() design.Style {
 // are moved to start their ink at the origin, with an advance equal to
 // their ink.
 func Glyphs(p design.Params) ([]Glyph, error) {
+	// The groups of glyphs are built side by side and joined in the order of
+	// the font.  The larger sizes of the delimiters change the glyphs of the
+	// first groups and are made when these are done.  An error or a panic is
+	// reported for the first group, in this order, which has one.
 	r := newRoman(p)
-	out := romanGlyphs(r)
-	out = append(out, derived(r)...)
-	out = append(out, greekCaps(r)...)
-	set := italicSetOf(p)
-	it, err := italicGlyphs(set)
-	if err != nil {
-		return nil, err
+	// The italic set is made once, by the first group which needs it.
+	set := func() italicSet { return italicSetOf(p) }
+	var (
+		gs     [16][]Glyph
+		errs   [16]error
+		dparts map[string][]Part
+		hc     map[string]construction
+	)
+	first := []func(){
+		func() { gs[0] = romanGlyphs(r) },
+		func() { gs[1] = derived(r) },
+		func() { gs[2] = greekCaps(r) },
+		func() { gs[3], errs[3] = italicGlyphs(set()) },
+		func() { gs[4], errs[4] = greekItalicGlyphs(set()) },
+		func() { gs[5], errs[5] = greekLower(set()) },
+		func() { gs[6], errs[6] = greekUpright(p) },
 	}
-	out = append(out, it...)
-	gi, err := greekItalicGlyphs(set)
-	if err != nil {
-		return nil, err
+	var firstPanics []any
+	rest := []func(){
+		func() {
+			firstPanics = sideBySide(first...)
+			for i := range first {
+				if firstPanics[i] != nil || errs[i] != nil {
+					return
+				}
+			}
+			var out []Glyph
+			for i := range first {
+				out = append(out, gs[i]...)
+			}
+			gs[7], errs[7] = sizeDelimiters(out, p)
+			gs[0] = out // sizeDelimiters has given these their sizes
+			for i := 1; i < len(first); i++ {
+				gs[i] = nil
+			}
+		},
+		func() { gs[8], errs[8] = operatorGlyphs(p) },
+		func() { gs[9], errs[9] = bigSetGlyphs(p) },
+		func() { gs[10] = dsGlyphs(p) },
+		func() { gs[11] = []Glyph{partialItalic(set())} },
+		func() { gs[12], errs[12] = scriptGlyphs(set()) },
+		func() { gs[13], errs[13] = tierTwoGlyphs(p) },
+		func() { gs[14], dparts, errs[14] = extraGlyphs(p, set()) },
+		func() { gs[15], hc, errs[15] = horizontalGlyphs(p) },
 	}
-	out = append(out, gi...)
-	lower, err := greekLower(set)
-	if err != nil {
-		return nil, err
+	restPanics := sideBySide(rest...)
+	for i := range first {
+		if firstPanics != nil && firstPanics[i] != nil {
+			panic(firstPanics[i])
+		}
+		if errs[i] != nil {
+			return nil, errs[i]
+		}
 	}
-	out = append(out, lower...)
-	up, err := greekUpright(p)
-	if err != nil {
-		return nil, err
+	if restPanics[0] != nil {
+		panic(restPanics[0])
 	}
-	out = append(out, up...)
-	sizes, err := sizeDelimiters(out, p)
-	if err != nil {
-		return nil, err
+	for i := 7; i <= 15; i++ {
+		if j := i - 7; j > 0 && restPanics[j] != nil {
+			panic(restPanics[j])
+		}
+		if errs[i] != nil {
+			return nil, errs[i]
+		}
 	}
-	out = append(out, sizes...)
-	ops, err := operatorGlyphs(p)
-	if err != nil {
-		return nil, err
+	var out []Glyph
+	for i := 0; i <= 14; i++ {
+		out = append(out, gs[i]...)
 	}
-	out = append(out, ops...)
-	sg, err := bigSetGlyphs(p)
-	if err != nil {
-		return nil, err
-	}
-	out = append(out, sg...)
-	out = append(out, dsGlyphs(p)...)
-	out = append(out, partialItalic(set))
-	scr, err := scriptGlyphs(set)
-	if err != nil {
-		return nil, err
-	}
-	out = append(out, scr...)
-	tt, err := tierTwoGlyphs(p)
-	if err != nil {
-		return nil, err
-	}
-	out = append(out, tt...)
-	dg, dparts, err := extraGlyphs(p, set)
-	if err != nil {
-		return nil, err
-	}
-	out = append(out, dg...)
 	for i := range out {
 		if ps, ok := dparts[out[i].Name]; ok {
 			out[i].Parts = ps
 		}
 	}
-	hg, hc, err := horizontalGlyphs(p)
-	if err != nil {
-		return nil, err
-	}
-	out = append(out, hg...)
+	out = append(out, gs[15]...)
 	for i := range out {
 		if c, ok := hc[out[i].Name]; ok {
 			out[i].Variants, out[i].Parts, out[i].Horizontal = c.Variants, c.Parts, true

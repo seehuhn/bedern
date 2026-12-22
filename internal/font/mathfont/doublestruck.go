@@ -548,25 +548,38 @@ func dsGlyphs(p design.Params) []Glyph {
 }
 
 func dsGlyphsOf(p design.Params) []Glyph {
-	var out []Glyph
-	for _, l := range dsLetters {
-		rp, radv, _ := glyphs.Outline(l.roman, p)
-		d := newDSFrameOf(p, rp, radv)
-		if w, ok := dsWiden[l.roman]; ok {
-			d.wide *= w
+	// The letters are drawn side by side.
+	out := make([]Glyph, len(dsLetters))
+	fs := make([]func(), len(dsLetters))
+	for i := range dsLetters {
+		fs[i] = func() { out[i] = dsGlyphOf(p, i) }
+	}
+	for _, r := range sideBySide(fs...) {
+		if r != nil {
+			panic(r)
 		}
-		path := l.draw(d)
-		x0, _, x1, _ := d.roman.BBox()
-		ux0, _, ux1, _ := path.BBox()
-		left := d.x(x0)
-		right := d.x(d.adv - x1)
-		// The shift is a whole number of units; the rounding of the
-		// outline is the rounding of the glyph.
-		shift := math.Ceil(left - ux0)
-		path = shifted(path, shift, 0)
-		out = append(out, Glyph{Name: l.name, Rune: l.r, Advance: math.Ceil(ux1 + shift + right), Path: path, Class: Ord, Like: l.roman})
 	}
 	return out
+}
+
+// dsGlyphOf draws the double-struck letter dsLetters[i], see dsGlyphsOf.
+func dsGlyphOf(p design.Params, i int) Glyph {
+	l := dsLetters[i]
+	rp, radv, _ := glyphs.Outline(l.roman, p)
+	d := newDSFrameOf(p, rp, radv)
+	if w, ok := dsWiden[l.roman]; ok {
+		d.wide *= w
+	}
+	path := l.draw(d)
+	x0, _, x1, _ := d.roman.BBox()
+	ux0, _, ux1, _ := path.BBox()
+	left := d.x(x0)
+	right := d.x(d.adv - x1)
+	// The shift is a whole number of units; the rounding of the
+	// outline is the rounding of the glyph.
+	shift := math.Ceil(left - ux0)
+	path = shifted(path, shift, 0)
+	return Glyph{Name: l.name, Rune: l.r, Advance: math.Ceil(ux1 + shift + right), Path: path, Class: Ord, Like: l.roman}
 }
 
 // settled returns the outline of a letter moved to the place which dsGlyphsOf

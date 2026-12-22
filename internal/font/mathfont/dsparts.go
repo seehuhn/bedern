@@ -6,6 +6,7 @@ package mathfont
 import (
 	"fmt"
 	"math"
+	"runtime"
 
 	"seehuhn.de/go/bedern/internal/font/glyphs"
 	"seehuhn.de/go/bedern/internal/outline"
@@ -375,29 +376,53 @@ func fairest(name string, n int, build func(i int) outline.Path) outline.Path {
 // fairestWith is fairest with the findings for which intended reports true,
 // on the rounded outline, left out as well.
 func fairestWith(name string, n int, build func(i int) outline.Path, intended func(outline.Path, fair.Finding) bool) outline.Path {
+	// The candidates are drawn and analysed side by side, a batch of one for
+	// each processor at a time, and taken in their order.
+	type candidate struct {
+		path outline.Path
+		ok   bool
+		k    int
+	}
 	var best outline.Path
 	bestN := -1
-	for i := range n {
-		path, ok := tryBuild(build, i)
-		if !ok {
-			continue
+	batch := runtime.GOMAXPROCS(0)
+	for lo := 0; lo < n; lo += batch {
+		cs := make([]candidate, min(batch, n-lo))
+		fs := make([]func(), len(cs))
+		for j := range cs {
+			fs[j] = func() {
+				path, ok := tryBuild(build, lo+j)
+				if !ok {
+					return
+				}
+				k := 0
+				rounded := path.Round()
+				for _, f := range fair.Analyse(name, rounded, fair.Default).Findings {
+					if f.Kind == fair.Inflection && math.Abs(math.Mod(f.Dir+360, 180)-90) < 1 {
+						continue
+					}
+					if intended != nil && intended(rounded, f) {
+						continue
+					}
+					k++
+				}
+				cs[j] = candidate{path, true, k}
+			}
 		}
-		k := 0
-		rounded := path.Round()
-		for _, f := range fair.Analyse(name, rounded, fair.Default).Findings {
-			if f.Kind == fair.Inflection && math.Abs(math.Mod(f.Dir+360, 180)-90) < 1 {
+		panics := sideBySide(fs...)
+		for j, c := range cs {
+			if panics[j] != nil {
+				panic(panics[j])
+			}
+			if !c.ok {
 				continue
 			}
-			if intended != nil && intended(rounded, f) {
-				continue
+			if bestN < 0 || c.k < bestN {
+				best, bestN = c.path, c.k
 			}
-			k++
-		}
-		if bestN < 0 || k < bestN {
-			best, bestN = path, k
-		}
-		if k == 0 {
-			break
+			if c.k == 0 {
+				return best
+			}
 		}
 	}
 	if bestN < 0 {
