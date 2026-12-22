@@ -1208,19 +1208,26 @@ func (tb placedBall) snapped() placedBall {
 // oneWay reports whether the curve turns one way only, by less than half a turn,
 // and its curvature has the sign sign where it is not almost straight.
 func oneWay(c cubic, sign float64) bool {
-	const n = 100
-	var turn float64
-	prev := c.tangent(0)
-	for i := 0; i <= n; i++ {
-		t := float64(i) / n
-		if k := c.curvature(t); k*sign < -1e-5 {
+	for i := 0; i <= oneWaySteps; i++ {
+		if k := c.curvature(float64(i) / oneWaySteps); k*sign < -1e-5 {
 			return false
 		}
-		if i > 0 {
-			q := c.tangent(t)
-			turn += math.Atan2(prev.X*q.Y-prev.Y*q.X, prev.X*q.X+prev.Y*q.Y)
-			prev = q
-		}
+	}
+	return turnsUnderHalf(c)
+}
+
+// oneWaySteps is the number of the steps at which oneWay looks at a curve.
+const oneWaySteps = 100
+
+// turnsUnderHalf reports whether the tangent of the curve turns by less than
+// half a turn, summed over the steps of oneWay.
+func turnsUnderHalf(c cubic) bool {
+	var turn float64
+	prev := c.tangent(0)
+	for i := 1; i <= oneWaySteps; i++ {
+		q := c.tangent(float64(i) / oneWaySteps)
+		turn += math.Atan2(prev.X*q.Y-prev.Y*q.X, prev.X*q.X+prev.Y*q.Y)
+		prev = q
 	}
 	return math.Abs(turn) < math.Pi
 }

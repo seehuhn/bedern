@@ -4,6 +4,7 @@
 package glyphs
 
 import (
+	"errors"
 	"fmt"
 	"math"
 	"sync"
@@ -412,6 +413,11 @@ func aStalkEdge(k float64, bend bool, edge func(k float64) (chain, error)) (chai
 	return nil, 0, false
 }
 
+var (
+	errBothWays = errors.New("glyphs: edge of a turns both ways")
+	errHump     = errors.New("glyphs: edge of a has a hump in its curvature")
+)
+
 // aEdge returns the edge from p0, leaving in the direction t0 with the
 // curvature k0, to p3, arriving in the direction t3 with the curvature k3, as
 // one curve which turns one way only.
@@ -420,16 +426,22 @@ func aEdge(p0, t0 outline.Point, k0 float64, p3, t3 outline.Point, k3 float64) (
 	if err != nil {
 		return nil, err
 	}
-	if !oneWay(c, math.Copysign(1, c.curvature(0.5))) {
-		return nil, fmt.Errorf("glyphs: edge of a turns both ways")
-	}
-	// The curvature stays between those of the ends: no hump.
+	// The curve turns one way (oneWay) and its curvature stays between those
+	// of the ends: no hump.  Both look at the curvature at the steps of
+	// oneWay; the sum of the turn, the dearest part, comes last.
+	sign := math.Copysign(1, c.curvature(0.5))
 	a, b := math.Abs(k0), math.Abs(k3)
-	for i := 0; i <= 100; i++ {
-		k := math.Abs(c.curvature(float64(i) / 100))
-		if k > math.Max(a, b)*1.02 || k < math.Min(a, b)*0.9 {
-			return nil, fmt.Errorf("glyphs: edge of a has a hump in its curvature")
+	for i := 0; i <= oneWaySteps; i++ {
+		k := c.curvature(float64(i) / oneWaySteps)
+		if k*sign < -1e-5 {
+			return nil, errBothWays
 		}
+		if k := math.Abs(k); k > math.Max(a, b)*1.02 || k < math.Min(a, b)*0.9 {
+			return nil, errHump
+		}
+	}
+	if !turnsUnderHalf(c) {
+		return nil, errBothWays
 	}
 	return splitAtExtrema(c), nil
 }
