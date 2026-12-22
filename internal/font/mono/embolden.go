@@ -861,29 +861,7 @@ func init() {
 // PocketLeast or more with the line between its ends, its mouth, and is
 // PocketMouth times as long as its mouth or longer.
 func pocket(s, out outline.Path, d float64) error {
-	var src [][]outline.Point
-	for _, c := range s {
-		src = append(src, c.Flatten())
-	}
-	near := func(p outline.Point) bool {
-		in := false
-		for _, poly := range src {
-			for i, a := range poly {
-				b := poly[(i+1)%len(poly)]
-				if (a.Y > p.Y) != (b.Y > p.Y) && p.X < a.X+(p.Y-a.Y)*(b.X-a.X)/(b.Y-a.Y) {
-					in = !in
-				}
-				if math.Min(a.X, b.X)-p.X > d || p.X-math.Max(a.X, b.X) > d ||
-					math.Min(a.Y, b.Y)-p.Y > d || p.Y-math.Max(a.Y, b.Y) > d {
-					continue
-				}
-				if segDist(p, a, b) < d-PocketSlack {
-					return true
-				}
-			}
-		}
-		return in
-	}
+	near := newPocketEdges(s, d).near
 	for _, c := range out {
 		pts := densePoints(c.Flatten(), PocketStep)
 		n := len(pts)
@@ -923,6 +901,95 @@ func pocket(s, out outline.Path, d float64) error {
 		}
 	}
 	return nil
+}
+
+// pocketEdges holds the edges of the flattened contours of an outline for
+// near: by the rows of height cell whose heights they span, and by the cells
+// of the grid of that side within d of which they come.
+type pocketEdges struct {
+	a, b    []outline.Point
+	d, cell float64
+	x0, y0  float64 // the lower left corner of the grid
+	nx, ny  int
+	rows    [][]int32
+	cells   [][]int32
+}
+
+// newPocketEdges returns the edges of the outline s for the move d.
+func newPocketEdges(s outline.Path, d float64) *pocketEdges {
+	e := &pocketEdges{d: d, cell: math.Max(d, pocketCell)}
+	x0, y0 := math.Inf(1), math.Inf(1)
+	x1, y1 := math.Inf(-1), math.Inf(-1)
+	for _, c := range s {
+		poly := c.Flatten()
+		for i, a := range poly {
+			b := poly[(i+1)%len(poly)]
+			e.a, e.b = append(e.a, a), append(e.b, b)
+			x0, x1 = math.Min(x0, math.Min(a.X, b.X)), math.Max(x1, math.Max(a.X, b.X))
+			y0, y1 = math.Min(y0, math.Min(a.Y, b.Y)), math.Max(y1, math.Max(a.Y, b.Y))
+		}
+	}
+	if len(e.a) == 0 {
+		return e
+	}
+	e.x0, e.y0 = x0-d-e.cell, y0-d-e.cell
+	e.nx = int((x1+d+e.cell-e.x0)/e.cell) + 1
+	e.ny = int((y1+d+e.cell-e.y0)/e.cell) + 1
+	e.rows = make([][]int32, e.ny)
+	e.cells = make([][]int32, e.nx*e.ny)
+	for k := range e.a {
+		a, b := e.a[k], e.b[k]
+		r0, r1 := e.row(math.Min(a.Y, b.Y)), e.row(math.Max(a.Y, b.Y))
+		for r := r0; r <= r1; r++ {
+			e.rows[r] = append(e.rows[r], int32(k))
+		}
+		c0, c1 := e.col(math.Min(a.X, b.X)-d), e.col(math.Max(a.X, b.X)+d)
+		r0, r1 = e.row(math.Min(a.Y, b.Y)-d), e.row(math.Max(a.Y, b.Y)+d)
+		for r := r0; r <= r1; r++ {
+			for c := c0; c <= c1; c++ {
+				e.cells[r*e.nx+c] = append(e.cells[r*e.nx+c], int32(k))
+			}
+		}
+	}
+	return e
+}
+
+// pocketCell is the least side of the cells of pocketEdges.
+const pocketCell = 8.0
+
+func (e *pocketEdges) row(y float64) int {
+	return min(max(int(math.Floor((y-e.y0)/e.cell)), 0), e.ny-1)
+}
+
+func (e *pocketEdges) col(x float64) int {
+	return min(max(int(math.Floor((x-e.x0)/e.cell)), 0), e.nx-1)
+}
+
+// near says whether the point p lies inside the contours or nearer an edge
+// than d less PocketSlack.  Only the edges which span the height of p can
+// cross the ray from p to the right, and only those which come within d of
+// the cell of p can lie nearer it than d.
+func (e *pocketEdges) near(p outline.Point) bool {
+	if len(e.a) == 0 {
+		return false
+	}
+	if c, r := int(math.Floor((p.X-e.x0)/e.cell)), int(math.Floor((p.Y-e.y0)/e.cell)); c >= 0 && c < e.nx && r >= 0 && r < e.ny {
+		for _, k := range e.cells[r*e.nx+c] {
+			if segDist(p, e.a[k], e.b[k]) < e.d-PocketSlack {
+				return true
+			}
+		}
+	}
+	in := false
+	if r := int(math.Floor((p.Y - e.y0) / e.cell)); r >= 0 && r < e.ny {
+		for _, k := range e.rows[r] {
+			a, b := e.a[k], e.b[k]
+			if (a.Y > p.Y) != (b.Y > p.Y) && p.X < a.X+(p.Y-a.Y)*(b.X-a.X)/(b.Y-a.Y) {
+				in = !in
+			}
+		}
+	}
+	return in
 }
 
 // PocketSlack is how much nearer the moved outline than the move its edges
