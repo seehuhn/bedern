@@ -97,7 +97,7 @@ func eszettOutline(p design.Params, f eszettFrame) outline.Path {
 	uo := newSuperShape(f.stem, w-ov, f.upperRight, f.top, p.SupernessOuter)
 	ui := newSuperShape(sr, w+g/2, f.upperRight-f.upperBowl, f.top-f.thin, p.SupernessInner)
 	lower := lowerLeftBall(f.name, f.ball, lo.cubic(2, true), li.cubic(1, false), f.ballLeft,
-		figStroke{Rise: true, Before: li.cubic(0, false)})
+		figStroke{Rise: true, Whole: true, Before: li.cubic(0, false)})
 	// The notch on the right, where the outer edges cross.
 	loR, uoR := lo.cubic(0, true), uo.cubic(3, true)
 	ta, tb := crossAt(f.name, loR, uoR)

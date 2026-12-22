@@ -226,7 +226,7 @@ func roundTerminalTry(name string, b ballPart, outer, inner cubic, right float64
 	case how.Tip:
 		in, err = stalkToTip(name, inner, tb)
 	case how.Rise:
-		in, err = stalkRising(name, how.Before, tb, how.Split)
+		in, err = stalkRising(name, how.Before, tb, how.Split, how.Whole)
 	default:
 		in, err = stalkInner(name, inner, tb)
 		if err != nil {
@@ -269,7 +269,10 @@ func roundTerminalTry(name string, b ballPart, outer, inner cubic, right float64
 type figStroke struct {
 	Arch, Hook, Tip, Rise bool
 	// Split lets the spiral of Rise be cut where one curve does not follow it.
-	Split  bool
+	Split bool
+	// Whole starts the spiral of Rise at the start of Before, where it has
+	// the power 1 or more.
+	Whole  bool
 	Fall   float64
 	Before cubic
 }
@@ -470,10 +473,11 @@ func stalkToTip(name string, inner cubic, tb placedBall) (chain, error) {
 // round there with its direction and its curvature and arrives at the tip in
 // the direction of the inner edge of the part, its curvature rising with the
 // power M of the length run.  The cut is the start of inner if the spiral from
-// there has M at least 1; otherwise it is the point of before nearest to its
-// end where M is 1, so that the curvature rises evenly, found by bisection to
+// there has M at least 1; with whole, the start of before if the spiral from
+// there has M at least 1; otherwise the point of before nearest to its end
+// where M is 1, so that the curvature rises evenly, found by bisection to
 // riseTolerance.
-func stalkRising(name string, before cubic, tb placedBall, split bool) (chain, error) {
+func stalkRising(name string, before cubic, tb placedBall, split, whole bool) (chain, error) {
 	tip := tipEnd(tb)
 	spiral := func(u float64) (windSpiral, bool) {
 		t := before.tangent(u)
@@ -481,7 +485,9 @@ func stalkRising(name string, before cubic, tb placedBall, split bool) (chain, e
 		return w, err == nil
 	}
 	u := 1.0
-	if w, ok := spiral(1); !ok || w.M < 1 {
+	if w, ok := spiral(0); whole && ok && w.M >= 1 && w.M <= wholeMaxPower {
+		u = 0
+	} else if w, ok := spiral(1); !ok || w.M < 1 {
 		hi, lo := 1.0, math.NaN()
 		for v := 1 - riseStep; v > 0; v -= riseStep {
 			if w, ok := spiral(v); ok && w.M >= 1 {
@@ -514,13 +520,20 @@ func stalkRising(name string, before cubic, tb placedBall, split bool) (chain, e
 	}
 	in[len(in)-1].P3 = tip.At
 	var c chain
-	if u < 1 {
+	if u == 0 {
+		c = chain{}
+	} else if u < 1 {
 		c = chain{curveSeg(before.sub(0, u))}
 	} else {
 		c = chain{curveSeg(before)}
 	}
 	return join(c, in), nil
 }
+
+// wholeMaxPower is the greatest power M at which Whole starts the spiral at
+// the start of Before: beyond it the spiral differs too much from the one cut
+// at M = 1.
+const wholeMaxPower = 1.35
 
 // riseStep is the step of the parameter of the round by which stalkRising
 // scans for the cut, and riseTolerance the length of the interval of the
