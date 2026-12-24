@@ -12,10 +12,10 @@
 //
 // The command otf writes the font files Bedern-Regular.otf, Bedern-Bold.otf,
 // Bedern-BoldItalic.otf, Bedern-Italic.otf, BedernMath-Regular.otf and
-// BedernMath-Bold.otf, the fonts of the regular for the optical sizes
-// Bedern5-Regular.otf, Bedern6-Regular.otf, Bedern7-Regular.otf,
-// Bedern8-Regular.otf, Bedern9-Regular.otf, Bedern12-Regular.otf and
-// Bedern17-Regular.otf (Bedern-Regular.otf is the font for 10 pt, and each
+// BedernMath-Bold.otf, the fonts of the regular and of the bold for the
+// optical sizes 5, 6, 7, 8, 9, 12 and 17 pt, Bedern5-Regular.otf to
+// Bedern17-Regular.otf and Bedern5-Bold.otf to Bedern17-Bold.otf
+// (Bedern-Regular.otf and Bedern-Bold.otf are the fonts for 10 pt, and each
 // font of a size has the range of the sizes for which it is meant in its OS/2
 // table), the monospaced fonts BedernMono-Regular.otf,
 // BedernMono-Bold.otf, BedernMono-Oblique.otf and BedernMono-BoldOblique.otf,
@@ -26,8 +26,9 @@
 // \setmathfont and the command \setBedernMath, which loads the font with that
 // list.  With -font the command builds only the font NAME, which is regular,
 // bold, italic, bolditalic, math, mathbold, mono, monobold, monooblique,
-// monoboldoblique, regular5, regular6, regular7, regular8, regular9, regular12
-// or regular17, and writes only its file (with math, also
+// monoboldoblique, regular5, regular6, regular7, regular8, regular9,
+// regular12, regular17, bold5, bold6, bold7, bold8, bold9, bold12 or bold17,
+// and writes only its file (with math, also
 // bedern-math-ranges.tex); the default is all, which builds everything.  With
 // -nokern the text fonts are built without the feature kern.  The glyphs of the
 // monospaced fonts are placed by a search, which takes the factors of the
@@ -41,12 +42,13 @@
 // The command tex writes the files with which TeX uses the fonts below the
 // directory DIR, in the layout of the TeX Directory Structure, and nothing
 // outside it: the fonts in the PFB format and as OpenType fonts, with those of
-// the regular for the optical sizes (Bedern5-Regular and so on, as the command
-// otf writes them), the metric files of the encodings T1 and TS1, each also of
-// the fonts for the sizes (bedern5-regular-t1 and so on), the encoding files,
-// the map file, the font definition files, which declare the shapes n, sl and
-// it (in the series m and b) and, for the shapes n and sl of the series m, name
-// the font of each optical size for its range of sizes, the package bedern for
+// the regular and the bold for the optical sizes (Bedern5-Regular,
+// Bedern5-Bold and so on, as the command otf writes them), the metric files of
+// the encodings T1 and TS1, each also of the fonts for the sizes
+// (bedern5-regular-t1, bedern5-bold-t1 and so on), the encoding files, the map
+// file, the font definition files, which declare the shapes n, sl and it (in
+// the series m and b) and, for the shapes n and sl of both series, name the
+// font of each optical size for its range of sizes, the package bedern for
 // LaTeX, the macro file bedern.tex for plain TeX, the mappings of the glyphs to
 // Unicode and the licence; for the
 // monospaced fonts the four OpenType files and PFB files, the metric files of
@@ -140,25 +142,37 @@ var fonts = []fontSpec{
 	{"bolditalic", assembly.BoldFile, assembly.BoldKerning, assembly.BoldStyle, "b", assembly.Bold},
 }
 
-// A sizeSpec is a font of the regular for one optical size: the name for the
-// option -font, the design size in points and the range of the sizes in points
-// for which the font is meant, from lower up to, but excluding, upper (zero
-// for no limit).
+// A sizeSpec is a font of the regular or, if bold is set, of the bold for one
+// optical size: the name for the option -font, the design size in points and
+// the range of the sizes in points for which the font is meant, from lower up
+// to, but excluding, upper (zero for no limit).
 type sizeSpec struct {
 	name         string
 	size         float64
 	lower, upper float64
+	bold         bool
 }
 
 // file returns the name of the file of the font.
-func (s sizeSpec) file() string { return fmt.Sprintf("Bedern%g-Regular.otf", s.size) }
+func (s sizeSpec) file() string { return s.style().PostScript + ".otf" }
 
 // style returns the style of the font.
 func (s sizeSpec) style() design.Style {
 	st := design.RegularStyle()
+	if s.bold {
+		st = design.BoldStyle()
+	}
 	st.Family = fmt.Sprintf("Bedern %g", s.size)
-	st.PostScript = fmt.Sprintf("Bedern%g-Regular", s.size)
+	st.PostScript = fmt.Sprintf("Bedern%g-%s", s.size, st.Subfamily)
 	return st
+}
+
+// series returns the series of the font in LaTeX.
+func (s sizeSpec) series() string {
+	if s.bold {
+		return "b"
+	}
+	return "m"
 }
 
 // opticalSize returns the range of the sizes of the font as the OS/2 table
@@ -177,19 +191,30 @@ func (s sizeSpec) texRange() *tex.SizeRange {
 	return &tex.SizeRange{Lower: s.lower, Upper: s.upper}
 }
 
-// regularSize is the regular itself, the font for the size between those of
-// sizeFonts.  Its file is that of fonts[0].
-var regularSize = sizeSpec{"regular", 10, 9.5, 11}
+// textSizes holds, by the names of their fonts, the regular and the bold
+// themselves, the fonts for the size between those of sizeFonts.
+var textSizes = map[string]sizeSpec{
+	"regular": {"regular", 10, 9.5, 11, false},
+	"bold":    {"bold", 10, 9.5, 11, true},
+}
 
-// sizeFonts lists the fonts of the regular for the optical sizes.
+// sizeFonts lists the fonts of the regular and of the bold for the optical
+// sizes.
 var sizeFonts = []sizeSpec{
-	{"regular5", 5, 0, 5.5},
-	{"regular6", 6, 5.5, 6.5},
-	{"regular7", 7, 6.5, 7.5},
-	{"regular8", 8, 7.5, 8.5},
-	{"regular9", 9, 8.5, 9.5},
-	{"regular12", 12, 11, 14.5},
-	{"regular17", 17, 14.5, 0},
+	{"regular5", 5, 0, 5.5, false},
+	{"regular6", 6, 5.5, 6.5, false},
+	{"regular7", 7, 6.5, 7.5, false},
+	{"regular8", 8, 7.5, 8.5, false},
+	{"regular9", 9, 8.5, 9.5, false},
+	{"regular12", 12, 11, 14.5, false},
+	{"regular17", 17, 14.5, 0, false},
+	{"bold5", 5, 0, 5.5, true},
+	{"bold6", 6, 5.5, 6.5, true},
+	{"bold7", 7, 6.5, 7.5, true},
+	{"bold8", 8, 7.5, 8.5, true},
+	{"bold9", 9, 8.5, 9.5, true},
+	{"bold12", 12, 11, 14.5, true},
+	{"bold17", 17, 14.5, 0, true},
 }
 
 // A monoSpec is one monospaced font: the name of its file, its rules and the
@@ -622,9 +647,8 @@ func runOne(dir, only string, noKern bool, store string, now time.Time, dated bo
 	return fmt.Errorf("no font %q", only)
 }
 
-// renderSizes builds the fonts of the regular for the optical sizes of the
-// specs from one family of masters, side by side, and returns their files by
-// name.  If noKern is set, the fonts have no kerning.
+// renderSizes builds the fonts for the optical sizes of the specs, side by
+// side, and returns their files by name.  If noKern is set, the fonts have no kerning.
 func renderSizes(specs []sizeSpec, noKern bool, now time.Time, dated bool) (map[string][]byte, error) {
 	out, err := renderSizeFonts(specs, noKern, now, dated, false)
 	if err != nil {
@@ -643,19 +667,35 @@ type renderedSize struct {
 	*rendered
 }
 
-// renderSizeFonts builds the fonts of the regular for the optical sizes of the
-// specs from one family of masters, side by side, with the PFB files if
-// withPFB is set.
+// renderSizeFonts builds the fonts for the optical sizes of the specs, side by
+// side, with the PFB files if withPFB is set: those of the regular from one
+// family of masters and those of the bold from another.
 func renderSizeFonts(specs []sizeSpec, noKern bool, now time.Time, dated, withPFB bool) ([]*renderedSize, error) {
-	fam := opsz.NewFamily(design.Regular(), opsz.RegularRules())
 	out := make([]*renderedSize, len(specs))
 	errs := make([]error, len(specs))
 	var wg sync.WaitGroup
-	for i, sz := range specs {
+	for _, bold := range []bool{false, true} {
 		wg.Add(1)
 		go func() {
 			defer wg.Done()
-			out[i], errs[i] = renderSize(fam, sz, noKern, now, dated, withPFB)
+			var (
+				fam  *opsz.Family
+				each sync.WaitGroup
+			)
+			for i, sz := range specs {
+				if sz.bold != bold {
+					continue
+				}
+				if fam == nil {
+					fam = sizeFamily(bold)
+				}
+				each.Add(1)
+				go func() {
+					defer each.Done()
+					out[i], errs[i] = renderSize(fam, sz, noKern, now, dated, withPFB)
+				}()
+			}
+			each.Wait()
 		}()
 	}
 	wg.Wait()
@@ -665,6 +705,15 @@ func renderSizeFonts(specs []sizeSpec, noKern bool, now time.Time, dated, withPF
 		}
 	}
 	return out, nil
+}
+
+// sizeFamily returns the family of the masters of the regular or, if bold is
+// set, of the bold.
+func sizeFamily(bold bool) *opsz.Family {
+	if bold {
+		return opsz.NewFamily(design.Bold(), opsz.BoldRules())
+	}
+	return opsz.NewFamily(design.Regular(), opsz.RegularRules())
 }
 
 // renderSize builds the font of the optical size sz from the family of
@@ -766,7 +815,8 @@ func writeFiles(dir string, files map[string][]byte) error {
 // italic also carries the italic Greek capitals of Bedern Math of its weight
 // (tex.MathItalicCapitals), which its metric file of tex.OT1Italic encodes.
 // The fonts of the optical sizes, if there are any, are further fonts of the
-// regular, each with the range of its sizes, as is the regular itself.
+// regular and of the bold, each with the range of its sizes, as are the regular
+// and the bold themselves if fonts of their weight are among them.
 func texFiles(out []*rendered, sizes []*renderedSize, math *renderedMath, monos []*renderedMono, now time.Time) (map[string][]byte, []tex.Report, error) {
 	var (
 		tf     []*tex.Font
@@ -793,8 +843,8 @@ func texFiles(out []*rendered, sizes []*renderedSize, math *renderedMath, monos 
 				}
 			}
 		}
-		if f.name == "regular" && len(sizes) > 0 {
-			t.Sizes = regularSize.texRange()
+		if sz, ok := textSizes[f.name]; ok && slices.ContainsFunc(sizes, func(s *renderedSize) bool { return s.spec.bold == sz.bold }) {
+			t.Sizes = sz.texRange()
 		}
 		tf = append(tf, t)
 		params = append(params, out[i].params)
@@ -802,7 +852,7 @@ func texFiles(out []*rendered, sizes []*renderedSize, math *renderedMath, monos 
 	}
 	for _, sz := range sizes {
 		tf = append(tf, &tex.Font{
-			Style: sz.spec.style(), Series: "m", Glyphs: sz.tex,
+			Style: sz.spec.style(), Series: sz.spec.series(), Glyphs: sz.tex,
 			Sizes: sz.spec.texRange(), Variant: true,
 		})
 		params = append(params, sz.params)

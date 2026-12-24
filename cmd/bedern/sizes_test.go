@@ -25,6 +25,15 @@ func TestSizeFonts(t *testing.T) {
 			t.Errorf("-font %s is not accepted", sz.name)
 		}
 	}
+	for _, sz := range sizeFonts {
+		if !sz.bold || sz.size != 7 {
+			continue
+		}
+		st := sz.style()
+		if sz.file() != "Bedern7-Bold.otf" || st.Family != "Bedern 7" || st.Subfamily != "Bold" || st.PostScript != "Bedern7-Bold" || !st.Bold || sz.series() != "b" {
+			t.Errorf("bold 7: %s, %+v, series %s", sz.file(), st, sz.series())
+		}
+	}
 
 	if testing.Short() {
 		t.Skip("builds the masters")

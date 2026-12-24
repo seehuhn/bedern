@@ -224,12 +224,16 @@ func standInMonos(out []*rendered, now time.Time) ([]*renderedMono, error) {
 }
 
 // standInSizes returns the fonts of the optical sizes for the routine tier,
-// which does not build the masters: the regular in each of them, without its
-// OpenType file.
+// which does not build the masters: the regular or the bold in each of them,
+// without its OpenType file.
 func standInSizes(out []*rendered) []*renderedSize {
 	var sizes []*renderedSize
 	for _, sz := range sizeFonts {
-		sizes = append(sizes, &renderedSize{sz, out[0]})
+		r := out[0]
+		if sz.bold {
+			r = out[1]
+		}
+		sizes = append(sizes, &renderedSize{sz, r})
 	}
 	return sizes
 }
@@ -649,8 +653,8 @@ func readTables(t *testing.T, file string, data []byte) map[string][]byte {
 }
 
 // TestSizeFiles checks the font definition file and the map file of the tree
-// for the optical sizes: the shape n of the regular names each font for its
-// range of sizes, the bold stays as it is, and the map file has a line for
+// for the optical sizes: the shape n of the regular and the shape sl of the
+// bold name each font for its range of sizes, and the map file has a line for
 // each font of a size.
 func TestSizeFiles(t *testing.T) {
 	t.Parallel()
@@ -660,7 +664,8 @@ func TestSizeFiles(t *testing.T) {
 	if !strings.Contains(fd, want) {
 		t.Errorf("t1bedern.fd lacks %s", want)
 	}
-	if want := `\DeclareFontShape{T1}{bedern}{b}{n}{<-> bedern-bold-t1}{}` + "\n"; !strings.Contains(fd, want) {
+	want = `\DeclareFontShape{T1}{bedern}{b}{sl}{<-5.5> bedern5-bold-sl-t1 <5.5-6.5> bedern6-bold-sl-t1 <6.5-7.5> bedern7-bold-sl-t1 <7.5-8.5> bedern8-bold-sl-t1 <8.5-9.5> bedern9-bold-sl-t1 <9.5-11> bedern-bold-sl-t1 <11-14.5> bedern12-bold-sl-t1 <14.5-> bedern17-bold-sl-t1}{}` + "\n"
+	if !strings.Contains(fd, want) {
 		t.Errorf("t1bedern.fd lacks %s", want)
 	}
 	m := string(r.tree[tex.DirMap+"/"+tex.MapFile])
@@ -952,6 +957,19 @@ func compile(t *testing.T, dir, tree, engine, name, src string) (out, log []byte
 // 21 in T1 and 23 in TS1, where PLtoTF's method without fixed lines needs 17 and 19.5.
 const limitHeight = 23
 
+// heightLimit returns the largest change which the reduction of the heights
+// may make in the metric file named tfm, in units: limitHeight, and in a font
+// for a size below 10 pt the change which limitHeight units make on the page at
+// 10 pt.
+func heightLimit(tfm string) float64 {
+	for _, sz := range sizeFonts {
+		if strings.HasPrefix(tfm, strings.ToLower(sz.style().PostScript)+"-") {
+			return limitHeight * max(1, 10/sz.size)
+		}
+	}
+	return limitHeight
+}
+
 // beginsLigature reports whether c is the first character of a ligature of
 // the metric file, the one which TeX kerns before the ligature forms (see
 // TestKernBeforeLigature).
@@ -972,7 +990,7 @@ func beginsLigature(file *tfm.File, c int) bool {
 // depth of the descenders, the interword space is the advance of the space,
 // the face byte names the weight and the slope,
 // and the reduction of the heights and depths to the sizes of the format
-// changes no value by more than a fortieth of the em.
+// changes no value by more than heightLimit allows.
 func TestMetricFiles(t *testing.T) {
 	t.Parallel()
 	r := ran(t)
@@ -986,7 +1004,7 @@ func TestMetricFiles(t *testing.T) {
 			if red.After > limit {
 				t.Errorf("%s: %d values of the %s, want at most %d", rep.TFM, red.After, red.Table, limit)
 			}
-			if red.Change > limitHeight {
+			if red.Change > heightLimit(rep.TFM) {
 				t.Errorf("%s: the reduction changes a %s by %g units", rep.TFM, red.Table, red.Change)
 			}
 		}
