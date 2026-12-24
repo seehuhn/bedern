@@ -12,7 +12,12 @@
 //
 // The command otf writes the font files Bedern-Regular.otf, Bedern-Bold.otf,
 // Bedern-BoldItalic.otf, Bedern-Italic.otf, BedernMath-Regular.otf and
-// BedernMath-Bold.otf, the monospaced fonts BedernMono-Regular.otf,
+// BedernMath-Bold.otf, the fonts of the regular for the optical sizes
+// Bedern5-Regular.otf, Bedern6-Regular.otf, Bedern7-Regular.otf,
+// Bedern8-Regular.otf, Bedern9-Regular.otf, Bedern12-Regular.otf and
+// Bedern17-Regular.otf (Bedern-Regular.otf is the font for 10 pt, and each
+// font of a size has the range of the sizes for which it is meant in its OS/2
+// table), the monospaced fonts BedernMono-Regular.otf,
 // BedernMono-Bold.otf, BedernMono-Oblique.otf and BedernMono-BoldOblique.otf,
 // the file bedern-math-ranges.tex and the licence OFL.txt into the directory
 // DIR.  BedernMath-Regular.otf is the mathematics font for
@@ -20,8 +25,9 @@
 // defines the list of the code points of the regular for the option range of
 // \setmathfont and the command \setBedernMath, which loads the font with that
 // list.  With -font the command builds only the font NAME, which is regular,
-// bold, italic, bolditalic, math, mathbold, mono, monobold, monooblique or
-// monoboldoblique, and writes only its file (with math, also
+// bold, italic, bolditalic, math, mathbold, mono, monobold, monooblique,
+// monoboldoblique, regular5, regular6, regular7, regular8, regular9, regular12
+// or regular17, and writes only its file (with math, also
 // bedern-math-ranges.tex); the default is all, which builds everything.  With
 // -nokern the text fonts are built without the feature kern.  The glyphs of the
 // monospaced fonts are placed by a search, which takes the factors of the
@@ -84,6 +90,7 @@ import (
 	"fmt"
 	"io"
 	"maps"
+	"math"
 	"os"
 	"path/filepath"
 	"slices"
@@ -99,8 +106,10 @@ import (
 	"seehuhn.de/go/bedern/internal/font/mathfont"
 	"seehuhn.de/go/bedern/internal/font/mono"
 	"seehuhn.de/go/bedern/internal/kern"
+	"seehuhn.de/go/bedern/internal/opsz"
 	"seehuhn.de/go/bedern/internal/tex"
 	"seehuhn.de/go/sfnt"
+	"seehuhn.de/go/sfnt/os2"
 )
 
 // A fontSpec is one font of the family: the name of its file, its parameters,
@@ -125,6 +134,48 @@ var fonts = []fontSpec{
 	{"bold", "Bedern-Bold.otf", design.Bold, design.BoldStyle, "b", nil},
 	{"italic", assembly.File, assembly.Kerning, design.ItalicStyle, "m", assembly.Default},
 	{"bolditalic", assembly.BoldFile, assembly.BoldKerning, assembly.BoldStyle, "b", assembly.Bold},
+}
+
+// A sizeSpec is a font of the regular for one optical size: the name for the
+// option -font, the design size in points and the range of the sizes in points
+// for which the font is meant, from lower up to, but excluding, upper (zero
+// for no limit).
+type sizeSpec struct {
+	name         string
+	size         float64
+	lower, upper float64
+}
+
+// file returns the name of the file of the font.
+func (s sizeSpec) file() string { return fmt.Sprintf("Bedern%g-Regular.otf", s.size) }
+
+// style returns the style of the font.
+func (s sizeSpec) style() design.Style {
+	st := design.RegularStyle()
+	st.Family = fmt.Sprintf("Bedern %g", s.size)
+	st.PostScript = fmt.Sprintf("Bedern%g-Regular", s.size)
+	return st
+}
+
+// opticalSize returns the range of the sizes of the font as the OS/2 table
+// holds it, in twentieths of a point.
+func (s sizeSpec) opticalSize() os2.OpticalSize {
+	o := os2.OpticalSize{Lower: uint16(math.Round(s.lower * 20)), Upper: 0xFFFF}
+	if s.upper > 0 {
+		o.Upper = uint16(math.Round(s.upper * 20))
+	}
+	return o
+}
+
+// sizeFonts lists the fonts of the regular for the optical sizes.
+var sizeFonts = []sizeSpec{
+	{"regular5", 5, 0, 5.5},
+	{"regular6", 6, 5.5, 6.5},
+	{"regular7", 7, 6.5, 7.5},
+	{"regular8", 8, 7.5, 8.5},
+	{"regular9", 9, 8.5, 9.5},
+	{"regular12", 12, 11, 14.5},
+	{"regular17", 17, 14.5, 0},
 }
 
 // A monoSpec is one monospaced font: the name of its file, its rules and the
@@ -199,15 +250,22 @@ func storeFlag(fs *flag.FlagSet) *string {
 	return fs.String("store", "", "keep the placed glyphs of the monospaced fonts in `DIR` and reuse them while the program is unchanged")
 }
 
+// knownFont reports whether name is a value of the option -font of the
+// command otf.
+func knownFont(name string) bool {
+	return name == "all" || name == "math" || name == "mathbold" ||
+		slices.ContainsFunc(fonts, func(f fontSpec) bool { return f.name == name }) ||
+		slices.ContainsFunc(monoFonts, func(f monoSpec) bool { return f.name == name }) ||
+		slices.ContainsFunc(sizeFonts, func(f sizeSpec) bool { return f.name == name })
+}
+
 // setupOTF declares the options of the command otf.
 func setupOTF(fs *flag.FlagSet) func([]string) error {
-	only := fs.String("font", "all", "build only the font `NAME`: regular, bold, italic, bolditalic, math, mathbold, mono, monobold, monooblique or monoboldoblique; all builds every font")
+	only := fs.String("font", "all", "build only the font `NAME`: regular, bold, italic, bolditalic, math, mathbold, mono, monobold, monooblique, monoboldoblique, regular5, regular6, regular7, regular8, regular9, regular12 or regular17; all builds every font")
 	nokern := fs.Bool("nokern", false, "build the text fonts without the feature kern")
 	store := storeFlag(fs)
 	return func(args []string) error {
-		if *only != "all" && *only != "math" && *only != "mathbold" &&
-			!slices.ContainsFunc(fonts, func(f fontSpec) bool { return f.name == *only }) &&
-			!slices.ContainsFunc(monoFonts, func(f monoSpec) bool { return f.name == *only }) {
+		if !knownFont(*only) {
 			fmt.Fprintf(fs.Output(), "bedern: unknown font %q\n", *only)
 			return errUsage
 		}
@@ -335,6 +393,15 @@ func runOTF(dir, only string, noKern bool, store string, now time.Time, dated bo
 		defer wg.Done()
 		monos, monoErr = renderMonos(store, now, dated, false)
 	}()
+	var (
+		sizes   map[string][]byte
+		sizeErr error
+	)
+	wg.Add(1)
+	go func() {
+		defer wg.Done()
+		sizes, sizeErr = renderSizes(sizeFonts, noKern, now, dated)
+	}()
 	var err error
 	if noKern {
 		names := []string{"math", "mathbold"}
@@ -362,7 +429,10 @@ func runOTF(dir, only string, noKern bool, store string, now time.Time, dated bo
 	if monoErr != nil {
 		return monoErr
 	}
-	files := map[string][]byte{}
+	if sizeErr != nil {
+		return sizeErr
+	}
+	files := sizes
 	for _, m := range monos {
 		files[m.spec.file] = m.otf
 	}
@@ -503,6 +573,16 @@ func runOne(dir, only string, noKern bool, store string, now time.Time, dated bo
 		}
 		return writeFiles(dir, math.files)
 	}
+	for _, sz := range sizeFonts {
+		if sz.name != only {
+			continue
+		}
+		files, err := renderSizes([]sizeSpec{sz}, noKern, now, dated)
+		if err != nil {
+			return err
+		}
+		return writeFiles(dir, files)
+	}
 	for _, f := range fonts {
 		if f.name != only {
 			continue
@@ -514,6 +594,51 @@ func runOne(dir, only string, noKern bool, store string, now time.Time, dated bo
 		return writeFiles(dir, map[string][]byte{f.file: r.otf})
 	}
 	return fmt.Errorf("no font %q", only)
+}
+
+// renderSizes builds the fonts of the regular for the optical sizes of the
+// specs from one family of masters, side by side, and returns their files by
+// name.  If noKern is set, the fonts have no kerning.
+func renderSizes(specs []sizeSpec, noKern bool, now time.Time, dated bool) (map[string][]byte, error) {
+	fam := opsz.NewFamily(design.Regular(), opsz.RegularRules())
+	out := make([][]byte, len(specs))
+	errs := make([]error, len(specs))
+	var wg sync.WaitGroup
+	for i, sz := range specs {
+		wg.Add(1)
+		go func() {
+			defer wg.Done()
+			out[i], errs[i] = renderSize(fam, sz, noKern, now, dated)
+		}()
+	}
+	wg.Wait()
+	files := map[string][]byte{}
+	for i, sz := range specs {
+		if errs[i] != nil {
+			return nil, fmt.Errorf("%s: %w", sz.file(), errs[i])
+		}
+		files[sz.file()] = out[i]
+	}
+	return files, nil
+}
+
+// renderSize builds the font of the optical size sz from the family of
+// masters fam.
+func renderSize(fam *opsz.Family, sz sizeSpec, noKern bool, now time.Time, dated bool) ([]byte, error) {
+	p, gs := fam.At(sz.size)
+	font, err := build.FontWith(p, sz.style(), gs, now, build.Options{NoKern: noKern})
+	if err != nil {
+		return nil, err
+	}
+	font.OpticalSize = sz.opticalSize()
+	var buf bytes.Buffer
+	if _, err := build.Write(&buf, font); err != nil {
+		return nil, err
+	}
+	if dated {
+		return buf.Bytes(), nil
+	}
+	return build.Undated(buf.Bytes())
 }
 
 // renderAll builds the fonts side by side, with the PFB files if withPFB is
