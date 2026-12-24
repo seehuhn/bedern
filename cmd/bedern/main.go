@@ -40,11 +40,15 @@
 //
 // The command tex writes the files with which TeX uses the fonts below the
 // directory DIR, in the layout of the TeX Directory Structure, and nothing
-// outside it: the fonts in the PFB format and as OpenType fonts, the metric
-// files of the encodings T1 and TS1, the encoding files, the map file, the
-// font definition files, which declare the shapes n, sl and it (in the series
-// m and b), and the package bedern for LaTeX, the macro file bedern.tex for
-// plain TeX, the mappings of the glyphs to Unicode and the licence; for the
+// outside it: the fonts in the PFB format and as OpenType fonts, with those of
+// the regular for the optical sizes (Bedern5-Regular and so on, as the command
+// otf writes them), the metric files of the encodings T1 and TS1, each also of
+// the fonts for the sizes (bedern5-regular-t1 and so on), the encoding files,
+// the map file, the font definition files, which declare the shapes n, sl and
+// it (in the series m and b) and, for the shapes n and sl of the series m, name
+// the font of each optical size for its range of sizes, the package bedern for
+// LaTeX, the macro file bedern.tex for plain TeX, the mappings of the glyphs to
+// Unicode and the licence; for the
 // monospaced fonts the four OpenType files and PFB files, the metric files of
 // T1 and TS1 without ligatures and kerns, the encoding files bedernmono-t1.enc
 // and bedernmono-ts1.enc, lines of the map file and the font definition files
@@ -166,6 +170,16 @@ func (s sizeSpec) opticalSize() os2.OpticalSize {
 	}
 	return o
 }
+
+// texRange returns the range of the sizes of the font for the font definition
+// files.
+func (s sizeSpec) texRange() *tex.SizeRange {
+	return &tex.SizeRange{Lower: s.lower, Upper: s.upper}
+}
+
+// regularSize is the regular itself, the font for the size between those of
+// sizeFonts.  Its file is that of fonts[0].
+var regularSize = sizeSpec{"regular", 10, 9.5, 11}
 
 // sizeFonts lists the fonts of the regular for the optical sizes.
 var sizeFonts = []sizeSpec{
@@ -518,6 +532,15 @@ func runTeX(tree, store string, now time.Time, dated bool) error {
 		defer wg.Done()
 		monos, monoErr = renderMonos(store, now, dated, true)
 	}()
+	var (
+		sizes   []*renderedSize
+		sizeErr error
+	)
+	wg.Add(1)
+	go func() {
+		defer wg.Done()
+		sizes, sizeErr = renderSizeFonts(sizeFonts, false, now, dated, true)
+	}()
 	out, math, err := renderFamily(now, dated, true)
 	wg.Wait()
 	if err != nil {
@@ -526,7 +549,10 @@ func runTeX(tree, store string, now time.Time, dated bool) error {
 	if monoErr != nil {
 		return monoErr
 	}
-	return writeTeX(tree, out, math, monos, now)
+	if sizeErr != nil {
+		return sizeErr
+	}
+	return writeTeX(tree, out, sizes, math, monos, now)
 }
 
 // renderFamily builds the text fonts and Bedern Math with its bold side by
@@ -600,45 +626,77 @@ func runOne(dir, only string, noKern bool, store string, now time.Time, dated bo
 // specs from one family of masters, side by side, and returns their files by
 // name.  If noKern is set, the fonts have no kerning.
 func renderSizes(specs []sizeSpec, noKern bool, now time.Time, dated bool) (map[string][]byte, error) {
+	out, err := renderSizeFonts(specs, noKern, now, dated, false)
+	if err != nil {
+		return nil, err
+	}
+	files := map[string][]byte{}
+	for _, r := range out {
+		files[r.spec.file()] = r.otf
+	}
+	return files, nil
+}
+
+// A renderedSize is the font of one optical size.
+type renderedSize struct {
+	spec sizeSpec
+	*rendered
+}
+
+// renderSizeFonts builds the fonts of the regular for the optical sizes of the
+// specs from one family of masters, side by side, with the PFB files if
+// withPFB is set.
+func renderSizeFonts(specs []sizeSpec, noKern bool, now time.Time, dated, withPFB bool) ([]*renderedSize, error) {
 	fam := opsz.NewFamily(design.Regular(), opsz.RegularRules())
-	out := make([][]byte, len(specs))
+	out := make([]*renderedSize, len(specs))
 	errs := make([]error, len(specs))
 	var wg sync.WaitGroup
 	for i, sz := range specs {
 		wg.Add(1)
 		go func() {
 			defer wg.Done()
-			out[i], errs[i] = renderSize(fam, sz, noKern, now, dated)
+			out[i], errs[i] = renderSize(fam, sz, noKern, now, dated, withPFB)
 		}()
 	}
 	wg.Wait()
-	files := map[string][]byte{}
 	for i, sz := range specs {
 		if errs[i] != nil {
 			return nil, fmt.Errorf("%s: %w", sz.file(), errs[i])
 		}
-		files[sz.file()] = out[i]
 	}
-	return files, nil
+	return out, nil
 }
 
 // renderSize builds the font of the optical size sz from the family of
-// masters fam.
-func renderSize(fam *opsz.Family, sz sizeSpec, noKern bool, now time.Time, dated bool) ([]byte, error) {
+// masters fam, with the PFB file if withPFB is set.
+func renderSize(fam *opsz.Family, sz sizeSpec, noKern bool, now time.Time, dated, withPFB bool) (*renderedSize, error) {
 	p, gs := fam.At(sz.size)
-	font, err := build.FontWith(p, sz.style(), gs, now, build.Options{NoKern: noKern})
+	r := &rendered{params: p, glyphs: gs}
+	if !noKern {
+		r.kern = kern.Compute(p, gs)
+	}
+	font, err := build.FontWith(p, sz.style(), gs, now, build.Options{Kern: r.kern, NoKern: noKern})
 	if err != nil {
 		return nil, err
 	}
 	font.OpticalSize = sz.opticalSize()
+	r.tex = tex.ForTeX(p, gs)
 	var buf bytes.Buffer
 	if _, err := build.Write(&buf, font); err != nil {
 		return nil, err
 	}
-	if dated {
-		return buf.Bytes(), nil
+	r.otf = buf.Bytes()
+	if !dated {
+		if r.otf, err = build.Undated(r.otf); err != nil {
+			return nil, err
+		}
 	}
-	return build.Undated(buf.Bytes())
+	if withPFB {
+		if r.pfb, err = build.PFB(p, sz.style(), r.tex, now); err != nil {
+			return nil, err
+		}
+	}
+	return &renderedSize{sz, r}, nil
 }
 
 // renderAll builds the fonts side by side, with the PFB files if withPFB is
@@ -676,10 +734,11 @@ func writeOTF(dir string, out []*rendered, math *renderedMath) error {
 	return writeFiles(dir, files)
 }
 
-// writeTeX writes the files for TeX of the fonts and, if they are not nil, of
-// the fonts of mathematics and of the monospaced fonts below tree.
-func writeTeX(tree string, out []*rendered, math *renderedMath, monos []*renderedMono, now time.Time) error {
-	files, _, err := texFiles(out, math, monos, now)
+// writeTeX writes the files for TeX of the fonts, of the fonts for the optical
+// sizes and, if they are not nil, of the fonts of mathematics and of the
+// monospaced fonts below tree.
+func writeTeX(tree string, out []*rendered, sizes []*renderedSize, math *renderedMath, monos []*renderedMono, now time.Time) error {
+	files, _, err := texFiles(out, sizes, math, monos, now)
 	if err != nil {
 		return err
 	}
@@ -706,7 +765,9 @@ func writeFiles(dir string, files map[string][]byte) error {
 // text fonts.  With the fonts of mathematics, the font program of each
 // italic also carries the italic Greek capitals of Bedern Math of its weight
 // (tex.MathItalicCapitals), which its metric file of tex.OT1Italic encodes.
-func texFiles(out []*rendered, math *renderedMath, monos []*renderedMono, now time.Time) (map[string][]byte, []tex.Report, error) {
+// The fonts of the optical sizes, if there are any, are further fonts of the
+// regular, each with the range of its sizes, as is the regular itself.
+func texFiles(out []*rendered, sizes []*renderedSize, math *renderedMath, monos []*renderedMono, now time.Time) (map[string][]byte, []tex.Report, error) {
 	var (
 		tf     []*tex.Font
 		params []design.Params
@@ -732,13 +793,28 @@ func texFiles(out []*rendered, math *renderedMath, monos []*renderedMono, now ti
 				}
 			}
 		}
+		if f.name == "regular" && len(sizes) > 0 {
+			t.Sizes = regularSize.texRange()
+		}
 		tf = append(tf, t)
 		params = append(params, out[i].params)
 		kerns = append(kerns, kern)
 	}
+	for _, sz := range sizes {
+		tf = append(tf, &tex.Font{
+			Style: sz.spec.style(), Series: "m", Glyphs: sz.tex,
+			Sizes: sz.spec.texRange(), Variant: true,
+		})
+		params = append(params, sz.params)
+		kerns = append(kerns, sz.kern.Kern)
+	}
 	files, reports, err := tex.Files(tf, params, kerns, now)
 	if err != nil {
 		return nil, nil, err
+	}
+	for i, sz := range sizes {
+		files[tex.DirOpenType+"/"+sz.spec.file()] = sz.otf
+		files[tex.DirPFB+"/"+tf[len(fonts)+i].PFB()] = sz.pfb
 	}
 	for i, f := range fonts {
 		files[tex.DirOpenType+"/"+f.file] = out[i].otf

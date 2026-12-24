@@ -53,7 +53,9 @@ type Report struct {
 // upright font.  An italic font has the metric files of its own and its
 // outline file, as an upright font does, and no slanted instance; it also
 // has a metric file of OT1Italic, which shares one encoding file among the
-// italic fonts.
+// italic fonts.  The fonts with Sizes are designs of one shape for ranges of
+// sizes, which the font definition files declare together; the package and the
+// macro file for plain TeX leave out those which are a Variant.
 func Files(fonts []*Font, params []design.Params, kerns []KernFunc, now time.Time) (map[string][]byte, []Report, error) {
 	var slanted []*Font
 	for i, f := range fonts {

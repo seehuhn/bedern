@@ -55,6 +55,7 @@ type runResult struct {
 	files map[string][]byte
 	tree  map[string][]byte
 	fonts []*rendered
+	sizes []*renderedSize
 	math  *renderedMath
 
 	// monos are the monospaced fonts with their files for TeX.  The routine
@@ -114,8 +115,11 @@ func ran(t *testing.T) runResult {
 			if runOut.monos, runFailed = standInMonos(runOut.fonts, now); runFailed != nil {
 				return
 			}
+			runOut.sizes = standInSizes(runOut.fonts)
+		} else if runOut.sizes, runFailed = renderSizeFonts(sizeFonts, false, now, true, true); runFailed != nil {
+			return
 		}
-		if runFailed = writeTeX(tree, runOut.fonts, runOut.math, runOut.monos, now); runFailed != nil {
+		if runFailed = writeTeX(tree, runOut.fonts, runOut.sizes, runOut.math, runOut.monos, now); runFailed != nil {
 			return
 		}
 		if runFailed = writeOTF(dir, runOut.fonts, runOut.math); runFailed != nil {
@@ -168,7 +172,7 @@ func texOf(t *testing.T) (map[string][]byte, []tex.Report) {
 	t.Helper()
 	r := ran(t)
 	texOnce.Do(func() {
-		texFilesOf, texReports, texErr = texFiles(r.fonts, r.math, r.monos, time.Unix(runTime, 0).UTC())
+		texFilesOf, texReports, texErr = texFiles(r.fonts, r.sizes, r.math, r.monos, time.Unix(runTime, 0).UTC())
 	})
 	if texErr != nil {
 		t.Fatal(texErr)
@@ -217,6 +221,17 @@ func standInMonos(out []*rendered, now time.Time) ([]*renderedMono, error) {
 		monos = append(monos, &renderedMono{spec: m, tex: f})
 	}
 	return monos, nil
+}
+
+// standInSizes returns the fonts of the optical sizes for the routine tier,
+// which does not build the masters: the regular in each of them, without its
+// OpenType file.
+func standInSizes(out []*rendered) []*renderedSize {
+	var sizes []*renderedSize
+	for _, sz := range sizeFonts {
+		sizes = append(sizes, &renderedSize{sz, out[0]})
+	}
+	return sizes
 }
 
 var (
@@ -633,6 +648,30 @@ func readTables(t *testing.T, file string, data []byte) map[string][]byte {
 	return out
 }
 
+// TestSizeFiles checks the font definition file and the map file of the tree
+// for the optical sizes: the shape n of the regular names each font for its
+// range of sizes, the bold stays as it is, and the map file has a line for
+// each font of a size.
+func TestSizeFiles(t *testing.T) {
+	t.Parallel()
+	r := ran(t)
+	fd := string(r.tree[tex.DirLaTeX+"/t1bedern.fd"])
+	want := `\DeclareFontShape{T1}{bedern}{m}{n}{<-5.5> bedern5-regular-t1 <5.5-6.5> bedern6-regular-t1 <6.5-7.5> bedern7-regular-t1 <7.5-8.5> bedern8-regular-t1 <8.5-9.5> bedern9-regular-t1 <9.5-11> bedern-regular-t1 <11-14.5> bedern12-regular-t1 <14.5-> bedern17-regular-t1}{}` + "\n"
+	if !strings.Contains(fd, want) {
+		t.Errorf("t1bedern.fd lacks %s", want)
+	}
+	if want := `\DeclareFontShape{T1}{bedern}{b}{n}{<-> bedern-bold-t1}{}` + "\n"; !strings.Contains(fd, want) {
+		t.Errorf("t1bedern.fd lacks %s", want)
+	}
+	m := string(r.tree[tex.DirMap+"/"+tex.MapFile])
+	for _, sz := range sizeFonts {
+		want := "\n" + strings.ToLower(sz.style().PostScript) + "-t1 " + sz.style().PostScript + " "
+		if !strings.Contains(m, want) {
+			t.Errorf("the map file lacks a line for %s", sz.style().PostScript)
+		}
+	}
+}
+
 // TestTree checks the files for TeX which run writes: the fonts in both
 // formats, the licence, the metric files of both fonts in both encodings and
 // the text files, at their places in the tree, and in the full tier the
@@ -665,6 +704,18 @@ func TestTree(t *testing.T) {
 		"tex/latex/bedern/ts1bedern.fd",
 		"tex/plain/bedern/bedern.tex",
 	}
+	for _, sz := range sizeFonts {
+		name := strings.ToLower(sz.style().PostScript)
+		want = append(want,
+			tex.DirOpenType+"/"+sz.file(),
+			tex.DirPFB+"/"+sz.style().PostScript+".pfb")
+		for _, e := range []string{"t1", "ts1"} {
+			want = append(want,
+				tex.DirTFM+"/"+name+"-"+e+".tfm",
+				tex.DirTFM+"/"+name+"-sl-"+e+".tfm")
+		}
+	}
+	slices.Sort(want)
 	if slices.Contains(fontFiles(), "Bedern-Italic.otf") {
 		want = append(want,
 			"fonts/opentype/public/bedern/Bedern-Italic.otf",

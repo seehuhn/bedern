@@ -1057,3 +1057,49 @@ func TestFigureStyles(t *testing.T) {
 		t.Error("the package still warns that the options have no effect")
 	}
 }
+
+// TestSizedFiles checks the files for fonts with ranges of sizes: the shapes n
+// and sl of the series m name each metric file after the PostScript name for
+// its range, the bold shape keeps one metric file for all sizes, the map file
+// has a line for each font, and the package and the macro file for plain TeX
+// leave out the variants.
+func TestSizedFiles(t *testing.T) {
+	gs := allGlyphs()
+	style := func(name string) design.Style {
+		s := design.RegularStyle()
+		s.PostScript = name
+		return s
+	}
+	fonts := []*Font{
+		{Style: design.RegularStyle(), Series: "m", Glyphs: gs, Sizes: &SizeRange{9.5, 11}},
+		{Style: design.BoldStyle(), Series: "b", Glyphs: gs},
+		{Style: style("Bedern5-Regular"), Series: "m", Glyphs: gs, Sizes: &SizeRange{0, 5.5}, Variant: true},
+		{Style: style("Bedern12-Regular"), Series: "m", Glyphs: gs, Sizes: &SizeRange{11, 0}, Variant: true},
+	}
+	all := append(fonts, Slanted(fonts)...)
+	fd := string(FD(T1, all, testNow))
+	for _, want := range []string{
+		`\DeclareFontShape{T1}{bedern}{m}{n}{<-5.5> bedern5-regular-t1 <9.5-11> bedern-regular-t1 <11-> bedern12-regular-t1}{}`,
+		`\DeclareFontShape{T1}{bedern}{m}{sl}{<-5.5> bedern5-regular-sl-t1 <9.5-11> bedern-regular-sl-t1 <11-> bedern12-regular-sl-t1}{}`,
+		`\DeclareFontShape{T1}{bedern}{b}{n}{<-> bedern-bold-t1}{}`,
+	} {
+		if !strings.Contains(fd, want+"\n") {
+			t.Errorf("the font definition file lacks %s", want)
+		}
+	}
+	if n := strings.Count(fd, "\\DeclareFontShape{T1}{bedern}{m}{n}"); n != 1 {
+		t.Errorf("the shape n of the series m is declared %d times", n)
+	}
+	m := string(Map(all))
+	for _, want := range []string{"bedern5-regular-t1 Bedern5-Regular ", "bedern12-regular-sl-t1 Bedern12-Regular ", "bedern-regular-t1 Bedern-Regular "} {
+		if !strings.Contains(m, "\n"+want) {
+			t.Errorf("the map file lacks a line for %s", want)
+		}
+	}
+	if plain := string(Plain(all)); strings.Contains(plain, "bedern5") || strings.Contains(plain, "bedern12") {
+		t.Error("the macro file for plain TeX uses a font for a size")
+	}
+	if pkg := string(Package(all, testNow)); strings.Contains(pkg, "Bedern5") || strings.Contains(pkg, "Bedern12") {
+		t.Error("the package uses a font for a size")
+	}
+}

@@ -34,12 +34,12 @@ func TestSizeFonts(t *testing.T) {
 		t.Fatalf("the third size is %s", sz.name)
 	}
 	fam := opsz.NewFamily(design.Regular(), opsz.RegularRules())
-	data, err := renderSize(fam, sz, true, time.Unix(1766000000, 0), false)
+	r, err := renderSize(fam, sz, true, time.Unix(1766000000, 0), false, false)
 	if err != nil {
 		t.Fatal(err)
 	}
 	fname := filepath.Join(t.TempDir(), sz.file())
-	if err := os.WriteFile(fname, data, 0o644); err != nil {
+	if err := os.WriteFile(fname, r.otf, 0o644); err != nil {
 		t.Fatal(err)
 	}
 	font, err := sfnt.ReadFile(fname)

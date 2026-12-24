@@ -55,6 +55,38 @@ type Font struct {
 	// Correction, if it is not nil, gives the italic correction of a glyph
 	// of the font, in place of the one which NewMetrics computes.
 	Correction func(glyphs.Glyph) float64
+
+	// Sizes, if it is not nil, is the range of the sizes for which the font
+	// is meant.  The font definition files then declare the shape of the
+	// font with one metric file for each range, in place of one for all
+	// sizes, and the metric file is named after the PostScript name of the
+	// font.
+	Sizes *SizeRange
+
+	// Variant says that the font is one of several designs of the same
+	// series and shape for different sizes, other than the one the package
+	// and the macro file for plain TeX use.
+	Variant bool
+}
+
+// A SizeRange is the range of the sizes in points from Lower up to, but
+// excluding, Upper.  A Lower of zero stands for no lower limit and an Upper
+// of zero for no upper limit.
+type SizeRange struct {
+	Lower, Upper float64
+}
+
+// spec returns the range as the size specification of a font definition file:
+// <-5.5>, <5.5-6.5> or <14.5->.
+func (r SizeRange) spec() string {
+	var lower, upper string
+	if r.Lower != 0 {
+		lower = strconv.FormatFloat(r.Lower, 'g', -1, 64)
+	}
+	if r.Upper != 0 {
+		upper = strconv.FormatFloat(r.Upper, 'g', -1, 64)
+	}
+	return "<" + lower + "-" + upper + ">"
 }
 
 // SlantRatio is the slant of the slanted instances of the fonts, a ratio.
@@ -89,9 +121,13 @@ func (f *Font) Shape() string {
 
 // TFM returns the name of the metric file of the font in the encoding e,
 // without the ending: the family, the style, sl for a slanted font and the
-// encoding in lower case, joined by hyphens.
+// encoding in lower case, joined by hyphens.  The family and the style are the
+// PostScript name in lower case for a font with Sizes.
 func (f *Font) TFM(e *Encoding) string {
 	name := Family + "-" + strings.ToLower(strings.ReplaceAll(f.Style.Subfamily, " ", ""))
+	if f.Sizes != nil {
+		name = strings.ToLower(f.Style.PostScript)
+	}
 	if f.Slant != 0 {
 		name += "-sl"
 	}
@@ -242,12 +278,14 @@ func FD(e *Encoding, fonts []*Font, now time.Time) []byte {
 	return FamilyFD(e, e, Family, fonts, now)
 }
 
-// FamilyFD returns the font definition file of the encoding e for the family, whose
-// metric files are those of the encoding te (e itself, or a variant of it with
-// other figures): the family with one
-// shape for each font, at every size, the shape it as a substitute for sl in
-// a series which has no italic, and the series bx as a substitute for b.  The file of TS1 also declares which
-// glyphs of TS1 the family has.
+// FamilyFD returns the font definition file of the encoding e for the
+// family, whose metric files are those of the encoding te (e itself, or a
+// variant of it with other figures): the family with one shape for each font,
+// at every size, the shape it as a substitute for sl in a series which has no
+// italic, and the series bx as a substitute for b.  The fonts of one series
+// and shape with Sizes share one shape, with the metric file of each font for
+// its range of sizes.  The file of TS1 also declares which glyphs of TS1 the
+// family has.
 func FamilyFD(e, te *Encoding, family string, fonts []*Font, now time.Time) []byte {
 	var b strings.Builder
 	name := FamilyFDFile(e, family)
@@ -257,9 +295,12 @@ func FamilyFD(e, te *Encoding, family string, fonts []*Font, now time.Time) []by
 	fmt.Fprintf(&b, "\\DeclareFontFamily{%s}{%s}{}\n", e.Name, family)
 	bold := false
 	slanted, italic := make(map[string]bool), make(map[string]bool)
-	for _, f := range fonts {
-		fmt.Fprintf(&b, "\\DeclareFontShape{%s}{%s}{%s}{%s}{<-> %s}{}\n",
-			e.Name, family, f.Series, f.Shape(), f.TFM(te))
+	for i, f := range fonts {
+		if f.Sizes != nil && slices.ContainsFunc(fonts[:i], f.sameShape) {
+			continue
+		}
+		fmt.Fprintf(&b, "\\DeclareFontShape{%s}{%s}{%s}{%s}{%s}{}\n",
+			e.Name, family, f.Series, f.Shape(), sizedFonts(fonts, f, te))
 		bold = bold || f.Series == "b"
 		if f.Slant != 0 {
 			slanted[f.Series] = true
@@ -287,6 +328,39 @@ func FamilyFD(e, te *Encoding, family string, fonts []*Font, now time.Time) []by
 	}
 	b.WriteString("\\endinput\n")
 	return []byte(b.String())
+}
+
+// withoutVariants returns the fonts which are not a Variant.
+func withoutVariants(fonts []*Font) []*Font {
+	return slices.DeleteFunc(slices.Clone(fonts), func(f *Font) bool { return f.Variant })
+}
+
+// sameShape says whether g has the series and the shape of f and is meant for
+// a range of sizes, as f is.
+func (f *Font) sameShape(g *Font) bool {
+	return g.Sizes != nil && g.Series == f.Series && g.Shape() == f.Shape()
+}
+
+// sizedFonts returns the fonts of the shape of f as the argument of
+// \DeclareFontShape lists them, with the metric files of the encoding te: one
+// font for all sizes, or, if f has Sizes, the fonts of its series and shape
+// with their ranges of sizes in the order of the ranges.
+func sizedFonts(fonts []*Font, f *Font, te *Encoding) string {
+	if f.Sizes == nil {
+		return "<-> " + f.TFM(te)
+	}
+	var group []*Font
+	for _, g := range fonts {
+		if f.sameShape(g) {
+			group = append(group, g)
+		}
+	}
+	sort.SliceStable(group, func(i, j int) bool { return group[i].Sizes.Lower < group[j].Sizes.Lower })
+	parts := make([]string, len(group))
+	for i, g := range group {
+		parts[i] = g.Sizes.spec() + " " + g.TFM(te)
+	}
+	return strings.Join(parts, " ")
 }
 
 // ts1Levels gives the positions of TS1 which LaTeX uses only in a font whose
@@ -416,6 +490,7 @@ func privateUseCommands(gs []glyphs.Glyph) []puCommand {
 // Bedern Math in the positions of msam10 and msbm10, and \mathbb is the font
 // bedern-bb.
 func Package(fonts []*Font, now time.Time) []byte {
+	fonts = withoutVariants(fonts)
 	var b strings.Builder
 	b.WriteString(Header("%%", Family+".sty", "the Bedern fonts for LaTeX"))
 	b.WriteString("\\NeedsTeXFormat{LaTeX2e}\n")
@@ -879,6 +954,7 @@ const PlainFile = Family + ".tex"
 // An accent command with a letter which T1 holds with that accent gives the
 // character of T1, and the accent is set over the letter otherwise.
 func Plain(fonts []*Font) []byte {
+	fonts = withoutVariants(fonts)
 	var b strings.Builder
 	b.WriteString(Header("%", PlainFile, "the Bedern fonts in the encoding T1 for plain TeX"))
 	b.WriteString("\\ifx\\pdfoutput\\undefined\\else\\ifnum\\pdfoutput>0\n")
