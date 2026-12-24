@@ -1,8 +1,8 @@
 # Fairness findings of u1D4E7 in the monospace which are known: kind x y direction status: reason.
 inflection 173 137 262 intended: the edge of the stroke of the maths font, condensed to the cell and moved outwards (letterFit): its slight changes of curve and turns, which do not show at 900 pt
 jump 158 88 229 intended: the join of two strokes of the maths font, moved outwards (letterFit): the edges of the strokes meet at a corner
-kink 133 75 180 intended: the neck of the ball of the curl, as the maths font draws it, moved outwards (letterFit): the edge runs from the ball into the stroke
-short 101 80 140 intended: the neck of the ball of the curl, as the maths font draws it, moved outwards (letterFit): the edge runs from the ball into the stroke
+inflection 114 77 172 intended: the neck of the ball of the curl, as the maths font draws it, moved outwards (letterFit): the edge runs from the ball into the stroke
+short 101 82 131 intended: the neck of the ball of the curl, as the maths font draws it, moved outwards (letterFit): the edge runs from the ball into the stroke
 wiggle 51 122 199 intended: the neck of the ball of the curl, as the maths font draws it, moved outwards (letterFit): the edge runs from the ball into the stroke
 wiggle 94 3 351 intended: the edge of the stroke of the maths font, condensed to the cell and moved outwards (letterFit): its slight changes of curve and turns, which do not show at 900 pt
 jump 94 3 351 intended: the edge of the stroke of the maths font, condensed to the cell and moved outwards (letterFit): its slight changes of curve and turns, which do not show at 900 pt
