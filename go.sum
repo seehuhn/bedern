@@ -14,3 +14,5 @@ seehuhn.de/go/postscript v0.8.1-0.20261125073640-907db6f28b3f h1:tsNTQqpO7WI0lTn
 seehuhn.de/go/postscript v0.8.1-0.20261125073640-907db6f28b3f/go.mod h1:B/p5BLIE/WQ8zZzcUhvv2S6h6Hak2dj+hLzzikyUcng=
 seehuhn.de/go/sfnt v0.8.1-0.20261224073130-647f0c714e75 h1:loYXxAxg+/oSfMsgVST+b9pB9tI+gBO2tA1wI0nYFdU=
 seehuhn.de/go/sfnt v0.8.1-0.20261224073130-647f0c714e75/go.mod h1:558bsQNmO/+Y/E+rgSYNiMIjTCYfLGv5lt64iLfh5FI=
+seehuhn.de/go/sfnt v0.8.1-0.20261224200912-0e6d68aafda5 h1:gTVN0rv6T/W8AUD0GxZPV9UTsfeSOWXELUFi6IYKopw=
+seehuhn.de/go/sfnt v0.8.1-0.20261224200912-0e6d68aafda5/go.mod h1:558bsQNmO/+Y/E+rgSYNiMIjTCYfLGv5lt64iLfh5FI=

@@ -223,3 +223,35 @@ func TestSortedFeatures(t *testing.T) {
 		t.Error("the argument was changed")
 	}
 }
+
+// maxContext returns the length of the longest context of the lookups of the
+// layout tables: the glyphs which a ligature replaces, the glyphs of the
+// input and of the lookahead of a chained context, and two for a pair of
+// glyphs.  A lookup of any other kind has the context 1.
+func maxContext(infos ...*gtab.Info) uint16 {
+	longest := 0
+	for _, info := range infos {
+		if info == nil {
+			continue
+		}
+		for _, l := range info.LookupList {
+			for _, st := range l.Subtables {
+				n := 1
+				switch t := st.(type) {
+				case *gtab.Gpos2_1, *gtab.Gpos2_2:
+					n = 2
+				case *gtab.Gsub4_1:
+					for _, rules := range t.Repl {
+						for _, lig := range rules {
+							n = max(n, 1+len(lig.In))
+						}
+					}
+				case *gtab.ChainedSeqContext3:
+					n = max(n, len(t.Input)+len(t.Lookahead))
+				}
+				longest = max(longest, n)
+			}
+		}
+	}
+	return uint16(longest)
+}
