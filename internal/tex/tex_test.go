@@ -746,7 +746,7 @@ func TestItalicFiles(t *testing.T) {
 		t.Errorf("the macro file sets \\it in the slanted font or loads %d fonts, want 5", strings.Count(plain, "\\font\\")-strings.Count(plain, "\\font\\bedernmath"))
 	}
 	pkg := string(Package(append(fonts, Slanted(fonts)...), testNow))
-	if !strings.Contains(pkg, "ItalicFont=Bedern-Italic,BoldFont=Bedern-Bold,BoldItalicFont=Bedern-Bold,") {
+	if !strings.Contains(pkg, "ItalicFont=Bedern-Italic,ItalicFeatures={\\bedern@itlc},BoldFont=Bedern-Bold,BoldItalicFont=Bedern-Bold,") {
 		t.Errorf("the package does not take the italic font:\n%s", pkg)
 	}
 	if !strings.Contains(m, "bedern-italic-ot1-it Bedern-Italic \"BedernOT1itEncoding ReEncodeFont\" <bedern-ot1-it.enc <Bedern-Italic.pfb\n") {
@@ -829,7 +829,7 @@ func TestBoldItalicFiles(t *testing.T) {
 		t.Error("the font definition file takes the bold italic from the slanted bold")
 	}
 	pkg := string(Package(append(fonts, Slanted(fonts)...), testNow))
-	if !strings.Contains(pkg, "BoldFont=Bedern-Bold,BoldItalicFont=Bedern-BoldItalic,SlantedFont=") || strings.Contains(pkg, "BoldItalicFeatures={FakeSlant") {
+	if !strings.Contains(pkg, "BoldFont=Bedern-Bold,BoldItalicFont=Bedern-BoldItalic,BoldItalicFeatures={\\bedern@bitlc},SlantedFont=") || strings.Contains(pkg, "BoldItalicFeatures={FakeSlant") {
 		t.Errorf("the package does not take the bold italic font:\n%s", pkg)
 	}
 	file, err := tfm.Read(bytes.NewReader(files[DirTFM+"/bedern-bolditalic-t1.tfm"]))
@@ -1061,8 +1061,9 @@ func TestFigureStyles(t *testing.T) {
 // TestSizedFiles checks the files for fonts with ranges of sizes: the shapes n
 // and sl of the series m name each metric file after the PostScript name for
 // its range, the bold shape keeps one metric file for all sizes, the map file
-// has a line for each font, and the package and the macro file for plain TeX
-// leave out the variants.
+// has a line for each font, the macro file for plain TeX leaves out the
+// variants, and the package gives fontspec the fonts of the sizes of the shapes
+// n and sl of the series m, with the regular for its own range.
 func TestSizedFiles(t *testing.T) {
 	gs := allGlyphs()
 	style := func(name string) design.Style {
@@ -1099,7 +1100,9 @@ func TestSizedFiles(t *testing.T) {
 	if plain := string(Plain(all)); strings.Contains(plain, "bedern5") || strings.Contains(plain, "bedern12") {
 		t.Error("the macro file for plain TeX uses a font for a size")
 	}
-	if pkg := string(Package(all, testNow)); strings.Contains(pkg, "Bedern5") || strings.Contains(pkg, "Bedern12") {
-		t.Error("the package uses a font for a size")
+	pkg := string(Package(all, testNow))
+	want := "SizeFeatures={{Size=-5.5,Font=Bedern5-Regular},{Size=9.5-11},{Size=11-,Font=Bedern12-Regular}}"
+	if !strings.Contains(pkg, "UprightFeatures={"+want+"}") || !strings.Contains(pkg, "SlantedFeatures={FakeSlant=0.1667,"+want+"}") || strings.Contains(pkg, "BoldFeatures") {
+		t.Errorf("the package lacks the fonts of the sizes:\n%s", pkg)
 	}
 }

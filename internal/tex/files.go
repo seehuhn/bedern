@@ -79,6 +79,13 @@ type SizeRange struct {
 // spec returns the range as the size specification of a font definition file:
 // <-5.5>, <5.5-6.5> or <14.5->.
 func (r SizeRange) spec() string {
+	return "<" + r.bounds() + ">"
+}
+
+// bounds returns the range as lower-upper, with a bound left out where there
+// is no limit, as the font definition files and the option SizeFeatures of
+// fontspec take it.
+func (r SizeRange) bounds() string {
 	var lower, upper string
 	if r.Lower != 0 {
 		lower = strconv.FormatFloat(r.Lower, 'g', -1, 64)
@@ -86,7 +93,32 @@ func (r SizeRange) spec() string {
 	if r.Upper != 0 {
 		upper = strconv.FormatFloat(r.Upper, 'g', -1, 64)
 	}
-	return "<" + lower + "-" + upper + ">"
+	return lower + "-" + upper
+}
+
+// sizeFeatures returns the option SizeFeatures of fontspec for the upright
+// fonts of the series with Sizes, each for its range of sizes and named by
+// Font unless it is the font main, or "" if there are none.
+func sizeFeatures(fonts []*Font, series, main string) string {
+	var group []*Font
+	for _, f := range fonts {
+		if f.Sizes != nil && f.Series == series && f.Slant == 0 && !f.Style.Italic {
+			group = append(group, f)
+		}
+	}
+	if len(group) == 0 {
+		return ""
+	}
+	sort.SliceStable(group, func(i, j int) bool { return group[i].Sizes.Lower < group[j].Sizes.Lower })
+	parts := make([]string, len(group))
+	for i, g := range group {
+		parts[i] = "{Size=" + g.Sizes.bounds()
+		if g.Style.PostScript != main {
+			parts[i] += ",Font=" + g.Style.PostScript
+		}
+		parts[i] += "}"
+	}
+	return "SizeFeatures={" + strings.Join(parts, ",") + "}"
 }
 
 // SlantRatio is the slant of the slanted instances of the fonts, a ratio.
@@ -472,7 +504,10 @@ func privateUseCommands(gs []glyphs.Glyph) []puCommand {
 // the options oldstyle and proportional give a warning.  An option which the
 // package does not know gives a warning.  Under LuaTeX and XeTeX the italic
 // shape is the italic font if there is one, else the slanted regular, which
-// fontspec makes by slanting the outlines; the bold italic is the bold italic font if there is one, else the slanted bold.
+// fontspec makes by slanting the outlines; the bold italic is the bold italic
+// font if there is one, else the slanted bold.  The upright and the slanted
+// shapes take the fonts with Sizes of their series, each for its range of
+// sizes (fontspec's option SizeFeatures).
 //
 // The monospaced fonts are the family bedernmono for \texttt under pdfTeX
 // (\ttdefault) and the font of \setmonofont under LuaTeX and XeTeX, unless
@@ -490,6 +525,7 @@ func privateUseCommands(gs []glyphs.Glyph) []puCommand {
 // Bedern Math in the positions of msam10 and msbm10, and \mathbb is the font
 // bedern-bb.
 func Package(fonts []*Font, now time.Time) []byte {
+	all := fonts
 	fonts = withoutVariants(fonts)
 	var b strings.Builder
 	b.WriteString(Header("%%", Family+".sty", "the Bedern fonts for LaTeX"))
@@ -532,34 +568,55 @@ func Package(fonts []*Font, now time.Time) []byte {
 			boldItalic = f.Style.PostScript
 		}
 	}
-	slant := fmt.Sprintf("{FakeSlant=%.4f}", SlantRatio)
-	italicFont := "*,ItalicFeatures=" + slant
-	if italic != "" {
-		italicFont = italic
+	// The upright and the slanted shapes take the fonts of the optical
+	// sizes, if there are any, for their ranges of sizes.  An italic font
+	// names its one range of all sizes, since fontspec would otherwise give
+	// it the fonts of the sizes of a shape declared before it.
+	sizes := sizeFeatures(all, "m", regular)
+	boldSizes := sizeFeatures(all, "b", bold)
+	allSizes := ""
+	if sizes != "" || boldSizes != "" {
+		allSizes = "SizeFeatures={{Size=-}}"
 	}
+	features := func(fs ...string) string {
+		fs = slices.DeleteFunc(fs, func(f string) bool { return f == "" })
+		return "{" + strings.Join(fs, ",") + "}"
+	}
+	fakeSlant := fmt.Sprintf("FakeSlant=%.4f", SlantRatio)
 	// LuaTeX takes the italic corrections of the italic fonts, which the
 	// fonts have no table for, from the outlines (luaotfload, feature itlc).
 	b.WriteString("  \\def\\bedern@itlc{}\\def\\bedern@bitlc{}\n")
 	if italic != "" {
-		b.WriteString("  \\ifdefined\\directlua\\def\\bedern@itlc{,ItalicFeatures={RawFeature=+itlc}}\\fi\n")
+		b.WriteString("  \\ifdefined\\directlua\\def\\bedern@itlc{RawFeature=+itlc}\\fi\n")
 	}
 	if boldItalic != "" {
-		b.WriteString("  \\ifdefined\\directlua\\def\\bedern@bitlc{,BoldItalicFeatures={RawFeature=+itlc}}\\fi\n")
+		b.WriteString("  \\ifdefined\\directlua\\def\\bedern@bitlc{RawFeature=+itlc}\\fi\n")
+	}
+	italicFont := "*,ItalicFeatures=" + features(fakeSlant, sizes)
+	if italic != "" {
+		italicFont = italic + ",ItalicFeatures=" + features("\\bedern@itlc", allSizes)
 	}
 	fmt.Fprintf(&b, "  \\edef\\bedern@do{\\noexpand\\setmainfont{%s}[Extension=.otf,UprightFont=*,ItalicFont=%s", regular, italicFont)
+	if sizes != "" {
+		fmt.Fprintf(&b, ",UprightFeatures=%s", features(sizes))
+	}
 	if bold != "" {
+		fmt.Fprintf(&b, ",BoldFont=%s", bold)
+		if boldSizes != "" {
+			fmt.Fprintf(&b, ",BoldFeatures=%s", features(boldSizes))
+		}
 		if boldItalic != "" {
-			fmt.Fprintf(&b, ",BoldFont=%s,BoldItalicFont=%s", bold, boldItalic)
+			fmt.Fprintf(&b, ",BoldItalicFont=%s,BoldItalicFeatures=%s", boldItalic, features("\\bedern@bitlc", allSizes))
 		} else {
-			fmt.Fprintf(&b, ",BoldFont=%s,BoldItalicFont=%s,BoldItalicFeatures=%s", bold, bold, slant)
+			fmt.Fprintf(&b, ",BoldItalicFont=%s,BoldItalicFeatures=%s", bold, features(fakeSlant, boldSizes))
 		}
 	}
 	// The slanted shapes of pdfLaTeX (\textsl) are the slanted upright fonts.
-	fmt.Fprintf(&b, ",SlantedFont=*,SlantedFeatures=%s", slant)
+	fmt.Fprintf(&b, ",SlantedFont=*,SlantedFeatures=%s", features(fakeSlant, sizes))
 	if bold != "" {
-		fmt.Fprintf(&b, ",BoldSlantedFont=%s,BoldSlantedFeatures=%s", bold, slant)
+		fmt.Fprintf(&b, ",BoldSlantedFont=%s,BoldSlantedFeatures=%s", bold, features(fakeSlant, boldSizes))
 	}
-	b.WriteString("\\bedern@itlc\\bedern@bitlc\\bedern@numbers]}\\bedern@do\n")
+	b.WriteString("\\bedern@numbers]}\\bedern@do\n")
 	b.WriteString("  \\ifbedern@mono\n")
 	fmt.Fprintf(&b, "    \\setmonofont{%s}[Extension=.otf,UprightFont=*,BoldFont=%s,ItalicFont=%s,BoldItalicFont=%s,SlantedFont=%s,BoldSlantedFont=%s]\n",
 		MonoRegular, MonoBold, MonoOblique, MonoBoldOblique, MonoOblique, MonoBoldOblique)
