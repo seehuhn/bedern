@@ -17,7 +17,7 @@ import (
 func mirrorImage(a outline.Path, aadv float64, b outline.Path, badv float64) bool {
 	ax0, ay0, ax1, ay1 := a.BBox()
 	bx0, by0, bx1, by1 := b.BBox()
-	return aadv == badv && ay0 == by0 && ay1 == by1 &&
+	return aadv == badv && math.Abs(ay0-by0) < 1e-9 && math.Abs(ay1-by1) < 1e-9 &&
 		math.Abs(ax0-(badv-bx1)) < 1 && math.Abs(bx0-(aadv-ax1)) < 1 && math.Abs((ax1-ax0)-(bx1-bx0)) < 1e-6 &&
 		math.Abs(inkArea(a)-inkArea(b)) < 1e-3
 }

@@ -163,8 +163,7 @@ func boldDerive(reg Params, r BoldFactors) Params {
 	mul(r.Small, &p.ABowl.Thick, &p.GBowlThick)
 	mul(r.Round, &p.CurveLower, &p.OCurveCut, &p.SSpineThick, &p.SSideThick,
 		&p.GLoopLeftThick, &p.GLoopRightThick)
-	// The strokes of e and c are as thick as those of o.
-	p.ECurveExtra = 0
+	// ECurveExtra stays that of the regular.
 	mul(r.Thin, &p.ThinLower, &p.Hair,
 		&p.ETerminalTip, &p.ATailTipThick, &p.TTipThick, &p.SArcThick, &p.SUpperArcThick,
 		&p.SBeakArc, &p.SSerifThick, &p.GLinkThick, &p.GLoopTopThick,
@@ -224,7 +223,7 @@ func boldDerive(reg Params, r BoldFactors) Params {
 	// curve which continues them, and the tip and the low point of the tail
 	// of a take rounder corners by the factor of the thin strokes.
 	p.BowlMatch = 0.4
-	p.TerminalMatch = 0.5
+	p.TerminalMatch = 0.6
 	p.ATailScale = r.Thin
 
 	// Widths: a letter widens by Out of the weight added to the strokes which

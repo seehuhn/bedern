@@ -33,7 +33,7 @@ const (
 	wonInset          = 25.0  // how far inside the tips of the serifs of W the bars of the won end
 	wonClear          = 38.0  // the least white between the bars of the won and the crotches and the notch of W
 	guaraniClear      = 35.0  // the least white between the stroke of the guarani and the tip of the left serif of the stem of G
-	centOldLeft       = 5.0   // how far left of the middle of the ink of c the stroke of the cent of the old-style figures crosses half the x-height
+	centOldRight      = 6.0   // how far right of the middle of the ink of c the stroke of the cent of the old-style figures crosses half the x-height
 	pesoBeyond        = 0.065 // how far the bars of the peso reach beyond the bowl, in ink widths of P
 	pesoSide          = 15.0  // the least right side space of the peso
 	bahtMiddle        = 0.55  // the stroke of the baht from the left of the ink, in ink widths of B
@@ -257,14 +257,14 @@ func dollarOldstyle(p design.Params) (outline.Path, float64) {
 
 // centOldstyle draws the cent of the old-style figures: the c, centred in
 // the advance of the figures, with a stroke as thick as that of the cent
-// which crosses half the x-height centOldLeft to the left of the middle of
+// which crosses half the x-height centOldRight to the right of the middle of
 // the ink of c, leans centOldLean degrees to the right and reaches
 // centOldReach above the x-height and below the baseline.
 func centOldstyle(p design.Params) (outline.Path, float64) {
 	c, _, _ := Outline("c", p)
 	c, adv := placeCentred(c, p.Figures.Advance)
 	x0, _, x1, _ := c.BBox()
-	cx := math.Round((x0+x1)/2) - centOldLeft
+	cx := math.Round((x0+x1)/2) + centOldRight
 	stroke := slashStroke(cx, p.XHeight/2, -centOldReach, p.XHeight+centOldReach, 90-centOldLean, centStroke)
 	return chainsPath(union(append(pathChains(c), stroke)...)...), adv
 }
