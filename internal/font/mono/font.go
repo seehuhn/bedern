@@ -11,6 +11,7 @@ import (
 	"strings"
 	"sync"
 	"time"
+	"unicode"
 
 	"seehuhn.de/go/bedern/internal/build"
 	"seehuhn.de/go/bedern/internal/font/design"
@@ -205,12 +206,38 @@ func tidy(path outline.Path) outline.Path {
 	return out
 }
 
+// ObliqueTildeShift is how far the tilde of the oblique stands right of where
+// the slant puts it, on a letter and as the combining mark: negative, to the
+// left.
+const ObliqueTildeShift = -20
+
 // slant slants the glyphs for the oblique, but for the box drawings and
-// blocks, which join their neighbours above and below.
+// blocks, which join their neighbours above and below, and moves the tilde
+// by ObliqueTildeShift.
 func slant(gs []Glyph, b design.Params, r Rules) {
 	for i := range gs {
-		if !isBox(gs[i].Name) {
-			gs[i].Path = oblique(gs[i], b, r)
+		g := &gs[i]
+		if isBox(g.Name) {
+			continue
+		}
+		g.Path = oblique(*g, b, r)
+		switch c, ok := composed()[g.Name]; {
+		case g.Name == "tildecomb" || g.Name == "tildecomb.case":
+			g.Path = shift(g.Path, ObliqueTildeShift)
+		case ok && c.Mark == "tilde" && !c.Joined:
+			// The tilde is the contours above the base.
+			top := b.XHeight
+			if unicode.IsUpper(g.Rune) {
+				top = b.CapHeight
+			}
+			out := make(outline.Path, len(g.Path))
+			for k, d := range g.Path {
+				out[k] = d
+				if _, y0, _, _ := (outline.Path{d}).BBox(); y0 > top {
+					out[k] = shift(outline.Path{d}, ObliqueTildeShift)[0]
+				}
+			}
+			g.Path = out
 		}
 	}
 }

@@ -22,6 +22,7 @@ import (
 // the frame of the mark, its anchor, except the dots of the diaeresis and of
 // the dot accent and the wedges of the acute and the double acute, which are
 // moved by the slant at the height of their centre and keep their form.
+// The tilde then moves by TildeShift.
 //
 // The anchors of a letter follow the rules of the roman (compose.go of the
 // roman) in the upright description of the italic letter, x - y tan(slant),
@@ -31,6 +32,10 @@ import (
 // anchor at the height y in the italic lies at the upright abscissa plus y
 // times the slant, so that a mark stands on the centre line of the sloped
 // letter extended to its height.
+
+// TildeShift is how far the tilde stands right of where the anchors put a
+// mark, in every place where it is set on a letter: negative, to the left.
+const TildeShift = -30
 
 // rigid are the marks whose contours are moved by the slant and not sheared.
 var rigid = []string{"dieresis", "dotaccent", "acute", "hungarumlaut", "ring"}
@@ -61,6 +66,9 @@ func (p Params) sloped(mark, form string) outline.Path {
 		} else {
 			out = append(out, transformed(c, k, 0, 0))
 		}
+	}
+	if mark == "tilde" {
+		out = moved(out, TildeShift, 0)
 	}
 	return out
 }
