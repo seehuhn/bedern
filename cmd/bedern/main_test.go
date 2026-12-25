@@ -230,7 +230,12 @@ func standInSizes(out []*rendered) []*renderedSize {
 	var sizes []*renderedSize
 	for _, sz := range sizeFonts {
 		r := out[0]
-		if sz.bold {
+		switch {
+		case sz.bold && sz.italic:
+			r = out[3]
+		case sz.italic:
+			r = out[2]
+		case sz.bold:
 			r = out[1]
 		}
 		sizes = append(sizes, &renderedSize{sz, r})
@@ -263,6 +268,7 @@ func TestMain(m *testing.M) {
 		// seconds of processor time; the tree then has the italic shape
 		// of the slanted instance.
 		fonts = slices.DeleteFunc(slices.Clone(fonts), func(f fontSpec) bool { return f.italic() })
+		sizeFonts = slices.DeleteFunc(slices.Clone(sizeFonts), func(s sizeSpec) bool { return s.italic })
 	}
 	code := m.Run()
 	if treeDir != "" {
@@ -653,10 +659,11 @@ func readTables(t *testing.T, file string, data []byte) map[string][]byte {
 }
 
 // TestSizeFiles checks the font definition file, the package and the map file
-// of the tree for the optical sizes: the shape n of the regular and the shape
-// sl of the bold name each font for its range of sizes, the package gives
-// fontspec the sizes of the bold and every size to each italic, and the map
-// file has a line for each font of a size.
+// of the tree for the optical sizes: the shape n of the regular, the shape
+// sl of the bold and, with the italic, the shape it of the bold italic name
+// each font for its range of sizes, the package gives fontspec the sizes of
+// the bold and, with the italic, those of each italic, and the map file has a
+// line for each font of a size.
 func TestSizeFiles(t *testing.T) {
 	t.Parallel()
 	r := ran(t)
@@ -669,14 +676,21 @@ func TestSizeFiles(t *testing.T) {
 	if !strings.Contains(fd, want) {
 		t.Errorf("t1bedern.fd lacks %s", want)
 	}
+	italic := slices.Contains(fontFiles(), "Bedern-Italic.otf")
+	if italic {
+		want = `\DeclareFontShape{T1}{bedern}{b}{it}{<-5.5> bedern5-bolditalic-t1 <5.5-6.5> bedern6-bolditalic-t1 <6.5-7.5> bedern7-bolditalic-t1 <7.5-8.5> bedern8-bolditalic-t1 <8.5-9.5> bedern9-bolditalic-t1 <9.5-11> bedern-bolditalic-t1 <11-14.5> bedern12-bolditalic-t1 <14.5-> bedern17-bolditalic-t1}{}` + "\n"
+		if !strings.Contains(fd, want) {
+			t.Errorf("t1bedern.fd lacks %s", want)
+		}
+	}
 	// fontspec gives a shape without sizes of its own the fonts of the sizes
 	// of the shape declared before it.
 	sty := string(r.tree[tex.DirLaTeX+"/bedern.sty"])
 	wants := []string{`BoldFeatures={SizeFeatures={{Size=-5.5,Font=Bedern5-Bold},`}
-	if slices.Contains(fontFiles(), "Bedern-Italic.otf") {
+	if italic {
 		wants = append(wants,
-			`ItalicFeatures={\bedern@itlc,SizeFeatures={{Size=-}}}`,
-			`BoldItalicFeatures={\bedern@bitlc,SizeFeatures={{Size=-}}}`)
+			`ItalicFeatures={\bedern@itlc,SizeFeatures={{Size=-5.5,Font=Bedern5-Italic},`,
+			`BoldItalicFeatures={\bedern@bitlc,SizeFeatures={{Size=-5.5,Font=Bedern5-BoldItalic},`)
 	}
 	for _, want := range wants {
 		if !strings.Contains(sty, want) {

@@ -256,6 +256,11 @@ func bases(p Params) ([]glyphs.Glyph, error) {
 			defer wg.Done()
 			gate <- struct{}{}
 			defer func() { <-gate }()
+			defer func() {
+				if r := recover(); r != nil {
+					errs[i] = fmt.Errorf("%s: %v", n, r)
+				}
+			}()
 			up := p.Upper
 			if isCap(n) {
 				up = p.Caps

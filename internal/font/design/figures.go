@@ -100,7 +100,9 @@ type Figures struct {
 	// ThreeOpen is how far the inner edge of a bowl lies inside the outer
 	// one on the open side.  ThreeMiddle is the left end of the middle stroke from the ink
 	// left, and ThreeUpperBall and ThreeLowerBall are the leftmost ink of the
-	// two balls from the ink left.
+	// two balls from the ink left.  With ThreeSplit the inner edge of the
+	// lower bowl to the tip of the wedge may be made of up to sixteen curves
+	// where one does not follow the spiral (the sizes of opsz.From).
 	ThreeWaist      float64
 	ThreeGap        float64
 	ThreeOverlap    float64
@@ -112,6 +114,7 @@ type Figures struct {
 	ThreeMiddle     float64
 	ThreeUpperBall  float64
 	ThreeLowerBall  float64
+	ThreeSplit      bool
 
 	// The curled terminal of 6 and 9 is the part Ball across on a stalk
 	// CurlStalk thick, turned so that the tip of its wedge lies CurlNeck from

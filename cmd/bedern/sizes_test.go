@@ -26,7 +26,16 @@ func TestSizeFonts(t *testing.T) {
 		}
 	}
 	for _, sz := range sizeFonts {
-		if !sz.bold || sz.size != 7 {
+		if !sz.bold || !sz.italic || sz.size != 7 {
+			continue
+		}
+		st := sz.style()
+		if sz.file() != "Bedern7-BoldItalic.otf" || st.Subfamily != "Bold Italic" || st.PostScript != "Bedern7-BoldItalic" || !st.Bold || !st.Italic || sz.series() != "b" {
+			t.Errorf("bold italic 7: %s, %+v, series %s", sz.file(), st, sz.series())
+		}
+	}
+	for _, sz := range sizeFonts {
+		if !sz.bold || sz.italic || sz.size != 7 {
 			continue
 		}
 		st := sz.style()

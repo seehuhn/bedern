@@ -25,6 +25,10 @@ type letter struct {
 	// top is the top of an ascender (ascTop), which a ligature replaces by
 	// its bridge.
 	top *ascTop
+
+	// nudge says that the union of the strokes may move them apart by a
+	// fraction of a unit (stroke.Letter.Nudge).
+	nudge bool
 }
 
 // A dot is a circle of the diameter D about C, upright.
@@ -137,7 +141,7 @@ func Build(p Params, name string) (*Glyph, error) {
 func buildLetter(p Params, name string, r rune, l letter) (*Glyph, error) {
 	k := p.slant()
 	dx := -p.shift()
-	var sl stroke.Letter
+	sl := stroke.Letter{Nudge: l.nudge}
 	g := &Glyph{Name: name, Rune: r, Advance: l.advance}
 	strokes := slices.Clone(l.strokes)
 	if l.top != nil {

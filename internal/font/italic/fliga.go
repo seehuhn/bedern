@@ -162,7 +162,11 @@ func fLigatureDotted(p Params, parts []string, dot *Point) letter {
 		first := moved(d.strokes[0], dx)
 		// Where the bridge turns down into the stem it runs vertically in the
 		// italic, as the arch of n does at its shoulder.
-		join := p.XHeight + p.AscenderEntryRise + p.TopLift - p.EntryJoin
+		depth := p.EntryJoin
+		if p.LigJoin != 0 {
+			depth = p.LigJoin
+		}
+		join := p.XHeight + p.AscenderEntryRise + p.TopLift - depth
 		vert := p.vertNode(next+p.Stem/2, join, join+p.LigVert, p.ShoulderW)
 		s := stroke.Stroke{Nib: p.nib(), Nodes: append(append(rise, vert), first.Nodes[1:]...), Start: ball, End: first.End}
 		bar := p.fBar(e, p.FBarRight)

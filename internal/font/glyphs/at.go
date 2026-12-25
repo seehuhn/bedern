@@ -65,5 +65,5 @@ func at(p design.Params) (outline.Path, float64) {
 		bo = append(bo, curveSeg(outer.cubic(i, true)))
 		bc = append(bc, curveSeg(inner.cubic(i, false)))
 	}
-	return chainsPath(union(strokeChain(stroke), bo, bc)...), x1 + s.AtSide
+	return chainsPath(unionRetry(strokeChain(stroke), bo, bc)...), x1 + s.AtSide
 }

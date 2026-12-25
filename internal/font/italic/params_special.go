@@ -50,6 +50,7 @@ type Special struct {
 	LigFDir              float64 // the direction in which the bridge into a second f runs into its stem, upright, in degrees
 	LigFCrestAt          float64 // the crest of the bridge into a second f, a share of the pitch right of the stem of the first
 	LigFLJoin, LigFLDrop float64 // LigFJoin and LigFDrop where the second f runs on into an ascender
+	LigJoin              float64 // EntryJoin of the bridge into an ascender; 0: EntryJoin
 	LigVert              float64 // the height above the join of the stem at which the bridge into an ascender runs vertically in the italic
 	IJCloser             float64 // how much closer the j of ĳ stands to the i than after its advance
 }

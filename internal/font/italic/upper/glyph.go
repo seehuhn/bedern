@@ -142,7 +142,7 @@ func Build(p Params, name string) (*Glyph, error) {
 		// The letter inside the ring follows the italic, and may touch the
 		// ring where it is sheared: the contours are then joined.
 		raw = keptRings(path, raw)
-		if u := glyphs.Union(raw); len(u) != len(raw) {
+		if u := glyphs.UnionRetry(raw); len(u) != len(raw) {
 			raw = u
 		}
 	}

@@ -304,6 +304,11 @@ func onLattice(path outline.Path, den int, fixed []float64) outline.Path {
 			}
 			move(i, pt(math.Round(q.X)-q.X, snapY(q.Y)-q.Y))
 			q = a.P3
+			// A curve shorter than den has no room for a handle of den:
+			// it would turn back on itself.
+			if dist(start(i), q) < m || dist(q, b.P3) < m {
+				continue
+			}
 			for _, h := range []*Point{&a.P2, &b.P1} {
 				y := m * math.Round(h.Y/m)
 				if math.Abs(y-q.Y) < m {

@@ -26,8 +26,8 @@
 // \setmathfont and the command \setBedernMath, which loads the font with that
 // list.  With -font the command builds only the font NAME, which is regular,
 // bold, italic, bolditalic, math, mathbold, mono, monobold, monooblique,
-// monoboldoblique, regular5, regular6, regular7, regular8, regular9,
-// regular12, regular17, bold5, bold6, bold7, bold8, bold9, bold12 or bold17,
+// monoboldoblique, or the font of an optical size: regular, bold, italic or
+// bolditalic followed by 5, 6, 7, 8, 9, 12 or 17 (regular5, bolditalic17),
 // and writes only its file (with math, also
 // bedern-math-ranges.tex); the default is all, which builds everything.  With
 // -nokern the text fonts are built without the feature kern.  The glyphs of the
@@ -42,12 +42,12 @@
 // The command tex writes the files with which TeX uses the fonts below the
 // directory DIR, in the layout of the TeX Directory Structure, and nothing
 // outside it: the fonts in the PFB format and as OpenType fonts, with those of
-// the regular and the bold for the optical sizes (Bedern5-Regular,
-// Bedern5-Bold and so on, as the command otf writes them), the metric files of
-// the encodings T1 and TS1, each also of the fonts for the sizes
-// (bedern5-regular-t1, bedern5-bold-t1 and so on), the encoding files, the map
-// file, the font definition files, which declare the shapes n, sl and it (in
-// the series m and b) and, for the shapes n and sl of both series, name the
+// the four text fonts for the optical sizes (Bedern5-Regular,
+// Bedern5-BoldItalic and so on, as the command otf writes them), the metric
+// files of the encodings T1 and TS1, each also of the fonts for the sizes
+// (bedern5-regular-t1, bedern5-bolditalic-t1 and so on), the encoding files,
+// the map file, the font definition files, which declare the shapes n, sl and
+// it (in the series m and b) and, for every shape of both series, name the
 // font of each optical size for its range of sizes, the package bedern for
 // LaTeX, the macro file bedern.tex for plain TeX, the mappings of the glyphs to
 // Unicode and the licence; for the
@@ -142,15 +142,15 @@ var fonts = []fontSpec{
 	{"bolditalic", assembly.BoldFile, assembly.BoldKerning, assembly.BoldStyle, "b", assembly.Bold},
 }
 
-// A sizeSpec is a font of the regular or, if bold is set, of the bold for one
-// optical size: the name for the option -font, the design size in points and
+// A sizeSpec is a font of the regular, the bold, the italic or the bold
+// italic, as bold and italic say, for one optical size: the name for the option -font, the design size in points and
 // the range of the sizes in points for which the font is meant, from lower up
 // to, but excluding, upper (zero for no limit).
 type sizeSpec struct {
 	name         string
 	size         float64
 	lower, upper float64
-	bold         bool
+	bold, italic bool
 }
 
 // file returns the name of the file of the font.
@@ -159,11 +159,16 @@ func (s sizeSpec) file() string { return s.style().PostScript + ".otf" }
 // style returns the style of the font.
 func (s sizeSpec) style() design.Style {
 	st := design.RegularStyle()
-	if s.bold {
+	switch {
+	case s.bold && s.italic:
+		st = assembly.BoldStyle()
+	case s.italic:
+		st = design.ItalicStyle()
+	case s.bold:
 		st = design.BoldStyle()
 	}
 	st.Family = fmt.Sprintf("Bedern %g", s.size)
-	st.PostScript = fmt.Sprintf("Bedern%g-%s", s.size, st.Subfamily)
+	st.PostScript = fmt.Sprintf("Bedern%g-%s", s.size, strings.ReplaceAll(st.Subfamily, " ", ""))
 	return st
 }
 
@@ -191,31 +196,30 @@ func (s sizeSpec) texRange() *tex.SizeRange {
 	return &tex.SizeRange{Lower: s.lower, Upper: s.upper}
 }
 
-// textSizes holds, by the names of their fonts, the regular and the bold
+// textSizes holds, by the names of their fonts, the four text fonts
 // themselves, the fonts for the size between those of sizeFonts.
 var textSizes = map[string]sizeSpec{
-	"regular": {"regular", 10, 9.5, 11, false},
-	"bold":    {"bold", 10, 9.5, 11, true},
+	"regular":    {"regular", 10, 9.5, 11, false, false},
+	"bold":       {"bold", 10, 9.5, 11, true, false},
+	"italic":     {"italic", 10, 9.5, 11, false, true},
+	"bolditalic": {"bolditalic", 10, 9.5, 11, true, true},
 }
 
-// sizeFonts lists the fonts of the regular and of the bold for the optical
-// sizes.
-var sizeFonts = []sizeSpec{
-	{"regular5", 5, 0, 5.5, false},
-	{"regular6", 6, 5.5, 6.5, false},
-	{"regular7", 7, 6.5, 7.5, false},
-	{"regular8", 8, 7.5, 8.5, false},
-	{"regular9", 9, 8.5, 9.5, false},
-	{"regular12", 12, 11, 14.5, false},
-	{"regular17", 17, 14.5, 0, false},
-	{"bold5", 5, 0, 5.5, true},
-	{"bold6", 6, 5.5, 6.5, true},
-	{"bold7", 7, 6.5, 7.5, true},
-	{"bold8", 8, 7.5, 8.5, true},
-	{"bold9", 9, 8.5, 9.5, true},
-	{"bold12", 12, 11, 14.5, true},
-	{"bold17", 17, 14.5, 0, true},
-}
+// sizeFonts lists the fonts of the four text fonts for the optical sizes.
+var sizeFonts = func() []sizeSpec {
+	var out []sizeSpec
+	for _, w := range []struct {
+		name         string
+		bold, italic bool
+	}{{"regular", false, false}, {"bold", true, false}, {"italic", false, true}, {"bolditalic", true, true}} {
+		for _, r := range []struct{ size, lower, upper float64 }{
+			{5, 0, 5.5}, {6, 5.5, 6.5}, {7, 6.5, 7.5}, {8, 7.5, 8.5}, {9, 8.5, 9.5}, {12, 11, 14.5}, {17, 14.5, 0},
+		} {
+			out = append(out, sizeSpec{fmt.Sprintf("%s%g", w.name, r.size), r.size, r.lower, r.upper, w.bold, w.italic})
+		}
+	}
+	return out
+}()
 
 // A monoSpec is one monospaced font: the name of its file, its rules and the
 // name for the option -font.
@@ -300,7 +304,7 @@ func knownFont(name string) bool {
 
 // setupOTF declares the options of the command otf.
 func setupOTF(fs *flag.FlagSet) func([]string) error {
-	only := fs.String("font", "all", "build only the font `NAME`: regular, bold, italic, bolditalic, math, mathbold, mono, monobold, monooblique, monoboldoblique, regular5, regular6, regular7, regular8, regular9, regular12 or regular17; all builds every font")
+	only := fs.String("font", "all", "build only the font `NAME`: regular, bold, italic, bolditalic, math, mathbold, mono, monobold, monooblique, monoboldoblique, or regular, bold, italic or bolditalic followed by 5, 6, 7, 8, 9, 12 or 17; all builds every font")
 	nokern := fs.Bool("nokern", false, "build the text fonts without the feature kern")
 	store := storeFlag(fs)
 	return func(args []string) error {
@@ -669,11 +673,23 @@ type renderedSize struct {
 
 // renderSizeFonts builds the fonts for the optical sizes of the specs, side by
 // side, with the PFB files if withPFB is set: those of the regular from one
-// family of masters and those of the bold from another.
+// family of masters and those of the bold from another, and those of the
+// italic and the bold italic each from the parameters of its size
+// (renderItalicSize).
 func renderSizeFonts(specs []sizeSpec, noKern bool, now time.Time, dated, withPFB bool) ([]*renderedSize, error) {
 	out := make([]*renderedSize, len(specs))
 	errs := make([]error, len(specs))
 	var wg sync.WaitGroup
+	for i, sz := range specs {
+		if !sz.italic {
+			continue
+		}
+		wg.Add(1)
+		go func() {
+			defer wg.Done()
+			out[i], errs[i] = renderItalicSize(sz, noKern, now, dated, withPFB)
+		}()
+	}
 	for _, bold := range []bool{false, true} {
 		wg.Add(1)
 		go func() {
@@ -683,7 +699,7 @@ func renderSizeFonts(specs []sizeSpec, noKern bool, now time.Time, dated, withPF
 				each sync.WaitGroup
 			)
 			for i, sz := range specs {
-				if sz.bold != bold {
+				if sz.bold != bold || sz.italic {
 					continue
 				}
 				if fam == nil {
@@ -742,6 +758,51 @@ func renderSize(fam *opsz.Family, sz sizeSpec, noKern bool, now time.Time, dated
 	}
 	if withPFB {
 		if r.pfb, err = build.PFB(p, sz.style(), r.tex, now); err != nil {
+			return nil, err
+		}
+	}
+	return &renderedSize{sz, r}, nil
+}
+
+// renderItalicSize builds the font of the optical size sz of the italic or
+// the bold italic, from the parameters which assembly.Sized derives for its
+// size by the factors of the rules of the regular or the bold
+// (opsz.Rules.At), with the PFB file if withPFB is set.
+func renderItalicSize(sz sizeSpec, noKern bool, now time.Time, dated, withPFB bool) (*renderedSize, error) {
+	base, rules := assembly.Default(), opsz.RegularRules()
+	if sz.bold {
+		base, rules = assembly.Bold(), opsz.BoldRules()
+	}
+	ip, err := assembly.Sized(base, rules.At(opsz.DefaultAxis(), sz.size))
+	if err != nil {
+		return nil, err
+	}
+	ip.Style = sz.style()
+	r := &rendered{params: ip.Kern}
+	if r.glyphs, err = assembly.Table(ip); err != nil {
+		return nil, err
+	}
+	if !noKern {
+		r.kern = ip.KernTable(r.glyphs)
+	}
+	font, err := assembly.FontOf(ip, r.glyphs, r.kern, now)
+	if err != nil {
+		return nil, err
+	}
+	font.OpticalSize = sz.opticalSize()
+	r.tex = tex.ForTeX(ip.Kern, r.glyphs)
+	var buf bytes.Buffer
+	if _, err := build.Write(&buf, font); err != nil {
+		return nil, err
+	}
+	r.otf = buf.Bytes()
+	if !dated {
+		if r.otf, err = build.Undated(r.otf); err != nil {
+			return nil, err
+		}
+	}
+	if withPFB {
+		if r.pfb, err = build.PFB(ip.Kern, sz.style(), r.tex, now); err != nil {
 			return nil, err
 		}
 	}
@@ -843,7 +904,7 @@ func texFiles(out []*rendered, sizes []*renderedSize, math *renderedMath, monos 
 				}
 			}
 		}
-		if sz, ok := textSizes[f.name]; ok && slices.ContainsFunc(sizes, func(s *renderedSize) bool { return s.spec.bold == sz.bold }) {
+		if sz, ok := textSizes[f.name]; ok && slices.ContainsFunc(sizes, func(s *renderedSize) bool { return s.spec.bold == sz.bold && s.spec.italic == sz.italic }) {
 			t.Sizes = sz.texRange()
 		}
 		tf = append(tf, t)
@@ -851,12 +912,33 @@ func texFiles(out []*rendered, sizes []*renderedSize, math *renderedMath, monos 
 		kerns = append(kerns, kern)
 	}
 	for _, sz := range sizes {
-		tf = append(tf, &tex.Font{
+		t := &tex.Font{
 			Style: sz.spec.style(), Series: sz.spec.series(), Glyphs: sz.tex,
 			Sizes: sz.spec.texRange(), Variant: true,
-		})
+		}
+		kern := sz.kern.Kern
+		if sz.spec.italic {
+			// As the italic and the bold italic: with the italic Greek
+			// capitals of Bedern Math of the weight, at 10 pt.
+			t.Angle, t.Correction = assembly.Default().Slant(), assembly.TeXItalicCorrection
+			if math != nil {
+				gs := math.glyphs
+				if sz.spec.bold {
+					gs = math.bold
+				}
+				t.Glyphs = append(slices.Clone(t.Glyphs), tex.MathItalicCapitals(gs)...)
+				n, k := len(sz.tex), sz.kern
+				kern = func(a, b int) int {
+					if a >= n || b >= n {
+						return 0
+					}
+					return k.Kern(a, b)
+				}
+			}
+		}
+		tf = append(tf, t)
 		params = append(params, sz.params)
-		kerns = append(kerns, sz.kern.Kern)
+		kerns = append(kerns, kern)
 	}
 	files, reports, err := tex.Files(tf, params, kerns, now)
 	if err != nil {

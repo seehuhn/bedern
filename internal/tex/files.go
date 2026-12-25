@@ -96,13 +96,14 @@ func (r SizeRange) bounds() string {
 	return lower + "-" + upper
 }
 
-// sizeFeatures returns the option SizeFeatures of fontspec for the upright
-// fonts of the series with Sizes, each for its range of sizes and named by
-// Font unless it is the font main, or "" if there are none.
-func sizeFeatures(fonts []*Font, series, main string) string {
+// sizeFeatures returns the option SizeFeatures of fontspec for the fonts of
+// the series with Sizes, upright or italic as italic says and not slanted,
+// each for its range of sizes and named by Font unless it is the font main,
+// or "" if there are none.
+func sizeFeatures(fonts []*Font, series string, italic bool, main string) string {
 	var group []*Font
 	for _, f := range fonts {
-		if f.Sizes != nil && f.Series == series && f.Slant == 0 && !f.Style.Italic {
+		if f.Sizes != nil && f.Series == series && f.Slant == 0 && f.Style.Italic == italic {
 			group = append(group, f)
 		}
 	}
@@ -568,15 +569,22 @@ func Package(fonts []*Font, now time.Time) []byte {
 			boldItalic = f.Style.PostScript
 		}
 	}
-	// The upright and the slanted shapes take the fonts of the optical
-	// sizes, if there are any, for their ranges of sizes.  An italic font
-	// names its one range of all sizes, since fontspec would otherwise give
-	// it the fonts of the sizes of a shape declared before it.
-	sizes := sizeFeatures(all, "m", regular)
-	boldSizes := sizeFeatures(all, "b", bold)
-	allSizes := ""
+	// Every shape takes the fonts of the optical sizes of its series and
+	// shape, if there are any, for their ranges of sizes; the slanted shapes
+	// those of the upright.  An italic without them names its one range of
+	// all sizes, since fontspec would otherwise give it the fonts of the
+	// sizes of a shape declared before it.
+	sizes := sizeFeatures(all, "m", false, regular)
+	boldSizes := sizeFeatures(all, "b", false, bold)
+	italicSizes := sizeFeatures(all, "m", true, italic)
+	boldItalicSizes := sizeFeatures(all, "b", true, boldItalic)
 	if sizes != "" || boldSizes != "" {
-		allSizes = "SizeFeatures={{Size=-}}"
+		if italicSizes == "" {
+			italicSizes = "SizeFeatures={{Size=-}}"
+		}
+		if boldItalicSizes == "" {
+			boldItalicSizes = "SizeFeatures={{Size=-}}"
+		}
 	}
 	features := func(fs ...string) string {
 		fs = slices.DeleteFunc(fs, func(f string) bool { return f == "" })
@@ -594,7 +602,7 @@ func Package(fonts []*Font, now time.Time) []byte {
 	}
 	italicFont := "*,ItalicFeatures=" + features(fakeSlant, sizes)
 	if italic != "" {
-		italicFont = italic + ",ItalicFeatures=" + features("\\bedern@itlc", allSizes)
+		italicFont = italic + ",ItalicFeatures=" + features("\\bedern@itlc", italicSizes)
 	}
 	fmt.Fprintf(&b, "  \\edef\\bedern@do{\\noexpand\\setmainfont{%s}[Extension=.otf,UprightFont=*,ItalicFont=%s", regular, italicFont)
 	if sizes != "" {
@@ -606,7 +614,7 @@ func Package(fonts []*Font, now time.Time) []byte {
 			fmt.Fprintf(&b, ",BoldFeatures=%s", features(boldSizes))
 		}
 		if boldItalic != "" {
-			fmt.Fprintf(&b, ",BoldItalicFont=%s,BoldItalicFeatures=%s", boldItalic, features("\\bedern@bitlc", allSizes))
+			fmt.Fprintf(&b, ",BoldItalicFont=%s,BoldItalicFeatures=%s", boldItalic, features("\\bedern@bitlc", boldItalicSizes))
 		} else {
 			fmt.Fprintf(&b, ",BoldItalicFont=%s,BoldItalicFeatures=%s", bold, features(fakeSlant, boldSizes))
 		}

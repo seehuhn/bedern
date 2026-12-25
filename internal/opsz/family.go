@@ -4,7 +4,6 @@
 package opsz
 
 import (
-	"reflect"
 	"sync"
 
 	"seehuhn.de/go/bedern/internal/font/design"
@@ -192,22 +191,10 @@ func (f *Family) At(size float64) (design.Params, []glyphs.Glyph) {
 	if t == 0 || k != 1 {
 		return f.Params[k], f.Masters[k]
 	}
-	m, s := Share(t)
-	end := f.rules.Small
-	if m == 2 {
-		end = f.rules.Large
-	}
-	id := Identity()
-	var mix Factors
-	a, b, c := reflect.ValueOf(id), reflect.ValueOf(end), reflect.ValueOf(&mix).Elem()
-	for i := range c.NumField() {
-		x, y := a.Field(i).Float(), b.Field(i).Float()
-		c.Field(i).SetFloat(x + s*(y-x))
-	}
 	inst := f.Instance(size)
 	gs := make([]glyphs.Glyph, len(inst))
 	for i, g := range inst {
 		gs[i] = g.Glyph
 	}
-	return From(f.base, mix), gs
+	return From(f.base, f.rules.At(f.Axis, size)), gs
 }

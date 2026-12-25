@@ -34,5 +34,7 @@ func r(p Params) letter {
 			{Nib: p.nib(), Nodes: arm, Start: hidden, End: p.ballAtDepth(depth)},
 		},
 		advance: p.RWidth,
+		// The arm meets the stem nearly along its edge at some sizes.
+		nudge: true,
 	}
 }

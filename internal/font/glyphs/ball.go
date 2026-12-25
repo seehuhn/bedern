@@ -1177,24 +1177,38 @@ func placeAtExtreme(b ballPart, pl ballPlace, dx func(x0, x1 float64) float64, y
 	tb = b.place(pl)
 	settled := false
 	var ext float64
+	// Where the arm changes its construction as the ball moves (J of the bold at
+	// the small sizes), the height of the stroke jumps and no position gives y
+	// exactly: the position nearest to y is kept, and taken if it is within
+	// placeJump.
+	best, bestErr := tb, math.Inf(1)
 	for i := 0; i < 30; i++ {
 		_, y0, _, y1 := chainBBox(arm(tb))
 		ext = y0
 		if top {
 			ext = y1
 		}
-		if math.Abs(ext-y) < 1e-7 {
+		if d := math.Abs(ext - y); d < 1e-7 {
 			settled = true
 			break
+		} else if d < bestErr {
+			best, bestErr = tb, d
 		}
 		pl.Centre.Y += y - ext
 		tb = b.place(pl)
 	}
 	if !settled && math.Abs(ext-y) > 1e-3 {
-		return placedBall{}, fmt.Errorf("the ball cannot be placed with its stroke at the height %.1f: it stands at %.1f after 30 steps", y, ext)
+		if bestErr > placeJump {
+			return placedBall{}, fmt.Errorf("the ball cannot be placed with its stroke at the height %.1f: it stands at %.1f after 30 steps", y, ext)
+		}
+		tb = best
 	}
 	return tb.snapped(), nil
 }
+
+// placeJump is the distance from y within which placeAtExtreme accepts a
+// position when the height of the stroke jumps over y.
+const placeJump = 0.5
 
 // snapped returns the terminal with the centre of the ball moved to the nearest
 // point with integer coordinates.  The radius of the ball is an integer, and the

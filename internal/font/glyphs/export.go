@@ -22,6 +22,16 @@ func Union(paths ...outline.Path) outline.Path {
 	return chainsPath(union(parts...)...)
 }
 
+// UnionRetry is Union, which where it cannot join the outline judges the short
+// pieces of the cut contours by points closer to their middles.
+func UnionRetry(paths ...outline.Path) outline.Path {
+	var parts []chain
+	for _, p := range paths {
+		parts = append(parts, pathChains(p)...)
+	}
+	return chainsPath(unionRetry(parts...)...)
+}
+
 // A Station is a point of the centre line of a stroke, as the symbols use it
 // (symstroke.go): its point, the direction of the stroke and its thickness,
 // with the optional nib, curvature and kind of the run which follows.

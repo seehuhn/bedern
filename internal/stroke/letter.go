@@ -17,6 +17,9 @@ import (
 type Letter struct {
 	Strokes []Stroke
 	Extra   []Chain
+	// Nudge says that the union, if it does not close, is tried again with
+	// the strokes after the first moved by a fraction of a unit (Build).
+	Nudge bool
 }
 
 // A LetterResult is a letter as outline.
@@ -50,6 +53,21 @@ func (l Letter) Build() (*LetterResult, error) {
 	}
 	cs = append(cs, l.Extra...)
 	u, err := Union(cs)
+	if err != nil && l.Nudge {
+		// Edges which meet nearly along each other can leave the union
+		// open; the strokes after the first are moved apart from it by a
+		// fraction of a unit, which the rounding removes.
+		first := len(oriented(res.Strokes[0].Contours, l.Strokes[0].Closed))
+		for _, e := range []float64{0.3, -0.3, 0.6, -0.6} {
+			moved := append([]Chain(nil), cs[:first]...)
+			for _, c := range cs[first:] {
+				moved = append(moved, c.moved(e, e))
+			}
+			if u, err = Union(moved); err == nil {
+				break
+			}
+		}
+	}
 	if err != nil {
 		return nil, err
 	}
@@ -198,4 +216,17 @@ func (l *LetterResult) Path() outline.Path {
 // extremes, for a dot.
 func Disc(c Point, r float64) Chain {
 	return circleArc(c, r, 0, 2*math.Pi, EndPiece)
+}
+
+// moved returns the chain moved by (dx, dy).
+func (c Chain) moved(dx, dy float64) Chain {
+	out := make(Chain, len(c))
+	for i, p := range c {
+		for k := range p.C {
+			p.C[k].X += dx
+			p.C[k].Y += dy
+		}
+		out[i] = p
+	}
+	return out
 }

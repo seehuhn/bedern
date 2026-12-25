@@ -3,7 +3,11 @@
 
 package opsz
 
-import "seehuhn.de/go/bedern/internal/font/design"
+import (
+	"reflect"
+
+	"seehuhn.de/go/bedern/internal/font/design"
+)
 
 // The design sizes of the masters, in points.
 const (
@@ -50,6 +54,28 @@ func BoldRules() Rules {
 	l.Thin, l.Join = 0.85, 0.89
 	l.Counter, l.Side, l.Jut, l.Dot = 0.92, 0.88, 0.87, 0.95
 	return r
+}
+
+// At returns the factors at the design size on the axis a: each interpolated
+// from the identity to the factors of the master on the side of the size, by
+// the share of the way on the axis.
+func (r Rules) At(a Axis, size float64) Factors {
+	t := a.Coordinate(size)
+	if t == 0 {
+		return Identity()
+	}
+	m, s := Share(t)
+	end := r.Small
+	if m == 2 {
+		end = r.Large
+	}
+	var mix Factors
+	x, y, c := reflect.ValueOf(Identity()), reflect.ValueOf(end), reflect.ValueOf(&mix).Elem()
+	for i := range c.NumField() {
+		u, v := x.Field(i).Float(), y.Field(i).Float()
+		c.Field(i).SetFloat(u + s*(v-u))
+	}
+	return mix
 }
 
 // A Master is a parameter set at a design size.

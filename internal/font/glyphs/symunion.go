@@ -37,7 +37,38 @@ type cutPoint struct {
 
 // union returns the contours of the ink which the closed chains cover together.
 // It panics if the cut pieces cannot be joined into closed contours.
-func union(parts ...chain) []chain {
+func union(parts ...chain) []chain { return unionWith(false, parts) }
+
+// unionRetry is union, and where that cannot join the pieces, union with the
+// short pieces judged close to their middles (keepPiece).  It panics as union
+// does where that cannot join them either.
+func unionRetry(parts ...chain) (out []chain) {
+	defer func() {
+		if r := recover(); r != nil {
+			if o, ok := unionShort(parts); ok {
+				out = o
+				return
+			}
+			panic(r)
+		}
+	}()
+	return unionWith(false, parts)
+}
+
+// unionShort is union with the short pieces judged close to their middles
+// (keepPiece); ok is false where it cannot join the pieces.
+func unionShort(parts []chain) (out []chain, ok bool) {
+	defer func() {
+		if recover() != nil {
+			out, ok = nil, false
+		}
+	}()
+	return unionWith(true, parts), true
+}
+
+// unionWith is union; with short, keepPiece judges the pieces shorter than
+// 2.5 units closer to their middles.
+func unionWith(short bool, parts []chain) []chain {
 	// Every piece is cut at its extremes.
 	var pcs []piece
 	for _, c := range parts {
@@ -109,7 +140,7 @@ func union(parts ...chain) []chain {
 				c.P0, c.P3 = prevP, at
 				q = curveSeg(c)
 			}
-			if keepPiece(q, polys) {
+			if keepPiece(q, polys, short) {
 				kept = append(kept, q)
 			}
 			prevT, prevP = t, at
@@ -215,14 +246,20 @@ func refineCrossing(a, b piece, ta, tb float64) (float64, float64) {
 
 // keepPiece reports whether the ink lies on the left of the piece and none on
 // its right, judged a quarter of a unit to either side of its middle.
-func keepPiece(q piece, polys [][]outline.Point) bool {
+func keepPiece(q piece, polys [][]outline.Point, short bool) bool {
 	m := pieceAt(q, 0.5)
 	d := pieceDeriv(q, 0.5)
 	n := math.Hypot(d.X, d.Y)
 	if n == 0 {
 		return false
 	}
-	nl := outline.Point{X: -d.Y / n * 0.25, Y: d.X / n * 0.25}
+	off := 0.25
+	if short {
+		// The points do not lie beyond the ink of the neighbours of a short
+		// piece.
+		off = math.Min(off, math.Hypot(q.P3.X-q.P0.X, q.P3.Y-q.P0.Y)/10)
+	}
+	nl := outline.Point{X: -d.Y / n * off, Y: d.X / n * off}
 	left := winding(polys, outline.Point{X: m.X + nl.X, Y: m.Y + nl.Y})
 	right := winding(polys, outline.Point{X: m.X - nl.X, Y: m.Y - nl.Y})
 	return left > 0 && right <= 0

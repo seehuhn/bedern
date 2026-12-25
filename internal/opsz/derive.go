@@ -124,6 +124,7 @@ func From(base design.Params, f Factors) design.Params {
 	}
 	d := deriver{f}
 	p := base
+	p.Figures.ThreeSplit = true
 	whole := math.Round
 	grow := func(w, k float64) float64 { return w * (k - 1) }
 

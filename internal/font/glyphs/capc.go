@@ -129,42 +129,50 @@ func capTailFrame(p design.Params, f capRoundFrame) (capTailParts, error) {
 	// inner returns the inner edge which leaves the counter at u and arrives
 	// at the cut turned by taper (radians) towards the outer edge.
 	best := math.Inf(1)
-	for _, u := range capCuts(0.02, 0.5) {
-		for _, share := range capTailCutCurvature {
-			kCut := -share * out.curvature(0)
-			// thick returns the inner edge which leaves the counter at u and
-			// arrives at the cut turned by taper (radians) towards the outer
-			// edge, and whether the tail is CTailArc thick.
-			thick := func(taper float64) (cubic, bool) {
-				c, err := g2Cubic(qi.at(u), qi.tangent(u), qi.curvature(u), b.Cut, dirOf(toward+taper), kCut)
-				if err != nil || !oneWay(c, -1) {
-					return c, false
+	// The tail is CTailArc thick; where no inner edge makes it so (the euro,
+	// whose round is lighter than that of C, at the large sizes), it is
+	// capTailLeast of that.
+	for _, need := range []float64{g.CTailArc, capTailLeast * g.CTailArc} {
+		if !math.IsInf(best, 1) {
+			break
+		}
+		for _, u := range capCuts(0.02, 0.5) {
+			for _, share := range capTailCutCurvature {
+				kCut := -share * out.curvature(0)
+				// thick returns the inner edge which leaves the counter at u and
+				// arrives at the cut turned by taper (radians) towards the outer
+				// edge, and whether the tail is CTailArc thick.
+				thick := func(taper float64) (cubic, bool) {
+					c, err := g2Cubic(qi.at(u), qi.tangent(u), qi.curvature(u), b.Cut, dirOf(toward+taper), kCut)
+					if err != nil || !oneWay(c, -1) {
+						return c, false
+					}
+					return c, capTailThickest(qi.sub(0, u), c, out) >= need
 				}
-				return c, capTailThickest(qi.sub(0, u), c, out) >= g.CTailArc
-			}
-			// The least taper, in steps of two degrees and then by bisection.
-			step := 2 * math.Pi / 180
-			hi := 0.0
-			for ; hi <= capTailTaperMax*math.Pi/180; hi += step {
-				if _, ok := thick(hi); ok {
-					break
+				// The least taper, in steps of two degrees and then by bisection.
+				step := 2 * math.Pi / 180
+				hi := 0.0
+				for ; hi <= capTailTaperMax*math.Pi/180; hi += step {
+					if _, ok := thick(hi); ok {
+						break
+					}
 				}
-			}
-			if hi > capTailTaperMax*math.Pi/180 {
-				continue
-			}
-			lo := math.Max(0, hi-step)
-			for i := 0; i < 12 && hi > 0; i++ {
-				m := (lo + hi) / 2
-				if _, ok := thick(m); ok {
-					hi = m
-				} else {
-					lo = m
+				if hi > capTailTaperMax*math.Pi/180 {
+					continue
 				}
-			}
-			cv, _ := thick(hi)
-			if e := bending(cv); e < best {
-				best, b.Inner, b.TI = e, cv, u
+				lo := math.Max(0, hi-step)
+				for i := 0; i < 12 && hi > 0; i++ {
+					m := (lo + hi) / 2
+					if _, ok := thick(m); ok {
+						hi = m
+					} else {
+						lo = m
+					}
+				}
+				cv, _ := thick(hi)
+				if e := bending(cv); e < best {
+					best, b.Inner, b.TI = e, cv, u
+				}
 			}
 		}
 	}
@@ -173,6 +181,10 @@ func capTailFrame(p design.Params, f capRoundFrame) (capTailParts, error) {
 	}
 	return b, nil
 }
+
+// capTailLeast is the least thickness of the tail of C, as a fraction of
+// CTailArc, which capTailFrame accepts when no inner edge gives CTailArc.
+const capTailLeast = 0.97
 
 // capTailThickest returns the diameter of the largest circle which fits
 // between the outer edge out and the inner edge, the part of the counter c0
