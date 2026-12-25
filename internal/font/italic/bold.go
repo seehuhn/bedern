@@ -74,13 +74,8 @@ func Bold(b BoldFactors) Params {
 	for _, v := range []*float64{&p.RWidth, &p.SWidth, &p.ZWidth} {
 		*v += h
 	}
-	// The two arcs of x gain their weight where they meet as well, and
-	// reach further out from there.
-	p.XMeetW *= f
-	p.XOverlap *= f
+	// The x is set wider.
 	out := math.Round(b.Out * ds)
-	p.XTopIn += out
-	p.XBotIn += out
 	p.XWidth += 2 * out
 	p.VWidth += math.Round(ds + b.Out*ds)
 	// The balls and the dot grow as those of the bold upright.
@@ -292,19 +287,11 @@ func boldShapes(p *Params) {
 	p.KArmX = 260
 
 	// x
-	p.XMeetW = 81
-	p.XOverlap = 49
-	p.XTopIn = 176
-	p.XBotIn = 115
-	p.XEndY = 75
-	p.XEndDir = 112
-	p.XDropW = 52
-	p.XThickAt = 46
-	p.XMeetDir = -11
-	p.XEntryDir = 4
-	p.XEntryReach = 10
-	p.XExitRun = 65
-	p.XExitTip = 97
+	p.XThickW = 1.15
+	p.XThickAngle = 82
+	p.XLowRun = 30
+	p.XExitRun = 20
+	p.XThinReach = 126
 
 	// z
 	p.ZWidth = 477

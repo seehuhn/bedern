@@ -84,11 +84,7 @@ func (p Params) Sized(k SizeFactors) Params {
 	// v and x: two strokes.
 	p.VWidth = math.Round(p.VWidth + 2*ds + (k.Counter-1)*(old.VWidth-old.SideStemLeft-old.SideStemRight-2*old.Stem))
 	dx := math.Round(ds + (k.Counter-1)*(old.XWidth-old.SideStemLeft-old.SideStemRight-2*old.Stem)/2)
-	p.XWidth += 2 * dx
-	p.XTopIn += dx
-	p.XBotIn += dx
-	p.XMeetW *= f
-	p.XOverlap *= f
+	p.widenX(dx)
 
 	// The bar of e stands lower by what the top of the round and the bar
 	// gain and half as much again, so that the eye opens as the pen grows,

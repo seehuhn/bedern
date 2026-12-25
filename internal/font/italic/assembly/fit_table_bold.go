@@ -125,7 +125,7 @@ var fitTableBold = map[string]Sides{
 	"uni1E9E":           {-19, 26},
 	"v":                 {25, 46},
 	"w":                 {23, 40},
-	"x":                 {-39, -34},
+	"x":                 {-20, -13},
 	"y":                 {38, 20},
 	"z":                 {-40, -4},
 	"zero.oldstyle":     {27, 27},

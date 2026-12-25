@@ -69,19 +69,15 @@ type Diag struct {
 	WJoinDir float64 // the direction, upright, in which the first turn of w runs into the foot of the second stem
 
 	XWidth      float64 // the set width of x
-	XMeetW      float64 // the thickness of each arc of x where the two meet, at ShearHeight
-	XOverlap    float64 // how far the two arcs of x overlap there, horizontally
-	XTopIn      float64 // the top node of the left arc of x left of its node at ShearHeight
-	XBotIn      float64 // the lowest node of the left arc of x left of its node at ShearHeight
-	XEndY       float64 // the height of the centre of the lower end of the left arc of x
-	XDropW      float64 // the width of the teardrops at the free ends of x
-	XEndDir     float64 // the direction of that end, upright, in degrees
-	XThickAt    float64 // the place of the node of the left arc of x where it has the stem weight, an angle along the quarter of an ellipse from the top, in degrees
-	XMeetDir    float64 // the direction of both arcs of x at their meeting, taken from the vertical of the italic, in degrees; the meeting then leans with the slant
-	XEntryDir   float64 // the direction of the entry of x added to that of the other letters, in degrees
-	XEntryReach float64 // the reach of the entry of x added to that of the other letters
-	XExitRun    float64 // the end of the exit of x right of the lowest node of the right arc
-	XExitTip    float64 // the height of the top of the end of the exit of x
+	XThickAngle float64 // the angle of the thick stroke of x from the horizontal where the strokes cross, in the italic, in degrees
+	XThickW     float64 // the thickness of its straight piece, as a share of the stem, measured horizontally
+	XStraight   float64 // the height of the ends of the straight piece of the thick stroke of x below and above the crossing
+	XLowRun     float64 // its turn at the baseline right of where the line of the crossing meets the baseline
+	XExitRun    float64 // the end of the exit of x right of where that of the other letters would lie
+	XThinAngle  float64 // the angle of the thin stroke of x from the horizontal where the strokes cross, in the italic, in degrees
+	XThinReach  float64 // the height of the centres of the ends of the thin stroke of x below and above the crossing
+	XThinBend   float64 // the turn of its ends from the line of the crossing, upright, in degrees
+	XBallDepth  float64 // the distance of the centres of its balls from the stroke, in radii of the ball
 
 	ZWidth    float64 // the set width of z
 	ZTopLeft  float64 // the left end of the top bar of z, in the italic
@@ -182,18 +178,15 @@ func defaultDiag() Diag {
 		WJoinDir: 45,
 
 		XWidth:      490,
-		XMeetW:      60,
-		XOverlap:    24,
-		XTopIn:      146,
-		XBotIn:      63,
-		XEndY:       72,
-		XDropW:      44,
-		XEndDir:     116,
-		XThickAt:    45,
-		XMeetDir:    -14,
-		XExitRun:    55,
-		XExitTip:    95,
-		XEntryReach: 5,
+		XThickAngle: 78,
+		XThickW:     1.4,
+		XStraight:   40,
+		XLowRun:     20,
+		XExitRun:    10,
+		XThinAngle:  60,
+		XThinReach:  144,
+		XThinBend:   -5,
+		XBallDepth:  1.8,
 
 		ZWidth:    395,
 		ZTopLeft:  100,
