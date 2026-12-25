@@ -5,6 +5,7 @@ package tex
 
 import (
 	"fmt"
+	"slices"
 	"strings"
 	"time"
 
@@ -105,7 +106,9 @@ func (m *MathFonts) index(e *Encoding) [256]int {
 // the others, in the series of the font, at every size, with the skew
 // character of OML and OMS, and the series bx as a substitute for b.  The
 // file of OT1 also declares the shape it of each italic text font of fonts,
-// with the metric file of OT1Italic, for \mathit.
+// with the metric file of OT1Italic, for \mathit; the fonts of one series
+// with Sizes share one shape, with the metric file of each for its range of
+// sizes.
 func mathFD(e *Encoding, fonts []*Font, math []*MathFonts, now time.Time) []byte {
 	var b strings.Builder
 	name := FDFile(e)
@@ -134,9 +137,13 @@ func mathFD(e *Encoding, fonts []*Font, math []*MathFonts, now time.Time) []byte
 		}
 	}
 	if e == OT1 {
-		for _, f := range fonts {
-			if f.Style.Italic && f.Slant == 0 {
-				declare(f.Series, "it", f.TFM(OT1Italic))
+		for i, f := range fonts {
+			if !f.Style.Italic || f.Slant != 0 || f.Sizes != nil && slices.ContainsFunc(fonts[:i], f.sameShape) {
+				continue
+			}
+			fmt.Fprintf(&b, "\\DeclareFontShape{%s}{%s}{%s}{it}{%s}{}\n", e.Name, Family, f.Series, sizedFonts(fonts, f, OT1Italic))
+			if f.Series == "b" {
+				bold = append(bold, "it")
 			}
 		}
 	}

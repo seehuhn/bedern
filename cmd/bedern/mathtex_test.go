@@ -383,7 +383,7 @@ func TestBoldMathPDFLaTeX(t *testing.T) {
 			if err != nil {
 				t.Fatal(err)
 			}
-			subset := regexp.MustCompile(`^[A-Z]{6}\+(Bedern-(Regular|Italic|BoldItalic)|BedernMath-(Regular|Bold))$`)
+			subset := regexp.MustCompile(`^[A-Z]{6}\+(Bedern(5|6|7|8|9|12|17)?-(Regular|Italic|BoldItalic)|BedernMath-(Regular|Bold))$`)
 			seen := map[string]bool{}
 			for _, line := range strings.Split(string(out), "\n")[2:] {
 				f := strings.Fields(line)

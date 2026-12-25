@@ -121,9 +121,17 @@ func TestItalicFilesForTeX(t *testing.T) {
 			t.Errorf("the map file has a slanted instance of the italic")
 		}
 		fd := string(tree[tex.DirLaTeX+"/"+tex.FDFile(e)])
-		want := fmt.Sprintf("\\DeclareFontShape{%s}{bedern}{m}{it}{<-> %s}{}\n", e.Name, base)
-		if !strings.Contains(fd, want) {
-			t.Errorf("%s lacks %s", tex.FDFile(e), want)
+		// The shape has the metric file for all sizes, or for the range of
+		// 10 points when the tree has the italic in other sizes too.
+		prefix := fmt.Sprintf("\\DeclareFontShape{%s}{bedern}{m}{it}{", e.Name)
+		var lines []string
+		for _, l := range strings.Split(fd, "\n") {
+			if strings.HasPrefix(l, prefix) {
+				lines = append(lines, l)
+			}
+		}
+		if len(lines) != 1 || !strings.Contains(lines[0], "{<-> "+base+"}") && !strings.Contains(lines[0], "<9.5-11> "+base+" ") {
+			t.Errorf("%s declares the italic as %q, want one shape with %s", tex.FDFile(e), lines, base)
 		}
 		if strings.Contains(fd, "bedern/m/sl") {
 			t.Errorf("%s takes a shape from the slanted regular", tex.FDFile(e))

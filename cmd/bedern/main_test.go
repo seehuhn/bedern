@@ -682,6 +682,15 @@ func TestSizeFiles(t *testing.T) {
 		if !strings.Contains(fd, want) {
 			t.Errorf("t1bedern.fd lacks %s", want)
 		}
+		// \mathit takes the shape it of OT1, one shape for all sizes.
+		ot1 := string(r.tree[tex.DirLaTeX+"/ot1bedern.fd"])
+		want = `\DeclareFontShape{OT1}{bedern}{m}{it}{<-5.5> bedern5-italic-ot1-it <5.5-6.5> bedern6-italic-ot1-it <6.5-7.5> bedern7-italic-ot1-it <7.5-8.5> bedern8-italic-ot1-it <8.5-9.5> bedern9-italic-ot1-it <9.5-11> bedern-italic-ot1-it <11-14.5> bedern12-italic-ot1-it <14.5-> bedern17-italic-ot1-it}{}` + "\n"
+		if !strings.Contains(ot1, want) {
+			t.Errorf("ot1bedern.fd lacks %s", want)
+		}
+		if n := strings.Count(ot1, "{OT1}{bedern}{m}{it}"); n != 1 {
+			t.Errorf("ot1bedern.fd declares the shape m/it %d times", n)
+		}
 	}
 	// fontspec gives a shape without sizes of its own the fonts of the sizes
 	// of the shape declared before it.
@@ -744,9 +753,13 @@ func TestTree(t *testing.T) {
 			tex.DirOpenType+"/"+sz.file(),
 			tex.DirPFB+"/"+sz.style().PostScript+".pfb")
 		for _, e := range []string{"t1", "ts1"} {
-			want = append(want,
-				tex.DirTFM+"/"+name+"-"+e+".tfm",
-				tex.DirTFM+"/"+name+"-sl-"+e+".tfm")
+			want = append(want, tex.DirTFM+"/"+name+"-"+e+".tfm")
+			if !sz.italic {
+				want = append(want, tex.DirTFM+"/"+name+"-sl-"+e+".tfm")
+			}
+		}
+		if sz.italic {
+			want = append(want, tex.DirTFM+"/"+name+"-ot1-it.tfm")
 		}
 	}
 	slices.Sort(want)
