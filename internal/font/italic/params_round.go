@@ -161,7 +161,7 @@ func defaultRound() RoundParams {
 		FWidth:     300,
 		FHookAxis:  252,
 		FBarLeft:   70,
-		FBarRight:  95,
+		FBarRight:  75,
 		EBarRise:   12,
 		EBarRun:    0.55,
 		ETurn:      2,
