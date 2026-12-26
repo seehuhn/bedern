@@ -524,3 +524,27 @@ func TestDotsStandAtTheDotOfI(t *testing.T) {
 		}
 	}
 }
+
+// TestRoundDiagonalsTakeNoNegativeKern checks that the v, w and y of the
+// italic take no negative kern next to the round letters which the roman
+// closes up to them.
+func TestRoundDiagonalsTakeNoNegativeKern(t *testing.T) {
+	fullTable(t)
+	tb := kerned()
+	byRune := map[rune]*kern.Glyph{}
+	for _, g := range tb.Font.Glyphs {
+		if g.Rune != 0 {
+			byRune[g.Rune] = g
+		}
+	}
+	for _, a := range "vwyoecdqagsbp" {
+		for _, b := range "vwyoecdqagsbp" {
+			if !roundDiagonal(a, b) {
+				continue
+			}
+			if k := tb.Kern(byRune[a].Index, byRune[b].Index); k < 0 {
+				t.Errorf("%c%c has the kern %d", a, b, k)
+			}
+		}
+	}
+}

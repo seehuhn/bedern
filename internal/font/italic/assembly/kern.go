@@ -26,15 +26,24 @@ const RBallKern = -30
 // roundAfterR are the letters before which r takes RBallKern.
 const roundAfterR = "acdegoqs"
 
+// roundDiagonal reports whether the roman closes the pair a, b of v, w or
+// y with a round letter by design.DiagonalRoundKern.  The v, w and y of the
+// italic are rounded at their sides and take no kern there.
+func roundDiagonal(a, b rune) bool {
+	return strings.ContainsRune("vwy", a) && strings.ContainsRune("oecdqags", b) ||
+		strings.ContainsRune("oecbp", a) && strings.ContainsRune("vwy", b)
+}
+
 // closingMarks are the marks before which f takes no negative kern.  The
 // floor still applies.
 var closingMarks = []rune{'.', ',', ':', ';', '!', '?', '’', '”'}
 
 // KernTable computes the kerns of the glyphs of the italic: the model of the
 // roman with the floor of the italic, the ReadingFloor for the pairs of
-// lowercase letters and no negative kern for f before the closing marks.
+// lowercase letters, no negative kern for f before the closing marks and
+// none for the pairs of roundDiagonal.
 //
-// The pairs which the reading floor and the closing marks set by hand are
+// The pairs which the reading floor, the closing marks and roundDiagonal set by hand are
 // passed to the kerning as extra exceptions.
 func KernTable(gs []glyphs.Glyph) *kern.Table { return kernTable(Kerning(), gs) }
 
@@ -77,10 +86,18 @@ func kernTable(kp design.Params, gs []glyphs.Glyph) *kern.Table {
 			if tight {
 				k = min(k, RBallKern)
 			}
+			diag := roundDiagonal(a.Rune, b.Rune)
+			if diag {
+				k = 0
+			}
 			if f.Distance(a, b, float64(k)) >= ReadingFloor {
 				if tight {
 					exc = append(exc, design.KernException{Left: a.Name, Right: b.Name, Value: float64(k),
 						Reason: "r before a letter without an entry stands closer, below its ball"})
+				}
+				if diag {
+					exc = append(exc, design.KernException{Left: a.Name, Right: b.Name, Value: 0,
+						Reason: "v, w and y of the italic are round at their sides"})
 				}
 				continue
 			}
