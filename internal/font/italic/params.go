@@ -229,7 +229,7 @@ func Default() Params {
 
 		HLeftLess: 13,
 
-		CrossbarLeft: 50, CrossbarRight: 95,
+		CrossbarLeft: 50, CrossbarRight: 75,
 		TSideLeft: 70,
 		TWidth:    300,
 		TTop:      616,

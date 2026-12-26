@@ -216,7 +216,7 @@ var fitTable = map[string]Sides{
 	"six.taboldstyle":     {45, 4},
 	"slash":               {91, 54},
 	"sterling":            {-20, -49},
-	"t":                   {33, -22},
+	"t":                   {33, -3},
 	"tbar":                {24, 9},
 	"thorn":               {30, 30},
 	"three":               {-27, 42},
